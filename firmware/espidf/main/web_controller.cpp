@@ -149,7 +149,7 @@ esp_err_t WebController::RootHandler(httpd_req_t* request) {
 
 esp_err_t WebController::CaptiveFallbackHandler(httpd_req_t* request) {
     if (strncmp(request->uri, "/api/", 5) == 0) {
-        return SendJson(request, "{\"error\":\"Not found\"}", "404 Not Found");
+        return SendJson(request, "{\"error\":\"未找到请求的资源\"}", "404 Not Found");
     }
     return RootHandler(request);
 }
@@ -191,7 +191,7 @@ esp_err_t WebController::CommandHandler(httpd_req_t* request) {
         httpd_resp_set_type(request, "text/plain");
         return httpd_resp_sendstr(request, "OK");
     }
-    return SendJson(request, "{\"error\":\"Invalid command or parameters\"}",
+    return SendJson(request, "{\"error\":\"命令或参数无效\"}",
                     "400 Bad Request");
 }
 
@@ -235,7 +235,7 @@ esp_err_t WebController::StatusHandler(httpd_req_t* request) {
 
 esp_err_t WebController::ApiCommandHandler(httpd_req_t* request) {
     if (request->content_len <= 0 || request->content_len >= 512) {
-        return SendJson(request, "{\"error\":\"Invalid body size\"}", "400 Bad Request");
+        return SendJson(request, "{\"error\":\"请求内容长度无效\"}", "400 Bad Request");
     }
     char body[512];
     size_t received = 0;
@@ -250,7 +250,7 @@ esp_err_t WebController::ApiCommandHandler(httpd_req_t* request) {
     const esp_err_t error = ExtractJsonString(body, "command", command, sizeof(command))
         ? Self(request)->SubmitNamed(command) : ESP_ERR_INVALID_ARG;
     if (error != ESP_OK) {
-        return SendJson(request, "{\"error\":\"Unknown or missing command\"}",
+        return SendJson(request, "{\"error\":\"命令缺失或无法识别\"}",
                         "400 Bad Request");
     }
     return SendJson(request, "{\"status\":\"ok\"}");
@@ -259,12 +259,12 @@ esp_err_t WebController::ApiCommandHandler(httpd_req_t* request) {
 esp_err_t WebController::WifiStatusHandler(httpd_req_t* request) {
     return SendJson(request,
         "{\"connected\":false,\"connecting\":false,\"apMode\":true,"
-        "\"message\":\"Station provisioning is not migrated yet\"}");
+        "\"message\":\"外部 Wi-Fi 配网功能尚未迁移\"}");
 }
 
 esp_err_t WebController::WifiUnsupportedHandler(httpd_req_t* request) {
     return SendJson(request,
-                    "{\"success\":false,\"error\":\"Station provisioning is not migrated yet\"}",
+                    "{\"success\":false,\"error\":\"外部 Wi-Fi 配网功能尚未迁移\"}",
                     "501 Not Implemented");
 }
 

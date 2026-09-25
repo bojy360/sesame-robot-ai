@@ -13,9 +13,9 @@
 // ======================================================================
 
 const char index_html[] PROGMEM = R"rawliteral(
-<!DOCTYPE HTML><html>
+<!DOCTYPE HTML><html lang="zh-CN">
 <head>
-  <title>Sesame Access Point Controller</title>
+  <title>Sesame 机器人控制器</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta charset="UTF-8">
   <style>
@@ -368,14 +368,14 @@ const char index_html[] PROGMEM = R"rawliteral(
   </style>
 </head>
 <body>
-  <h2>Sesame Controller</h2>
-  <div class="command-queue" id="queueStatus">Command Queue: 0/3</div>
+  <h2>Sesame 机器人控制器</h2>
+  <div class="command-queue" id="queueStatus">命令队列：0/3</div>
   
   <div class="sections-container">
     <div class="section-column">
       <!-- Movement Control Section -->
       <div class="section">
-    <div class="section-title">Movement Control</div>
+    <div class="section-title">移动控制</div>
     <div class="dpad-container">
       <div class="dpad">
         <div class="spacer"></div>
@@ -386,29 +386,29 @@ const char index_html[] PROGMEM = R"rawliteral(
         <button onmousedown="move('backward')" onmouseup="stop()" ontouchstart="move('backward')" ontouchend="stop()">&#9660;</button>
         <button onmousedown="move('right')" onmouseup="stop()" ontouchstart="move('right')" ontouchend="stop()">&#9654;</button>
       </div>
-      <button class="btn-stop-all" onclick="stop()">STOP ALL</button>
+      <button class="btn-stop-all" onclick="stop()">立即停止</button>
     </div>
   </div>
 
       <!-- Poses & Animations Section -->
       <div class="section">
-        <div class="section-title">Poses & Animations</div>
+        <div class="section-title">姿态与动作</div>
         <div class="grid">
-          <button class="btn-pose" onclick="pose('rest')">Rest</button>
-          <button class="btn-pose" onclick="pose('stand')">Stand</button>
-          <button class="btn-pose" onclick="pose('wave')">Wave</button>
-          <button class="btn-pose" onclick="pose('dance')">Dance</button>
-          <button class="btn-pose" onclick="pose('swim')">Swim</button>
-          <button class="btn-pose" onclick="pose('point')">Point</button>
-          <button class="btn-pose" onclick="pose('pushup')">Pushup</button>
-          <button class="btn-pose" onclick="pose('bow')">Bow</button>
-          <button class="btn-pose" onclick="pose('cute')">Cute</button>
-          <button class="btn-pose" onclick="pose('freaky')">Freaky</button>
-          <button class="btn-pose" onclick="pose('worm')">Worm</button>
-          <button class="btn-pose" onclick="pose('shake')">Shake</button>
-          <button class="btn-pose" onclick="pose('shrug')">Shrug</button>
-          <button class="btn-pose" onclick="pose('dead')">Dead</button>
-          <button class="btn-pose" onclick="pose('crab')">Crab</button>
+          <button class="btn-pose" onclick="pose('rest')">休息</button>
+          <button class="btn-pose" onclick="pose('stand')">站立</button>
+          <button class="btn-pose" onclick="pose('wave')">挥手</button>
+          <button class="btn-pose" onclick="pose('dance')">跳舞</button>
+          <button class="btn-pose" onclick="pose('swim')">游泳</button>
+          <button class="btn-pose" onclick="pose('point')">指向</button>
+          <button class="btn-pose" onclick="pose('pushup')">俯卧撑</button>
+          <button class="btn-pose" onclick="pose('bow')">鞠躬</button>
+          <button class="btn-pose" onclick="pose('cute')">卖萌</button>
+          <button class="btn-pose" onclick="pose('freaky')">怪异</button>
+          <button class="btn-pose" onclick="pose('worm')">蠕动</button>
+          <button class="btn-pose" onclick="pose('shake')">摇摆</button>
+          <button class="btn-pose" onclick="pose('shrug')">耸肩</button>
+          <button class="btn-pose" onclick="pose('dead')">装死</button>
+          <button class="btn-pose" onclick="pose('crab')">螃蟹步</button>
         </div>
       </div>
     </div>
@@ -416,10 +416,10 @@ const char index_html[] PROGMEM = R"rawliteral(
     <div class="section-column">
       <!-- Settings & Status Section -->
       <div class="section">
-        <div class="section-title">System</div>
-        <button class="btn-settings" onclick="openSettings()">Settings</button>
+        <div class="section-title">系统</div>
+        <button class="btn-settings" onclick="openSettings()">设置</button>
         <div style="margin-top: 15px;">
-          <div id="gamepadStatus" class="gamepad-status">Gamepad disconnected</div>
+          <div id="gamepadStatus" class="gamepad-status">手柄未连接</div>
         </div>
       </div>
     </div>
@@ -427,75 +427,75 @@ const char index_html[] PROGMEM = R"rawliteral(
 
   <div id="settingsPanel" class="settings-panel">
     <div class="settings-content">
-      <h3>Settings</h3>
+      <h3>设置</h3>
       
       <div class="settings-section">
-        <h4>Animation Parameters</h4>
-        <label>Frame Delay (ms):</label>
+        <h4>动作参数</h4>
+        <label>动作帧间隔（毫秒）：</label>
         <input type="number" id="frameDelay" min="1" max="1000" step="1">
-        <label>Walk Cycles:</label>
+        <label>行走循环次数：</label>
         <input type="number" id="walkCycles" min="1" max="50" step="1">
       </div>
 
       <div class="settings-section">
-        <h4>Motor Settings</h4>
-        <label>Motor Current Delay (ms):</label>
+        <h4>舵机设置</h4>
+        <label>舵机错峰延时（毫秒）：</label>
         <input type="number" id="motorCurrentDelay" min="0" max="500" step="1">
-        <label>Motor Speed:</label>
+        <label>舵机速度：</label>
         <select id="motorSpeed">
-          <option value="slow">Slow</option>
-          <option value="medium" selected>Medium</option>
-          <option value="fast">Fast</option>
+          <option value="slow">慢速</option>
+          <option value="medium" selected>中速</option>
+          <option value="fast">快速</option>
         </select>
       </div>
 
       <div class="settings-section">
-        <h4>Theme</h4>
-        <label>Accent Color:</label>
+        <h4>主题</h4>
+        <label>强调色：</label>
         <select id="themeColor">
-          <option value="#ff8c42">Orange (Default)</option>
-          <option value="#66d9ef">Cyan</option>
-          <option value="#a8dadc">Light Blue</option>
-          <option value="#2ecc71">Green</option>
-          <option value="#e74c3c">Red</option>
-          <option value="#9b59b6">Purple</option>
-          <option value="#f39c12">Yellow</option>
-          <option value="#e91e63">Pink</option>
-          <option value="custom">Custom</option>
+          <option value="#ff8c42">橙色（默认）</option>
+          <option value="#66d9ef">青色</option>
+          <option value="#a8dadc">浅蓝色</option>
+          <option value="#2ecc71">绿色</option>
+          <option value="#e74c3c">红色</option>
+          <option value="#9b59b6">紫色</option>
+          <option value="#f39c12">黄色</option>
+          <option value="#e91e63">粉色</option>
+          <option value="custom">自定义</option>
         </select>
         <input type="color" id="customColor" value="#ff8c42" style="margin-top: 10px; display: none;">
       </div>
 
       <div class="settings-section">
-        <h4>WiFi / Network</h4>
-        <div id="wifiStatus" style="font-size:13px; color:#ccc; margin-bottom:10px;">Checking&hellip;</div>
-        <label>Network:</label>
+        <h4>Wi-Fi / 网络</h4>
+        <div id="wifiStatus" style="font-size:13px; color:#ccc; margin-bottom:10px;">正在检查&hellip;</div>
+        <label>网络：</label>
         <select id="wifiSsid">
-          <option value="">&mdash; scan for networks &mdash;</option>
+          <option value="">&mdash; 请先扫描网络 &mdash;</option>
         </select>
         <label style="margin-top:12px;">
           <input type="checkbox" id="wifiManual" style="width:auto; margin-right:8px;" onchange="toggleManualSsid()">
-          Enter name manually (hidden network)
+          手动输入网络名称（隐藏网络）
         </label>
-        <input type="text" id="wifiSsidManual" placeholder="Network name" style="display:none;">
-        <label>Password:</label>
-        <input type="password" id="wifiPass" placeholder="WiFi password">
-        <button class="btn-settings" style="width:100%; margin-top:12px;" onclick="scanWifi()">Scan for Networks</button>
-        <button class="btn-settings" style="width:100%; margin-top:8px;" onclick="connectWifi()">Connect</button>
+        <input type="text" id="wifiSsidManual" placeholder="网络名称" style="display:none;">
+        <label>密码：</label>
+        <input type="password" id="wifiPass" placeholder="Wi-Fi 密码">
+        <button class="btn-settings" style="width:100%; margin-top:12px;" onclick="scanWifi()">扫描网络</button>
+        <button class="btn-settings" style="width:100%; margin-top:8px;" onclick="connectWifi()">连接</button>
         <div id="wifiResult" style="font-size:13px; margin-top:10px; min-height:18px;"></div>
       </div>
 
-      <button class="btn-settings" style="width: 100%; margin-top: 20px;" onclick="openMotorControl()">Manual Motor Control</button>
+      <button class="btn-settings" style="width: 100%; margin-top: 20px;" onclick="openMotorControl()">手动舵机控制</button>
 
-      <button class="btn-save" onclick="saveSettings()">Save Settings</button>
-      <button class="btn-close" onclick="closeSettings()">Close</button>
+      <button class="btn-save" onclick="saveSettings()">保存设置</button>
+      <button class="btn-close" onclick="closeSettings()">关闭</button>
     </div>
   </div>
 
   <div id="motorControlPanel" class="settings-panel">
     <div class="settings-content">
-      <h3>Manual Motor Control</h3>
-      <div class="lock-indicator" id="lockIndicator">Locked during animations</div>
+      <h3>手动舵机控制</h3>
+      <div class="lock-indicator" id="lockIndicator">动作执行期间已锁定</div>
       
       <div class="settings-section">
         <div class="motor-controls">
@@ -534,7 +534,7 @@ const char index_html[] PROGMEM = R"rawliteral(
         </div>
       </div>
 
-      <button class="btn-close" onclick="closeMotorControl()">Close</button>
+      <button class="btn-close" onclick="closeMotorControl()">关闭</button>
     </div>
   </div>
 
@@ -584,7 +584,7 @@ function hexToRgb(hex) {
 
 function updateQueueStatus() {
   const queueEl = document.getElementById('queueStatus');
-  queueEl.textContent = `Command Queue: ${commandQueue}/${MAX_COMMANDS}`;
+  queueEl.textContent = `命令队列：${commandQueue}/${MAX_COMMANDS}`;
   if (commandQueue >= MAX_COMMANDS) {
     queueEl.classList.add('full');
   } else {
@@ -771,26 +771,26 @@ function loadWifiStatus() {
     const el = document.getElementById('wifiStatus');
     el.textContent = '';
     if (d.connected) {
-      el.appendChild(document.createTextNode('Connected to '));
+      el.appendChild(document.createTextNode('已连接到 '));
       const b = document.createElement('b');
       b.textContent = d.ssid;            // textContent: SSID is untrusted
       el.appendChild(b);
       el.appendChild(document.createTextNode(' — '));
       appendRobotAddress(el, d);
     } else if (d.connecting) {
-      el.textContent = 'Connecting…';
+      el.textContent = '正在连接…';
     } else {
-      el.textContent = 'Not connected (Access Point mode only).';
+      el.textContent = '未连接外部网络（当前仅热点模式）。';
     }
   }).catch(() => {
-    document.getElementById('wifiStatus').textContent = 'Status unavailable.';
+    document.getElementById('wifiStatus').textContent = '无法获取网络状态。';
   });
 }
 
 // The scan runs asynchronously on the robot: /api/wifi/scan answers
 // {"scanning":true} until results are ready, so poll about once a second.
 function scanWifi() {
-  document.getElementById('wifiResult').textContent = 'Scanning…';
+  document.getElementById('wifiResult').textContent = '正在扫描…';
   pollWifiScan(0);
 }
 
@@ -800,7 +800,7 @@ function pollWifiScan(attempt) {
   fetch('/api/wifi/scan').then(r => r.json()).then(data => {
     if (!Array.isArray(data)) {
       if (attempt < 20) setTimeout(() => pollWifiScan(attempt + 1), 1000);
-      else result.textContent = 'Scan timed out.';
+      else result.textContent = '扫描超时。';
       return;
     }
     // Map (not {}): SSIDs are untrusted and may collide with
@@ -814,7 +814,7 @@ function pollWifiScan(attempt) {
     sel.textContent = '';
     const ph = document.createElement('option');
     ph.value = '';
-    ph.textContent = '— select network —';
+    ph.textContent = '— 请选择网络 —';
     sel.appendChild(ph);
     nets.forEach(n => {
       const pct = Math.min(100, Math.max(0, 2 * (n.rssi + 100)));
@@ -823,11 +823,11 @@ function pollWifiScan(attempt) {
       opt.textContent = n.ssid + ' (' + pct + '%' + (n.secure ? ' 🔒' : '') + ')';
       sel.appendChild(opt);
     });
-    result.textContent = nets.length ? (nets.length + ' networks found.') : 'No networks found.';
+    result.textContent = nets.length ? ('发现 ' + nets.length + ' 个网络。') : '未发现网络。';
   }).catch(() => {
     // Transient AP hiccup — retry on the same schedule.
     if (attempt < 20) setTimeout(() => pollWifiScan(attempt + 1), 1000);
-    else result.textContent = 'Scan failed.';
+    else result.textContent = '扫描失败。';
   });
 }
 
@@ -840,8 +840,8 @@ function connectWifi() {
                       : document.getElementById('wifiSsid').value;
   const pass = document.getElementById('wifiPass').value;
   const result = document.getElementById('wifiResult');
-  if (!ssid) { result.textContent = 'Please select or enter a network.'; return; }
-  result.textContent = 'Connecting to ' + ssid + '… (can take ~15s)';
+  if (!ssid) { result.textContent = '请选择或输入网络名称。'; return; }
+  result.textContent = '正在连接到 ' + ssid + '…（可能需要约 15 秒）';
   const body = 'ssid=' + encodeURIComponent(ssid) + '&password=' + encodeURIComponent(pass);
   fetch('/api/wifi/connect', {
     method: 'POST',
@@ -851,7 +851,7 @@ function connectWifi() {
     if (d.success) {
       setTimeout(() => pollWifiConnect(0), 1500);
     } else {
-      result.textContent = 'Failed: ' + (d.error || 'could not start connection') + '.';
+      result.textContent = '连接失败：' + (d.error || '无法开始连接') + '。';
     }
   }).catch(() => {
     // The request may have been cut off mid-flight; the attempt is most
@@ -864,22 +864,22 @@ function pollWifiConnect(attempt) {
   const result = document.getElementById('wifiResult');
   fetch('/api/wifi/status').then(r => r.json()).then(d => {
     if (d.connected) {
-      result.textContent = 'Connected! Reach the robot at ';
+      result.textContent = '连接成功！可通过以下地址访问机器人：';
       appendRobotAddress(result, d);
       loadWifiStatus();
       return;
     }
     if (d.connecting) {
       if (attempt < 30) setTimeout(() => pollWifiConnect(attempt + 1), 1000);
-      else result.textContent = 'Still trying… reopen Settings to check the status.';
+      else result.textContent = '仍在尝试连接…请重新打开“设置”查看状态。';
       return;
     }
-    result.textContent = 'Failed: ' + (d.lastError || 'could not connect') +
-      '. Check the password and that it is a 2.4GHz network.';
+    result.textContent = '连接失败：' + (d.lastError || '无法连接') +
+      '。请检查密码，并确认使用的是 2.4 GHz 网络。';
   }).catch(() => {
     // The phone may be rejoining the robot's AP after a channel change.
     if (attempt < 30) setTimeout(() => pollWifiConnect(attempt + 1), 1000);
-    else result.textContent = 'Lost contact with the robot. Rejoin its WiFi network and reopen Settings.';
+    else result.textContent = '已与机器人断开连接。请重新加入机器人的 Wi-Fi 热点，并再次打开“设置”。';
   });
 }
 
@@ -917,10 +917,10 @@ function updateGamepadStatus(connected) {
   const status = document.getElementById('gamepadStatus');
   if (!status) return;
   if (connected) {
-    status.textContent = 'Gamepad connected';
+    status.textContent = '手柄已连接';
     status.classList.add('connected');
   } else {
-    status.textContent = 'Gamepad disconnected';
+    status.textContent = '手柄未连接';
     status.classList.remove('connected');
   }
 }
