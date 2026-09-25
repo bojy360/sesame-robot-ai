@@ -1,9 +1,12 @@
-#include <algorithm>
-#include <cstdint>
+#include <cstdio>
+#include <cstring>
+
+#include "motion_controller.hpp"
+#include "servo_controller.hpp"
+#include "web_controller.hpp"
 
 extern "C" {
-#include "driver/i2c_master.h"
-#include "esp_check.h"
+#include "esp_err.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -12,89 +15,135 @@ extern "C" {
 namespace {
 
 constexpr char kLogTag[] = "sesame";
-constexpr gpio_num_t kI2cSda = GPIO_NUM_8;
-constexpr gpio_num_t kI2cScl = GPIO_NUM_9;
-constexpr uint8_t kPca9685Address = 0x40;
-constexpr uint32_t kI2cFrequencyHz = 400000;
-constexpr uint16_t kServoMinUs = 732;
-constexpr uint16_t kServoMaxUs = 2929;
-constexpr uint8_t kPcaMode1 = 0x00;
-constexpr uint8_t kPcaPrescale = 0xfe;
-constexpr uint8_t kPcaLed0OnLow = 0x06;
 
-i2c_master_bus_handle_t i2c_bus = nullptr;
-i2c_master_dev_handle_t pca9685 = nullptr;
+sesame::ServoController servo_controller;
+sesame::MotionController motion_controller(servo_controller);
+sesame::WebController web_controller(motion_controller);
 
-esp_err_t WritePca(uint8_t reg, const uint8_t* data, size_t length) {
-    uint8_t buffer[6] = {reg};
-    if (length > sizeof(buffer) - 1) {
-        return ESP_ERR_INVALID_SIZE;
-    }
-    for (size_t i = 0; i < length; ++i) {
-        buffer[i + 1] = data[i];
-    }
-    return i2c_master_transmit(pca9685, buffer, length + 1, 100);
+void PrintHelp() {
+    std::puts(
+        "Commands:\n"
+        "  rest | stand | forward | backward | left | right | stop | off\n"
+        "  wave | dance | swim | point | pushup | bow | cute | freaky\n"
+        "  worm | shake | shrug | dead | crab\n"
+        "  <joint|0-7> <angle>       Set one joint, e.g. R1 90 or 0 90\n"
+        "  all <angle>               Set all joints with current staggering\n"
+        "  trim <joint> <-90..90>    Set volatile subtrim\n"
+        "  limit <joint> <min> <max> Set volatile logical angle limits\n"
+        "  reverse <joint> <0|1>     Set volatile direction reversal\n"
+        "  status                     Show controller state and calibration\n"
+        "  help");
 }
 
-esp_err_t InitializePca9685() {
-    i2c_master_bus_config_t bus_config = {};
-    bus_config.i2c_port = I2C_NUM_0;
-    bus_config.sda_io_num = kI2cSda;
-    bus_config.scl_io_num = kI2cScl;
-    bus_config.clk_source = I2C_CLK_SRC_DEFAULT;
-    bus_config.glitch_ignore_cnt = 7;
-    bus_config.flags.enable_internal_pullup = true;
-    ESP_RETURN_ON_ERROR(i2c_new_master_bus(&bus_config, &i2c_bus), kLogTag,
-                        "create I2C bus");
-
-    i2c_device_config_t device_config = {};
-    device_config.dev_addr_length = I2C_ADDR_BIT_LEN_7;
-    device_config.device_address = kPca9685Address;
-    device_config.scl_speed_hz = kI2cFrequencyHz;
-    ESP_RETURN_ON_ERROR(i2c_master_bus_add_device(i2c_bus, &device_config, &pca9685),
-                        kLogTag, "add PCA9685");
-
-    // Program 50 Hz PWM: prescale = round(25 MHz / (4096 * 50 Hz)) - 1 = 121.
-    const uint8_t sleep = 0x10;
-    const uint8_t prescale = 121;
-    const uint8_t wake = 0x00;
-    // RESTART plus AI (auto-increment) allows each four-byte LED register
-    // update below to reach ON_L, ON_H, OFF_L, and OFF_H in one I2C transfer.
-    const uint8_t restart_auto_increment = 0xa1;
-    ESP_RETURN_ON_ERROR(WritePca(kPcaMode1, &sleep, 1), kLogTag, "sleep PCA9685");
-    ESP_RETURN_ON_ERROR(WritePca(kPcaPrescale, &prescale, 1), kLogTag, "set PCA9685 frequency");
-    ESP_RETURN_ON_ERROR(WritePca(kPcaMode1, &wake, 1), kLogTag, "wake PCA9685");
-    vTaskDelay(pdMS_TO_TICKS(5));
-    ESP_RETURN_ON_ERROR(WritePca(kPcaMode1, &restart_auto_increment, 1), kLogTag,
-                        "restart PCA9685");
-    return ESP_OK;
+void PrintStatus() {
+    std::printf("motion=%s pca9685=%s\n", motion_controller.CurrentCommandName(),
+                servo_controller.ready() ? "ready" : "not-ready");
+    for (size_t i = 0; i < sesame::kJointCount; ++i) {
+        const auto joint = static_cast<sesame::Joint>(i);
+        const sesame::ServoCalibration calibration = servo_controller.GetCalibration(joint);
+        std::printf("%u %-2s angle=%d trim=%d limits=%u..%u reversed=%s\n",
+                    static_cast<unsigned>(i), sesame::JointName(joint),
+                    servo_controller.LastLogicalAngle(joint), calibration.trim_degrees,
+                    calibration.min_angle, calibration.max_angle,
+                    calibration.reversed ? "yes" : "no");
+    }
 }
 
-esp_err_t SetServoAngle(uint8_t channel, int angle) {
-    if (channel >= 8) {
-        return ESP_ERR_INVALID_ARG;
+bool SubmitNamedMotion(const char* line) {
+    sesame::MotionCommand command;
+    if (!sesame::ParseMotionCommand(line, &command)) return false;
+    const sesame::MotionRequest request{command, sesame::Joint::R1, 90};
+    const esp_err_t error = motion_controller.Submit(request);
+    if (error != ESP_OK) ESP_LOGE(kLogTag, "submit failed: %s", esp_err_to_name(error));
+    return true;
+}
+
+void HandleConsoleLine(char* line) {
+    line[strcspn(line, "\r\n")] = '\0';
+    if (line[0] == '\0') return;
+    if (SubmitNamedMotion(line)) return;
+    if (strcasecmp(line, "help") == 0) {
+        PrintHelp();
+        return;
     }
-    angle = std::clamp(angle, 0, 180);
-    const uint32_t pulse_us = kServoMinUs +
-        (static_cast<uint32_t>(kServoMaxUs - kServoMinUs) * angle) / 180;
-    const uint16_t ticks = (pulse_us * 4096) / 20000;
-    const uint8_t values[] = {
-        0x00, 0x00, static_cast<uint8_t>(ticks & 0xff),
-        static_cast<uint8_t>((ticks >> 8) & 0x0f),
-    };
-    return WritePca(kPcaLed0OnLow + channel * 4, values, sizeof(values));
+    if (strcasecmp(line, "status") == 0) {
+        PrintStatus();
+        return;
+    }
+
+    char first[16] = {};
+    char second[16] = {};
+    int first_value = 0;
+    int second_value = 0;
+    if (sscanf(line, "%15s %15s", first, second) == 2) {
+        sesame::Joint joint;
+        if (strcasecmp(first, "all") == 0 && sscanf(line, "%*s %d", &first_value) == 1 &&
+            first_value >= 0 && first_value <= 180) {
+            motion_controller.Submit(
+                {sesame::MotionCommand::SetAll, sesame::Joint::R1,
+                 static_cast<int16_t>(first_value)});
+            return;
+        }
+        if (strcasecmp(first, "trim") == 0 && sesame::ParseJoint(second, &joint) &&
+            sscanf(line, "%*s %*s %d", &first_value) == 1) {
+            auto calibration = servo_controller.GetCalibration(joint);
+            calibration.trim_degrees = static_cast<int16_t>(first_value);
+            const esp_err_t error = servo_controller.SetCalibration(joint, calibration);
+            std::printf("trim %s: %s\n", sesame::JointName(joint), esp_err_to_name(error));
+            return;
+        }
+        if (strcasecmp(first, "limit") == 0 && sesame::ParseJoint(second, &joint) &&
+            sscanf(line, "%*s %*s %d %d", &first_value, &second_value) == 2) {
+            if (first_value < 0 || first_value > 180 || second_value < 0 || second_value > 180) {
+                std::puts("limits must be within 0..180");
+                return;
+            }
+            auto calibration = servo_controller.GetCalibration(joint);
+            calibration.min_angle = static_cast<uint8_t>(first_value);
+            calibration.max_angle = static_cast<uint8_t>(second_value);
+            const esp_err_t error = servo_controller.SetCalibration(joint, calibration);
+            std::printf("limits %s: %s\n", sesame::JointName(joint), esp_err_to_name(error));
+            return;
+        }
+        if (strcasecmp(first, "reverse") == 0 && sesame::ParseJoint(second, &joint) &&
+            sscanf(line, "%*s %*s %d", &first_value) == 1 &&
+            (first_value == 0 || first_value == 1)) {
+            auto calibration = servo_controller.GetCalibration(joint);
+            calibration.reversed = first_value == 1;
+            const esp_err_t error = servo_controller.SetCalibration(joint, calibration);
+            std::printf("reverse %s: %s\n", sesame::JointName(joint), esp_err_to_name(error));
+            return;
+        }
+        if (sesame::ParseJoint(first, &joint) && sscanf(line, "%*s %d", &first_value) == 1 &&
+            first_value >= 0 && first_value <= 180) {
+            motion_controller.Submit(
+                {sesame::MotionCommand::SetJoint, joint, static_cast<int16_t>(first_value)});
+            return;
+        }
+    }
+    std::printf("Unknown or invalid command: %s\n", line);
+    PrintHelp();
 }
 
 }  // namespace
 
 extern "C" void app_main(void) {
-    ESP_ERROR_CHECK(InitializePca9685());
-    ESP_ERROR_CHECK(SetServoAngle(0, 90));
-    ESP_LOGI(kLogTag, "PCA9685 ready. CH0 is at 90 degrees; test without a horn or load.");
+    ESP_ERROR_CHECK(servo_controller.Initialize());
+    ESP_ERROR_CHECK(motion_controller.Start());
+    ESP_ERROR_CHECK(web_controller.Start());
 
-    // Network, web control, OLED, animations, and XiaoZhi MCP tools are added
-    // as ESP-IDF components around this hardware-control layer.
+    ESP_LOGI(kLogTag,
+             "Sesame controller ready. Servo outputs are OFF; type 'rest' or 'stand' to move.");
+    ESP_LOGI(kLogTag, "Connect to WiFi 'Sesame-Controller' (password 12345678), then open http://192.168.4.1");
+    PrintHelp();
+
+    char line[96];
     while (true) {
-        vTaskDelay(pdMS_TO_TICKS(1000));
+        if (fgets(line, sizeof(line), stdin) != nullptr) {
+            HandleConsoleLine(line);
+        } else {
+            clearerr(stdin);
+            vTaskDelay(pdMS_TO_TICKS(20));
+        }
     }
 }

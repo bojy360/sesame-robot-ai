@@ -1,0 +1,399 @@
+#include "motion_controller.hpp"
+
+#include <cstring>
+
+extern "C" {
+#include "esp_check.h"
+#include "esp_log.h"
+}
+
+namespace sesame {
+namespace {
+
+constexpr char kLogTag[] = "sesame_motion";
+
+}  // namespace
+
+const char* MotionCommandName(MotionCommand command) {
+    switch (command) {
+        case MotionCommand::Stop: return "stop";
+        case MotionCommand::Rest: return "rest";
+        case MotionCommand::Stand: return "stand";
+        case MotionCommand::Forward: return "forward";
+        case MotionCommand::Backward: return "backward";
+        case MotionCommand::Left: return "left";
+        case MotionCommand::Right: return "right";
+        case MotionCommand::Wave: return "wave";
+        case MotionCommand::Dance: return "dance";
+        case MotionCommand::Swim: return "swim";
+        case MotionCommand::Point: return "point";
+        case MotionCommand::Pushup: return "pushup";
+        case MotionCommand::Bow: return "bow";
+        case MotionCommand::Cute: return "cute";
+        case MotionCommand::Freaky: return "freaky";
+        case MotionCommand::Worm: return "worm";
+        case MotionCommand::Shake: return "shake";
+        case MotionCommand::Shrug: return "shrug";
+        case MotionCommand::Dead: return "dead";
+        case MotionCommand::Crab: return "crab";
+        case MotionCommand::SetJoint: return "set-joint";
+        case MotionCommand::SetAll: return "set-all";
+        case MotionCommand::Disable: return "disable";
+    }
+    return "unknown";
+}
+
+bool ParseMotionCommand(const char* text, MotionCommand* command) {
+    if (text == nullptr || command == nullptr) return false;
+    struct Entry { const char* name; MotionCommand command; };
+    static constexpr Entry entries[] = {
+        {"stop", MotionCommand::Stop}, {"rest", MotionCommand::Rest},
+        {"stand", MotionCommand::Stand}, {"forward", MotionCommand::Forward},
+        {"backward", MotionCommand::Backward}, {"left", MotionCommand::Left},
+        {"right", MotionCommand::Right}, {"off", MotionCommand::Disable},
+        {"wave", MotionCommand::Wave}, {"dance", MotionCommand::Dance},
+        {"swim", MotionCommand::Swim}, {"point", MotionCommand::Point},
+        {"pushup", MotionCommand::Pushup}, {"bow", MotionCommand::Bow},
+        {"cute", MotionCommand::Cute}, {"freaky", MotionCommand::Freaky},
+        {"worm", MotionCommand::Worm}, {"shake", MotionCommand::Shake},
+        {"shrug", MotionCommand::Shrug}, {"dead", MotionCommand::Dead},
+        {"crab", MotionCommand::Crab},
+    };
+    for (const Entry& entry : entries) {
+        if (strcasecmp(text, entry.name) == 0) {
+            *command = entry.command;
+            return true;
+        }
+    }
+    return false;
+}
+
+esp_err_t MotionController::Start() {
+    queue_ = xQueueCreate(1, sizeof(MotionRequest));
+    if (queue_ == nullptr) return ESP_ERR_NO_MEM;
+    if (xTaskCreate(TaskEntry, "sesame_motion", 6144, this, 6, &task_) != pdPASS) {
+        vQueueDelete(queue_);
+        queue_ = nullptr;
+        return ESP_ERR_NO_MEM;
+    }
+    ESP_LOGI(kLogTag, "motion task started; outputs remain disabled until a command arrives");
+    return ESP_OK;
+}
+
+esp_err_t MotionController::Submit(const MotionRequest& request) {
+    if (queue_ == nullptr) return ESP_ERR_INVALID_STATE;
+    return xQueueOverwrite(queue_, &request) == pdTRUE ? ESP_OK : ESP_FAIL;
+}
+
+void MotionController::SetTiming(uint32_t frame_delay_ms, uint8_t walk_cycles,
+                                 uint32_t servo_stagger_ms) {
+    frame_delay_ms_.store(frame_delay_ms);
+    walk_cycles_.store(walk_cycles);
+    servo_stagger_ms_.store(servo_stagger_ms);
+}
+
+const char* MotionController::CurrentCommandName() const {
+    return MotionCommandName(current_command_);
+}
+
+void MotionController::TaskEntry(void* context) {
+    static_cast<MotionController*>(context)->TaskLoop();
+}
+
+void MotionController::TaskLoop() {
+    MotionRequest request;
+    while (true) {
+        if (xQueueReceive(queue_, &request, portMAX_DELAY) == pdTRUE) Execute(request);
+    }
+}
+
+void MotionController::Execute(const MotionRequest& request) {
+    current_command_ = request.command;
+    ESP_LOGI(kLogTag, "command: %s", MotionCommandName(request.command));
+    switch (request.command) {
+        case MotionCommand::Stop:
+            Stand();
+            break;
+        case MotionCommand::Rest:
+            Rest();
+            break;
+        case MotionCommand::Stand:
+            Stand();
+            break;
+        case MotionCommand::Forward:
+            WalkForward();
+            break;
+        case MotionCommand::Backward:
+            WalkBackward();
+            break;
+        case MotionCommand::Left:
+            TurnLeft();
+            break;
+        case MotionCommand::Right:
+            TurnRight();
+            break;
+        case MotionCommand::Wave: Wave(); break;
+        case MotionCommand::Dance: Dance(); break;
+        case MotionCommand::Swim: Swim(); break;
+        case MotionCommand::Point: Point(); break;
+        case MotionCommand::Pushup: Pushup(); break;
+        case MotionCommand::Bow: Bow(); break;
+        case MotionCommand::Cute: Cute(); break;
+        case MotionCommand::Freaky: Freaky(); break;
+        case MotionCommand::Worm: Worm(); break;
+        case MotionCommand::Shake: Shake(); break;
+        case MotionCommand::Shrug: Shrug(); break;
+        case MotionCommand::Dead: Dead(); break;
+        case MotionCommand::Crab: Crab(); break;
+        case MotionCommand::SetJoint:
+            ESP_ERROR_CHECK_WITHOUT_ABORT(servos_.SetAngle(request.joint, request.angle));
+            break;
+        case MotionCommand::SetAll:
+            for (size_t i = 0; i < kJointCount; ++i) {
+                ESP_ERROR_CHECK_WITHOUT_ABORT(
+                    servos_.SetAngle(static_cast<Joint>(i), request.angle));
+                if (!DelayInterruptible(servo_stagger_ms_)) break;
+            }
+            break;
+        case MotionCommand::Disable:
+            ESP_ERROR_CHECK_WITHOUT_ABORT(servos_.DisableAll());
+            break;
+    }
+    if (uxQueueMessagesWaiting(queue_) == 0) current_command_ = MotionCommand::Stop;
+}
+
+bool MotionController::DelayInterruptible(uint32_t duration_ms) {
+    const TickType_t start = xTaskGetTickCount();
+    const TickType_t duration = pdMS_TO_TICKS(duration_ms);
+    do {
+        if (uxQueueMessagesWaiting(queue_) > 0) return false;
+        vTaskDelay(pdMS_TO_TICKS(5));
+    } while ((xTaskGetTickCount() - start) < duration);
+    return true;
+}
+
+bool MotionController::Set(std::initializer_list<JointTarget> targets) {
+    for (const JointTarget& target : targets) {
+        const esp_err_t error = servos_.SetAngle(target.joint, target.angle);
+        if (error != ESP_OK) {
+            ESP_LOGE(kLogTag, "set %s failed: %s", JointName(target.joint),
+                     esp_err_to_name(error));
+            return false;
+        }
+        if (!DelayInterruptible(servo_stagger_ms_)) return false;
+    }
+    return true;
+}
+
+bool MotionController::Rest() {
+    return Set({{Joint::R1, 90}, {Joint::R2, 90}, {Joint::L1, 90}, {Joint::L2, 90},
+                {Joint::R4, 90}, {Joint::R3, 90}, {Joint::L3, 90}, {Joint::L4, 90}});
+}
+
+bool MotionController::Stand() {
+    return Set({{Joint::R1, 135}, {Joint::R2, 45}, {Joint::L1, 45}, {Joint::L2, 135},
+                {Joint::R4, 0}, {Joint::R3, 180}, {Joint::L3, 0}, {Joint::L4, 180}});
+}
+
+void MotionController::FinishLocomotion() {
+    if (uxQueueMessagesWaiting(queue_) == 0) Stand();
+}
+
+void MotionController::Wave() {
+    if (!Stand() || !DelayInterruptible(200)) return;
+    if (!Set({{Joint::R4, 80}, {Joint::L3, 180}, {Joint::L2, 90}, {Joint::R1, 100}}) ||
+        !DelayInterruptible(200)) return;
+    if (!Set({{Joint::L3, 180}}) || !DelayInterruptible(300)) return;
+    for (int i = 0; i < 4; ++i) {
+        if (!Set({{Joint::L3, 180}}) || !DelayInterruptible(300)) return;
+        if (!Set({{Joint::L3, 100}}) || !DelayInterruptible(300)) return;
+    }
+    Stand();
+}
+
+void MotionController::Dance() {
+    if (!Set({{Joint::R1, 90}, {Joint::R2, 90}, {Joint::L1, 90}, {Joint::L2, 90},
+              {Joint::R4, 160}, {Joint::R3, 160}, {Joint::L3, 10}, {Joint::L4, 10}}) ||
+        !DelayInterruptible(300)) return;
+    for (int i = 0; i < 5; ++i) {
+        if (!Set({{Joint::R4, 115}, {Joint::R3, 115}, {Joint::L3, 10}, {Joint::L4, 10}}) ||
+            !DelayInterruptible(300)) return;
+        if (!Set({{Joint::R4, 160}, {Joint::R3, 160}, {Joint::L3, 65}, {Joint::L4, 65}}) ||
+            !DelayInterruptible(300)) return;
+    }
+    Stand();
+}
+
+void MotionController::Swim() {
+    if (!Rest()) return;
+    for (int i = 0; i < 4; ++i) {
+        if (!Set({{Joint::R1, 135}, {Joint::R2, 45}, {Joint::L1, 45}, {Joint::L2, 135}}) ||
+            !DelayInterruptible(400)) return;
+        if (!Set({{Joint::R1, 90}, {Joint::R2, 90}, {Joint::L1, 90}, {Joint::L2, 90}}) ||
+            !DelayInterruptible(400)) return;
+    }
+    Stand();
+}
+
+void MotionController::Point() {
+    if (!Set({{Joint::L2, 90}, {Joint::R1, 135}, {Joint::R2, 100}, {Joint::L4, 180},
+              {Joint::L1, 25}, {Joint::L3, 145}, {Joint::R4, 80}, {Joint::R3, 170}}) ||
+        !DelayInterruptible(2000)) return;
+    Stand();
+}
+
+void MotionController::Pushup() {
+    if (!Stand() || !DelayInterruptible(200)) return;
+    if (!Set({{Joint::L1, 0}, {Joint::R1, 180}, {Joint::L3, 90}, {Joint::R3, 90}}) ||
+        !DelayInterruptible(500)) return;
+    for (int i = 0; i < 4; ++i) {
+        if (!Set({{Joint::L3, 0}, {Joint::R3, 180}}) || !DelayInterruptible(600)) return;
+        if (!Set({{Joint::L3, 90}, {Joint::R3, 90}}) || !DelayInterruptible(500)) return;
+    }
+    Stand();
+}
+
+void MotionController::Bow() {
+    if (!Stand() || !DelayInterruptible(200)) return;
+    if (!Set({{Joint::L1, 0}, {Joint::R1, 180}, {Joint::L3, 0}, {Joint::R3, 180},
+              {Joint::L2, 180}, {Joint::R2, 0}, {Joint::R4, 0}, {Joint::L4, 180}}) ||
+        !DelayInterruptible(600)) return;
+    if (!Set({{Joint::L3, 90}, {Joint::R3, 90}}) || !DelayInterruptible(3000)) return;
+    Stand();
+}
+
+void MotionController::Cute() {
+    if (!Stand() || !DelayInterruptible(200)) return;
+    if (!Set({{Joint::L2, 160}, {Joint::R2, 20}, {Joint::R4, 180}, {Joint::L4, 0},
+              {Joint::L1, 0}, {Joint::R1, 180}, {Joint::L3, 180}, {Joint::R3, 0}}) ||
+        !DelayInterruptible(200)) return;
+    for (int i = 0; i < 5; ++i) {
+        if (!Set({{Joint::R4, 180}, {Joint::L4, 45}}) || !DelayInterruptible(300)) return;
+        if (!Set({{Joint::R4, 135}, {Joint::L4, 0}}) || !DelayInterruptible(300)) return;
+    }
+    Stand();
+}
+
+void MotionController::Freaky() {
+    if (!Stand() || !DelayInterruptible(200)) return;
+    if (!Set({{Joint::L1, 0}, {Joint::R1, 180}, {Joint::L2, 180}, {Joint::R2, 0},
+              {Joint::R4, 90}, {Joint::R3, 0}}) || !DelayInterruptible(200)) return;
+    for (int i = 0; i < 3; ++i) {
+        if (!Set({{Joint::R3, 25}}) || !DelayInterruptible(400)) return;
+        if (!Set({{Joint::R3, 0}}) || !DelayInterruptible(400)) return;
+    }
+    Stand();
+}
+
+void MotionController::Worm() {
+    if (!Stand() || !DelayInterruptible(200)) return;
+    if (!Set({{Joint::R1, 180}, {Joint::R2, 0}, {Joint::L1, 0}, {Joint::L2, 180},
+              {Joint::R4, 90}, {Joint::R3, 90}, {Joint::L3, 90}, {Joint::L4, 90}}) ||
+        !DelayInterruptible(200)) return;
+    for (int i = 0; i < 5; ++i) {
+        if (!Set({{Joint::R3, 45}, {Joint::L3, 135}, {Joint::R4, 45}, {Joint::L4, 135}}) ||
+            !DelayInterruptible(300)) return;
+        if (!Set({{Joint::R3, 135}, {Joint::L3, 45}, {Joint::R4, 135}, {Joint::L4, 45}}) ||
+            !DelayInterruptible(300)) return;
+    }
+    Stand();
+}
+
+void MotionController::Shake() {
+    if (!Stand() || !DelayInterruptible(200)) return;
+    if (!Set({{Joint::R1, 135}, {Joint::L1, 45}, {Joint::L3, 90}, {Joint::R3, 90},
+              {Joint::L2, 90}, {Joint::R2, 90}}) || !DelayInterruptible(200)) return;
+    for (int i = 0; i < 5; ++i) {
+        if (!Set({{Joint::R4, 45}, {Joint::L4, 135}}) || !DelayInterruptible(300)) return;
+        if (!Set({{Joint::R4, 0}, {Joint::L4, 180}}) || !DelayInterruptible(300)) return;
+    }
+    Stand();
+}
+
+void MotionController::Shrug() {
+    if (!Stand() || !DelayInterruptible(200)) return;
+    if (!Set({{Joint::R3, 90}, {Joint::R4, 90}, {Joint::L3, 90}, {Joint::L4, 90}}) ||
+        !DelayInterruptible(1000)) return;
+    if (!Set({{Joint::R3, 0}, {Joint::R4, 180}, {Joint::L3, 180}, {Joint::L4, 0}}) ||
+        !DelayInterruptible(1500)) return;
+    Stand();
+}
+
+void MotionController::Dead() {
+    if (!Stand() || !DelayInterruptible(200)) return;
+    Set({{Joint::R3, 90}, {Joint::R4, 90}, {Joint::L3, 90}, {Joint::L4, 90}});
+}
+
+void MotionController::Crab() {
+    if (!Stand() || !DelayInterruptible(200)) return;
+    if (!Set({{Joint::R1, 90}, {Joint::R2, 90}, {Joint::L1, 90}, {Joint::L2, 90},
+              {Joint::R4, 0}, {Joint::R3, 180}, {Joint::L3, 45}, {Joint::L4, 135}})) return;
+    for (int i = 0; i < 5; ++i) {
+        if (!Set({{Joint::R4, 45}, {Joint::R3, 135}, {Joint::L3, 0}, {Joint::L4, 180}}) ||
+            !DelayInterruptible(300)) return;
+        if (!Set({{Joint::R4, 0}, {Joint::R3, 180}, {Joint::L3, 45}, {Joint::L4, 135}}) ||
+            !DelayInterruptible(300)) return;
+    }
+    Stand();
+}
+
+void MotionController::WalkForward() {
+    if (!Set({{Joint::R3, 135}, {Joint::L3, 45}, {Joint::R2, 100}, {Joint::L1, 25}}) ||
+        !DelayInterruptible(frame_delay_ms_)) return;
+    for (uint8_t i = 0; i < walk_cycles_; ++i) {
+        if (!Set({{Joint::R3, 135}, {Joint::L3, 0}}) || !DelayInterruptible(frame_delay_ms_)) return;
+        if (!Set({{Joint::L4, 135}, {Joint::L2, 90}, {Joint::R4, 0}, {Joint::R1, 180}}) ||
+            !DelayInterruptible(frame_delay_ms_)) return;
+        if (!Set({{Joint::R2, 45}, {Joint::L1, 90}}) || !DelayInterruptible(frame_delay_ms_)) return;
+        if (!Set({{Joint::R4, 45}, {Joint::L4, 180}}) || !DelayInterruptible(frame_delay_ms_)) return;
+        if (!Set({{Joint::R3, 180}, {Joint::L3, 45}, {Joint::R2, 90}, {Joint::L1, 0}}) ||
+            !DelayInterruptible(frame_delay_ms_)) return;
+        if (!Set({{Joint::L2, 135}, {Joint::R1, 90}}) || !DelayInterruptible(frame_delay_ms_)) return;
+    }
+    FinishLocomotion();
+}
+
+void MotionController::WalkBackward() {
+    if (!DelayInterruptible(frame_delay_ms_)) return;
+    for (uint8_t i = 0; i < walk_cycles_; ++i) {
+        if (!Set({{Joint::R3, 135}, {Joint::L3, 0}}) || !DelayInterruptible(frame_delay_ms_)) return;
+        if (!Set({{Joint::L4, 135}, {Joint::L2, 135}, {Joint::R4, 0}, {Joint::R1, 90}}) ||
+            !DelayInterruptible(frame_delay_ms_)) return;
+        if (!Set({{Joint::R2, 90}, {Joint::L1, 0}}) || !DelayInterruptible(frame_delay_ms_)) return;
+        if (!Set({{Joint::R4, 45}, {Joint::L4, 180}}) || !DelayInterruptible(frame_delay_ms_)) return;
+        if (!Set({{Joint::R3, 180}, {Joint::L3, 45}, {Joint::R2, 45}, {Joint::L1, 90}}) ||
+            !DelayInterruptible(frame_delay_ms_)) return;
+        if (!Set({{Joint::L2, 90}, {Joint::R1, 180}}) || !DelayInterruptible(frame_delay_ms_)) return;
+    }
+    FinishLocomotion();
+}
+
+void MotionController::TurnLeft() {
+    for (uint8_t i = 0; i < walk_cycles_; ++i) {
+        if (!Set({{Joint::R3, 135}, {Joint::L4, 135}}) || !DelayInterruptible(frame_delay_ms_)) return;
+        if (!Set({{Joint::R1, 180}, {Joint::L2, 180}}) || !DelayInterruptible(frame_delay_ms_)) return;
+        if (!Set({{Joint::R3, 180}, {Joint::L4, 180}}) || !DelayInterruptible(frame_delay_ms_)) return;
+        if (!Set({{Joint::R1, 135}, {Joint::L2, 135}}) || !DelayInterruptible(frame_delay_ms_)) return;
+        if (!Set({{Joint::R4, 45}, {Joint::L3, 45}}) || !DelayInterruptible(frame_delay_ms_)) return;
+        if (!Set({{Joint::R2, 90}, {Joint::L1, 90}}) || !DelayInterruptible(frame_delay_ms_)) return;
+        if (!Set({{Joint::R4, 0}, {Joint::L3, 0}}) || !DelayInterruptible(frame_delay_ms_)) return;
+        if (!Set({{Joint::R2, 45}, {Joint::L1, 45}}) || !DelayInterruptible(frame_delay_ms_)) return;
+    }
+    FinishLocomotion();
+}
+
+void MotionController::TurnRight() {
+    for (uint8_t i = 0; i < walk_cycles_; ++i) {
+        if (!Set({{Joint::R4, 45}, {Joint::L3, 45}}) || !DelayInterruptible(frame_delay_ms_)) return;
+        if (!Set({{Joint::R2, 0}, {Joint::L1, 0}}) || !DelayInterruptible(frame_delay_ms_)) return;
+        if (!Set({{Joint::R4, 0}, {Joint::L3, 0}}) || !DelayInterruptible(frame_delay_ms_)) return;
+        if (!Set({{Joint::R2, 45}, {Joint::L1, 45}}) || !DelayInterruptible(frame_delay_ms_)) return;
+        if (!Set({{Joint::R3, 135}, {Joint::L4, 135}}) || !DelayInterruptible(frame_delay_ms_)) return;
+        if (!Set({{Joint::R1, 90}, {Joint::L2, 90}}) || !DelayInterruptible(frame_delay_ms_)) return;
+        if (!Set({{Joint::R3, 180}, {Joint::L4, 180}}) || !DelayInterruptible(frame_delay_ms_)) return;
+        if (!Set({{Joint::R1, 135}, {Joint::L2, 135}}) || !DelayInterruptible(frame_delay_ms_)) return;
+    }
+    FinishLocomotion();
+}
+
+}  // namespace sesame

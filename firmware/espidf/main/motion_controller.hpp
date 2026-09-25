@@ -1,0 +1,107 @@
+#pragma once
+
+#include <atomic>
+#include <cstdint>
+#include <initializer_list>
+
+#include "servo_controller.hpp"
+
+extern "C" {
+#include "esp_err.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/queue.h"
+#include "freertos/task.h"
+}
+
+namespace sesame {
+
+enum class MotionCommand : uint8_t {
+    Stop,
+    Rest,
+    Stand,
+    Forward,
+    Backward,
+    Left,
+    Right,
+    Wave,
+    Dance,
+    Swim,
+    Point,
+    Pushup,
+    Bow,
+    Cute,
+    Freaky,
+    Worm,
+    Shake,
+    Shrug,
+    Dead,
+    Crab,
+    SetJoint,
+    SetAll,
+    Disable,
+};
+
+struct MotionRequest {
+    MotionCommand command = MotionCommand::Stop;
+    Joint joint = Joint::R1;
+    int16_t angle = 90;
+};
+
+class MotionController {
+public:
+    explicit MotionController(ServoController& servos) : servos_(servos) {}
+
+    esp_err_t Start();
+    esp_err_t Submit(const MotionRequest& request);
+    const char* CurrentCommandName() const;
+    void SetTiming(uint32_t frame_delay_ms, uint8_t walk_cycles,
+                   uint32_t servo_stagger_ms);
+    uint32_t frame_delay_ms() const { return frame_delay_ms_.load(); }
+    uint8_t walk_cycles() const { return walk_cycles_.load(); }
+    uint32_t servo_stagger_ms() const { return servo_stagger_ms_.load(); }
+
+private:
+    struct JointTarget {
+        Joint joint;
+        int angle;
+    };
+
+    static void TaskEntry(void* context);
+    void TaskLoop();
+    void Execute(const MotionRequest& request);
+    bool Set(std::initializer_list<JointTarget> targets);
+    bool DelayInterruptible(uint32_t duration_ms);
+    bool Rest();
+    bool Stand();
+    void WalkForward();
+    void WalkBackward();
+    void TurnLeft();
+    void TurnRight();
+    void Wave();
+    void Dance();
+    void Swim();
+    void Point();
+    void Pushup();
+    void Bow();
+    void Cute();
+    void Freaky();
+    void Worm();
+    void Shake();
+    void Shrug();
+    void Dead();
+    void Crab();
+    void FinishLocomotion();
+
+    ServoController& servos_;
+    QueueHandle_t queue_ = nullptr;
+    TaskHandle_t task_ = nullptr;
+    volatile MotionCommand current_command_ = MotionCommand::Stop;
+    std::atomic<uint32_t> frame_delay_ms_{100};
+    std::atomic<uint32_t> servo_stagger_ms_{20};
+    std::atomic<uint8_t> walk_cycles_{10};
+};
+
+const char* MotionCommandName(MotionCommand command);
+bool ParseMotionCommand(const char* text, MotionCommand* command);
+
+}  // namespace sesame

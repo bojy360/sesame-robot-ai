@@ -1,0 +1,200 @@
+#include "servo_controller.hpp"
+
+#include <algorithm>
+#include <cstring>
+
+extern "C" {
+#include "esp_check.h"
+#include "esp_log.h"
+#include "freertos/task.h"
+}
+
+namespace sesame {
+namespace {
+
+constexpr char kLogTag[] = "sesame_servo";
+constexpr gpio_num_t kI2cSda = GPIO_NUM_8;
+constexpr gpio_num_t kI2cScl = GPIO_NUM_9;
+constexpr uint8_t kPca9685Address = 0x40;
+constexpr uint32_t kI2cFrequencyHz = 400000;
+constexpr uint16_t kServoMinUs = 732;
+constexpr uint16_t kServoMaxUs = 2929;
+constexpr uint8_t kPcaMode1 = 0x00;
+constexpr uint8_t kPcaPrescale = 0xfe;
+constexpr uint8_t kPcaLed0OnLow = 0x06;
+
+constexpr std::array<const char*, kJointCount> kJointNames = {
+    "R1", "R2", "L1", "L2", "R4", "R3", "L3", "L4",
+};
+
+class MutexLock {
+public:
+    explicit MutexLock(SemaphoreHandle_t mutex) : mutex_(mutex) {
+        locked_ = mutex_ != nullptr && xSemaphoreTake(mutex_, portMAX_DELAY) == pdTRUE;
+    }
+    ~MutexLock() {
+        if (locked_) xSemaphoreGive(mutex_);
+    }
+    bool locked() const { return locked_; }
+
+private:
+    SemaphoreHandle_t mutex_;
+    bool locked_ = false;
+};
+
+}  // namespace
+
+const char* JointName(Joint joint) {
+    const size_t index = static_cast<size_t>(joint);
+    return index < kJointNames.size() ? kJointNames[index] : "?";
+}
+
+bool ParseJoint(const char* text, Joint* joint) {
+    if (text == nullptr || joint == nullptr) return false;
+    for (size_t i = 0; i < kJointNames.size(); ++i) {
+        if (strcasecmp(text, kJointNames[i]) == 0) {
+            *joint = static_cast<Joint>(i);
+            return true;
+        }
+    }
+    char* end = nullptr;
+    const long index = strtol(text, &end, 10);
+    if (end != text && *end == '\0' && index >= 0 && index < static_cast<long>(kJointCount)) {
+        *joint = static_cast<Joint>(index);
+        return true;
+    }
+    return false;
+}
+
+bool ServoController::IsValidJoint(Joint joint) const {
+    return static_cast<size_t>(joint) < kJointCount;
+}
+
+esp_err_t ServoController::WriteRegister(uint8_t reg, const uint8_t* data, size_t length) {
+    if (pca9685_ == nullptr || data == nullptr || length > 4) return ESP_ERR_INVALID_ARG;
+    uint8_t buffer[5] = {reg, 0, 0, 0, 0};
+    memcpy(buffer + 1, data, length);
+    return i2c_master_transmit(pca9685_, buffer, length + 1, 100);
+}
+
+esp_err_t ServoController::Initialize() {
+    mutex_ = xSemaphoreCreateMutex();
+    if (mutex_ == nullptr) return ESP_ERR_NO_MEM;
+
+    i2c_master_bus_config_t bus_config = {};
+    bus_config.i2c_port = I2C_NUM_0;
+    bus_config.sda_io_num = kI2cSda;
+    bus_config.scl_io_num = kI2cScl;
+    bus_config.clk_source = I2C_CLK_SRC_DEFAULT;
+    bus_config.glitch_ignore_cnt = 7;
+    bus_config.flags.enable_internal_pullup = true;
+    ESP_RETURN_ON_ERROR(i2c_new_master_bus(&bus_config, &i2c_bus_), kLogTag,
+                        "create I2C bus");
+
+    i2c_device_config_t device_config = {};
+    device_config.dev_addr_length = I2C_ADDR_BIT_LEN_7;
+    device_config.device_address = kPca9685Address;
+    device_config.scl_speed_hz = kI2cFrequencyHz;
+    ESP_RETURN_ON_ERROR(i2c_master_bus_add_device(i2c_bus_, &device_config, &pca9685_),
+                        kLogTag, "add PCA9685");
+
+    // 25 MHz oscillator, 4096 ticks and 50 Hz output gives prescale 121.
+    const uint8_t sleep = 0x10;
+    const uint8_t prescale = 121;
+    const uint8_t wake = 0x00;
+    const uint8_t restart_auto_increment = 0xa1;
+    ESP_RETURN_ON_ERROR(WriteRegister(kPcaMode1, &sleep, 1), kLogTag, "sleep PCA9685");
+    ESP_RETURN_ON_ERROR(WriteRegister(kPcaPrescale, &prescale, 1), kLogTag,
+                        "set PCA9685 frequency");
+    ESP_RETURN_ON_ERROR(WriteRegister(kPcaMode1, &wake, 1), kLogTag, "wake PCA9685");
+    vTaskDelay(pdMS_TO_TICKS(5));
+    ESP_RETURN_ON_ERROR(WriteRegister(kPcaMode1, &restart_auto_increment, 1), kLogTag,
+                        "restart PCA9685");
+
+    ready_ = true;
+    ESP_RETURN_ON_ERROR(DisableAll(), kLogTag, "disable outputs at startup");
+    ESP_LOGI(kLogTag, "PCA9685 ready at 0x%02x; all servo outputs are disabled",
+             kPca9685Address);
+    return ESP_OK;
+}
+
+esp_err_t ServoController::SetChannelTicks(uint8_t channel, uint16_t ticks) {
+    if (channel >= kJointCount || ticks > 4095) return ESP_ERR_INVALID_ARG;
+    const uint8_t values[] = {
+        0x00, 0x00, static_cast<uint8_t>(ticks & 0xff),
+        static_cast<uint8_t>((ticks >> 8) & 0x0f),
+    };
+    return WriteRegister(kPcaLed0OnLow + channel * 4, values, sizeof(values));
+}
+
+esp_err_t ServoController::SetAngle(Joint joint, int logical_angle) {
+    if (!ready_) return ESP_ERR_INVALID_STATE;
+    if (!IsValidJoint(joint)) return ESP_ERR_INVALID_ARG;
+    MutexLock lock(mutex_);
+    if (!lock.locked()) return ESP_ERR_TIMEOUT;
+
+    const size_t channel = static_cast<size_t>(joint);
+    const ServoCalibration& calibration = calibration_[channel];
+    logical_angle = std::clamp(logical_angle, static_cast<int>(calibration.min_angle),
+                               static_cast<int>(calibration.max_angle));
+    int physical_angle = logical_angle + calibration.trim_degrees;
+    physical_angle = std::clamp(physical_angle, 0, 180);
+    if (calibration.reversed) physical_angle = 180 - physical_angle;
+
+    const uint32_t pulse_us = kServoMinUs +
+        (static_cast<uint32_t>(kServoMaxUs - kServoMinUs) * physical_angle) / 180;
+    const uint16_t ticks = static_cast<uint16_t>((pulse_us * 4096) / 20000);
+    const esp_err_t error = SetChannelTicks(static_cast<uint8_t>(channel), ticks);
+    if (error == ESP_OK) last_logical_angle_[channel] = logical_angle;
+    return error;
+}
+
+esp_err_t ServoController::Disable(Joint joint) {
+    if (!ready_) return ESP_ERR_INVALID_STATE;
+    if (!IsValidJoint(joint)) return ESP_ERR_INVALID_ARG;
+    MutexLock lock(mutex_);
+    if (!lock.locked()) return ESP_ERR_TIMEOUT;
+    const uint8_t channel = static_cast<uint8_t>(joint);
+    // OFF_H bit 4 requests full-off for this PCA9685 channel.
+    const uint8_t values[] = {0x00, 0x00, 0x00, 0x10};
+    const esp_err_t error = WriteRegister(kPcaLed0OnLow + channel * 4, values, sizeof(values));
+    if (error == ESP_OK) last_logical_angle_[channel] = -1;
+    return error;
+}
+
+esp_err_t ServoController::DisableAll() {
+    if (!ready_) return ESP_ERR_INVALID_STATE;
+    for (size_t i = 0; i < kJointCount; ++i) {
+        ESP_RETURN_ON_ERROR(Disable(static_cast<Joint>(i)), kLogTag, "disable channel %u",
+                            static_cast<unsigned>(i));
+    }
+    return ESP_OK;
+}
+
+esp_err_t ServoController::SetCalibration(Joint joint, const ServoCalibration& calibration) {
+    if (!IsValidJoint(joint) || calibration.trim_degrees < -90 ||
+        calibration.trim_degrees > 90 || calibration.min_angle > calibration.max_angle ||
+        calibration.max_angle > 180) {
+        return ESP_ERR_INVALID_ARG;
+    }
+    MutexLock lock(mutex_);
+    if (!lock.locked()) return ESP_ERR_TIMEOUT;
+    calibration_[static_cast<size_t>(joint)] = calibration;
+    return ESP_OK;
+}
+
+ServoCalibration ServoController::GetCalibration(Joint joint) const {
+    if (!IsValidJoint(joint)) return {};
+    MutexLock lock(mutex_);
+    if (!lock.locked()) return {};
+    return calibration_[static_cast<size_t>(joint)];
+}
+
+int ServoController::LastLogicalAngle(Joint joint) const {
+    if (!IsValidJoint(joint)) return -1;
+    MutexLock lock(mutex_);
+    if (!lock.locked()) return -1;
+    return last_logical_angle_[static_cast<size_t>(joint)];
+}
+
+}  // namespace sesame
