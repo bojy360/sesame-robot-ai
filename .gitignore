@@ -1,2 +1,10 @@
 .vscode/launch.json
 .idea/
+
+# ESP-IDF build products and machine-local configuration.
+# Keep sdkconfig.defaults and dependency manifests under version control.
+firmware/espidf/build/
+firmware/espidf/managed_components/
+firmware/espidf/sdkconfig
+firmware/espidf/sdkconfig.old
+firmware/espidf/.vscode/

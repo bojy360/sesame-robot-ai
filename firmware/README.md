@@ -1,5 +1,8 @@
 # Sesame Robot Firmware
 
+> [!WARNING]
+> This document describes the legacy Arduino firmware. New development, including the PCA9685 controller and future XiaoZhi AI features, belongs in the [ESP-IDF firmware](espidf/README.md). Keep this sketch only as a behavior reference while the ESP-IDF implementation reaches feature parity.
+
 This document provides technical information on the firmware architecture, control logic, and hardware abstraction layers used in the Sesame Robot.
 
 > [!NOTE]
@@ -39,12 +42,12 @@ This document provides technical information on the firmware architecture, contr
    - Search for "ESP32" and install "ESP32 by Espressif Systems" (v2.0.0 or higher)
 3. **Required Libraries** (install via Library Manager):
 
-- `ESP32Servo` **v3.0.9** (recommended)
+- `Adafruit PWM Servo Driver Library` (PCA9685)
 - `Adafruit SSD1306`
 - `Adafruit GFX Library`
 
 > [!IMPORTANT]
-> Use **ESP32Servo v3.0.9** for this project. Newer releases currently have a known issue where writing to one servo can affect multiple channels ([madhephaestus/ESP32Servo#103](https://github.com/madhephaestus/ESP32Servo/issues/103)).
+> This firmware outputs servo PWM through a PCA9685 at I2C address `0x40`; it does not drive servo signal lines directly from ESP32 GPIO pins.
 
 ### Flashing Steps
 
@@ -73,14 +76,12 @@ This document provides technical information on the firmware architecture, contr
 5. **Select the correct port**:
 
    - Go to **Tools → Port** and select your ESP32's COM port
-6. **Choose your board configuration** in the code:
+6. **Wire the PCA9685 and choose the I2C pins**:
 
    - Open [sesame-firmware-main.ino](sesame-firmware-main.ino)
-   - Find the pin configuration section (around line 55-65)
-   - **If you built with the Lolin S2 Mini:** Uncomment the S2 Mini `servoPins` array and `I2C_SDA`/`I2C_SCL` defines. Comment out the Distro Board section.
-   - **If you built with the Distro Board V3:** Uncomment the V3 `servoPins` array and `I2C_SDA`/`I2C_SCL` defines. Comment out others.
-   - **If you built with the Distro Board V2:** Uncomment the V2 `servoPins` array and `I2C_SDA`/`I2C_SCL` defines. Comment out others.
-   - **If you built with the Distro Board V1:** Uncomment the V1 `servoPins` array and `I2C_SDA`/`I2C_SCL` defines. Comment out others.
+   - The default ESP32-S3 pins are `GPIO 8` (SDA) and `GPIO 9` (SCL). Change the `I2C_SDA` and `I2C_SCL` defines only if those pins are not exposed by your board.
+   - Connect `3.3V → VCC`, `GND → GND`, `GPIO 8 → SDA`, and `GPIO 9 → SCL` on the PCA9685. Connect a separate regulated 5V supply to the PCA9685 `V+` and `GND` terminals, then plug the first test servo into `CH0`.
+   - The OLED is optional for a bench test and shares the same I2C bus. If it is absent, the Serial Monitor reports this and firmware continues to run.
 7. **(Optional) Configure network mode**:
 
    - If you want the robot to connect to your WiFi network (for API access and remote control), edit the network configuration section (around line 17-22):
@@ -100,7 +101,7 @@ This document provides technical information on the firmware architecture, contr
 
    - Open Serial Monitor (**Tools → Serial Monitor**, set baud rate to 115200)
    - Reset the board - you should see startup messages and network information
-   - The serial monitor provides individual motor control for testing and troubleshooting
+   - The serial monitor provides individual motor control for testing and troubleshooting. With one servo in PCA9685 `CH0`, send `0 90`, then test a small range such as `0 70` and `0 110`.
    - **If using AP mode only**: Connect to the "Sesame-Controller-BETA" WiFi network (password: `12345678`) and navigate to any website
    - **If using network mode**: Look for the "Connected to network!" message in Serial Monitor, then access via `http://sesame-robot.local` or the displayed IP address
 
@@ -141,8 +142,8 @@ The firmware is built on the Arduino-ESP32 framework. Currently the firmware is 
 
 ### PWM & Servo Kinematics
 
-- **Timer Allocation**: The firmware uses `ESP32PWM::allocateTimer(n)` to reserve hardware timers 0-3. This prevents conflicts with other peripherals and ensuring high-resolution PWM signals (50Hz frequency). Due to the limited number of timers, you may experience network errors upon adding additional devices or calls to the firmware. For example, in a modded version of the robot, I tried adding two ESCs and their servo controll to the code, and the CPU ran out of internal timers and caused the captive portal to die. If you are experiencing network errors with your custom firmware, check the timer allocation.
-- **Pulse Width Mapping**: Leg servos are mapped from degrees (0-180) to microseconds (732us to 2929us). This range is set to the maximum travel on most hobby servos with a 180 degree limit, but can be edited in the `servos[i].attach()` calls. If you are using motors with a larger range of motion, like 270 degree servos, you need to set the PWM mapping to a different length of microseconds. For 270 degree servos specifically I found (833us to 2167us) works.
+- **PCA9685 PWM**: The PCA9685 generates all servo signals at 50 Hz, so ESP32 LEDC/timer allocation is not used for servo control. This avoids direct-PWM timer conflicts with Wi-Fi.
+- **Pulse Width Mapping**: Leg servos are mapped from degrees (0-180) to microseconds (732us to 2929us), then converted to PCA9685 PWM ticks. Adjust `SERVO_MIN_US` and `SERVO_MAX_US` in `sesame-firmware-main.ino` only after testing without mechanical load. For 270 degree servos, begin with the manufacturer's specified range instead of reusing the MG90S values.
 - **Staggered Activation**: To prevent VCC rail collapse (brownout) caused by simultaneous inductive loads, the `setServoAngle` helper introduces a mandatory `motorCurrentDelay` (default 20ms) between sequential pulses. This delay should be tweaked to your power setup. If you have a strong dedicated power supply you can try setting it to zero. It can also be changed while running through the AP controller settings menu.
 
 ### Communication & Networking Stack
@@ -172,7 +173,7 @@ The firmware is built on the Arduino-ESP32 framework. Currently the firmware is 
 
 - **Board Support**: ESP32 by Espressif Systems (v2.0.0+ recommended). Lolin S2 Mini and ESP32-WROOM32 DevKitC are best supported.
 - **Libraries**:
-  - `ESP32Servo` **v3.0.9**: Low-level PWM timer management. (Pinned due to known multi-servo command leak in newer versions: [madhephaestus/ESP32Servo#103](https://github.com/madhephaestus/ESP32Servo/issues/103))
+  - `Adafruit PWM Servo Driver Library`: PCA9685 I2C PWM control for channels 0-7.
   - `Adafruit_SSD1306` & `Adafruit_GFX`: Buffer-based OLED rendering.
   - `ESPmDNS`: mDNS service discovery (included with ESP32 board support).
   - `DNSServer`: Captive portal DNS redirection (included with ESP32 board support).
@@ -714,9 +715,12 @@ scheduleNextIdleBlink(3000, 7000);  // Min and max ms between blinks
 
 ## Hardware Abstraction Layer (HAL)
 
-The firmware abstracts pin definitions via the `servoPins` array. The default configuration is optimized for the **Sesame Distro Board V1, V2, or V3** and **Lolin S2 Mini**, but is easily portable to any ESP32 with WiFi capability (e.g., S3, C3, or DevKit V1).
+The firmware routes all eight servo outputs through a PCA9685. Motor indexes 0-7 map directly to PCA9685 channels 0-7. The ESP32 only needs the two I2C pins used by the PCA9685 (and optionally the OLED).
 
 ### Pin Configuration Tables
+
+> [!WARNING]
+> The direct-GPIO tables below are retained as historical information for the old custom distro boards. They do not apply to this PCA9685 firmware. For this build, motor indexes 0--7 map directly to PCA9685 channels 0--7; on the ESP32-S3 use GPIO 8 for SDA and GPIO 9 for SCL unless your board requires different exposed I2C pins. Connect PCA9685 `VCC` to 3.3V, use a separate regulated 5V source for `V+`, and join all grounds.
 
 #### Lolin S2 Mini (ESP32-S2)
 
@@ -780,7 +784,7 @@ The firmware abstracts pin definitions via the `servoPins` array. The default co
 
 ### Porting to Other ESP32 Variants
 
-To port this to a different ESP32 variant, modify the `servoPins` and `I2C_` defines in the header of [sesame-firmware-main.ino](sesame-firmware-main.ino). Ensure the chosen pins are PWM-capable and not "input-only".
+To port this to a different ESP32 variant, modify the `I2C_SDA` and `I2C_SCL` defines in the header of [sesame-firmware-main.ino](sesame-firmware-main.ino). Ensure the chosen pins are available and do not conflict with boot or board-specific functions.
 
 ## Asset Pipeline & Face Customization
 

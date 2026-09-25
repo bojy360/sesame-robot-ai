@@ -3,7 +3,7 @@
 #include <DNSServer.h>
 #include <ESPmDNS.h>
 #include <Wire.h>
-#include <ESP32Servo.h>
+#include <Adafruit_PWMServoDriver.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
 #include "face-bitmaps.h"
@@ -27,17 +27,25 @@
 #define OLED_RESET -1
 #define OLED_I2C_ADDR 0x3C
 
-// I2C Pins for Distro Board V2 / V3
-//#define I2C_SDA 8
-//#define I2C_SCL 9
+// PCA9685 16-channel servo driver.  The OLED and PCA9685 share this I2C bus.
+#define PCA9685_I2C_ADDR 0x40
+#define SERVO_PWM_HZ 50
+// Preserve the original project's calibrated 0--180 degree pulse range.
+#define SERVO_MIN_US 732
+#define SERVO_MAX_US 2929
+
+// I2C pins for the ESP32-S3 + external PCA9685 bench configuration.
+// The PCA9685 and optional OLED share this bus.
+#define I2C_SDA 8
+#define I2C_SCL 9
 
 // I2C Pins for Distro Board V1
 //#define I2C_SDA 21
 //#define I2C_SCL 22
 
 // I2C Pins for S2 Mini Board
-#define I2C_SDA 33
-#define I2C_SCL 35
+//#define I2C_SDA 33
+//#define I2C_SCL 35
 
 
 // DNS Server for Captive Portal
@@ -91,23 +99,11 @@ bool wifiRestoreApOnly = false;      // drop the station iface again after an AP
 const uint32_t WIFI_CONNECT_TIMEOUT_MS = 15000;
 const uint32_t WIFI_SETUP_START_DELAY_MS = 300;  // let the HTTP response flush before the AP channel may hop
 
-// Servo Pins for Distro Board
-// ======================================================================
-// Pin numbers are coorisponding to the ESP32 GPIO pins and may differ based on which board you use.
-// If you are using a different board, please adjust the servoPins array accordingly.
-// ======================================================================
-Servo servos[8];
-// Sesame Distro Board V3 Pinout [NEW]
-//const int servoPins[8] = {4, 5, 6, 7, 10, 11, 12, 13};
-
-// Sesame Distro Board V2 Pinout (Legacy)
-//const int servoPins[8] = {4, 5, 6, 7, 15, 16, 17, 18};
-
-// Sesame Distro Board V1 Pinout (Legacy)
-//const int servoPins[8] = {15, 2, 23, 19, 4, 16, 17, 18};
-
-// Lolin S2 Mini Pinout
-const int servoPins[8] = {1, 2, 4, 6, 8, 10, 13, 14};
+// Servo output is provided by a PCA9685.  Robot motor indexes 0--7 map to
+// PCA9685 channels 0--7 respectively.
+Adafruit_PWMServoDriver servoDriver(PCA9685_I2C_ADDR);
+bool servoDriverAvailable = false;
+bool displayAvailable = false;
 
 // Subtrim values for each servo (offset in degrees)
 int8_t servoSubtrim[8] = {0, 0, 0, 0, 0, 0, 0, 0};
@@ -655,18 +651,32 @@ void setup() {
   // I2C Init for ESP32
   Wire.begin(I2C_SDA, I2C_SCL);
 
-  // OLED Init
-  if (!display.begin(SSD1306_SWITCHCAPVCC, OLED_I2C_ADDR)) {
-    Serial.println(F("SSD1306 allocation failed."));
-    while (1);
+  // OLED is optional for a bench servo test.  Keep the robot controller alive
+  // when only the ESP32-S3 and PCA9685 are connected.
+  displayAvailable = display.begin(SSD1306_SWITCHCAPVCC, OLED_I2C_ADDR);
+  if (!displayAvailable) {
+    Serial.println(F("SSD1306 not found; continuing without display."));
+  } else {
+    display.clearDisplay();
+    display.setTextColor(SSD1306_WHITE);
+    display.setTextSize(1);
+    display.setCursor(0,0);
+    display.println(F("Setting up WiFi..."));
+    display.display();
   }
-  
-  display.clearDisplay();
-  display.setTextColor(SSD1306_WHITE);
-  display.setTextSize(1);
-  display.setCursor(0,0);
-  display.println(F("Setting up WiFi..."));
-  display.display();
+
+  // PCA9685 uses the same I2C bus as the OLED.  Probe it before sending PWM
+  // commands so an unplugged board cannot make the test look like a firmware
+  // failure.
+  Wire.beginTransmission(PCA9685_I2C_ADDR);
+  servoDriverAvailable = (Wire.endTransmission() == 0);
+  if (servoDriverAvailable) {
+    servoDriver.begin();
+    servoDriver.setPWMFreq(SERVO_PWM_HZ);
+    Serial.println(F("PCA9685 ready: channels 0-7 map to motors 0-7."));
+  } else {
+    Serial.println(F("PCA9685 not found at I2C address 0x40; servo output disabled."));
+  }
 
   // --- WIFI CONFIGURATION ---
   // Don't write credentials to NVS flash: runtime WiFi setup is session-only
@@ -730,19 +740,6 @@ void setup() {
   
   server.begin();
 
-  // PWM Init
-  ESP32PWM::allocateTimer(0);
-  ESP32PWM::allocateTimer(1);
-  ESP32PWM::allocateTimer(2);
-  ESP32PWM::allocateTimer(3);
-  
-  for (int i = 0; i < 8; i++) {
-    servos[i].setPeriodHertz(50);
-    // Map 0-180 to approx 732-2929us
-    servos[i].attach(servoPins[i], 732, 2929);
-  }
-  delay(10);
-  
   // Show rest face on startup without moving motors
   setFace("rest");
   
@@ -885,6 +882,7 @@ void loop() {
 
 // Function to update the robot's face
 void updateFaceBitmap(const unsigned char* bitmap) {
+  if (!displayAvailable) return;
   display.clearDisplay();
   display.drawBitmap(0, 0, bitmap, 128, 64, SSD1306_WHITE);
   display.display();
@@ -1048,10 +1046,13 @@ void updateIdleBlink() {
 }
 
 // ====== HELPERS ======
-void setServoAngle(uint8_t channel, int angle) { 
-  if (channel < 8) {
+void setServoAngle(uint8_t channel, int angle) {
+  if (channel < 8 && servoDriverAvailable) {
     int adjustedAngle = constrain(angle + servoSubtrim[channel], 0, 180);
-    servos[channel].write(adjustedAngle);
+    uint16_t pulseUs = map(adjustedAngle, 0, 180, SERVO_MIN_US, SERVO_MAX_US);
+    // A 50 Hz frame is 20,000 us and the PCA9685 has 4096 PWM ticks.
+    uint16_t pulseTicks = (uint32_t)pulseUs * 4096 / 20000;
+    servoDriver.setPWM(channel, 0, pulseTicks);
     delayWithFace(motorCurrentDelay);
   }
 }
@@ -1080,6 +1081,7 @@ void recordInput() {
 }
 
 void updateWifiInfoScroll() {
+  if (!displayAvailable) return;
   // Don't show WiFi info if first input has been received
   if (firstInputReceived) {
     if (showingWifiInfo) {
