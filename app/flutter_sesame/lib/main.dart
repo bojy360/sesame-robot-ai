@@ -1,122 +1,305 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
-void main() {
-  runApp(const MyApp());
-}
+void main() => runApp(const SesameApp());
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  // This widget is the root of your application.
+class SesameApp extends StatelessWidget {
+  const SesameApp({super.key});
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'Sesame 控制器',
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: const Color(0xfff28c28),
+        brightness: Brightness.dark,
       ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
-    );
-  }
+      useMaterial3: true,
+    ),
+    home: const ControlPage(),
+  );
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
+class ControlPage extends StatefulWidget {
+  const ControlPage({super.key});
+  @override
+  State<ControlPage> createState() => _ControlPageState();
+}
 
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
+class _ControlPageState extends State<ControlPage> {
+  final _address = TextEditingController(text: 'http://192.168.4.1');
+  bool _connected = false, _busy = false;
+  String _status = '未连接', _face = '—';
 
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
+  void dispose() {
+    _address.dispose();
+    super.dispose();
+  }
 
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
+  Uri _url(String path) {
+    var host = _address.text.trim();
+    if (!host.startsWith('http://') && !host.startsWith('https://')) {
+      host = 'http://$host';
+    }
+    return Uri.parse(host).resolve(path);
+  }
 
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
+  Future<void> _check() async {
+    setState(() => _busy = true);
+    try {
+      final client = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 4);
+      final response = await (await client.getUrl(
+        _url('/api/status'),
+      )).close().timeout(const Duration(seconds: 5));
+      final body = await utf8.decoder.bind(response).join();
+      client.close();
+      if (response.statusCode != 200) {
+        throw HttpException('HTTP ${response.statusCode}');
+      }
+      final data = jsonDecode(body) as Map<String, dynamic>;
+      if (!mounted) return;
+      setState(() {
+        _connected = true;
+        _status = '已连接 · ${data['currentCommand'] ?? '待命'}';
+        _face = '${data['currentFace'] ?? '—'}';
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _connected = false;
+          _status = '无法连接，请确认已连接 Sesame-Controller 热点';
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
+  Future<void> _command(String command, {String? face}) async {
+    setState(() => _busy = true);
+    try {
+      final client = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 4);
+      late HttpClientResponse response;
+      if (command.isNotEmpty) {
+        // Keep movement control identical to the bundled H5 controller.
+        final parameters = command == 'stop'
+            ? {'stop': '1'}
+            : const {'forward', 'backward', 'left', 'right'}.contains(command)
+            ? {'go': command}
+            : {'pose': command};
+        response = await (await client.getUrl(
+          _url('/cmd').replace(queryParameters: parameters),
+        )).close().timeout(const Duration(seconds: 5));
+      } else {
+        // Face-only updates are not exposed in H5, so use the dedicated API.
+        final payload = utf8.encode(jsonEncode({'face': face}));
+        final request = await client.postUrl(_url('/api/command'));
+        request.headers.contentType = ContentType.json;
+        request.contentLength = payload.length;
+        request.add(payload);
+        response = await request.close().timeout(const Duration(seconds: 5));
+      }
+      final body = await utf8.decoder.bind(response).join();
+      client.close();
+      if (response.statusCode != 200) {
+        throw HttpException('HTTP ${response.statusCode}: $body');
+      }
+      if (!mounted) return;
+      setState(() {
+        _connected = true;
+        _status = command.isEmpty ? '表情：$face' : '已发送：${_label(command)}';
+        if (face != null) {
+          _face = face;
+        }
+      });
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _connected = false;
+          _status = '命令失败：$error';
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
+    final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
+      appBar: AppBar(title: const Text('Sesame 机器人'), centerTitle: true),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(20),
           children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+            Text('遥控器', style: theme.textTheme.headlineMedium),
+            const SizedBox(height: 6),
+            const Text('连接机器人 Wi-Fi 后开始控制'),
+            const SizedBox(height: 18),
+            TextField(
+              controller: _address,
+              keyboardType: TextInputType.url,
+              decoration: InputDecoration(
+                labelText: '机器人地址',
+                hintText: 'http://192.168.4.1',
+                border: const OutlineInputBorder(),
+                suffixIcon: IconButton(
+                  tooltip: '检测连接',
+                  onPressed: _busy ? null : _check,
+                  icon: const Icon(Icons.wifi_find),
+                ),
+              ),
             ),
+            const SizedBox(height: 12),
+            Card(
+              child: ListTile(
+                leading: Icon(
+                  _connected ? Icons.wifi : Icons.wifi_off,
+                  color: _connected ? Colors.greenAccent : Colors.orangeAccent,
+                ),
+                title: Text(_status),
+                subtitle: Text('当前表情：$_face'),
+              ),
+            ),
+            const SizedBox(height: 22),
+            Center(
+              child: SizedBox(
+                width: 250,
+                height: 250,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    _arrow(
+                      Icons.keyboard_arrow_up,
+                      const Alignment(0, -1),
+                      'forward',
+                    ),
+                    _arrow(Icons.arrow_back, const Alignment(-1, 0), 'left'),
+                    _arrow(Icons.arrow_forward, const Alignment(1, 0), 'right'),
+                    _arrow(
+                      Icons.keyboard_arrow_down,
+                      const Alignment(0, 1),
+                      'backward',
+                    ),
+                    FilledButton.tonalIcon(
+                      onPressed: _busy ? null : () => _command('stand'),
+                      icon: const Icon(Icons.accessibility_new),
+                      label: const Text('站立'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: theme.colorScheme.error,
+                foregroundColor: theme.colorScheme.onError,
+                minimumSize: const Size.fromHeight(54),
+              ),
+              onPressed: _busy ? null : () => _command('stop'),
+              icon: const Icon(Icons.stop_circle_outlined),
+              label: const Text('紧急停止'),
+            ),
+            const SizedBox(height: 26),
+            Text('动作', style: theme.textTheme.titleLarge),
+            const SizedBox(height: 10),
+            _chips([
+              'wave',
+              'dance',
+              'swim',
+              'point',
+              'pushup',
+              'bow',
+              'cute',
+              'shake',
+              'shrug',
+              'crab',
+              'worm',
+              'freaky',
+              'dead',
+            ], false),
+            const SizedBox(height: 26),
+            Text('表情', style: theme.textTheme.titleLarge),
+            const SizedBox(height: 10),
+            _chips([
+              'stand',
+              'walk',
+              'wave',
+              'dance',
+              'cute',
+              'shake',
+              'rest',
+              'dead',
+            ], true),
+            const SizedBox(height: 20),
+            const Text('安全提示：紧急停止会向机器人发送停止指令；若控制器、供电或机构异常，请直接断开伺服电源。'),
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
-      ),
     );
   }
+
+  Widget _arrow(IconData icon, Alignment alignment, String command) => Align(
+    alignment: alignment,
+    child: IconButton.filledTonal(
+      onPressed: _busy ? null : () => _command(command),
+      icon: Icon(icon, size: 34),
+      style: IconButton.styleFrom(minimumSize: const Size(68, 68)),
+    ),
+  );
+  Widget _chips(List<String> items, bool faces) => Wrap(
+    spacing: 8,
+    runSpacing: 8,
+    children: items
+        .map(
+          (item) => faces
+              ? FilterChip(
+                  label: Text(_label(item)),
+                  selected: _face == item,
+                  onSelected: (_) {
+                    if (!_busy) _command('', face: item);
+                  },
+                )
+              : ActionChip(
+                  label: Text(_label(item)),
+                  onPressed: _busy ? null : () => _command(item),
+                ),
+        )
+        .toList(),
+  );
+  String _label(String v) =>
+      const {
+        'forward': '前进',
+        'backward': '后退',
+        'left': '左转',
+        'right': '右转',
+        'wave': '挥手',
+        'dance': '跳舞',
+        'swim': '游泳',
+        'point': '指向',
+        'pushup': '俯卧撑',
+        'bow': '鞠躬',
+        'cute': '卖萌',
+        'shake': '摇摆',
+        'shrug': '耸肩',
+        'crab': '横走',
+        'worm': '蠕动',
+        'freaky': '怪诞',
+        'dead': '躺倒',
+        'stand': '站立',
+        'walk': '走路',
+        'rest': '休息',
+      }[v] ??
+      v;
 }
