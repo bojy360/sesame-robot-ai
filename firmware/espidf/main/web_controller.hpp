@@ -1,5 +1,6 @@
 #pragma once
 
+#include "face_controller.hpp"
 #include "motion_controller.hpp"
 
 extern "C" {
@@ -11,7 +12,8 @@ namespace sesame {
 
 class WebController {
 public:
-    explicit WebController(MotionController& motion) : motion_(motion) {}
+    WebController(MotionController& motion, FaceController& faces)
+        : motion_(motion), faces_(faces) {}
     esp_err_t Start();
 
     static constexpr const char* kApSsid = "Sesame-Controller";
@@ -31,9 +33,10 @@ private:
 
     esp_err_t StartAccessPoint();
     esp_err_t StartHttpServer();
-    esp_err_t SubmitNamed(const char* name);
+    esp_err_t SubmitNamed(const char* name, const char* face_override = nullptr);
 
     MotionController& motion_;
+    FaceController& faces_;
     httpd_handle_t server_ = nullptr;
 };
 

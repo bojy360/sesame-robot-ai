@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <initializer_list>
 
+#include "face_controller.hpp"
 #include "servo_controller.hpp"
 
 extern "C" {
@@ -45,11 +46,13 @@ struct MotionRequest {
     MotionCommand command = MotionCommand::Stop;
     Joint joint = Joint::R1;
     int16_t angle = 90;
+    char face_override[32] = {};
 };
 
 class MotionController {
 public:
-    explicit MotionController(ServoController& servos) : servos_(servos) {}
+    MotionController(ServoController& servos, FaceController& faces)
+        : servos_(servos), faces_(faces) {}
 
     esp_err_t Start();
     esp_err_t Submit(const MotionRequest& request);
@@ -91,8 +94,10 @@ private:
     void Dead();
     void Crab();
     void FinishLocomotion();
+    void SetCommandFace(MotionCommand command);
 
     ServoController& servos_;
+    FaceController& faces_;
     QueueHandle_t queue_ = nullptr;
     TaskHandle_t task_ = nullptr;
     volatile MotionCommand current_command_ = MotionCommand::Stop;

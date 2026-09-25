@@ -1,7 +1,9 @@
 #include <cstdio>
 #include <cstring>
 
+#include "face_controller.hpp"
 #include "motion_controller.hpp"
+#include "oled_display.hpp"
 #include "servo_controller.hpp"
 #include "web_controller.hpp"
 
@@ -17,8 +19,10 @@ namespace {
 constexpr char kLogTag[] = "sesame";
 
 sesame::ServoController servo_controller;
-sesame::MotionController motion_controller(servo_controller);
-sesame::WebController web_controller(motion_controller);
+sesame::OledDisplay oled_display;
+sesame::FaceController face_controller(oled_display);
+sesame::MotionController motion_controller(servo_controller, face_controller);
+sesame::WebController web_controller(motion_controller, face_controller);
 
 void PrintHelp() {
     std::puts(
@@ -26,6 +30,8 @@ void PrintHelp() {
         "  rest | stand | forward | backward | left | right | stop | off\n"
         "  wave | dance | swim | point | pushup | bow | cute | freaky\n"
         "  worm | shake | shrug | dead | crab\n"
+        "  face <name>               Show a face without moving\n"
+        "  idle                      Enter the idle face/blink state\n"
         "  <joint|0-7> <angle>       Set one joint, e.g. R1 90 or 0 90\n"
         "  all <angle>               Set all joints with current staggering\n"
         "  trim <joint> <-90..90>    Set volatile subtrim\n"
@@ -36,8 +42,10 @@ void PrintHelp() {
 }
 
 void PrintStatus() {
-    std::printf("motion=%s pca9685=%s\n", motion_controller.CurrentCommandName(),
-                servo_controller.ready() ? "ready" : "not-ready");
+    std::printf("motion=%s face=%s pca9685=%s oled=%s\n",
+                motion_controller.CurrentCommandName(), face_controller.CurrentFaceName(),
+                servo_controller.ready() ? "ready" : "not-ready",
+                face_controller.ready() ? "ready" : "not-ready");
     for (size_t i = 0; i < sesame::kJointCount; ++i) {
         const auto joint = static_cast<sesame::Joint>(i);
         const sesame::ServoCalibration calibration = servo_controller.GetCalibration(joint);
@@ -68,6 +76,17 @@ void HandleConsoleLine(char* line) {
     }
     if (strcasecmp(line, "status") == 0) {
         PrintStatus();
+        return;
+    }
+    if (strcasecmp(line, "idle") == 0) {
+        std::printf("idle: %s\n", esp_err_to_name(face_controller.EnterIdle()));
+        return;
+    }
+    if (strncasecmp(line, "face ", 5) == 0) {
+        const char* name = line + 5;
+        while (*name == ' ') ++name;
+        std::printf("face %s: %s\n", name,
+                    esp_err_to_name(face_controller.SetFace(name)));
         return;
     }
 
@@ -129,6 +148,11 @@ void HandleConsoleLine(char* line) {
 
 extern "C" void app_main(void) {
     ESP_ERROR_CHECK(servo_controller.Initialize());
+    const esp_err_t face_error = face_controller.Start();
+    if (face_error != ESP_OK) {
+        ESP_LOGW(kLogTag, "OLED face system unavailable; robot control continues: %s",
+                 esp_err_to_name(face_error));
+    }
     ESP_ERROR_CHECK(motion_controller.Start());
     ESP_ERROR_CHECK(web_controller.Start());
 

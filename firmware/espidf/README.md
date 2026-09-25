@@ -4,9 +4,41 @@ This is the replacement firmware path for the Arduino sketch. It targets the ESP
 
 ## Current milestone
 
-The project initializes I2C on GPIO 8 (SDA) and GPIO 9 (SCL), configures a PCA9685 at address `0x40` for 50 Hz PWM, and provides the complete eight-servo motion layer. It includes the fixed V3.1 behavior mapping (`R1`, `R2`, `L1`, `L2`, `R4`, `R3`, `L3`, `L4` on channels 0--7), per-joint trim/direction/soft limits, staggered output, an interruptible FreeRTOS motion task, safe disabled startup, four-direction locomotion, and all legacy pose sequences. The original H5 controller is served from an ESP-IDF SoftAP and submits commands through the same motion queue as the serial console.
+The project initializes I2C on GPIO 8 (SDA) and GPIO 9 (SCL), configures a PCA9685 at address `0x40` for 50 Hz PWM, and provides the complete eight-servo motion layer. It includes the fixed V3.1 behavior mapping (`R1`, `R2`, `L1`, `L2`, `R4`, `R3`, `L3`, `L4` on channels 0--7), per-joint trim/direction/soft limits, staggered output, an interruptible FreeRTOS motion task, safe disabled startup, four-direction locomotion, and all legacy pose sequences. The original H5 controller is served from an ESP-IDF SoftAP and submits commands through the same motion queue as the serial console. A separate FreeRTOS task drives the legacy 128x64 face assets on a four-wire SPI SSD1306 and synchronizes faces with motion commands.
 
-Wire the PCA9685 `VCC` to ESP32-S3 3.3V, `GND` to ESP32-S3 GND, `SDA` to GPIO 8, and `SCL` to GPIO 9. Feed the servo rail through PCA9685 `V+` from a separate regulated 5V supply; all grounds must be common. Test and calibrate one channel at a time with the servo horn and mechanical linkage removed before issuing whole-robot commands.
+## Wiring: PCA9685 and OLED
+
+Power the system off before changing any wiring. The PCA9685 and OLED use separate buses but must share ground with the ESP32-S3 and external servo supply.
+
+### PCA9685 I2C servo controller
+
+| PCA9685 pin | Connect to | Purpose |
+|---|---|---|
+| `VCC` | ESP32-S3 `3.3V` | PCA9685 logic power |
+| `GND` | ESP32-S3 `GND` | Logic ground |
+| `SDA` | GPIO 8 | I2C data |
+| `SCL` | GPIO 9 | I2C clock |
+| `V+` | External regulated `5V +` | Servo power only |
+| Power-terminal `GND` | External supply negative and ESP32-S3 `GND` | Common ground |
+| `OE` | Leave disconnected | Outputs enabled by the module default |
+
+PCA9685 channels 0--7 map to `R1`, `R2`, `L1`, `L2`, `R4`, `R3`, `L3`, and `L4`, respectively. Start with one unloaded servo on CH0. Do not power servos from the ESP32-S3 3.3V pin or its USB supply. Use a regulated 5V servo supply rated for the expected current; all grounds must be common.
+
+### Four-wire SPI OLED
+
+The ESP-IDF port currently targets the seven-pin 0.96-inch 128x64 SSD1306 module configured for **4SPI**. Do not use the following table for an I2C-configured four-pin OLED.
+
+| OLED pin | ESP32-S3 pin | Function |
+|---|---:|---|
+| `GND` | `GND` | Common ground |
+| `VCC` | `3.3V` | OLED logic power; do not connect to the servo `V+` rail |
+| `D0` | GPIO 11 | SPI clock |
+| `D1` | GPIO 12 | SPI MOSI |
+| `RES` | GPIO 15 | Display reset |
+| `DC` | GPIO 14 | Data/command select |
+| `CS` | GPIO 13 | SPI chip select |
+
+These defaults are collected in `main/oled_display.hpp`. Confirm that these GPIOs are exposed and unused on the exact ESP32-S3 carrier before wiring. Power down the robot before changing display wiring. The PCA9685 remains on GPIO 8/9 and is electrically independent from this SPI bus.
 
 ## Build and flash
 
@@ -42,7 +74,11 @@ GET  /getSettings
 GET  /setSettings?frameDelay=100&walkCycles=10&motorCurrentDelay=20
 GET  /api/status
 POST /api/command             {"command":"dance"}
+POST /api/command             {"face":"happy"}
+POST /api/command             {"command":"wave","face":"happy"}
 ```
+
+`GET /api/status` now reports `currentFace`. Motion commands automatically select their legacy face. A face-only API request changes the display without moving any servo, while a request containing both fields uses the supplied face as an override for that motion.
 
 Station-mode Wi-Fi scanning/provisioning and automatic captive-portal DNS are not migrated yet. The H5 page must currently be opened at `192.168.4.1`; its Wi-Fi settings panel reports that station provisioning is unavailable.
 
@@ -67,6 +103,8 @@ wave                   # also: dance, swim, point, pushup, bow, cute
 stop                   # interrupt the active motion and return to stand
 off                    # disable every PCA9685 output
 status
+face happy              # change only the OLED face
+idle                    # idle face with randomized blinking
 ```
 
 `stop`, `off`, or any new motion command replaces the pending command and is observed between servo writes and motion-frame waits. Mechanical emergency power removal remains the only guaranteed stop if the MCU, I2C bus, or servo electronics fail.
@@ -75,7 +113,7 @@ status
 
 1. Calibrate CH0--CH7 and verify `rest`, `stand`, and each gait with the robot supported off the ground.
 2. Persist calibration in NVS and add automated motion-table tests.
-3. Add station-mode Wi-Fi provisioning, captive-portal DNS, OLED, and face animation.
+3. Validate the four-wire SPI OLED on hardware, then add station-mode Wi-Fi provisioning and captive-portal DNS.
 4. Add XiaoZhi as an ESP-IDF dependency and expose the shared motion-command interface through MCP.
 
 The Arduino implementation remains in the sibling `firmware/` files solely as a behavior reference until this ESP-IDF project reaches feature parity. Do not run both firmware stacks on the same board.

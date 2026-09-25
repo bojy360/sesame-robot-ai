@@ -1,6 +1,12 @@
 #pragma once
 
+#ifdef ARDUINO
 #include <Arduino.h>
+#else
+#ifndef PROGMEM
+#define PROGMEM
+#endif
+#endif
 
 // ======================================================================
 // --- FACE BITMAPS ---

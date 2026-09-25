@@ -154,10 +154,14 @@ esp_err_t WebController::CaptiveFallbackHandler(httpd_req_t* request) {
     return RootHandler(request);
 }
 
-esp_err_t WebController::SubmitNamed(const char* name) {
+esp_err_t WebController::SubmitNamed(const char* name, const char* face_override) {
     MotionCommand command;
     if (!ParseMotionCommand(name, &command)) return ESP_ERR_NOT_FOUND;
-    return motion_.Submit({command, Joint::R1, 90});
+    MotionRequest request{command, Joint::R1, 90};
+    if (face_override != nullptr) {
+        strlcpy(request.face_override, face_override, sizeof(request.face_override));
+    }
+    return motion_.Submit(request);
 }
 
 esp_err_t WebController::CommandHandler(httpd_req_t* request) {
@@ -225,11 +229,12 @@ esp_err_t WebController::SetSettingsHandler(httpd_req_t* request) {
 
 esp_err_t WebController::StatusHandler(httpd_req_t* request) {
     WebController* self = Self(request);
-    char json[192];
+    char json[256];
     snprintf(json, sizeof(json),
-             "{\"currentCommand\":\"%s\",\"networkConnected\":false,"
+             "{\"currentCommand\":\"%s\",\"currentFace\":\"%s\","
+             "\"networkConnected\":false,"
              "\"apIP\":\"192.168.4.1\",\"apSsid\":\"%s\"}",
-             self->motion_.CurrentCommandName(), kApSsid);
+             self->motion_.CurrentCommandName(), self->faces_.CurrentFaceName(), kApSsid);
     return SendJson(request, json);
 }
 
@@ -246,12 +251,27 @@ esp_err_t WebController::ApiCommandHandler(httpd_req_t* request) {
         received += result;
     }
     body[received] = '\0';
-    char command[32];
-    const esp_err_t error = ExtractJsonString(body, "command", command, sizeof(command))
-        ? Self(request)->SubmitNamed(command) : ESP_ERR_INVALID_ARG;
-    if (error != ESP_OK) {
-        return SendJson(request, "{\"error\":\"命令缺失或无法识别\"}",
+    WebController* self = Self(request);
+    char command[32] = {};
+    char face[32] = {};
+    const bool has_command = ExtractJsonString(body, "command", command, sizeof(command));
+    const bool has_face = ExtractJsonString(body, "face", face, sizeof(face));
+    if (!has_command && !has_face) {
+        return SendJson(request, "{\"error\":\"缺少 command 或 face 字段\"}",
                         "400 Bad Request");
+    }
+    if (has_face && !self->faces_.HasFace(face)) {
+        return SendJson(request, "{\"error\":\"表情不存在\"}", "400 Bad Request");
+    }
+    if (has_face && !self->faces_.ready()) {
+        return SendJson(request, "{\"error\":\"显示器不可用\"}",
+                        "503 Service Unavailable");
+    }
+    if (has_command && self->SubmitNamed(command, has_face ? face : nullptr) != ESP_OK) {
+        return SendJson(request, "{\"error\":\"命令无法识别\"}", "400 Bad Request");
+    }
+    if (!has_command && self->faces_.SetFace(face) != ESP_OK) {
+        return SendJson(request, "{\"error\":\"显示器不可用\"}", "503 Service Unavailable");
     }
     return SendJson(request, "{\"status\":\"ok\"}");
 }

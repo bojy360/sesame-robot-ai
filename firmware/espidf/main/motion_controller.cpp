@@ -110,6 +110,11 @@ void MotionController::TaskLoop() {
 void MotionController::Execute(const MotionRequest& request) {
     current_command_ = request.command;
     ESP_LOGI(kLogTag, "command: %s", MotionCommandName(request.command));
+    SetCommandFace(request.command);
+    if (request.face_override[0] != '\0') {
+        ESP_ERROR_CHECK_WITHOUT_ABORT(
+            faces_.SetFace(request.face_override, FaceAnimationMode::Loop));
+    }
     switch (request.command) {
         case MotionCommand::Stop:
             Stand();
@@ -160,6 +165,55 @@ void MotionController::Execute(const MotionRequest& request) {
             break;
     }
     if (uxQueueMessagesWaiting(queue_) == 0) current_command_ = MotionCommand::Stop;
+}
+
+void MotionController::SetCommandFace(MotionCommand command) {
+    switch (command) {
+        case MotionCommand::Stop:
+        case MotionCommand::Stand:
+            ESP_ERROR_CHECK_WITHOUT_ABORT(faces_.EnterIdle());
+            return;
+        case MotionCommand::Rest:
+            ESP_ERROR_CHECK_WITHOUT_ABORT(
+                faces_.SetFace("rest", FaceAnimationMode::Boomerang));
+            return;
+        case MotionCommand::Forward:
+        case MotionCommand::Backward:
+        case MotionCommand::Left:
+        case MotionCommand::Right:
+            ESP_ERROR_CHECK_WITHOUT_ABORT(
+                faces_.SetFace("walk", FaceAnimationMode::Once));
+            return;
+        case MotionCommand::Dance:
+            ESP_ERROR_CHECK_WITHOUT_ABORT(
+                faces_.SetFace("dance", FaceAnimationMode::Loop));
+            return;
+        case MotionCommand::Point:
+            ESP_ERROR_CHECK_WITHOUT_ABORT(
+                faces_.SetFace("point", FaceAnimationMode::Boomerang));
+            return;
+        case MotionCommand::Dead:
+            ESP_ERROR_CHECK_WITHOUT_ABORT(
+                faces_.SetFace("dead", FaceAnimationMode::Boomerang));
+            return;
+        case MotionCommand::Wave:
+        case MotionCommand::Swim:
+        case MotionCommand::Pushup:
+        case MotionCommand::Bow:
+        case MotionCommand::Cute:
+        case MotionCommand::Freaky:
+        case MotionCommand::Worm:
+        case MotionCommand::Shake:
+        case MotionCommand::Shrug:
+        case MotionCommand::Crab:
+            ESP_ERROR_CHECK_WITHOUT_ABORT(
+                faces_.SetFace(MotionCommandName(command), FaceAnimationMode::Once));
+            return;
+        case MotionCommand::SetJoint:
+        case MotionCommand::SetAll:
+        case MotionCommand::Disable:
+            return;
+    }
 }
 
 bool MotionController::DelayInterruptible(uint32_t duration_ms) {
