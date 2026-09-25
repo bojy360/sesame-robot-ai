@@ -5,6 +5,7 @@
 - `firmware/`：机器人的 Arduino/ESP32 固件。
 - `hardware/`：CAD、PCB、BOM 和可打印部件的源文件。
 - `docs/`：装配与接线文档及其图片资源。
+- `docs/sesame-robot-reference.md`：原始 Sesame Robot 项目说明的参考归档；用于了解历史设计和资料位置，当前硬件配置仍以根目录 `README.md` 为准。
 - `software/sesame-studio/`：基于 Python/Tkinter 的动画编辑工具。
 
 ## 工作约定
