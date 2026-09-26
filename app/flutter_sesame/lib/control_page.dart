@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'ble/ble_robot_controller.dart';
+import 'face_library.dart';
 import 'robot_model_view.dart';
 import 'robot_pose.dart';
 
@@ -81,6 +82,14 @@ class _ControlPageState extends State<ControlPage> {
     }
   }
 
+  Future<void> _pickFace() async {
+    final face = await showFacePicker(
+      context,
+      current: _face == '—' ? null : _face,
+    );
+    if (face != null && mounted && !_busy) await _command('', face: face);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -99,6 +108,8 @@ class _ControlPageState extends State<ControlPage> {
                       child: LiveRobotModel(
                         liveAngles: _ble.jointAngles,
                         fallbackAngles: standPose,
+                        face: _face == '—' ? null : _face,
+                        onScreenTap: _pickFace,
                         active: widget.active,
                       ),
                     )

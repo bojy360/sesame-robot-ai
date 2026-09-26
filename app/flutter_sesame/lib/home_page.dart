@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'action_drawer.dart';
 import 'ble/ble_connect_page.dart';
 import 'ble/ble_robot_controller.dart';
+import 'face_library.dart';
 import 'pose_preview_page.dart';
 import 'robot_model_view.dart';
 import 'robot_pose.dart';
@@ -34,6 +35,7 @@ class _HomePageState extends State<HomePage> {
   String? _activeJoint;
   bool _motionConfirmed = false;
   bool _wasConnected = false;
+  String _face = 'idle';
 
   BleRobotController get _ble => widget.ble;
 
@@ -115,6 +117,24 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  /// Face picker for the model's screen; sends the face to the robot when
+  /// Bluetooth is connected, otherwise only the model shows it.
+  Future<void> _pickFace() async {
+    final face = await showFacePicker(context, current: _face);
+    if (face == null || !mounted) return;
+    if (!_ble.connected) {
+      setState(() => _face = face);
+      _toast('未连接蓝牙，仅在模型上预览表情');
+      return;
+    }
+    try {
+      await _ble.control(face: face);
+      if (mounted) setState(() => _face = face);
+    } catch (error) {
+      if (mounted) _toast('切换表情失败：${_describe(error)}');
+    }
+  }
+
   /// Wiggles the tapped servo and records whether the user saw it move.
   Future<void> _testServo(String joint) async {
     if (!servoJoints.contains(joint) || _activeJoint != null) return;
@@ -190,6 +210,8 @@ class _HomePageState extends State<HomePage> {
                       fallbackAngles: _modelAngles,
                       servoStates: _servoColors,
                       onServoTap: _testServo,
+                      face: _face,
+                      onScreenTap: _pickFace,
                       active: widget.active,
                     )
                   : const Center(child: Icon(Icons.smart_toy, size: 96)),

@@ -13,19 +13,26 @@ import 'package:webview_flutter/webview_flutter.dart';
 ///
 /// [jointAngles] are firmware logical angles (0-180) keyed by joint name; the
 /// model moves toward them at SG90 speed. [servoStates] colors servos
-/// (`ok`, `fault`, `testing`).
+/// (`ok`, `fault`, `testing`). [face] is shown on the model's simulated OLED
+/// (firmware face name; `null` shows the idle face).
 class RobotModelView extends StatefulWidget {
   const RobotModelView({
     super.key,
     required this.jointAngles,
     this.servoStates = const {},
     this.onServoTap,
+    this.face,
+    this.onScreenTap,
     this.active = true,
   });
 
   final Map<String, num> jointAngles;
   final Map<String, String> servoStates;
   final ValueChanged<String>? onServoTap;
+  final String? face;
+
+  /// Called when the simulated OLED screen is tapped.
+  final VoidCallback? onScreenTap;
 
   /// Rendering pauses while false, e.g. when the view's tab is hidden.
   final bool active;
@@ -40,6 +47,7 @@ class _RobotModelViewState extends State<RobotModelView> {
   static const _files = {
     '/index.html': ('assets/viewer/index.html', 'text/html; charset=utf-8'),
     '/viewer.js': ('assets/viewer/viewer.js', 'text/javascript'),
+    '/faces.json': ('assets/viewer/faces.json', 'application/json'),
     '/sesame_robot.glb': (
       'assets/models/sesame_robot.glb',
       'model/gltf-binary',
@@ -98,7 +106,10 @@ class _RobotModelViewState extends State<RobotModelView> {
       _ready = true;
       _pushAngles(instant: true);
       _pushStates();
+      _pushFace();
       _pushActive();
+    } else if (text == 'tap:screen') {
+      widget.onScreenTap?.call();
     } else if (text.startsWith('tap:')) {
       widget.onServoTap?.call(text.substring(4));
     } else if (text.startsWith('error:')) {
@@ -120,11 +131,14 @@ class _RobotModelViewState extends State<RobotModelView> {
   void _pushStates() =>
       _run('window.sesame.setServoStates(${jsonEncode(widget.servoStates)})');
 
+  void _pushFace() => _run('window.sesame.setFace(${jsonEncode(widget.face)})');
+
   @override
   void didUpdateWidget(RobotModelView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!mapEquals(oldWidget.jointAngles, widget.jointAngles)) _pushAngles();
     if (!mapEquals(oldWidget.servoStates, widget.servoStates)) _pushStates();
+    if (oldWidget.face != widget.face) _pushFace();
     if (oldWidget.active != widget.active) _pushActive();
   }
 
@@ -160,6 +174,8 @@ class LiveRobotModel extends StatelessWidget {
     required this.fallbackAngles,
     this.servoStates = const {},
     this.onServoTap,
+    this.face,
+    this.onScreenTap,
     this.active = true,
   });
 
@@ -167,6 +183,8 @@ class LiveRobotModel extends StatelessWidget {
   final Map<String, num> fallbackAngles;
   final Map<String, String> servoStates;
   final ValueChanged<String>? onServoTap;
+  final String? face;
+  final VoidCallback? onScreenTap;
   final bool active;
 
   @override
@@ -177,6 +195,8 @@ class LiveRobotModel extends StatelessWidget {
           jointAngles: {...fallbackAngles, ...?live},
           servoStates: servoStates,
           onServoTap: onServoTap,
+          face: face,
+          onScreenTap: onScreenTap,
           active: active,
         ),
       );

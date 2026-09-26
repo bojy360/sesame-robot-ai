@@ -2,14 +2,17 @@
 //
 // Flutter -> JS:  window.sesame.setJointAngles({R1: 135, ...}, instant)
 //                 window.sesame.setServoStates({R1: 'ok' | 'fault' | 'testing'})
-// JS -> Flutter:  SesameViewer.postMessage('ready' | 'tap:<joint>' | 'error:<text>')
+//                 window.sesame.setFace('happy')
+// JS -> Flutter:  SesameViewer.postMessage('ready' | 'tap:<joint>' | 'tap:screen' |
+//                                          'error:<text>')
 //
 // Joint nodes carry glTF extras from tool/export_model.py: sesame_joint,
 // sesame_stand and sesame_sign. A joint at logical angle `a` is rotated about
 // its local +Y (Blender's local +Z) by sign * (a - stand) degrees.
 import {
-  ACESFilmicToneMapping, Box3, Clock, Color, DirectionalLight, HemisphereLight,
-  PMREMGenerator, PerspectiveCamera, Quaternion, Raycaster, Scene, SRGBColorSpace,
+  ACESFilmicToneMapping, Box3, CanvasTexture, Clock, Color, DirectionalLight,
+  HemisphereLight, LinearMipmapLinearFilter, Matrix4, Mesh, MeshBasicMaterial, NearestFilter, PMREMGenerator,
+  PerspectiveCamera, PlaneGeometry, Quaternion, Raycaster, Scene, SRGBColorSpace,
   Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -24,6 +27,21 @@ const STATE_COLORS = {
   testing: new Color(1.0, 0.65, 0.0),
 };
 const JOINT_AXIS = new Vector3(0, 1, 0);
+
+// Visible glass of the 0.96" SSD1306 module (the mesh whose glTF extras
+// `source` names Display_OLED), in the OLED mesh's local CAD millimetres (measured from the exported model). The module is tilted: its
+// outward normal points forward and up. Screen +X is the viewer's right
+// (local +Y), screen +Y is up the glass.
+const SCREEN = {
+  right: new Vector3(0, 1, 0),
+  up: new Vector3(0.342, 0, -0.9397),
+  normal: new Vector3(-0.9397, 0, -0.342),
+  // Glass surface plus a hair, so the panel is not z-fighting.
+  depth: 20.55,
+  center: [2.36, 38.2], // along right, up
+  size: [21.74, 10.86], // SSD1306 0.96" active area
+};
+const OLED_COLOR = '#9fe8ff';
 
 function post(message) {
   if (window.SesameViewer) window.SesameViewer.postMessage(message);
@@ -125,7 +143,119 @@ function setActive(active) {
   if (active) clock.getDelta();
 }
 
-window.sesame = { setJointAngles, setServoStates, setActive };
+// --- Simulated OLED --------------------------------------------------------
+// Mirrors firmware FaceController: frames loop at the face's rate; the idle
+// face blinks every 2-5 s. "stand" and "default" resolve like FindFace().
+const screenCanvas = document.createElement('canvas');
+screenCanvas.width = 128;
+screenCanvas.height = 64;
+const screenContext = screenCanvas.getContext('2d');
+const screenTexture = new CanvasTexture(screenCanvas);
+screenTexture.colorSpace = SRGBColorSpace;
+// Crisp pixels up close; mipmaps keep 1-pixel strokes visible when the
+// model is small on a phone.
+screenTexture.magFilter = NearestFilter;
+screenTexture.minFilter = LinearMipmapLinearFilter;
+screenTexture.anisotropy = 4;
+let faceBitmaps = null; // name -> {fps, frames: [ImageData]}
+const faceState = { requested: 'idle', face: null, frame: 0, nextFrame: 0, nextBlink: 0, blinking: false };
+
+function decodeFaces(data) {
+  screenCanvas.width = data.width;
+  screenCanvas.height = data.height;
+  const color = new Color(OLED_COLOR);
+  const on = [color.r * 255, color.g * 255, color.b * 255];
+  const faces = {};
+  for (const [name, face] of Object.entries(data.faces)) {
+    faces[name] = {
+      fps: Math.max(1, face.fps),
+      frames: face.frames.map((encoded) => {
+        const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
+        const image = screenContext.createImageData(data.width, data.height);
+        for (let y = 0; y < data.height; y++) {
+          for (let x = 0; x < data.width; x++) {
+            const lit = bytes[y * (data.width / 8) + (x >> 3)] & (0x80 >> (x & 7));
+            const i = (y * data.width + x) * 4;
+            if (lit) [image.data[i], image.data[i + 1], image.data[i + 2]] = on;
+            image.data[i + 3] = 255;
+          }
+        }
+        return image;
+      }),
+    };
+  }
+  return faces;
+}
+
+function findFace(name) {
+  const lookup = { default: 'rest', defualt: 'rest', stand: 'idle' }[name] || name;
+  return faceBitmaps[lookup] ? lookup : null;
+}
+
+function showFace(name, now) {
+  faceState.face = name;
+  faceState.frame = 0;
+  faceState.nextFrame = now + 1000 / faceBitmaps[name].fps;
+  screenContext.putImageData(faceBitmaps[name].frames[0], 0, 0);
+  screenTexture.needsUpdate = true;
+}
+
+function setFace(name) {
+  faceState.requested = name || 'idle';
+  if (!faceBitmaps) return;
+  const now = performance.now();
+  faceState.blinking = false;
+  faceState.nextBlink = now + 2000 + Math.random() * 3000;
+  showFace(findFace(faceState.requested) || findFace('rest') || 'idle', now);
+}
+
+function stepFace(now) {
+  if (!faceBitmaps || !faceState.face) return;
+  if (faceState.face === 'idle' && !faceState.blinking &&
+      faceBitmaps.idle_blink && now >= faceState.nextBlink) {
+    faceState.blinking = true;
+    showFace('idle_blink', now);
+    return;
+  }
+  if (now < faceState.nextFrame) return;
+  const face = faceBitmaps[faceState.face];
+  faceState.nextFrame = now + 1000 / face.fps;
+  if (face.frames.length <= 1) return;
+  if (faceState.blinking && faceState.frame + 1 >= face.frames.length) {
+    faceState.blinking = false;
+    faceState.nextBlink = now + 2000 + Math.random() * 3000;
+    showFace('idle', now);
+    return;
+  }
+  faceState.frame = (faceState.frame + 1) % face.frames.length;
+  screenContext.putImageData(face.frames[faceState.frame], 0, 0);
+  screenTexture.needsUpdate = true;
+}
+
+function addScreen(oled) {
+  const panel = new Mesh(
+    new PlaneGeometry(SCREEN.size[0], SCREEN.size[1]),
+    // Unlit and not tone mapped: an OLED emits its own light.
+    new MeshBasicMaterial({ map: screenTexture, toneMapped: false }));
+  const { right, up, normal } = SCREEN;
+  panel.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(right, up, normal));
+  panel.position.copy(normal).multiplyScalar(SCREEN.depth)
+    .addScaledVector(right, SCREEN.center[0])
+    .addScaledVector(up, SCREEN.center[1]);
+  panel.userData.screen = true;
+  oled.userData.screen = true;
+  oled.add(panel);
+}
+
+fetch('faces.json')
+  .then((response) => response.json())
+  .then((data) => {
+    faceBitmaps = decodeFaces(data);
+    setFace(faceState.requested);
+  })
+  .catch((error) => post(`error:faces ${error && error.message ? error.message : error}`));
+
+window.sesame = { setJointAngles, setServoStates, setActive, setFace };
 
 new GLTFLoader().load('sesame_robot.glb', (gltf) => {
   const model = gltf.scene;
@@ -153,6 +283,11 @@ new GLTFLoader().load('sesame_robot.glb', (gltf) => {
       servoMeshes.push(node);
     }
   });
+  let oled = null;
+  model.traverse((node) => {
+    if (node.isMesh && /Display_OLED/.test(node.userData.source || '')) oled = node;
+  });
+  if (oled) addScreen(oled);
   scene.add(model);
 
   // Frame the robot from the front-right, slightly above. Blender +Y (the
@@ -171,19 +306,28 @@ new GLTFLoader().load('sesame_robot.glb', (gltf) => {
   post('ready');
 }, undefined, (error) => post(`error:${error && error.message ? error.message : error}`));
 
-// A short, still press (not an orbit drag) selects a servo. Nearby points are
-// sampled too because the hip servos are partly hidden by the femurs.
+// A short, still press (not an orbit drag) selects the screen or a servo.
+// Nearby points are sampled too because the hip servos are partly hidden by
+// the femurs.
 const raycaster = new Raycaster();
 let press = null;
-function servoAt(clientX, clientY) {
+function pointer(clientX, clientY) {
   const rect = renderer.domElement.getBoundingClientRect();
+  return new Vector2(((clientX - rect.left) / rect.width) * 2 - 1,
+    -((clientY - rect.top) / rect.height) * 2 + 1);
+}
+function screenAt(clientX, clientY) {
+  raycaster.setFromCamera(pointer(clientX, clientY), camera);
+  const hit = raycaster.intersectObjects(scene.children, true)[0];
+  return Boolean(hit && hit.object.userData.screen);
+}
+function servoAt(clientX, clientY) {
   for (const radius of [0, 10, 20]) {
     const steps = radius === 0 ? 1 : 8;
     for (let i = 0; i < steps; i++) {
       const angle = (i * 2 * Math.PI) / steps;
-      const x = clientX + radius * Math.cos(angle) - rect.left;
-      const y = clientY + radius * Math.sin(angle) - rect.top;
-      raycaster.setFromCamera(new Vector2((x / rect.width) * 2 - 1, -(y / rect.height) * 2 + 1), camera);
+      raycaster.setFromCamera(pointer(
+        clientX + radius * Math.cos(angle), clientY + radius * Math.sin(angle)), camera);
       const hit = raycaster.intersectObjects(scene.children, true)[0];
       if (hit && hit.object.userData.servo) return hit.object.userData.servo;
     }
@@ -199,6 +343,10 @@ renderer.domElement.addEventListener('pointerup', (event) => {
   press = null;
   if (!start || performance.now() - start.time > 500 ||
       Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) return;
+  if (screenAt(event.clientX, event.clientY)) {
+    post('tap:screen');
+    return;
+  }
   const joint = servoAt(event.clientX, event.clientY);
   if (joint) post(`tap:${joint}`);
 });
@@ -212,6 +360,7 @@ function renderFrame() {
     joint.current = Math.abs(delta) <= step ? joint.target : joint.current + Math.sign(delta) * step;
     applyJoint(joint);
   }
+  stepFace(performance.now());
   controls.update();
   renderer.render(scene, camera);
 }

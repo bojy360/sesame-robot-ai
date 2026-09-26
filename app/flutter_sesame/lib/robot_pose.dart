@@ -38,5 +38,14 @@ String robotLabel(String name) =>
       'walk': '走路',
       'rest': '休息',
       'idle': '待机',
+      'happy': '开心',
+      'love': '喜爱',
+      'excited': '兴奋',
+      'surprised': '惊讶',
+      'confused': '困惑',
+      'thinking': '思考',
+      'sad': '难过',
+      'angry': '生气',
+      'sleepy': '困倦',
     }[name] ??
     name;

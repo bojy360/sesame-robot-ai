@@ -31,6 +31,18 @@ App 底部有「首页」和「控制」两个 Tab。首页左上角是蓝牙入
 Blender -b <sesame机器人_原始组件装配.blend> --python tool/export_model.py -- assets/models/sesame_robot.glb
 ```
 
+### 模拟屏幕与表情
+
+模型头部的 OLED（0.96" 128×64）上叠加了一块模拟屏幕，显示与固件相同的表情位图和帧率（待机表情会随机眨眼）。点击模型上的屏幕会弹出「切换表情」菜单，列出心情表情和各动作表情的预览：
+
+- 首页：蓝牙已连接时通过 BLE `control` 的 `face` 发送给机器人，成功后模型屏幕同步切换；未连接时只切换模型屏幕（仅预览）。
+- 「控制」页：与下方表情按钮相同，发送给机器人并同步模型屏幕。
+- 「模型姿态」页：只切换模型屏幕；动作模拟时屏幕随固件时间线切换表情。
+
+模型屏幕显示的是 App 最后一次设置的表情。固件目前不推送表情变化，从首页动作抽屉发送动作后机器人自动切换的表情不会同步到模型屏幕。
+
+表情数据 `assets/viewer/faces.json` 由 `web_viewer/export_faces.mjs` 从 `firmware/face-bitmaps.h`（位图）和 `firmware/espidf/main/face_controller.cpp`（帧率）生成，查看器打包时（`npm run build`）自动重新生成。**修改固件表情后需重新打包查看器。**
+
 ### 动作模拟
 
 「模型姿态」页的「动作模拟」列出固件全部 19 个动作（站立、休息、前进、后退、左右转、挥手、跳舞等），点击即在模型上按固件时序回放，同时显示当前表情；「关节角度」可逐个调舵机角度。两者都只驱动模型，不控制机器人。
@@ -39,7 +51,7 @@ Blender -b <sesame机器人_原始组件装配.blend> --python tool/export_model
 
 ### 3D 查看器
 
-模型由 three.js 渲染，源码在 `web_viewer/src/`，打包输出到 `assets/viewer/`（已提交，App 构建不需要 Node）。App 在本机 `127.0.0.1` 起一个只提供这三个文件的 HTTP 服务供 WebView 加载，不依赖网络。修改查看器后重新打包：
+模型由 three.js 渲染，源码在 `web_viewer/src/`，打包输出到 `assets/viewer/`（已提交，App 构建不需要 Node）。App 在本机 `127.0.0.1` 起一个只提供查看器页面、脚本、表情数据和模型文件的 HTTP 服务供 WebView 加载，不依赖网络。修改查看器后重新打包：
 
 ```sh
 cd web_viewer && npm install && npm run build

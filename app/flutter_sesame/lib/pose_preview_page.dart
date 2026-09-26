@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
+import 'face_library.dart';
 import 'motion_library.dart';
 import 'robot_model_view.dart';
 import 'robot_pose.dart';
@@ -119,6 +120,12 @@ class _PosePreviewPageState extends State<PosePreviewPage>
               '舵机错开 ${timing['staggerMs']} ms。';
   }
 
+  /// Model only, like the rest of this page.
+  Future<void> _pickFace() async {
+    final face = await showFacePicker(context, current: _face);
+    if (face != null && mounted) setState(() => _face = face);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -133,7 +140,13 @@ class _PosePreviewPageState extends State<PosePreviewPage>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(child: RobotModelView(jointAngles: _angles)),
+              Expanded(
+                child: RobotModelView(
+                  jointAngles: _angles,
+                  face: _face,
+                  onScreenTap: _pickFace,
+                ),
+              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: Text(_status, style: theme.textTheme.bodySmall),
