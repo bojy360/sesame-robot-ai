@@ -11,6 +11,9 @@ enum RpsHand {
   final String label;
   final String emoji;
 
+  /// Firmware OLED face showing this hand (`firmware/face-bitmaps.h`).
+  String get face => 'rps_$name';
+
   bool beats(RpsHand other) => switch (this) {
     rock => other == scissors,
     scissors => other == paper,

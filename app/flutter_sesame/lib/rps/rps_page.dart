@@ -29,6 +29,9 @@ class _RpsPageState extends State<RpsPage> with WidgetsBindingObserver {
   static const _beat = Duration(milliseconds: 700);
   static const _captureWindow = Duration(milliseconds: 1500);
 
+  /// How long the robot's hand stays on its screen before it reacts.
+  static const _revealHold = Duration(milliseconds: 2500);
+
   final _recognizer = HandGestureRecognizer();
   final _stabilizer = HandStabilizer();
   final _random = Random.secure();
@@ -48,6 +51,10 @@ class _RpsPageState extends State<RpsPage> with WidgetsBindingObserver {
   RpsHand? _robotHand;
   RpsHand? _playerHand;
   RpsOutcome? _outcome;
+
+  /// Whether the robot's hand went to its own screen; without Bluetooth the
+  /// phone shows it instead.
+  bool _handOnRobot = false;
   int _playerScore = 0;
   int _robotScore = 0;
 
@@ -214,27 +221,44 @@ class _RpsPageState extends State<RpsPage> with WidgetsBindingObserver {
       _phase = _Phase.result;
       _playerHand = player;
       _outcome = outcome;
+      _handOnRobot = _ble.connected;
       if (outcome == RpsOutcome.playerWins) _playerScore++;
       if (outcome == RpsOutcome.robotWins) _robotScore++;
     });
     if (outcome == null) {
       _sendRobot(face: 'confused');
     } else {
-      final reaction = robotReaction(outcome);
-      _sendRobot(command: reaction.command, face: reaction.face);
+      _revealOnRobot(robot, outcome, _round);
     }
   }
 
+  /// The robot shows its hand on its screen at the moment the player's hand
+  /// is read, holds it, then reacts to the outcome with a motion. A new round
+  /// cancels the pending reaction.
+  Future<void> _revealOnRobot(
+    RpsHand robot,
+    RpsOutcome outcome,
+    int round,
+  ) async {
+    if (!await _sendRobot(face: robot.face)) return;
+    await Future<void>.delayed(_revealHold);
+    if (!mounted || round != _round) return;
+    final reaction = robotReaction(outcome);
+    await _sendRobot(command: reaction.command, face: reaction.face);
+  }
+
   /// Robot reactions are optional: the game also works without Bluetooth.
-  Future<void> _sendRobot({String? command, required String face}) async {
-    if (!_ble.connected) return;
+  Future<bool> _sendRobot({String? command, required String face}) async {
+    if (!_ble.connected) return false;
     try {
       await _ble.control(command: command, face: face);
+      return true;
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted) return false;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text('机器人没有响应：${_describe(error)}')));
+      return false;
     }
   }
 
@@ -379,11 +403,14 @@ class _RpsPageState extends State<RpsPage> with WidgetsBindingObserver {
 
   Widget _buildHands(ThemeData theme) {
     final revealed = _phase == _Phase.result;
-    Widget side(String who, String emoji) => Expanded(
+    Widget side(String who, String emoji, {String? note}) => Expanded(
       child: Column(
         children: [
           Text(emoji, style: const TextStyle(fontSize: 56)),
-          Text(who, style: theme.textTheme.labelLarge),
+          Text(
+            note == null ? who : '$who · $note',
+            style: theme.textTheme.labelLarge,
+          ),
         ],
       ),
     );
@@ -391,7 +418,10 @@ class _RpsPageState extends State<RpsPage> with WidgetsBindingObserver {
       children: [
         side('你', revealed ? (_playerHand?.emoji ?? '❔') : '❔'),
         Text('VS', style: theme.textTheme.titleLarge),
-        side('机器人', revealed ? _robotHand!.emoji : '❔'),
+        if (revealed && _handOnRobot)
+          side('机器人', '🤖', note: '看机器人屏幕')
+        else
+          side('机器人', revealed ? _robotHand!.emoji : '❔'),
       ],
     );
   }

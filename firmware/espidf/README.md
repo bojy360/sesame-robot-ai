@@ -125,6 +125,8 @@ Only one phone can be connected at a time. A BLE disconnect submits `stop` autom
 
 `tools/motion_timeline/export.sh` compiles `main/motion_controller.cpp` for the host with stubbed FreeRTOS/ESP-IDF headers, runs every named motion against a virtual clock, and writes each servo write and face change to `app/flutter_sesame/assets/motions/motions.json`. The App's 3D model replays these timelines, so re-run the script after changing any motion sequence or the default timing. It needs only a C++20 compiler (`c++`); no ESP-IDF environment.
 
+`tools/rps_faces/generate.py` renders the rock-paper-scissors faces (`rps_rock`, `rps_scissors`, `rps_paper`) that the App's game shows on the OLED, and rewrites their block in `firmware/face-bitmaps.h`. It needs macOS fonts and Pillow. After changing any face, rebuild the App viewer (`npm run build` in `app/flutter_sesame/web_viewer`) so `faces.json` matches the firmware.
+
 ## Serial control
 
 The console accepts joint names or channel indexes. Calibration settings are currently volatile and reset on reboot.

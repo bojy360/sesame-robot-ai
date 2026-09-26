@@ -71,11 +71,11 @@ SG90 没有反馈信号，点击测试时的人工确认是判断舵机是否接
 
 1. 把手机立在面前，让手出现在画面中。左上角实时显示识别到的手势和置信度。
 2. 点「开始」，屏幕依次显示「石头」「剪刀」「布！」。在「布！」出现后 1.5 秒内出手并保持不动，同一手势连续识别到 3 帧才算数；没识别到会提示再来一次。
-3. 机器人的手在倒数开始前就随机定好，揭晓时和你的手一起显示，并计分。
+3. 机器人的手在倒数开始前就随机定好。识别到你的手的那一刻，机器人在自己的 OLED 屏幕上亮出它的手（手势图案加「石头」「剪刀」「布」字样），手机只显示你的手、胜负和比分。
 
-手势由 [MediaPipe Gesture Recognizer](https://ai.google.dev/edge/mediapipe/solutions/vision/gesture_recognizer) 在手机本地识别，不联网：握拳是石头，剪刀手（✌️）是剪刀，张开手掌是布，其他手势不计。模型文件是 `assets/models/gesture_recognizer.task`（Google 官方 float16 版本）；原生识别代码在 Android 的 `android/app/src/main/kotlin/com/example/flutter_sesame/GestureChannel.kt` 和 iOS 的 `ios/Runner/GesturePlugin.swift`，通过 `sesame/gesture` 通道与 Dart 通信。
+手势由 [MediaPipe Gesture Recognizer](https://ai.google.dev/edge/mediapipe/solutions/vision/gesture_recognizer) 在手机本地识别，不联网：握拳是石头，剪刀手（✌️）是剪刀，张开手掌是布，其他手势不计。模型文件是 `assets/models/gesture_recognizer.task`（Google 官方 float16 版本）；原生识别代码在 Android 的 `android/app/src/main/kotlin/com/example/flutter_sesame/GestureChannel.kt` 和 iOS 的 `ios/Runner/GesturePlugin.swift`，通过 `sesame/gesture` 通道与 Dart 通信。Android release 构建依赖 `android/app/proguard-rules.pro` 保留 MediaPipe、protobuf 和 Flogger 的类名，删掉会导致模型加载失败。
 
-蓝牙已连接时，机器人会通过 BLE `control` 做出反应：倒数时显示「思考」表情；机器人赢了跳舞（`dance`，开心表情），你赢了耸肩（`shrug`，难过表情），平局显示惊讶表情，没识别到手势显示困惑表情。未连接时也能玩，只在手机上显示结果。动作会让舵机转动，玩之前把机器人放稳。
+机器人的反应都通过 BLE `control` 发送：倒数时显示「思考」表情；亮手用表情 `rps_rock` / `rps_scissors` / `rps_paper`，停留 2.5 秒后机器人赢了跳舞（`dance`，开心表情），你赢了耸肩（`shrug`，难过表情），平局显示惊讶表情；没识别到手势时不亮手，显示困惑表情。这三个手势表情需要烧录包含它们的 ESP-IDF 固件，旧固件会返回 `unknown_face`。未连接蓝牙时也能玩，此时机器人的手改在手机上显示。动作会让舵机转动，玩之前把机器人放稳。
 
 ## 蓝牙 BLE 控制
 

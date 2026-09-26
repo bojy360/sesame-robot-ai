@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_sesame/face_library.dart';
 import 'package:flutter_sesame/robot_pose.dart';
 import 'package:flutter_sesame/rps/rps_game.dart';
@@ -50,5 +52,14 @@ void main() {
       expect(pickerFaces, contains(reaction.face));
     }
     expect(pickerFaces, containsAll(['thinking', 'confused']));
+  });
+
+  test('every hand has a firmware face', () {
+    final library = FaceLibrary.parse(
+      File(FaceLibrary.asset).readAsStringSync(),
+    );
+    for (final hand in RpsHand.values) {
+      expect(library.faces, contains(hand.face), reason: hand.name);
+    }
   });
 }
