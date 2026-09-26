@@ -75,17 +75,11 @@ sesameViewer.addEventListener('pointerup', (event) => {
 /// Landing tab: an interactive 3D model of the robot, the link status and
 /// the servo self-test.
 class HomePage extends StatefulWidget {
-  const HomePage({
-    super.key,
-    required this.ble,
-    required this.onOpenControl,
-    this.showModel = true,
-  });
+  const HomePage({super.key, required this.ble, this.showModel = true});
 
   static const modelAsset = 'assets/models/sesame_robot.glb';
 
   final BleRobotController ble;
-  final VoidCallback onOpenControl;
   final bool showModel;
 
   @override
@@ -95,11 +89,30 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   WebViewController? _webView;
   final _servos = {for (final joint in servoJoints) joint: ServoState.unknown};
-  bool _checking = false;
   String? _activeJoint;
   bool _motionConfirmed = false;
+  bool _wasConnected = false;
 
   BleRobotController get _ble => widget.ble;
+
+  @override
+  void initState() {
+    super.initState();
+    _ble.addListener(_onBleChanged);
+  }
+
+  @override
+  void dispose() {
+    _ble.removeListener(_onBleChanged);
+    super.dispose();
+  }
+
+  /// Runs the electrical check once each time Bluetooth connects.
+  void _onBleChanged() {
+    final connected = _ble.connected;
+    if (connected && !_wasConnected) _checkDrivers();
+    _wasConnected = connected;
+  }
 
   void _setServo(String joint, ServoState state) {
     setState(() => _servos[joint] = state);
@@ -121,9 +134,9 @@ class _HomePageState extends State<HomePage> {
   static String _describe(Object error) =>
       error is StateError ? error.message : '$error';
 
-  /// Electrical check of the PCA9685 and its channels; failures turn red.
+  /// Electrical check of the PCA9685 and its channels; failures turn red
+  /// and are reported. Passing channels stay untouched until tapped.
   Future<void> _checkDrivers() async {
-    setState(() => _checking = true);
     try {
       final report = await _ble.selfTest();
       if (!mounted) return;
@@ -137,17 +150,13 @@ class _HomePageState extends State<HomePage> {
           _setServo(joint, ServoState.unknown);
         }
       }
-      _toast(
-        !report.driverOk
-            ? '舵机驱动板 PCA9685 无响应或已复位：请检查 I2C 接线和驱动板供电'
-            : failed.isEmpty
-            ? '驱动板和 8 个通道正常。点击模型上的舵机，确认它们能转动'
-            : '通道异常：${failed.join('、')}。其余舵机可点击模型逐个测试',
-      );
+      if (!report.driverOk) {
+        _toast('舵机驱动板 PCA9685 无响应或已复位：请检查 I2C 接线和驱动板供电');
+      } else if (failed.isNotEmpty) {
+        _toast('舵机通道异常：${failed.join('、')}');
+      }
     } catch (error) {
-      if (mounted) _toast('自检失败：${_describe(error)}');
-    } finally {
-      if (mounted) setState(() => _checking = false);
+      if (mounted) _toast('舵机驱动检查失败：${_describe(error)}');
     }
   }
 
@@ -232,63 +241,23 @@ class _HomePageState extends State<HomePage> {
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
               child: ListenableBuilder(
                 listenable: _ble,
-                builder: (context, _) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Card(
-                      child: ListTile(
-                        leading: Icon(
-                          _ble.connected
-                              ? Icons.bluetooth_connected
-                              : Icons.bluetooth_disabled,
-                          color: _ble.connected
-                              ? Colors.greenAccent
-                              : theme.colorScheme.outline,
-                        ),
-                        title: Text(_ble.connected ? _ble.deviceName : '蓝牙未连接'),
-                        subtitle: Text(
-                          _ble.connected
-                              ? '固件 ${_ble.info['fw'] ?? '—'}'
-                              : '舵机测试需要先在「控制」页通过蓝牙连接机器人',
-                        ),
-                      ),
+                builder: (context, _) => Card(
+                  child: ListTile(
+                    leading: Icon(
+                      _ble.connected
+                          ? Icons.bluetooth_connected
+                          : Icons.bluetooth_disabled,
+                      color: _ble.connected
+                          ? Colors.greenAccent
+                          : theme.colorScheme.outline,
                     ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            style: OutlinedButton.styleFrom(
-                              minimumSize: const Size.fromHeight(52),
-                            ),
-                            onPressed: _ble.connected && !_checking
-                                ? _checkDrivers
-                                : null,
-                            icon: _checking
-                                ? const SizedBox.square(
-                                    dimension: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : const Icon(Icons.fact_check_outlined),
-                            label: const Text('舵机自检'),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: FilledButton.icon(
-                            style: FilledButton.styleFrom(
-                              minimumSize: const Size.fromHeight(52),
-                            ),
-                            onPressed: widget.onOpenControl,
-                            icon: const Icon(Icons.gamepad),
-                            label: const Text('开始控制'),
-                          ),
-                        ),
-                      ],
+                    title: Text(_ble.connected ? _ble.deviceName : '蓝牙未连接'),
+                    subtitle: Text(
+                      _ble.connected
+                          ? '固件 ${_ble.info['fw'] ?? '—'}'
+                          : '舵机测试需要先在「控制」页通过蓝牙连接机器人',
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),

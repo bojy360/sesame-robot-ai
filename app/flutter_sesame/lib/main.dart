@@ -52,11 +52,7 @@ class _AppShellState extends State<AppShell> {
     body: IndexedStack(
       index: _index,
       children: [
-        HomePage(
-          ble: _ble,
-          showModel: widget.showModel,
-          onOpenControl: () => setState(() => _index = 1),
-        ),
+        HomePage(ble: _ble, showModel: widget.showModel),
         ControlPage(ble: _ble),
       ],
     ),
