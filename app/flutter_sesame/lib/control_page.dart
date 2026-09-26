@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
-import 'ble/ble_connect_page.dart';
 import 'ble/ble_robot_controller.dart';
 import 'robot_model_view.dart';
 import 'robot_pose.dart';
@@ -40,36 +39,23 @@ class _ControlPageState extends State<ControlPage> {
     super.dispose();
   }
 
-  void _onBleChanged() {
-    if (!mounted || _ble.connected) return;
-    setState(() {
-      _connected = false;
-      _status = '蓝牙已断开';
-    });
-  }
+  bool _wasBleConnected = false;
 
-  Future<void> _openBle() async {
-    final connected = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(builder: (_) => BleConnectPage(controller: _ble)),
-    );
-    if (!mounted) return;
-    if (connected == true || _ble.connected) {
-      setState(() {
-        _connected = true;
-        _status = '已通过蓝牙连接 ${_ble.deviceName}';
-      });
-      try {
-        final status = await _ble.status();
-        if (mounted) setState(() => _face = '${status['currentFace'] ?? '—'}');
-      } catch (_) {
-        // Status is informational; control still works.
-      }
-    } else {
-      setState(() {
-        _connected = false;
-        _status = '未连接';
-      });
+  /// The Bluetooth link is managed from the home page; mirror its state here.
+  Future<void> _onBleChanged() async {
+    final connected = _ble.connected;
+    if (!mounted || connected == _wasBleConnected) return;
+    _wasBleConnected = connected;
+    setState(() {
+      _connected = connected;
+      _status = connected ? '已通过蓝牙连接 ${_ble.deviceName}' : '蓝牙已断开';
+    });
+    if (!connected) return;
+    try {
+      final status = await _ble.status();
+      if (mounted) setState(() => _face = '${status['currentFace'] ?? '—'}');
+    } catch (_) {
+      // Status is informational; control still works.
     }
   }
 
@@ -187,17 +173,7 @@ class _ControlPageState extends State<ControlPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('控制'),
-        centerTitle: true,
-        actions: [
-          IconButton(
-            tooltip: '蓝牙连接',
-            icon: Icon(_usingBle ? Icons.bluetooth_connected : Icons.bluetooth),
-            onPressed: _busy ? null : _openBle,
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text('控制'), centerTitle: true),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
@@ -218,7 +194,7 @@ class _ControlPageState extends State<ControlPage> {
             ),
             Text('遥控器', style: theme.textTheme.headlineMedium),
             const SizedBox(height: 6),
-            const Text('连接机器人 Wi-Fi，或点击右上角蓝牙图标连接后开始控制'),
+            const Text('连接机器人 Wi-Fi，或在首页左上角连接蓝牙后开始控制'),
             const SizedBox(height: 18),
             TextField(
               controller: _address,

@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 
+import 'action_drawer.dart';
+import 'ble/ble_connect_page.dart';
 import 'ble/ble_robot_controller.dart';
 import 'pose_preview_page.dart';
 import 'robot_model_view.dart';
 import 'robot_pose.dart';
 import 'servo_self_test.dart';
 
-/// Landing tab: an interactive 3D model of the robot, the link status and
-/// the servo self-test.
+/// Landing tab: the Bluetooth link, an interactive 3D model of the robot
+/// with the servo self-test, and a drawer of motion buttons.
 class HomePage extends StatefulWidget {
   const HomePage({
     super.key,
@@ -63,6 +65,11 @@ class _HomePageState extends State<HomePage> {
       if (entry.value != ServoState.unknown) entry.key: entry.value.name,
   };
 
+  Future<void> _openBle() => Navigator.push<bool>(
+    context,
+    MaterialPageRoute(builder: (_) => BleConnectPage(controller: _ble)),
+  );
+
   Future<void> _openPosePreview() async {
     final angles = await Navigator.push<Map<String, num>>(
       context,
@@ -112,7 +119,7 @@ class _HomePageState extends State<HomePage> {
   Future<void> _testServo(String joint) async {
     if (!servoJoints.contains(joint) || _activeJoint != null) return;
     if (!_ble.connected) {
-      _toast('请先在「控制」页通过蓝牙连接机器人');
+      _toast('请先点击左上角蓝牙图标连接机器人');
       return;
     }
     if (!_motionConfirmed) {
@@ -149,6 +156,19 @@ class _HomePageState extends State<HomePage> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
+        leading: ListenableBuilder(
+          listenable: _ble,
+          builder: (context, _) => IconButton(
+            tooltip: _ble.connected ? '蓝牙已连接：${_ble.deviceName}' : '连接蓝牙',
+            icon: Icon(
+              _ble.connected ? Icons.bluetooth_connected : Icons.bluetooth,
+              color: _ble.connected
+                  ? Colors.greenAccent
+                  : theme.colorScheme.outline,
+            ),
+            onPressed: _openBle,
+          ),
+        ),
         title: const Text('Sesame 机器人'),
         centerTitle: true,
         actions: [
@@ -174,40 +194,7 @@ class _HomePageState extends State<HomePage> {
                     )
                   : const Center(child: Icon(Icons.smart_toy, size: 96)),
             ),
-            ValueListenableBuilder<Map<String, int>?>(
-              valueListenable: _ble.jointAngles,
-              builder: (context, live, _) => Text(
-                live == null
-                    ? '拖动旋转模型；点击舵机让它摆动并确认是否正常'
-                    : '模型与机器人舵机实时同步；点击舵机可单独测试',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall,
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-              child: ListenableBuilder(
-                listenable: _ble,
-                builder: (context, _) => Card(
-                  child: ListTile(
-                    leading: Icon(
-                      _ble.connected
-                          ? Icons.bluetooth_connected
-                          : Icons.bluetooth_disabled,
-                      color: _ble.connected
-                          ? Colors.greenAccent
-                          : theme.colorScheme.outline,
-                    ),
-                    title: Text(_ble.connected ? _ble.deviceName : '蓝牙未连接'),
-                    subtitle: Text(
-                      _ble.connected
-                          ? '固件 ${_ble.info['fw'] ?? '—'}'
-                          : '舵机测试需要先在「控制」页通过蓝牙连接机器人',
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            ActionDrawer(ble: _ble, onMessage: _toast),
           ],
         ),
       ),
