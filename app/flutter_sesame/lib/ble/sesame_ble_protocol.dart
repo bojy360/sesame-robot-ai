@@ -45,6 +45,8 @@ class SesameBle {
     'unknown_face' => '表情不存在',
     'display_unavailable' => '显示器不可用',
     'busy' => '机器人忙，请稍后重试',
+    'unknown_joint' => '关节名称无效',
+    'driver_unavailable' => '舵机驱动板未就绪',
     _ => '未知错误：$code',
   };
 }
@@ -66,4 +68,13 @@ class BleProtocolException implements Exception {
 
   @override
   String toString() => SesameBle.errorMessage(code);
+}
+
+class ServoSelfTestReport {
+  const ServoSelfTestReport({required this.driverOk, required this.channelOk});
+
+  final bool driverOk;
+
+  /// Joint name (R1 ... L4) to register readback result.
+  final Map<String, bool> channelOk;
 }

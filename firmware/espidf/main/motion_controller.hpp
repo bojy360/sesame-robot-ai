@@ -40,6 +40,8 @@ enum class MotionCommand : uint8_t {
     SetJoint,
     SetAll,
     Disable,
+    // Small back-and-forth swing of one joint so a person can confirm it moves.
+    TestJoint,
 };
 
 struct MotionRequest {
@@ -93,6 +95,7 @@ private:
     void Shrug();
     void Dead();
     void Crab();
+    void TestJoint(Joint joint);
     void FinishLocomotion();
     void SetCommandFace(MotionCommand command);
 

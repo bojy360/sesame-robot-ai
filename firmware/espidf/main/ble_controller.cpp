@@ -256,7 +256,7 @@ void BleController::BuildStatus(char* output, size_t output_size) const {
 void BleController::BuildInfo(char* output, size_t output_size) const {
     snprintf(output, output_size,
              "{\"v\":%u,\"name\":\"%s\",\"model\":\"sesame\",\"fw\":\"%.24s\","
-             "\"caps\":[\"control\",\"status\"]}",
+             "\"caps\":[\"control\",\"status\",\"selftest\"]}",
              kProtocolVersion, g_device_name, esp_app_get_description()->version);
 }
 
@@ -278,6 +278,39 @@ void BleController::HandleRequest(const char* request, char* response, size_t re
         snprintf(extra, sizeof(extra), ",\"currentCommand\":\"%s\",\"currentFace\":\"%s\"",
                  motion_.CurrentCommandName(), faces_.CurrentFaceName());
         WriteResponse(response, response_size, has_id, id, true, nullptr, extra);
+        return;
+    }
+    if (strcmp(op, "selftest") == 0) {
+        if (!servos_.ready()) {
+            WriteResponse(response, response_size, has_id, id, false, "driver_unavailable");
+            return;
+        }
+        const ServoSelfTestResult result = servos_.SelfTest();
+        char extra[128];
+        int length = snprintf(extra, sizeof(extra), ",\"driver\":%s,\"joints\":{",
+                              result.driver_ok ? "true" : "false");
+        for (size_t i = 0; i < kJointCount; ++i) {
+            length += snprintf(extra + length, sizeof(extra) - length, "%s\"%s\":%d",
+                               i == 0 ? "" : ",", JointName(static_cast<Joint>(i)),
+                               (result.channel_ok_mask >> i) & 1);
+        }
+        snprintf(extra + length, sizeof(extra) - length, "}");
+        WriteResponse(response, response_size, has_id, id, true, nullptr, extra);
+        return;
+    }
+    if (strcmp(op, "wiggle") == 0) {
+        char name[8] = {};
+        MotionRequest motion;
+        motion.command = MotionCommand::TestJoint;
+        if (!ExtractJsonString(request, "joint", name, sizeof(name)) ||
+            !ParseJoint(name, &motion.joint)) {
+            WriteResponse(response, response_size, has_id, id, false, "unknown_joint");
+        } else if (!servos_.ready()) {
+            WriteResponse(response, response_size, has_id, id, false, "driver_unavailable");
+        } else {
+            const bool ok = motion_.Submit(motion) == ESP_OK;
+            WriteResponse(response, response_size, has_id, id, ok, ok ? nullptr : "busy");
+        }
         return;
     }
     if (strcmp(op, "control") != 0) {

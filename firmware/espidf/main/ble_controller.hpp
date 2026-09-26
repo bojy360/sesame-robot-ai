@@ -5,6 +5,7 @@
 
 #include "face_controller.hpp"
 #include "motion_controller.hpp"
+#include "servo_controller.hpp"
 
 extern "C" {
 #include "esp_err.h"
@@ -19,8 +20,8 @@ class BleController {
 public:
     static constexpr uint8_t kProtocolVersion = 1;
 
-    BleController(MotionController& motion, FaceController& faces)
-        : motion_(motion), faces_(faces) {}
+    BleController(MotionController& motion, FaceController& faces, ServoController& servos)
+        : motion_(motion), faces_(faces), servos_(servos) {}
 
     esp_err_t Start();
 
@@ -33,6 +34,7 @@ public:
 private:
     MotionController& motion_;
     FaceController& faces_;
+    ServoController& servos_;
 };
 
 }  // namespace sesame

@@ -86,6 +86,8 @@ Station-mode Wi-Fi scanning/provisioning and automatic captive-portal DNS are no
 
 The ESP32-S3 also advertises a BLE peripheral named `Sesame-XXXX` (the last two bytes of its Bluetooth MAC) with the Sesame Control Service `d9f8b3f0-2c1a-4d4e-9a40-17c3e5310001`. Requests are JSON objects such as `{"id":1,"op":"control","command":"forward"}`, with the same command and face semantics as `POST /api/command`; each request is answered by a JSON notification. The full specification is in [docs/ble-protocol.md](../../docs/ble-protocol.md).
 
+The `selftest` operation reads back the PCA9685 prescale and each channel's PWM registers, and `wiggle` swings one joint ±20° around its current angle so a person can confirm it moves. The same electrical check is available on the serial console as `selftest`. SG90 servos give no feedback, so the firmware alone cannot detect an unplugged or failed servo.
+
 Only one phone can be connected at a time. A BLE disconnect submits `stop` automatically. This software stop is not a substitute for disconnecting servo power in an emergency.
 
 `sdkconfig.defaults` enables NimBLE, but an existing `sdkconfig` keeps its previous values. If your `sdkconfig` predates BLE support, delete `sdkconfig` (or enable Bluetooth → NimBLE in `idf.py menuconfig`), then run `idf.py fullclean build`. After flashing, the serial monitor should show `BLE advertising as Sesame-XXXX`. If BLE fails to start, Wi-Fi/H5 control continues and the log shows `BLE control unavailable`.

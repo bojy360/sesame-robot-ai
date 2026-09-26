@@ -187,6 +187,22 @@ class BleRobotController extends ChangeNotifier {
 
   Future<Map<String, dynamic>> status() async => (await request('status')).data;
 
+  /// Electrical self-test: PCA9685 link plus per-channel register readback.
+  /// Returns `null` for every joint when the driver itself failed.
+  Future<ServoSelfTestReport> selfTest() async {
+    final data = (await request('selftest')).data;
+    final joints = (data['joints'] as Map<String, dynamic>? ?? const {}).map(
+      (joint, value) => MapEntry(joint, value == 1),
+    );
+    return ServoSelfTestReport(
+      driverOk: data['driver'] == true,
+      channelOk: joints,
+    );
+  }
+
+  /// Swings one joint briefly so the user can confirm it moves.
+  Future<void> wiggle(String joint) => request('wiggle', {'joint': joint});
+
   Future<void> disconnect() async {
     final device = _device;
     _clear();

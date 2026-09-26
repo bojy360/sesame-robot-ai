@@ -1,5 +1,6 @@
 #include "motion_controller.hpp"
 
+#include <algorithm>
 #include <cstring>
 
 extern "C" {
@@ -39,6 +40,7 @@ const char* MotionCommandName(MotionCommand command) {
         case MotionCommand::SetJoint: return "set-joint";
         case MotionCommand::SetAll: return "set-all";
         case MotionCommand::Disable: return "disable";
+        case MotionCommand::TestJoint: return "test-joint";
     }
     return "unknown";
 }
@@ -163,6 +165,9 @@ void MotionController::Execute(const MotionRequest& request) {
         case MotionCommand::Disable:
             ESP_ERROR_CHECK_WITHOUT_ABORT(servos_.DisableAll());
             break;
+        case MotionCommand::TestJoint:
+            TestJoint(request.joint);
+            break;
     }
     if (uxQueueMessagesWaiting(queue_) == 0) current_command_ = MotionCommand::Stop;
 }
@@ -212,6 +217,7 @@ void MotionController::SetCommandFace(MotionCommand command) {
         case MotionCommand::SetJoint:
         case MotionCommand::SetAll:
         case MotionCommand::Disable:
+        case MotionCommand::TestJoint:
             return;
     }
 }
@@ -247,6 +253,25 @@ bool MotionController::Rest() {
 bool MotionController::Stand() {
     return Set({{Joint::R1, 135}, {Joint::R2, 45}, {Joint::L1, 45}, {Joint::L2, 135},
                 {Joint::R4, 0}, {Joint::R3, 180}, {Joint::L3, 0}, {Joint::L4, 180}});
+}
+
+void MotionController::TestJoint(Joint joint) {
+    // Swing around the current angle (or the rest angle for a disabled
+    // channel) and hold there; other joints are not touched.
+    constexpr int kSwingDegrees = 20;
+    constexpr uint32_t kStepMs = 250;
+    const int last = servos_.LastLogicalAngle(joint);
+    const int center = last >= 0 ? last : 90;
+    const int high = std::min(center + kSwingDegrees, 180);
+    const int low = std::max(center - kSwingDegrees, 0);
+    for (int cycle = 0; cycle < 2; ++cycle) {
+        for (const int angle : {center, high, center, low}) {
+            if (servos_.SetAngle(joint, angle) != ESP_OK || !DelayInterruptible(kStepMs)) {
+                return;
+            }
+        }
+    }
+    ESP_ERROR_CHECK_WITHOUT_ABORT(servos_.SetAngle(joint, center));
 }
 
 void MotionController::FinishLocomotion() {

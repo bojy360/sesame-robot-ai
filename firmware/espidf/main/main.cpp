@@ -24,7 +24,7 @@ sesame::OledDisplay oled_display;
 sesame::FaceController face_controller(oled_display);
 sesame::MotionController motion_controller(servo_controller, face_controller);
 sesame::WebController web_controller(motion_controller, face_controller);
-sesame::BleController ble_controller(motion_controller, face_controller);
+sesame::BleController ble_controller(motion_controller, face_controller, servo_controller);
 
 void PrintHelp() {
     std::puts(
@@ -40,6 +40,7 @@ void PrintHelp() {
         "  limit <joint> <min> <max> Set volatile logical angle limits\n"
         "  reverse <joint> <0|1>     Set volatile direction reversal\n"
         "  status                     Show controller state and calibration\n"
+        "  selftest                   Check PCA9685 link and channel registers\n"
         "  help");
 }
 
@@ -78,6 +79,16 @@ void HandleConsoleLine(char* line) {
     }
     if (strcasecmp(line, "status") == 0) {
         PrintStatus();
+        return;
+    }
+    if (strcasecmp(line, "selftest") == 0) {
+        const sesame::ServoSelfTestResult result = servo_controller.SelfTest();
+        std::printf("pca9685=%s\n", result.driver_ok ? "ok" : "FAIL");
+        for (size_t i = 0; i < sesame::kJointCount; ++i) {
+            std::printf("%u %-2s %s\n", static_cast<unsigned>(i),
+                        sesame::JointName(static_cast<sesame::Joint>(i)),
+                        (result.channel_ok_mask >> i) & 1 ? "ok" : "FAIL");
+        }
         return;
     }
     if (strcasecmp(line, "idle") == 0) {

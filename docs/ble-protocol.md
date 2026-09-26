@@ -52,6 +52,8 @@ UUID 基址为 `d9f8b3f0-2c1a-4d4e-9a40-17c3e531xxxx`，末 4 位为短 ID：
 |---|---|---|
 | `control` | `command`、`face`（至少一个） | 与 HTTP `POST /api/command` 语义一致：`command` 为运动命令名（`stop`、`stand`、`forward`、`wave` 等，同串口/H5），`face` 为表情名；两者同时给出时，动作期间显示指定表情 |
 | `status` | — | 查询当前状态 |
+| `selftest` | — | 舵机电气自检，见下文 |
+| `wiggle` | `joint`（`R1`…`L4`） | 让单个舵机在当前角度（未使能时为 90°）附近 ±20° 摆动两次（约 2 秒）后停在原角度，其他舵机不动；立即返回，动作异步执行，可被任何新命令打断 |
 | `ping` | — | 连通性测试 |
 
 ## 响应（`0003` 通知）
@@ -72,13 +74,26 @@ UUID 基址为 `d9f8b3f0-2c1a-4d4e-9a40-17c3e531xxxx`，末 4 位为短 ID：
 | `unknown_face` | 表情不存在 |
 | `display_unavailable` | OLED 不可用 |
 | `busy` | 运动队列不可用 |
+| `unknown_joint` | `joint` 不是 `R1`…`L4` 或 0–7 |
+| `driver_unavailable` | PCA9685 初始化失败，舵机驱动不可用 |
+
+`selftest` 响应：
+
+```json
+{"v":1,"id":15,"ok":true,"driver":true,"joints":{"R1":1,"R2":1,"L1":1,"L2":1,"R4":1,"R3":1,"L3":1,"L4":0}}
+```
+
+- `driver`：PCA9685 能通过 I2C 读取，且预分频仍是 50 Hz 配置。为 `false` 时说明驱动板掉线或因供电跌落复位，此时 `joints` 全为 0。
+- `joints`：每个通道的 PWM 寄存器读回值与固件最后写入值一致为 1。
+
+SG90 舵机没有反馈信号，`selftest` **无法判断舵机是否插好或损坏**。App 的自检流程在电气检查通过后，逐个发送 `wiggle` 并请用户确认舵机确实在动，只有两步都通过才判定为正常。
 
 直接读取 `0003` 返回当前状态：`{"v":1,"currentCommand":"stand","currentFace":"stand"}`。
 
 ## 设备信息（读取 `0004`）
 
 ```json
-{"v":1,"name":"Sesame-A1B2","model":"sesame","fw":"589da6a","caps":["control","status"]}
+{"v":1,"name":"Sesame-A1B2","model":"sesame","fw":"589da6a","caps":["control","status","selftest"]}
 ```
 
 `caps` 列出固件支持的能力，App 据此决定显示哪些功能。

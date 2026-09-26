@@ -22,6 +22,8 @@ constexpr uint16_t kServoMaxUs = 2929;
 constexpr uint8_t kPcaMode1 = 0x00;
 constexpr uint8_t kPcaPrescale = 0xfe;
 constexpr uint8_t kPcaLed0OnLow = 0x06;
+// 25 MHz oscillator, 4096 ticks and 50 Hz output gives prescale 121.
+constexpr uint8_t kPcaPrescale50Hz = 121;
 
 constexpr std::array<const char*, kJointCount> kJointNames = {
     "R1", "R2", "L1", "L2", "R4", "R3", "L3", "L4",
@@ -77,6 +79,19 @@ esp_err_t ServoController::WriteRegister(uint8_t reg, const uint8_t* data, size_
     return i2c_master_transmit(pca9685_, buffer, length + 1, 100);
 }
 
+esp_err_t ServoController::ReadRegister(uint8_t reg, uint8_t* data, size_t length) {
+    if (pca9685_ == nullptr || data == nullptr) return ESP_ERR_INVALID_ARG;
+    return i2c_master_transmit_receive(pca9685_, &reg, 1, data, length, 100);
+}
+
+esp_err_t ServoController::WriteChannel(uint8_t channel, const uint8_t (&values)[4]) {
+    const esp_err_t error = WriteRegister(kPcaLed0OnLow + channel * 4, values, sizeof(values));
+    if (error == ESP_OK) {
+        std::copy(std::begin(values), std::end(values), channel_registers_[channel].begin());
+    }
+    return error;
+}
+
 esp_err_t ServoController::Initialize() {
     mutex_ = xSemaphoreCreateMutex();
     if (mutex_ == nullptr) return ESP_ERR_NO_MEM;
@@ -98,9 +113,8 @@ esp_err_t ServoController::Initialize() {
     ESP_RETURN_ON_ERROR(i2c_master_bus_add_device(i2c_bus_, &device_config, &pca9685_),
                         kLogTag, "add PCA9685");
 
-    // 25 MHz oscillator, 4096 ticks and 50 Hz output gives prescale 121.
     const uint8_t sleep = 0x10;
-    const uint8_t prescale = 121;
+    const uint8_t prescale = kPcaPrescale50Hz;
     const uint8_t wake = 0x00;
     const uint8_t restart_auto_increment = 0xa1;
     ESP_RETURN_ON_ERROR(WriteRegister(kPcaMode1, &sleep, 1), kLogTag, "sleep PCA9685");
@@ -120,11 +134,11 @@ esp_err_t ServoController::Initialize() {
 
 esp_err_t ServoController::SetChannelTicks(uint8_t channel, uint16_t ticks) {
     if (channel >= kJointCount || ticks > 4095) return ESP_ERR_INVALID_ARG;
-    const uint8_t values[] = {
+    const uint8_t values[4] = {
         0x00, 0x00, static_cast<uint8_t>(ticks & 0xff),
         static_cast<uint8_t>((ticks >> 8) & 0x0f),
     };
-    return WriteRegister(kPcaLed0OnLow + channel * 4, values, sizeof(values));
+    return WriteChannel(channel, values);
 }
 
 esp_err_t ServoController::SetAngle(Joint joint, int logical_angle) {
@@ -156,8 +170,8 @@ esp_err_t ServoController::Disable(Joint joint) {
     if (!lock.locked()) return ESP_ERR_TIMEOUT;
     const uint8_t channel = static_cast<uint8_t>(joint);
     // OFF_H bit 4 requests full-off for this PCA9685 channel.
-    const uint8_t values[] = {0x00, 0x00, 0x00, 0x10};
-    const esp_err_t error = WriteRegister(kPcaLed0OnLow + channel * 4, values, sizeof(values));
+    const uint8_t values[4] = {0x00, 0x00, 0x00, 0x10};
+    const esp_err_t error = WriteChannel(channel, values);
     if (error == ESP_OK) last_logical_angle_[channel] = -1;
     return error;
 }
@@ -188,6 +202,34 @@ ServoCalibration ServoController::GetCalibration(Joint joint) const {
     MutexLock lock(mutex_);
     if (!lock.locked()) return {};
     return calibration_[static_cast<size_t>(joint)];
+}
+
+ServoSelfTestResult ServoController::SelfTest() {
+    ServoSelfTestResult result;
+    if (!ready_) return result;
+    MutexLock lock(mutex_);
+    if (!lock.locked()) return result;
+    // A PCA9685 that lost power resets to its default prescale, so this also
+    // catches brownouts on the logic supply.
+    uint8_t prescale = 0;
+    result.driver_ok = ReadRegister(kPcaPrescale, &prescale, 1) == ESP_OK &&
+                       prescale == kPcaPrescale50Hz;
+    if (!result.driver_ok) {
+        ESP_LOGW(kLogTag, "self-test: PCA9685 unreachable or reset (prescale %u)", prescale);
+        return result;
+    }
+    for (size_t channel = 0; channel < kJointCount; ++channel) {
+        std::array<uint8_t, 4> registers{};
+        if (ReadRegister(kPcaLed0OnLow + channel * 4, registers.data(), registers.size()) ==
+                ESP_OK &&
+            registers == channel_registers_[channel]) {
+            result.channel_ok_mask |= static_cast<uint8_t>(1u << channel);
+        } else {
+            ESP_LOGW(kLogTag, "self-test: channel %u (%s) register mismatch",
+                     static_cast<unsigned>(channel), JointName(static_cast<Joint>(channel)));
+        }
+    }
+    return result;
 }
 
 int ServoController::LastLogicalAngle(Joint joint) const {
