@@ -15,7 +15,7 @@
 - 保持既有文件格式和命名，因为文档会通过路径引用图片、CAD、STL 和固件资源。
 - 修改面向用户的流程、前置条件、接线步骤或软件命令时，同步更新相应的 README。
 - 除非任务明确要求，不要手动编辑已发布的 CAD、STL、Gerber 或其他二进制制造文件。
-- App 与固件的控制协议变更必须同步修改 `app/flutter_sesame/README.md`；当前 App 使用 `GET /api/status`、与 H5 相同的 `GET /cmd`（运动）和 `POST /api/command`（表情），默认地址为 `http://192.168.4.1`。
+- App 与固件的控制协议变更必须同步修改 `app/flutter_sesame/README.md`；当前 App 使用 `GET /api/status`、与 H5 相同的 `GET /cmd`（运动）和 `POST /api/command`（表情），默认地址为 `http://192.168.4.1`。ESP-IDF 另提供 BLE GATT 控制服务（设备名 `Sesame-XXXX`），协议规范见 `docs/ble-protocol.md`，BLE 协议变更须同步修改该文档、固件与 App；BLE 断连必须提交 `stop`。
 - 机器人 AP 为 `Sesame-Controller`。App 访问的是本地 HTTP 服务；不要在未同时更新移动端平台配置的情况下移除 Android 的 `INTERNET` 权限或明文流量配置。
 
 ## 验证

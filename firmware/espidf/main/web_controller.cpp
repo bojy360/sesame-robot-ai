@@ -6,6 +6,7 @@
 #include <cstring>
 
 #include "../../captive-portal.h"
+#include "json_fields.hpp"
 
 extern "C" {
 #include "esp_check.h"
@@ -43,32 +44,6 @@ bool ParseIntQuery(httpd_req_t* request, const char* key, int* value) {
     if (end == text || *end != '\0') return false;
     *value = static_cast<int>(parsed);
     return true;
-}
-
-bool ExtractJsonString(const char* json, const char* key, char* output, size_t output_size) {
-    if (json == nullptr || key == nullptr || output == nullptr || output_size == 0) return false;
-    char pattern[48];
-    if (snprintf(pattern, sizeof(pattern), "\"%s\"", key) >= static_cast<int>(sizeof(pattern))) {
-        return false;
-    }
-    const char* cursor = strstr(json, pattern);
-    if (cursor == nullptr) return false;
-    cursor += strlen(pattern);
-    while (*cursor == ' ' || *cursor == '\t' || *cursor == '\r' || *cursor == '\n') ++cursor;
-    if (*cursor++ != ':') return false;
-    while (*cursor == ' ' || *cursor == '\t' || *cursor == '\r' || *cursor == '\n') ++cursor;
-    if (*cursor++ != '\"') return false;
-    size_t written = 0;
-    while (*cursor != '\0' && *cursor != '\"') {
-        // Commands are identifiers; reject escapes and control characters instead of
-        // implementing a general-purpose JSON decoder here.
-        if (*cursor == '\\' || static_cast<unsigned char>(*cursor) < 0x20 ||
-            written + 1 >= output_size) return false;
-        output[written++] = *cursor++;
-    }
-    if (*cursor != '\"') return false;
-    output[written] = '\0';
-    return written > 0;
 }
 
 }  // namespace

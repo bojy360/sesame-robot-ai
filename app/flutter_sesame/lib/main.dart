@@ -3,6 +3,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import 'ble/ble_connect_page.dart';
+import 'ble/ble_robot_controller.dart';
+
 void main() => runApp(const SesameApp());
 
 class SesameApp extends StatelessWidget {
@@ -30,13 +33,57 @@ class ControlPage extends StatefulWidget {
 
 class _ControlPageState extends State<ControlPage> {
   final _address = TextEditingController(text: 'http://192.168.4.1');
+  final _ble = BleRobotController();
   bool _connected = false, _busy = false;
   String _status = '未连接', _face = '—';
+
+  bool get _usingBle => _ble.connected;
+
+  @override
+  void initState() {
+    super.initState();
+    _ble.addListener(_onBleChanged);
+  }
 
   @override
   void dispose() {
     _address.dispose();
+    _ble.removeListener(_onBleChanged);
+    _ble.dispose();
     super.dispose();
+  }
+
+  void _onBleChanged() {
+    if (!mounted || _ble.connected) return;
+    setState(() {
+      _connected = false;
+      _status = '蓝牙已断开';
+    });
+  }
+
+  Future<void> _openBle() async {
+    final connected = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => BleConnectPage(controller: _ble)),
+    );
+    if (!mounted) return;
+    if (connected == true || _ble.connected) {
+      setState(() {
+        _connected = true;
+        _status = '已通过蓝牙连接 ${_ble.deviceName}';
+      });
+      try {
+        final status = await _ble.status();
+        if (mounted) setState(() => _face = '${status['currentFace'] ?? '—'}');
+      } catch (_) {
+        // Status is informational; control still works.
+      }
+    } else {
+      setState(() {
+        _connected = false;
+        _status = '未连接';
+      });
+    }
   }
 
   Uri _url(String path) {
@@ -84,6 +131,19 @@ class _ControlPageState extends State<ControlPage> {
   Future<void> _command(String command, {String? face}) async {
     setState(() => _busy = true);
     try {
+      if (_usingBle) {
+        await _ble.control(
+          command: command.isEmpty ? null : command,
+          face: face,
+        );
+        if (!mounted) return;
+        setState(() {
+          _connected = true;
+          _status = command.isEmpty ? '蓝牙表情：$face' : '蓝牙已发送：${_label(command)}';
+          if (face != null) _face = face;
+        });
+        return;
+      }
       final client = HttpClient()
         ..connectionTimeout = const Duration(seconds: 4);
       late HttpClientResponse response;
@@ -122,8 +182,9 @@ class _ControlPageState extends State<ControlPage> {
     } catch (error) {
       if (mounted) {
         setState(() {
-          _connected = false;
-          _status = '命令失败：$error';
+          // A rejected BLE request does not mean the link is gone.
+          _connected = _usingBle;
+          _status = '命令失败：${error is StateError ? error.message : error}';
         });
       }
     } finally {
@@ -137,14 +198,24 @@ class _ControlPageState extends State<ControlPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Sesame 机器人'), centerTitle: true),
+      appBar: AppBar(
+        title: const Text('Sesame 机器人'),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            tooltip: '蓝牙连接',
+            icon: Icon(_usingBle ? Icons.bluetooth_connected : Icons.bluetooth),
+            onPressed: _busy ? null : _openBle,
+          ),
+        ],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
             Text('遥控器', style: theme.textTheme.headlineMedium),
             const SizedBox(height: 6),
-            const Text('连接机器人 Wi-Fi 后开始控制'),
+            const Text('连接机器人 Wi-Fi，或点击右上角蓝牙图标连接后开始控制'),
             const SizedBox(height: 18),
             TextField(
               controller: _address,
@@ -168,7 +239,9 @@ class _ControlPageState extends State<ControlPage> {
                   color: _connected ? Colors.greenAccent : Colors.orangeAccent,
                 ),
                 title: Text(_status),
-                subtitle: Text('当前表情：$_face'),
+                subtitle: Text(
+                  '${_usingBle ? '蓝牙 BLE' : 'Wi-Fi HTTP'} · 当前表情：$_face',
+                ),
               ),
             ),
             const SizedBox(height: 22),

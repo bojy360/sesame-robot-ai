@@ -1,0 +1,312 @@
+#include "ble_controller.hpp"
+
+#include <cstdio>
+#include <cstring>
+
+#include "json_fields.hpp"
+
+extern "C" {
+#include "esp_app_desc.h"
+#include "esp_check.h"
+#include "esp_log.h"
+#include "host/ble_att.h"
+#include "host/ble_gap.h"
+#include "host/ble_gatt.h"
+#include "host/ble_hs.h"
+#include "host/ble_hs_mbuf.h"
+#include "nimble/nimble_port.h"
+#include "nimble/nimble_port_freertos.h"
+#include "services/gap/ble_svc_gap.h"
+#include "services/gatt/ble_svc_gatt.h"
+}
+
+namespace sesame {
+namespace {
+
+constexpr char kLogTag[] = "sesame_ble";
+// Requests larger than this are rejected; clients must negotiate an ATT MTU of
+// at least 185 so that requests and responses fit in a single PDU.
+constexpr size_t kMaxRequestLength = 180;
+constexpr size_t kMaxResponseLength = 180;
+
+BleController* g_controller = nullptr;
+char g_device_name[16] = "Sesame";
+uint8_t g_own_address_type = BLE_OWN_ADDR_PUBLIC;
+uint16_t g_conn_handle = BLE_HS_CONN_HANDLE_NONE;
+uint16_t g_event_handle = 0;
+bool g_event_subscribed = false;
+
+// UUID base d9f8b3f0-2c1a-4d4e-9a40-17c3e531xxxx, stored little-endian.
+#define SESAME_UUID(short_id)                                                         \
+    BLE_UUID128_INIT(static_cast<uint8_t>((short_id) & 0xff),                         \
+                     static_cast<uint8_t>((short_id) >> 8), 0x31, 0xe5, 0xc3, 0x17,   \
+                     0x40, 0x9a, 0x4e, 0x4d, 0x1a, 0x2c, 0xf0, 0xb3, 0xf8, 0xd9)
+
+const ble_uuid128_t kServiceUuid = SESAME_UUID(0x0001);
+const ble_uuid128_t kCommandUuid = SESAME_UUID(0x0002);
+const ble_uuid128_t kEventUuid = SESAME_UUID(0x0003);
+const ble_uuid128_t kInfoUuid = SESAME_UUID(0x0004);
+
+ble_gatt_chr_def g_characteristics[4];
+ble_gatt_svc_def g_services[2];
+
+int AppendText(os_mbuf* buffer, const char* text) {
+    return os_mbuf_append(buffer, text, strlen(text)) == 0 ? 0 : BLE_ATT_ERR_INSUFFICIENT_RES;
+}
+
+void Notify(const char* json) {
+    if (g_conn_handle == BLE_HS_CONN_HANDLE_NONE || !g_event_subscribed) return;
+    os_mbuf* buffer = ble_hs_mbuf_from_flat(json, strlen(json));
+    if (buffer == nullptr) return;
+    const int result = ble_gatts_notify_custom(g_conn_handle, g_event_handle, buffer);
+    if (result != 0) ESP_LOGW(kLogTag, "notify failed: %d", result);
+}
+
+int CommandAccess(uint16_t, uint16_t, ble_gatt_access_ctxt* context, void*) {
+    if (context->op != BLE_GATT_ACCESS_OP_WRITE_CHR || g_controller == nullptr) {
+        return BLE_ATT_ERR_UNLIKELY;
+    }
+    const uint16_t length = OS_MBUF_PKTLEN(context->om);
+    if (length == 0 || length > kMaxRequestLength) return BLE_ATT_ERR_INVALID_ATTR_VALUE_LEN;
+    char request[kMaxRequestLength + 1] = {};
+    if (ble_hs_mbuf_to_flat(context->om, request, length, nullptr) != 0) {
+        return BLE_ATT_ERR_UNLIKELY;
+    }
+    request[length] = '\0';
+    char response[kMaxResponseLength + 1];
+    g_controller->HandleRequest(request, response, sizeof(response));
+    // Protocol errors are reported in the response, not as ATT errors, so the
+    // client always gets a machine-readable reason.
+    Notify(response);
+    return 0;
+}
+
+int EventAccess(uint16_t, uint16_t, ble_gatt_access_ctxt* context, void*) {
+    if (context->op != BLE_GATT_ACCESS_OP_READ_CHR || g_controller == nullptr) {
+        return BLE_ATT_ERR_UNLIKELY;
+    }
+    char status[kMaxResponseLength + 1];
+    g_controller->BuildStatus(status, sizeof(status));
+    return AppendText(context->om, status);
+}
+
+int InfoAccess(uint16_t, uint16_t, ble_gatt_access_ctxt* context, void*) {
+    if (context->op != BLE_GATT_ACCESS_OP_READ_CHR || g_controller == nullptr) {
+        return BLE_ATT_ERR_UNLIKELY;
+    }
+    char info[kMaxResponseLength + 1];
+    g_controller->BuildInfo(info, sizeof(info));
+    return AppendText(context->om, info);
+}
+
+void BuildGattTable() {
+    memset(g_characteristics, 0, sizeof(g_characteristics));
+    memset(g_services, 0, sizeof(g_services));
+    g_characteristics[0].uuid = &kCommandUuid.u;
+    g_characteristics[0].access_cb = CommandAccess;
+    g_characteristics[0].flags = BLE_GATT_CHR_F_WRITE | BLE_GATT_CHR_F_WRITE_NO_RSP;
+    g_characteristics[1].uuid = &kEventUuid.u;
+    g_characteristics[1].access_cb = EventAccess;
+    g_characteristics[1].flags = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_NOTIFY;
+    g_characteristics[1].val_handle = &g_event_handle;
+    g_characteristics[2].uuid = &kInfoUuid.u;
+    g_characteristics[2].access_cb = InfoAccess;
+    g_characteristics[2].flags = BLE_GATT_CHR_F_READ;
+    g_services[0].type = BLE_GATT_SVC_TYPE_PRIMARY;
+    g_services[0].uuid = &kServiceUuid.u;
+    g_services[0].characteristics = g_characteristics;
+}
+
+void Advertise();
+
+int GapEvent(ble_gap_event* event, void*) {
+    switch (event->type) {
+        case BLE_GAP_EVENT_CONNECT:
+            if (event->connect.status == 0) {
+                g_conn_handle = event->connect.conn_handle;
+                ESP_LOGI(kLogTag, "BLE client connected");
+            } else {
+                Advertise();
+            }
+            break;
+        case BLE_GAP_EVENT_DISCONNECT:
+            ESP_LOGW(kLogTag, "BLE disconnected (reason %d); stopping robot",
+                     event->disconnect.reason);
+            g_conn_handle = BLE_HS_CONN_HANDLE_NONE;
+            g_event_subscribed = false;
+            if (g_controller != nullptr) g_controller->StopMotion();
+            Advertise();
+            break;
+        case BLE_GAP_EVENT_SUBSCRIBE:
+            if (event->subscribe.attr_handle == g_event_handle) {
+                g_event_subscribed = event->subscribe.cur_notify != 0;
+            }
+            break;
+        case BLE_GAP_EVENT_MTU:
+            ESP_LOGI(kLogTag, "ATT MTU %u", event->mtu.value);
+            break;
+        case BLE_GAP_EVENT_ADV_COMPLETE:
+            Advertise();
+            break;
+        default:
+            break;
+    }
+    return 0;
+}
+
+void Advertise() {
+    // Advertising data: flags + 128-bit service UUID (21 of 31 bytes).
+    ble_hs_adv_fields fields = {};
+    fields.flags = BLE_HS_ADV_F_DISC_GEN | BLE_HS_ADV_F_BREDR_UNSUP;
+    fields.uuids128 = &kServiceUuid;
+    fields.num_uuids128 = 1;
+    fields.uuids128_is_complete = 1;
+    int result = ble_gap_adv_set_fields(&fields);
+    if (result != 0) {
+        ESP_LOGE(kLogTag, "set advertising data failed: %d", result);
+        return;
+    }
+    // Scan response: complete local name.
+    ble_hs_adv_fields response = {};
+    response.name = reinterpret_cast<const uint8_t*>(g_device_name);
+    response.name_len = strlen(g_device_name);
+    response.name_is_complete = 1;
+    result = ble_gap_adv_rsp_set_fields(&response);
+    if (result != 0) {
+        ESP_LOGE(kLogTag, "set scan response failed: %d", result);
+        return;
+    }
+    ble_gap_adv_params parameters = {};
+    parameters.conn_mode = BLE_GAP_CONN_MODE_UND;
+    parameters.disc_mode = BLE_GAP_DISC_MODE_GEN;
+    result = ble_gap_adv_start(g_own_address_type, nullptr, BLE_HS_FOREVER, &parameters,
+                               GapEvent, nullptr);
+    if (result != 0 && result != BLE_HS_EALREADY) {
+        ESP_LOGE(kLogTag, "advertising failed: %d", result);
+    }
+}
+
+void OnSync() {
+    if (ble_hs_id_infer_auto(0, &g_own_address_type) != 0) {
+        ESP_LOGE(kLogTag, "no usable BLE address");
+        return;
+    }
+    uint8_t address[6] = {};
+    ble_hs_id_copy_addr(g_own_address_type, address, nullptr);
+    // address[] is little-endian; the suffix matches the last two bytes of the MAC.
+    snprintf(g_device_name, sizeof(g_device_name), "Sesame-%02X%02X", address[1], address[0]);
+    ble_svc_gap_device_name_set(g_device_name);
+    ESP_LOGI(kLogTag, "BLE advertising as %s", g_device_name);
+    Advertise();
+}
+
+void OnReset(int reason) {
+    ESP_LOGW(kLogTag, "BLE host reset: %d", reason);
+}
+
+void HostTask(void*) {
+    nimble_port_run();
+    nimble_port_freertos_deinit();
+}
+
+// Writes {"v":1[,"id":N],"ok":...} followed by `extra` (already a JSON
+// fragment starting with ',' or empty).
+void WriteResponse(char* output, size_t output_size, bool has_id, uint32_t id, bool ok,
+                   const char* error, const char* extra = "") {
+    char id_field[20] = "";
+    if (has_id) snprintf(id_field, sizeof(id_field), ",\"id\":%lu", static_cast<unsigned long>(id));
+    if (ok) {
+        snprintf(output, output_size, "{\"v\":%u%s,\"ok\":true%s}", BleController::kProtocolVersion,
+                 id_field, extra);
+    } else {
+        snprintf(output, output_size, "{\"v\":%u%s,\"ok\":false,\"error\":\"%s\"}",
+                 BleController::kProtocolVersion, id_field, error);
+    }
+}
+
+}  // namespace
+
+esp_err_t BleController::Start() {
+    g_controller = this;
+    ESP_RETURN_ON_ERROR(nimble_port_init(), kLogTag, "initialize NimBLE");
+    ble_hs_cfg.sync_cb = OnSync;
+    ble_hs_cfg.reset_cb = OnReset;
+    ble_svc_gap_init();
+    ble_svc_gatt_init();
+    BuildGattTable();
+    int result = ble_gatts_count_cfg(g_services);
+    if (result == 0) result = ble_gatts_add_svcs(g_services);
+    if (result != 0) {
+        ESP_LOGE(kLogTag, "register GATT services failed: %d", result);
+        return ESP_FAIL;
+    }
+    nimble_port_freertos_init(HostTask);
+    return ESP_OK;
+}
+
+void BleController::StopMotion() {
+    motion_.Submit({MotionCommand::Stop, Joint::R1, 90});
+}
+
+void BleController::BuildStatus(char* output, size_t output_size) const {
+    snprintf(output, output_size, "{\"v\":%u,\"currentCommand\":\"%s\",\"currentFace\":\"%s\"}",
+             kProtocolVersion, motion_.CurrentCommandName(), faces_.CurrentFaceName());
+}
+
+void BleController::BuildInfo(char* output, size_t output_size) const {
+    snprintf(output, output_size,
+             "{\"v\":%u,\"name\":\"%s\",\"model\":\"sesame\",\"fw\":\"%.24s\","
+             "\"caps\":[\"control\",\"status\"]}",
+             kProtocolVersion, g_device_name, esp_app_get_description()->version);
+}
+
+void BleController::HandleRequest(const char* request, char* response, size_t response_size) {
+    uint32_t id = 0;
+    const bool has_id = ExtractJsonUint(request, "id", &id);
+    char op[16] = {};
+    if (!ExtractJsonString(request, "op", op, sizeof(op))) {
+        WriteResponse(response, response_size, has_id, id, false, "bad_request");
+        return;
+    }
+
+    if (strcmp(op, "ping") == 0) {
+        WriteResponse(response, response_size, has_id, id, true, nullptr);
+        return;
+    }
+    if (strcmp(op, "status") == 0) {
+        char extra[96];
+        snprintf(extra, sizeof(extra), ",\"currentCommand\":\"%s\",\"currentFace\":\"%s\"",
+                 motion_.CurrentCommandName(), faces_.CurrentFaceName());
+        WriteResponse(response, response_size, has_id, id, true, nullptr, extra);
+        return;
+    }
+    if (strcmp(op, "control") != 0) {
+        WriteResponse(response, response_size, has_id, id, false, "unsupported_op");
+        return;
+    }
+
+    // Same semantics as POST /api/command.
+    char command[32] = {};
+    char face[32] = {};
+    const bool has_command = ExtractJsonString(request, "command", command, sizeof(command));
+    const bool has_face = ExtractJsonString(request, "face", face, sizeof(face));
+    MotionRequest motion;
+    const char* error = nullptr;
+    if (!has_command && !has_face) {
+        error = "bad_request";
+    } else if (has_command && !ParseMotionCommand(command, &motion.command)) {
+        error = "unknown_command";
+    } else if (has_face && !faces_.HasFace(face)) {
+        error = "unknown_face";
+    } else if (has_face && !faces_.ready()) {
+        error = "display_unavailable";
+    } else if (has_command) {
+        if (has_face) strlcpy(motion.face_override, face, sizeof(motion.face_override));
+        if (motion_.Submit(motion) != ESP_OK) error = "busy";
+    } else if (faces_.SetFace(face) != ESP_OK) {
+        error = "display_unavailable";
+    }
+    WriteResponse(response, response_size, has_id, id, error == nullptr, error);
+}
+
+}  // namespace sesame

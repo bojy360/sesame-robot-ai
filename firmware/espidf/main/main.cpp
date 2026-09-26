@@ -2,6 +2,7 @@
 #include <cstring>
 
 #include "face_controller.hpp"
+#include "ble_controller.hpp"
 #include "motion_controller.hpp"
 #include "oled_display.hpp"
 #include "servo_controller.hpp"
@@ -23,6 +24,7 @@ sesame::OledDisplay oled_display;
 sesame::FaceController face_controller(oled_display);
 sesame::MotionController motion_controller(servo_controller, face_controller);
 sesame::WebController web_controller(motion_controller, face_controller);
+sesame::BleController ble_controller(motion_controller, face_controller);
 
 void PrintHelp() {
     std::puts(
@@ -155,6 +157,11 @@ extern "C" void app_main(void) {
     }
     ESP_ERROR_CHECK(motion_controller.Start());
     ESP_ERROR_CHECK(web_controller.Start());
+    const esp_err_t ble_error = ble_controller.Start();
+    if (ble_error != ESP_OK) {
+        ESP_LOGW(kLogTag, "BLE control unavailable; Wi-Fi control continues: %s",
+                 esp_err_to_name(ble_error));
+    }
 
     ESP_LOGI(kLogTag,
              "Sesame controller ready. Servo outputs are OFF; type 'rest' or 'stand' to move.");

@@ -82,6 +82,14 @@ POST /api/command             {"command":"wave","face":"happy"}
 
 Station-mode Wi-Fi scanning/provisioning and automatic captive-portal DNS are not migrated yet. The H5 page must currently be opened at `192.168.4.1`; its Wi-Fi settings panel reports that station provisioning is unavailable.
 
+## BLE App control
+
+The ESP32-S3 also advertises a BLE peripheral named `Sesame-XXXX` (the last two bytes of its Bluetooth MAC) with the Sesame Control Service `d9f8b3f0-2c1a-4d4e-9a40-17c3e5310001`. Requests are JSON objects such as `{"id":1,"op":"control","command":"forward"}`, with the same command and face semantics as `POST /api/command`; each request is answered by a JSON notification. The full specification is in [docs/ble-protocol.md](../../docs/ble-protocol.md).
+
+Only one phone can be connected at a time. A BLE disconnect submits `stop` automatically. This software stop is not a substitute for disconnecting servo power in an emergency.
+
+`sdkconfig.defaults` enables NimBLE, but an existing `sdkconfig` keeps its previous values. If your `sdkconfig` predates BLE support, delete `sdkconfig` (or enable Bluetooth → NimBLE in `idf.py menuconfig`), then run `idf.py fullclean build`. After flashing, the serial monitor should show `BLE advertising as Sesame-XXXX`. If BLE fails to start, Wi-Fi/H5 control continues and the log shows `BLE control unavailable`.
+
 ## Serial control
 
 The console accepts joint names or channel indexes. Calibration settings are currently volatile and reset on reboot.

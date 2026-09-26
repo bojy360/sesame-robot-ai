@@ -11,6 +11,14 @@ Flutter 移动端控制器，适配当前 ESP-IDF 与 Arduino 固件的 HTTP API
 
 方向、动作、站立和停止沿用 H5 控制器的 `GET /cmd` 协议，因此可兼容两套现有固件。表情使用固件提供的 `POST /api/command` 接口。固件以后接入局域网时，直接把地址改成机器人的 IP 或域名。Android 已允许访问机器人本地 HTTP 服务。
 
+## 蓝牙 BLE 控制
+
+BLE 控制需要烧录本仓库的 ESP-IDF 固件。点击控制页右上角的蓝牙图标进入「蓝牙连接」页：App 自动按服务 UUID 扫描附近的 Sesame 机器人（设备名 `Sesame-XXXX`），点击列表项即可连接；连接成功后返回控制页，方向、动作、停止和表情按钮改走 BLE。在同一页面可以断开或重新扫描。
+
+通信遵循 [Sesame BLE 协议 v1](../../docs/ble-protocol.md)：请求为 JSON（如 `{"id":1,"op":"control","command":"forward"}`），语义与 `POST /api/command` 相同，固件通过通知返回 `ok` 或错误码。App 连接后会读取设备信息并校验协议版本。BLE 连接断开时，固件自动提交 `stop`。
+
+Android 12 及以上需要授予“附近设备”权限，Android 11 及以下扫描时需要定位权限；iOS 首次使用时会请求蓝牙权限。
+
 ## 开发
 
 ```sh
