@@ -10,16 +10,20 @@ extern "C" {
 #include "esp_app_desc.h"
 #include "esp_check.h"
 #include "esp_log.h"
+#include "esp_random.h"
 #include "esp_timer.h"
 #include "host/ble_att.h"
 #include "host/ble_gap.h"
 #include "host/ble_gatt.h"
 #include "host/ble_hs.h"
 #include "host/ble_hs_mbuf.h"
+#include "host/ble_store.h"
 #include "nimble/nimble_port.h"
 #include "nimble/nimble_port_freertos.h"
 #include "services/gap/ble_svc_gap.h"
 #include "services/gatt/ble_svc_gatt.h"
+// NimBLE's persistent bond store (NVS when CONFIG_BT_NIMBLE_NVS_PERSIST=y).
+void ble_store_config_init(void);
 }
 
 namespace sesame {
@@ -30,6 +34,9 @@ constexpr char kLogTag[] = "sesame_ble";
 // at least 185 so that requests and responses fit in a single PDU.
 constexpr size_t kMaxRequestLength = 180;
 constexpr size_t kMaxResponseLength = 180;
+// Wi-Fi requests carry an SSID and a passphrase; clients may use long writes.
+constexpr size_t kMaxWifiRequestLength = 256;
+constexpr size_t kMaxWifiMessageLength = 320;
 
 BleController* g_controller = nullptr;
 char g_device_name[16] = "Sesame";
@@ -39,6 +46,8 @@ std::atomic<uint16_t> g_conn_handle{BLE_HS_CONN_HANDLE_NONE};
 uint16_t g_event_handle = 0;
 std::atomic<bool> g_event_subscribed{false};
 std::atomic<bool> g_force_joints{false};
+uint16_t g_wifi_event_handle = 0;
+std::atomic<bool> g_wifi_subscribed{false};
 esp_timer_handle_t g_joint_timer = nullptr;
 // Motion frames are 100 ms with 20 ms servo staggering; 50 ms keeps the App
 // model in step without flooding the link.
@@ -54,21 +63,36 @@ const ble_uuid128_t kServiceUuid = SESAME_UUID(0x0001);
 const ble_uuid128_t kCommandUuid = SESAME_UUID(0x0002);
 const ble_uuid128_t kEventUuid = SESAME_UUID(0x0003);
 const ble_uuid128_t kInfoUuid = SESAME_UUID(0x0004);
+const ble_uuid128_t kWifiServiceUuid = SESAME_UUID(0x0010);
+const ble_uuid128_t kWifiRequestUuid = SESAME_UUID(0x0011);
+const ble_uuid128_t kWifiEventUuid = SESAME_UUID(0x0012);
 
 ble_gatt_chr_def g_characteristics[4];
-ble_gatt_svc_def g_services[2];
+ble_gatt_chr_def g_wifi_characteristics[3];
+ble_gatt_svc_def g_services[3];
 
 int AppendText(os_mbuf* buffer, const char* text) {
     return os_mbuf_append(buffer, text, strlen(text)) == 0 ? 0 : BLE_ATT_ERR_INSUFFICIENT_RES;
 }
 
-void Notify(const char* json) {
-    if (g_conn_handle == BLE_HS_CONN_HANDLE_NONE || !g_event_subscribed) return;
-    os_mbuf* buffer = ble_hs_mbuf_from_flat(json, strlen(json));
+void NotifyOn(uint16_t attribute, bool subscribed, const char* json) {
+    const uint16_t connection = g_conn_handle;
+    if (connection == BLE_HS_CONN_HANDLE_NONE || !subscribed) return;
+    const size_t length = strlen(json);
+    // A truncated notification would be invalid JSON; drop it instead.
+    if (length + 3 > ble_att_mtu(connection)) {
+        ESP_LOGW(kLogTag, "notification of %u bytes exceeds the MTU", static_cast<unsigned>(length));
+        return;
+    }
+    os_mbuf* buffer = ble_hs_mbuf_from_flat(json, length);
     if (buffer == nullptr) return;
-    const int result = ble_gatts_notify_custom(g_conn_handle, g_event_handle, buffer);
+    const int result = ble_gatts_notify_custom(connection, attribute, buffer);
     if (result != 0) ESP_LOGW(kLogTag, "notify failed: %d", result);
 }
+
+void Notify(const char* json) { NotifyOn(g_event_handle, g_event_subscribed, json); }
+
+void NotifyWifi(const char* json) { NotifyOn(g_wifi_event_handle, g_wifi_subscribed, json); }
 
 int CommandAccess(uint16_t, uint16_t, ble_gatt_access_ctxt* context, void*) {
     if (context->op != BLE_GATT_ACCESS_OP_WRITE_CHR || g_controller == nullptr) {
@@ -107,8 +131,37 @@ int InfoAccess(uint16_t, uint16_t, ble_gatt_access_ctxt* context, void*) {
     return AppendText(context->om, info);
 }
 
+int WifiRequestAccess(uint16_t, uint16_t, ble_gatt_access_ctxt* context, void*) {
+    if (context->op != BLE_GATT_ACCESS_OP_WRITE_CHR || g_controller == nullptr) {
+        return BLE_ATT_ERR_UNLIKELY;
+    }
+    const uint16_t length = OS_MBUF_PKTLEN(context->om);
+    if (length == 0 || length > kMaxWifiRequestLength) {
+        return BLE_ATT_ERR_INVALID_ATTR_VALUE_LEN;
+    }
+    char request[kMaxWifiRequestLength + 1] = {};
+    if (ble_hs_mbuf_to_flat(context->om, request, length, nullptr) != 0) {
+        return BLE_ATT_ERR_UNLIKELY;
+    }
+    request[length] = '\0';
+    char response[kMaxWifiMessageLength];
+    g_controller->HandleWifiRequest(request, response, sizeof(response));
+    NotifyWifi(response);
+    return 0;
+}
+
+int WifiEventAccess(uint16_t, uint16_t, ble_gatt_access_ctxt* context, void*) {
+    if (context->op != BLE_GATT_ACCESS_OP_READ_CHR || g_controller == nullptr) {
+        return BLE_ATT_ERR_UNLIKELY;
+    }
+    char status[kMaxWifiMessageLength];
+    g_controller->BuildWifiStatusEvent(status, sizeof(status));
+    return AppendText(context->om, status);
+}
+
 void BuildGattTable() {
     memset(g_characteristics, 0, sizeof(g_characteristics));
+    memset(g_wifi_characteristics, 0, sizeof(g_wifi_characteristics));
     memset(g_services, 0, sizeof(g_services));
     g_characteristics[0].uuid = &kCommandUuid.u;
     g_characteristics[0].access_cb = CommandAccess;
@@ -123,6 +176,21 @@ void BuildGattTable() {
     g_services[0].type = BLE_GATT_SVC_TYPE_PRIMARY;
     g_services[0].uuid = &kServiceUuid.u;
     g_services[0].characteristics = g_characteristics;
+
+    // Wi-Fi provisioning: every access needs an encrypted, MITM-protected link,
+    // so the first access triggers passkey pairing.
+    g_wifi_characteristics[0].uuid = &kWifiRequestUuid.u;
+    g_wifi_characteristics[0].access_cb = WifiRequestAccess;
+    g_wifi_characteristics[0].flags =
+        BLE_GATT_CHR_F_WRITE | BLE_GATT_CHR_F_WRITE_ENC | BLE_GATT_CHR_F_WRITE_AUTHEN;
+    g_wifi_characteristics[1].uuid = &kWifiEventUuid.u;
+    g_wifi_characteristics[1].access_cb = WifiEventAccess;
+    g_wifi_characteristics[1].flags = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_READ_ENC |
+                                      BLE_GATT_CHR_F_READ_AUTHEN | BLE_GATT_CHR_F_NOTIFY;
+    g_wifi_characteristics[1].val_handle = &g_wifi_event_handle;
+    g_services[1].type = BLE_GATT_SVC_TYPE_PRIMARY;
+    g_services[1].uuid = &kWifiServiceUuid.u;
+    g_services[1].characteristics = g_wifi_characteristics;
 }
 
 void Advertise();
@@ -142,7 +210,11 @@ int GapEvent(ble_gap_event* event, void*) {
                      event->disconnect.reason);
             g_conn_handle = BLE_HS_CONN_HANDLE_NONE;
             g_event_subscribed = false;
-            if (g_controller != nullptr) g_controller->StopMotion();
+            g_wifi_subscribed = false;
+            if (g_controller != nullptr) {
+                g_controller->StopMotion();
+                g_controller->OnPairingFinished();
+            }
             Advertise();
             break;
         case BLE_GAP_EVENT_SUBSCRIBE:
@@ -150,8 +222,33 @@ int GapEvent(ble_gap_event* event, void*) {
                 g_event_subscribed = event->subscribe.cur_notify != 0;
                 // Send the current pose right away to a new subscriber.
                 if (g_event_subscribed) g_force_joints = true;
+            } else if (event->subscribe.attr_handle == g_wifi_event_handle) {
+                g_wifi_subscribed = event->subscribe.cur_notify != 0;
             }
             break;
+        case BLE_GAP_EVENT_PASSKEY_ACTION:
+            if (event->passkey.params.action == BLE_SM_IOACT_DISP) {
+                ble_sm_io io = {};
+                io.action = BLE_SM_IOACT_DISP;
+                io.passkey = esp_random() % 1000000;
+                const int result = ble_sm_inject_io(event->passkey.conn_handle, &io);
+                if (result != 0) ESP_LOGE(kLogTag, "passkey injection failed: %d", result);
+                if (g_controller != nullptr) g_controller->OnPasskey(io.passkey);
+            }
+            break;
+        case BLE_GAP_EVENT_ENC_CHANGE:
+            ESP_LOGI(kLogTag, "link encryption %s (status %d)",
+                     event->enc_change.status == 0 ? "on" : "failed", event->enc_change.status);
+            if (g_controller != nullptr) g_controller->OnPairingFinished();
+            break;
+        case BLE_GAP_EVENT_REPEAT_PAIRING: {
+            // The phone lost its bond (e.g. "forget device"): drop ours and re-pair.
+            ble_gap_conn_desc description;
+            if (ble_gap_conn_find(event->repeat_pairing.conn_handle, &description) == 0) {
+                ble_store_util_delete_peer(&description.peer_id_addr);
+            }
+            return BLE_GAP_REPEAT_PAIRING_RETRY;
+        }
         case BLE_GAP_EVENT_MTU:
             ESP_LOGI(kLogTag, "ATT MTU %u", event->mtu.value);
             break;
@@ -249,6 +346,17 @@ esp_err_t BleController::Start() {
     ESP_RETURN_ON_ERROR(nimble_port_init(), kLogTag, "initialize NimBLE");
     ble_hs_cfg.sync_cb = OnSync;
     ble_hs_cfg.reset_cb = OnReset;
+    // LE Secure Connections with a displayed passkey (the OLED), bonded so the
+    // phone pairs once. Only the Wi-Fi service requires it.
+    ble_hs_cfg.sm_io_cap = BLE_SM_IO_CAP_DISP_ONLY;
+    ble_hs_cfg.sm_bonding = 1;
+    ble_hs_cfg.sm_mitm = 1;
+    ble_hs_cfg.sm_sc = 1;
+    ble_hs_cfg.sm_our_key_dist = BLE_SM_PAIR_KEY_DIST_ENC | BLE_SM_PAIR_KEY_DIST_ID;
+    ble_hs_cfg.sm_their_key_dist = BLE_SM_PAIR_KEY_DIST_ENC | BLE_SM_PAIR_KEY_DIST_ID;
+    ble_hs_cfg.store_status_cb = ble_store_util_status_rr;
+    ble_store_config_init();
+    wifi_.SetListener(this);
     ble_svc_gap_init();
     ble_svc_gatt_init();
     BuildGattTable();
@@ -305,7 +413,7 @@ void BleController::BuildStatus(char* output, size_t output_size) const {
 void BleController::BuildInfo(char* output, size_t output_size) const {
     snprintf(output, output_size,
              "{\"v\":%u,\"name\":\"%s\",\"model\":\"sesame\",\"fw\":\"%.24s\","
-             "\"caps\":[\"control\",\"status\",\"selftest\",\"joints\"]}",
+             "\"caps\":[\"control\",\"status\",\"selftest\",\"joints\",\"wifi\"]}",
              kProtocolVersion, g_device_name, esp_app_get_description()->version);
 }
 
@@ -389,6 +497,98 @@ void BleController::HandleRequest(const char* request, char* response, size_t re
         error = "display_unavailable";
     }
     WriteResponse(response, response_size, has_id, id, error == nullptr, error);
+}
+
+namespace {
+
+// Appends ,"state":..,"ssid":..,"ip":..,"rssi":..,"reason":.. to `output`.
+void AppendWifiFields(const WifiStatus& status, char* output, size_t output_size) {
+    char ssid[200];
+    if (!EscapeJsonString(status.ssid, ssid, sizeof(ssid))) ssid[0] = '\0';
+    const size_t used = strlen(output);
+    snprintf(output + used, output_size - used,
+             ",\"state\":\"%s\",\"ssid\":\"%s\",\"ip\":\"%s\",\"rssi\":%d,\"reason\":%u",
+             WifiStateName(status.state), ssid, status.ip, status.rssi, status.reason);
+}
+
+}  // namespace
+
+void BleController::HandleWifiRequest(const char* request, char* response, size_t response_size) {
+    uint32_t id = 0;
+    const bool has_id = ExtractJsonUint(request, "id", &id);
+    char op[16] = {};
+    if (!ExtractJsonString(request, "op", op, sizeof(op))) {
+        WriteResponse(response, response_size, has_id, id, false, "bad_request");
+        return;
+    }
+    if (strcmp(op, "wifi.status") == 0) {
+        char extra[kMaxWifiMessageLength] = "";
+        AppendWifiFields(wifi_.status(), extra, sizeof(extra));
+        WriteResponse(response, response_size, has_id, id, true, nullptr, extra);
+    } else if (strcmp(op, "wifi.scan") == 0) {
+        // Results follow as wifi.ap events and a final wifi.scan event.
+        const bool ok = wifi_.StartScan() == ESP_OK;
+        WriteResponse(response, response_size, has_id, id, ok, ok ? nullptr : "busy");
+    } else if (strcmp(op, "wifi.connect") == 0) {
+        char ssid[33] = {};
+        char password[65] = {};
+        if (!ExtractJsonString(request, "ssid", ssid, sizeof(ssid))) {
+            WriteResponse(response, response_size, has_id, id, false, "invalid_credentials");
+            return;
+        }
+        // An absent or empty password selects an open network.
+        if (!ExtractJsonString(request, "password", password, sizeof(password))) {
+            password[0] = '\0';
+        }
+        const esp_err_t error = wifi_.Connect(ssid, password);
+        memset(password, 0, sizeof(password));
+        WriteResponse(response, response_size, has_id, id, error == ESP_OK,
+                      error == ESP_ERR_INVALID_ARG ? "invalid_credentials" : "busy");
+    } else if (strcmp(op, "wifi.forget") == 0) {
+        const bool ok = wifi_.Forget() == ESP_OK;
+        WriteResponse(response, response_size, has_id, id, ok, ok ? nullptr : "busy");
+    } else {
+        WriteResponse(response, response_size, has_id, id, false, "unsupported_op");
+    }
+}
+
+void BleController::BuildWifiStatusEvent(char* output, size_t output_size) const {
+    snprintf(output, output_size, "{\"v\":%u,\"event\":\"wifi.status\"", kProtocolVersion);
+    AppendWifiFields(wifi_.status(), output, output_size);
+    const size_t used = strlen(output);
+    snprintf(output + used, output_size - used, "}");
+}
+
+void BleController::OnWifiStatus(const WifiStatus&) {
+    char json[kMaxWifiMessageLength];
+    BuildWifiStatusEvent(json, sizeof(json));
+    NotifyWifi(json);
+}
+
+void BleController::OnWifiScanDone(const WifiAccessPoint* points, size_t count) {
+    char json[kMaxWifiMessageLength];
+    for (size_t i = 0; i < count; ++i) {
+        char ssid[200];
+        if (!EscapeJsonString(points[i].ssid, ssid, sizeof(ssid))) continue;
+        snprintf(json, sizeof(json),
+                 "{\"v\":%u,\"event\":\"wifi.ap\",\"ssid\":\"%s\",\"rssi\":%d,\"secure\":%s}",
+                 kProtocolVersion, ssid, points[i].rssi, points[i].secure ? "true" : "false");
+        NotifyWifi(json);
+    }
+    snprintf(json, sizeof(json), "{\"v\":%u,\"event\":\"wifi.scan\",\"count\":%u}",
+             kProtocolVersion, static_cast<unsigned>(count));
+    NotifyWifi(json);
+}
+
+void BleController::OnPasskey(uint32_t passkey) {
+    // Also logged so pairing works without the OLED.
+    ESP_LOGW(kLogTag, "BLE pairing passkey: %06lu", static_cast<unsigned long>(passkey));
+    showing_passkey_ = true;
+    faces_.ShowPasskey(passkey);
+}
+
+void BleController::OnPairingFinished() {
+    if (showing_passkey_.exchange(false)) faces_.EnterIdle();
 }
 
 }  // namespace sesame

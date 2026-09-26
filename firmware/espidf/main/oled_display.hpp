@@ -31,6 +31,9 @@ public:
     esp_err_t Initialize();
     esp_err_t DrawImage2CppBitmap(const uint8_t* bitmap);
     esp_err_t Clear();
+    // Draws a row of large digits (0-9 only) centred on the screen, e.g. a
+    // BLE pairing passkey.
+    esp_err_t DrawDigits(const char* digits);
     bool ready() const { return ready_; }
     const OledPins& pins() const { return pins_; }
 

@@ -18,6 +18,12 @@ class SesameBle {
   static final eventUuid = Guid('d9f8b3f0-2c1a-4d4e-9a40-17c3e5310003');
   static final infoUuid = Guid('d9f8b3f0-2c1a-4d4e-9a40-17c3e5310004');
 
+  /// Wi-Fi provisioning service; every access needs an encrypted,
+  /// passkey-authenticated (bonded) link.
+  static final wifiServiceUuid = Guid('d9f8b3f0-2c1a-4d4e-9a40-17c3e5310010');
+  static final wifiRequestUuid = Guid('d9f8b3f0-2c1a-4d4e-9a40-17c3e5310011');
+  static final wifiEventUuid = Guid('d9f8b3f0-2c1a-4d4e-9a40-17c3e5310012');
+
   static List<int> encodeRequest(
     int id,
     String op, [
@@ -65,6 +71,7 @@ class SesameBle {
     'busy' => '机器人忙，请稍后重试',
     'unknown_joint' => '关节名称无效',
     'driver_unavailable' => '舵机驱动板未就绪',
+    'invalid_credentials' => 'Wi-Fi 名称或密码格式不正确（密码需 8–63 位，开放网络留空）',
     _ => '未知错误：$code',
   };
 }
@@ -96,4 +103,67 @@ class ServoSelfTestReport {
 
   /// Joint name (R1 ... L4) to register readback result.
   final Map<String, bool> channelOk;
+}
+
+enum WifiState {
+  unconfigured,
+  connecting,
+  connected,
+  disconnected,
+  failed,
+  unknown,
+}
+
+/// Robot Wi-Fi station status from `wifi.status` responses and events.
+class WifiStatus {
+  WifiStatus.fromJson(Map<String, dynamic> data)
+    : state = WifiState.values.firstWhere(
+        (s) => s.name == data['state'],
+        orElse: () => WifiState.unknown,
+      ),
+      ssid = data['ssid'] as String? ?? '',
+      ip = data['ip'] as String? ?? '',
+      rssi = data['rssi'] as int? ?? 0,
+      reason = data['reason'] as int? ?? 0;
+
+  final WifiState state;
+  final String ssid;
+  final String ip;
+  final int rssi;
+
+  /// Last ESP-IDF `wifi_err_reason_t`, 0 if none.
+  final int reason;
+
+  String get label => switch (state) {
+    WifiState.unconfigured => '未配网',
+    WifiState.connecting => '正在连接 $ssid…',
+    WifiState.connected => '已连接 $ssid',
+    WifiState.disconnected => '$ssid 已断开，正在自动重连',
+    WifiState.failed => '无法连接 $ssid：${reasonText(reason)}',
+    WifiState.unknown => '状态未知',
+  };
+
+  /// Explains an ESP-IDF disconnect reason to the user.
+  static String reasonText(int reason) => switch (reason) {
+    2 || 15 || 202 || 204 => '密码错误',
+    201 => '找不到该网络（需 2.4 GHz，且在信号范围内）',
+    210 || 211 => '网络加密方式不兼容',
+    212 => '信号太弱',
+    203 => '路由器拒绝连接',
+    200 => '信号丢失',
+    0 => '未知原因',
+    _ => '错误码 $reason',
+  };
+}
+
+/// A network found by `wifi.scan` (`wifi.ap` events).
+class WifiNetwork {
+  WifiNetwork.fromJson(Map<String, dynamic> data)
+    : ssid = data['ssid'] as String? ?? '',
+      rssi = data['rssi'] as int? ?? -100,
+      secure = data['secure'] as bool? ?? true;
+
+  final String ssid;
+  final int rssi;
+  final bool secure;
 }

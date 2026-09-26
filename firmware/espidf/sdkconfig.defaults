@@ -9,3 +9,5 @@ CONFIG_BT_NIMBLE_GATT_SERVER=y
 CONFIG_PARTITION_TABLE_CUSTOM=y
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
 CONFIG_SESAME_SERVO_SG90=y
+# Keep BLE bonds across reboots so the phone pairs once for Wi-Fi provisioning.
+CONFIG_BT_NIMBLE_NVS_PERSIST=y

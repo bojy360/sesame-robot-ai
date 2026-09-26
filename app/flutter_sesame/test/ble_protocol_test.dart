@@ -48,4 +48,33 @@ void main() {
     });
     expect(SesameBle.jointsFromEvent({'v': 1, 'id': 3, 'ok': true}), isNull);
   });
+
+  test('parses Wi-Fi status and explains failures', () {
+    final status = WifiStatus.fromJson(
+      SesameBle.decode(
+        utf8.encode(
+          '{"v":1,"event":"wifi.status","state":"failed","ssid":"我的家 \\"5G\\"",'
+          '"ip":"","rssi":0,"reason":15}',
+        ),
+      ),
+    );
+    expect(status.state, WifiState.failed);
+    expect(status.ssid, '我的家 "5G"');
+    expect(status.label, contains('密码错误'));
+    expect(WifiStatus.reasonText(201), contains('2.4 GHz'));
+    final network = WifiNetwork.fromJson({
+      'ssid': 'Lab',
+      'rssi': -48,
+      'secure': false,
+    });
+    expect(network.secure, isFalse);
+  });
+
+  test('encodes Wi-Fi credentials with JSON escapes', () {
+    final bytes = SesameBle.encodeRequest(3, 'wifi.connect', {
+      'ssid': 'Home',
+      'password': r'pa"ss\word',
+    });
+    expect(jsonDecode(utf8.decode(bytes))['password'], r'pa"ss\word');
+  });
 }

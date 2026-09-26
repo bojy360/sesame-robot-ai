@@ -5,6 +5,7 @@ import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import 'ble_robot_controller.dart';
+import 'wifi_provision_page.dart';
 
 /// Scans for Sesame robots and connects to the one the user picks.
 /// Pops with `true` after a successful connection.
@@ -135,6 +136,21 @@ class _BleConnectPageState extends State<BleConnectPage> {
               trailing: OutlinedButton(
                 onPressed: _ble.disconnect,
                 child: const Text('断开'),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.wifi),
+              title: const Text('Wi-Fi 配网'),
+              subtitle: Text(
+                _ble.supportsWifi ? '通过加密蓝牙把家里的 Wi-Fi 告诉机器人' : '当前固件不支持，请更新固件',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              enabled: _ble.supportsWifi,
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => WifiProvisionPage(controller: _ble),
+                ),
               ),
             ),
           ],

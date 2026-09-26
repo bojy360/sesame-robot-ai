@@ -28,12 +28,14 @@ public:
     esp_err_t SetFace(const char* name,
                       FaceAnimationMode mode = FaceAnimationMode::Loop);
     esp_err_t EnterIdle();
+    // Shows a six-digit BLE pairing passkey until the next face request.
+    esp_err_t ShowPasskey(uint32_t passkey);
     bool HasFace(const char* name) const;
     const char* CurrentFaceName() const;
     bool ready() const { return display_.ready() && queue_ != nullptr; }
 
 private:
-    enum class RequestType : uint8_t { SetFace, Idle };
+    enum class RequestType : uint8_t { SetFace, Idle, Passkey };
     struct Request {
         RequestType type = RequestType::SetFace;
         FaceAnimationMode mode = FaceAnimationMode::Loop;

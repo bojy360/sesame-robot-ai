@@ -7,14 +7,11 @@
 
 #include "../../captive-portal.h"
 #include "json_fields.hpp"
+#include "wifi_manager.hpp"
 
 extern "C" {
 #include "esp_check.h"
-#include "esp_event.h"
 #include "esp_log.h"
-#include "esp_netif.h"
-#include "esp_wifi.h"
-#include "nvs_flash.h"
 }
 
 namespace sesame {
@@ -53,41 +50,10 @@ WebController* WebController::Self(httpd_req_t* request) {
 }
 
 esp_err_t WebController::Start() {
-    ESP_RETURN_ON_ERROR(StartAccessPoint(), kLogTag, "start access point");
+    // Served on the robot's LAN address once Wi-Fi is provisioned over BLE.
     ESP_RETURN_ON_ERROR(StartHttpServer(), kLogTag, "start HTTP server");
-    ESP_LOGI(kLogTag, "H5 controller: WiFi '%s', http://192.168.4.1", kApSsid);
+    ESP_LOGI(kLogTag, "H5 controller ready on the robot's Wi-Fi address");
     return ESP_OK;
-}
-
-esp_err_t WebController::StartAccessPoint() {
-    esp_err_t error = nvs_flash_init();
-    if (error == ESP_ERR_NVS_NO_FREE_PAGES || error == ESP_ERR_NVS_NEW_VERSION_FOUND) {
-        ESP_RETURN_ON_ERROR(nvs_flash_erase(), kLogTag, "erase incompatible NVS");
-        error = nvs_flash_init();
-    }
-    ESP_RETURN_ON_ERROR(error, kLogTag, "initialize NVS");
-    ESP_RETURN_ON_ERROR(esp_netif_init(), kLogTag, "initialize network interface");
-    error = esp_event_loop_create_default();
-    if (error != ESP_OK && error != ESP_ERR_INVALID_STATE) return error;
-    if (esp_netif_create_default_wifi_ap() == nullptr) return ESP_FAIL;
-
-    wifi_init_config_t init_config = WIFI_INIT_CONFIG_DEFAULT();
-    ESP_RETURN_ON_ERROR(esp_wifi_init(&init_config), kLogTag, "initialize WiFi");
-
-    wifi_config_t wifi_config = {};
-    strlcpy(reinterpret_cast<char*>(wifi_config.ap.ssid), kApSsid,
-            sizeof(wifi_config.ap.ssid));
-    strlcpy(reinterpret_cast<char*>(wifi_config.ap.password), kApPassword,
-            sizeof(wifi_config.ap.password));
-    wifi_config.ap.ssid_len = strlen(kApSsid);
-    wifi_config.ap.channel = 1;
-    wifi_config.ap.max_connection = 4;
-    wifi_config.ap.authmode = WIFI_AUTH_WPA2_PSK;
-
-    ESP_RETURN_ON_ERROR(esp_wifi_set_mode(WIFI_MODE_AP), kLogTag, "set AP mode");
-    ESP_RETURN_ON_ERROR(esp_wifi_set_config(WIFI_IF_AP, &wifi_config), kLogTag,
-                        "configure AP");
-    return esp_wifi_start();
 }
 
 esp_err_t WebController::StartHttpServer() {
@@ -204,12 +170,13 @@ esp_err_t WebController::SetSettingsHandler(httpd_req_t* request) {
 
 esp_err_t WebController::StatusHandler(httpd_req_t* request) {
     WebController* self = Self(request);
-    char json[256];
+    const WifiStatus wifi = self->wifi_.status();
+    char json[160];
     snprintf(json, sizeof(json),
              "{\"currentCommand\":\"%s\",\"currentFace\":\"%s\","
-             "\"networkConnected\":false,"
-             "\"apIP\":\"192.168.4.1\",\"apSsid\":\"%s\"}",
-             self->motion_.CurrentCommandName(), self->faces_.CurrentFaceName(), kApSsid);
+             "\"networkConnected\":%s,\"ip\":\"%s\"}",
+             self->motion_.CurrentCommandName(), self->faces_.CurrentFaceName(),
+             wifi.state == WifiState::Connected ? "true" : "false", wifi.ip);
     return SendJson(request, json);
 }
 
@@ -251,15 +218,25 @@ esp_err_t WebController::ApiCommandHandler(httpd_req_t* request) {
     return SendJson(request, "{\"status\":\"ok\"}");
 }
 
+// Same shape as the Arduino firmware so the shared H5 page can display it.
 esp_err_t WebController::WifiStatusHandler(httpd_req_t* request) {
-    return SendJson(request,
-        "{\"connected\":false,\"connecting\":false,\"apMode\":true,"
-        "\"message\":\"外部 Wi-Fi 配网功能尚未迁移\"}");
+    const WifiStatus wifi = Self(request)->wifi_.status();
+    char ssid[200];
+    if (!EscapeJsonString(wifi.ssid, ssid, sizeof(ssid))) ssid[0] = '\0';
+    char json[400];
+    snprintf(json, sizeof(json),
+             "{\"connected\":%s,\"connecting\":%s,\"ssid\":\"%s\",\"ip\":\"%s\","
+             "\"mdns\":false,\"state\":\"%s\",\"lastError\":\"%s\"}",
+             wifi.state == WifiState::Connected ? "true" : "false",
+             wifi.state == WifiState::Connecting ? "true" : "false", ssid, wifi.ip,
+             WifiStateName(wifi.state),
+             wifi.state == WifiState::Failed ? "无法连接，请在 App 中重新蓝牙配网" : "");
+    return SendJson(request, json);
 }
 
 esp_err_t WebController::WifiUnsupportedHandler(httpd_req_t* request) {
     return SendJson(request,
-                    "{\"success\":false,\"error\":\"外部 Wi-Fi 配网功能尚未迁移\"}",
+                    "{\"success\":false,\"error\":\"请使用 App 蓝牙配网\"}",
                     "501 Not Implemented");
 }
 

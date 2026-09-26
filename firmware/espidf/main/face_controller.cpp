@@ -1,6 +1,7 @@
 #include "face_controller.hpp"
 
 #include <algorithm>
+#include <cstdio>
 #include <cstring>
 
 #include "../../face-bitmaps.h"
@@ -117,6 +118,15 @@ esp_err_t FaceController::EnterIdle() {
     return xQueueOverwrite(queue_, &request) == pdTRUE ? ESP_OK : ESP_FAIL;
 }
 
+esp_err_t FaceController::ShowPasskey(uint32_t passkey) {
+    if (queue_ == nullptr) return ESP_ERR_INVALID_STATE;
+    Request request = {};
+    request.type = RequestType::Passkey;
+    snprintf(request.name, sizeof(request.name), "%06lu",
+             static_cast<unsigned long>(passkey % 1000000));
+    return xQueueOverwrite(queue_, &request) == pdTRUE ? ESP_OK : ESP_FAIL;
+}
+
 const char* FaceController::CurrentFaceName() const {
     return current_name_.load();
 }
@@ -143,6 +153,15 @@ void FaceController::TaskLoop() {
         const uint32_t delay_ms = face == nullptr ? 250 : FrameDelayMs(*face);
         Request request = {};
         if (xQueueReceive(queue_, &request, pdMS_TO_TICKS(delay_ms)) == pdTRUE) {
+            if (request.type == RequestType::Passkey) {
+                // Hold the passkey (no animation) until the next request.
+                ESP_ERROR_CHECK_WITHOUT_ABORT(display_.DrawDigits(request.name));
+                current_name_.store("passkey");
+                face = nullptr;
+                idle = false;
+                idle_blink = false;
+                continue;
+            }
             idle = request.type == RequestType::Idle;
             idle_blink = false;
             mode = request.mode;

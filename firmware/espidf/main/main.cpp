@@ -7,6 +7,7 @@
 #include "oled_display.hpp"
 #include "servo_controller.hpp"
 #include "web_controller.hpp"
+#include "wifi_manager.hpp"
 
 extern "C" {
 #include "esp_err.h"
@@ -23,8 +24,10 @@ sesame::ServoController servo_controller;
 sesame::OledDisplay oled_display;
 sesame::FaceController face_controller(oled_display);
 sesame::MotionController motion_controller(servo_controller, face_controller);
-sesame::WebController web_controller(motion_controller, face_controller);
-sesame::BleController ble_controller(motion_controller, face_controller, servo_controller);
+sesame::WifiManager wifi_manager;
+sesame::WebController web_controller(motion_controller, face_controller, wifi_manager);
+sesame::BleController ble_controller(motion_controller, face_controller, servo_controller,
+                                     wifi_manager);
 
 void PrintHelp() {
     std::puts(
@@ -167,16 +170,24 @@ extern "C" void app_main(void) {
                  esp_err_to_name(face_error));
     }
     ESP_ERROR_CHECK(motion_controller.Start());
-    ESP_ERROR_CHECK(web_controller.Start());
+    // Wi-Fi is station-only and provisioned over BLE; the robot stays
+    // controllable over BLE and serial if it is unavailable.
+    const esp_err_t wifi_error = wifi_manager.Start();
+    if (wifi_error == ESP_OK) {
+        ESP_ERROR_CHECK_WITHOUT_ABORT(web_controller.Start());
+    } else {
+        ESP_LOGW(kLogTag, "Wi-Fi unavailable; H5 control disabled: %s",
+                 esp_err_to_name(wifi_error));
+    }
     const esp_err_t ble_error = ble_controller.Start();
     if (ble_error != ESP_OK) {
-        ESP_LOGW(kLogTag, "BLE control unavailable; Wi-Fi control continues: %s",
+        ESP_LOGW(kLogTag, "BLE unavailable; serial control continues: %s",
                  esp_err_to_name(ble_error));
     }
 
     ESP_LOGI(kLogTag,
              "Sesame controller ready. Servo outputs are OFF; type 'rest' or 'stand' to move.");
-    ESP_LOGI(kLogTag, "Connect to WiFi 'Sesame-Controller' (password 12345678), then open http://192.168.4.1");
+    ESP_LOGI(kLogTag, "Control over BLE with the Sesame App; provision Wi-Fi from the App to use the H5 page");
     PrintHelp();
 
     char line[96];

@@ -4,7 +4,7 @@ This is the replacement firmware path for the Arduino sketch. It targets the ESP
 
 ## Current milestone
 
-The project initializes I2C on GPIO 8 (SDA) and GPIO 9 (SCL), configures a PCA9685 at address `0x40` for 50 Hz PWM, and provides the complete eight-servo motion layer. It includes the fixed V3.1 behavior mapping (`R1`, `R2`, `L1`, `L2`, `R4`, `R3`, `L3`, `L4` on channels 0--7), per-joint trim/direction/soft limits, staggered output, an interruptible FreeRTOS motion task, safe disabled startup, four-direction locomotion, and all legacy pose sequences. The original H5 controller is served from an ESP-IDF SoftAP and submits commands through the same motion queue as the serial console. A separate FreeRTOS task drives the legacy 128x64 face assets on a four-wire SPI SSD1306 and synchronizes faces with motion commands.
+The project initializes I2C on GPIO 8 (SDA) and GPIO 9 (SCL), configures a PCA9685 at address `0x40` for 50 Hz PWM, and provides the complete eight-servo motion layer. It includes the fixed V3.1 behavior mapping (`R1`, `R2`, `L1`, `L2`, `R4`, `R3`, `L3`, `L4` on channels 0--7), per-joint trim/direction/soft limits, staggered output, an interruptible FreeRTOS motion task, safe disabled startup, four-direction locomotion, and all legacy pose sequences. The robot is controlled over BLE by the Sesame App; Wi-Fi is station-only and provisioned from the App over an encrypted BLE service, after which the original H5 controller is served at the robot's LAN address and submits commands through the same motion queue as the serial console. A separate FreeRTOS task drives the legacy 128x64 face assets on a four-wire SPI SSD1306 and synchronizes faces with motion commands.
 
 ## Wiring: PCA9685 and OLED
 
@@ -76,12 +76,11 @@ This calibration change affects every robot flashed with this firmware; it has b
 
 ## H5 control
 
-After flashing and rebooting:
+The firmware no longer starts its own access point. After provisioning Wi-Fi from the App (see below):
 
-1. Connect a phone or computer to Wi-Fi `Sesame-Controller`.
-2. Enter password `12345678`.
-3. Open `http://192.168.4.1` in a browser.
-4. Use the direction pad, pose buttons, manual motor sliders, or a browser-supported gamepad.
+1. Read the robot's address in the App's Wi-Fi page or the serial log (`connected, IP ...`).
+2. Open `http://<robot-ip>` from a device on the same network.
+3. Use the direction pad, pose buttons, manual motor sliders, or a browser-supported gamepad.
 
 The implemented HTTP surface is:
 
@@ -100,7 +99,15 @@ POST /api/command             {"command":"wave","face":"happy"}
 
 `GET /api/status` now reports `currentFace`. Motion commands automatically select their legacy face. A face-only API request changes the display without moving any servo, while a request containing both fields uses the supplied face as an override for that motion.
 
-Station-mode Wi-Fi scanning/provisioning and automatic captive-portal DNS are not migrated yet. The H5 page must currently be opened at `192.168.4.1`; its Wi-Fi settings panel reports that station provisioning is unavailable.
+`GET /api/wifi/status` reports the real station state. Scanning and connecting over HTTP are not supported (`/api/wifi/scan` and `/api/wifi/connect` answer 501): provision Wi-Fi from the App over BLE.
+
+## Wi-Fi provisioning over BLE
+
+Wi-Fi is station-only (2.4 GHz). The App provisions it through a separate BLE service (`...0010`, see [docs/ble-protocol.md](../../docs/ble-protocol.md)) whose characteristics require an encrypted, MITM-protected link: the first access starts LE Secure Connections pairing, the robot shows a random six-digit passkey on the OLED (and logs `BLE pairing passkey: NNNNNN`), and the user types it into the phone's pairing prompt. Bonds are stored in NVS (`CONFIG_BT_NIMBLE_NVS_PERSIST`), so pairing happens once per phone.
+
+The Wi-Fi driver stores the credentials in NVS and the robot reconnects at boot, retrying every 10 s after a working network drops. A newly provisioned network that fails three times is reported as failed (e.g. wrong password) and not retried until new credentials arrive. The control service remains unauthenticated, as before.
+
+`sdkconfig.defaults` enables `CONFIG_BT_NIMBLE_NVS_PERSIST`; an existing `sdkconfig` keeps its old value, so enable it in `idf.py menuconfig` (Component config → Bluetooth → NimBLE Options → Persist the BLE Bonding keys in NVS) or delete `sdkconfig` before building. The credentials are stored unencrypted in NVS; enable flash and NVS encryption for products that leave your hands.
 
 ## BLE App control
 

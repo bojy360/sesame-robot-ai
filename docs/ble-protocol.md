@@ -27,7 +27,7 @@ UUID 基址为 `d9f8b3f0-2c1a-4d4e-9a40-17c3e531xxxx`，末 4 位为短 ID：
 | `0003` | Event | Read / Notify | 通知请求的响应和主动事件；Read 返回当前状态 |
 | `0004` | Info | Read | 设备信息与协议版本 |
 
-后续的 Wi-Fi 配网等功能应作为**独立的 GATT 服务**加入（例如 ESP-IDF 标准的 `wifi_provisioning`/protocomm BLE 服务），不要复用控制服务的特征；能力通过 Info 的 `caps` 声明。
+Wi-Fi 配网是**独立的 GATT 服务**（见下文「Wi-Fi 配网服务」），不复用控制服务的特征；能力通过 Info 的 `caps` 声明。
 
 ## 传输约定
 
@@ -107,12 +107,54 @@ SG90 舵机没有反馈信号，`selftest` **无法判断舵机是否插好或�
 ## 设备信息（读取 `0004`）
 
 ```json
-{"v":1,"name":"Sesame-A1B2","model":"sesame","fw":"589da6a","caps":["control","status","selftest","joints"]}
+{"v":1,"name":"Sesame-A1B2","model":"sesame","fw":"589da6a","caps":["control","status","selftest","joints","wifi"]}
 ```
 
 `caps` 列出固件支持的能力，App 据此决定显示哪些功能。
 
+## Wi-Fi 配网服务
+
+| 短 ID | 名称 | 属性 | 说明 |
+|---|---|---|---|
+| `0010` | Sesame Wi-Fi Provisioning Service | 主服务 | 配网服务 |
+| `0011` | Wi-Fi Request | Write（需加密 + 认证） | 写入配网请求 JSON，最长 256 字节，客户端可用长写 |
+| `0012` | Wi-Fi Event | Read / Notify（需加密 + 认证） | 响应与事件；Read 返回 `wifi.status` 事件 |
+
+**安全**：两个特征都要求加密且经过 MITM 认证的链路。首次访问触发 LE Secure Connections 配对：机器人为 DisplayOnly 设备，在 OLED 上显示随机 6 位配对码（同时打印在串口日志），用户在手机系统弹窗中输入。配对结果（bond）持久保存，之后自动加密。控制服务不要求配对。
+
+请求与控制服务格式相同（`v`、`id`、`op`），字符串可使用 JSON 转义：
+
+| `op` | 其他字段 | 说明 |
+|---|---|---|
+| `wifi.status` | — | 返回当前状态字段 |
+| `wifi.scan` | — | 立即响应；随后逐个推送 `wifi.ap` 事件，最后推送 `wifi.scan` |
+| `wifi.connect` | `ssid`（1–32 字节）、`password`（开放网络省略或留空，否则 8–64 字节） | 保存并连接；立即响应，结果通过 `wifi.status` 事件推送 |
+| `wifi.forget` | — | 删除保存的网络并断开 |
+
+状态字段（响应与 `wifi.status` 事件相同）：
+
+```json
+{"v":1,"event":"wifi.status","state":"connected","ssid":"Home","ip":"192.168.1.23","rssi":-52,"reason":0}
+```
+
+- `state`：`unconfigured`（未配网）、`connecting`、`connected`、`disconnected`（曾连上后断开，每 10 秒自动重连）、`failed`（新网络连续 3 次失败，等待新凭据）。
+- `reason`：最近一次 ESP-IDF `wifi_err_reason_t`，例如 `15`/`202`/`204` 多为密码错误，`201` 找不到网络，`210`/`211` 加密方式不兼容。
+
+扫描事件：
+
+```json
+{"v":1,"event":"wifi.ap","ssid":"Home","rssi":-48,"secure":true}
+{"v":1,"event":"wifi.scan","count":5}
+```
+
+每个 SSID 只报告信号最强的一条，按信号从强到弱，最多 16 个；隐藏网络不列出（可用 `wifi.connect` 手动输入）。超过当前 MTU 的通知会被丢弃而不是截断。
+
+| 新增 `error` | 含义 |
+|---|---|
+| `invalid_credentials` | `ssid` 或 `password` 长度不合法 |
+
 ## 安全
 
 - BLE 断连时固件自动提交 `stop`。软件停止不能替代在紧急情况下断开舵机电源。
-- v1 控制服务不配对、不加密，附近任何设备都可连接控制。加入配网等涉及凭据的功能时，必须使用带加密与身份验证的通道（如 protocomm Security 1/2 + PoP），不得以明文在控制服务上传输 Wi-Fi 密码。
+- v1 控制服务不配对、不加密，附近任何设备都可连接控制。Wi-Fi 凭据只能通过要求加密与配对码认证的配网服务传输，不得出现在控制服务上。
+- Wi-Fi 密码保存在机器人 NVS 中（默认未加密）；对外发布的设备应启用 flash 与 NVS 加密。

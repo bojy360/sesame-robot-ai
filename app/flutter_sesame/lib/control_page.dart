@@ -1,6 +1,3 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 
 import 'ble/ble_robot_controller.dart';
@@ -19,12 +16,9 @@ class ControlPage extends StatefulWidget {
 }
 
 class _ControlPageState extends State<ControlPage> {
-  final _address = TextEditingController(text: 'http://192.168.4.1');
   BleRobotController get _ble => widget.ble;
   bool _connected = false, _busy = false;
   String _status = '未连接', _face = '—';
-
-  bool get _usingBle => _ble.connected;
 
   @override
   void initState() {
@@ -34,7 +28,6 @@ class _ControlPageState extends State<ControlPage> {
 
   @override
   void dispose() {
-    _address.dispose();
     _ble.removeListener(_onBleChanged);
     super.dispose();
   }
@@ -59,106 +52,25 @@ class _ControlPageState extends State<ControlPage> {
     }
   }
 
-  Uri _url(String path) {
-    var host = _address.text.trim();
-    if (!host.startsWith('http://') && !host.startsWith('https://')) {
-      host = 'http://$host';
-    }
-    return Uri.parse(host).resolve(path);
-  }
-
-  Future<void> _check() async {
-    setState(() => _busy = true);
-    try {
-      final client = HttpClient()
-        ..connectionTimeout = const Duration(seconds: 4);
-      final response = await (await client.getUrl(
-        _url('/api/status'),
-      )).close().timeout(const Duration(seconds: 5));
-      final body = await utf8.decoder.bind(response).join();
-      client.close();
-      if (response.statusCode != 200) {
-        throw HttpException('HTTP ${response.statusCode}');
-      }
-      final data = jsonDecode(body) as Map<String, dynamic>;
-      if (!mounted) return;
-      setState(() {
-        _connected = true;
-        _status = '已连接 · ${data['currentCommand'] ?? '待命'}';
-        _face = '${data['currentFace'] ?? '—'}';
-      });
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          _connected = false;
-          _status = '无法连接，请确认已连接 Sesame-Controller 热点';
-        });
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-      }
-    }
-  }
-
   Future<void> _command(String command, {String? face}) async {
     setState(() => _busy = true);
     try {
-      if (_usingBle) {
-        await _ble.control(
-          command: command.isEmpty ? null : command,
-          face: face,
-        );
-        if (!mounted) return;
-        setState(() {
-          _connected = true;
-          _status = command.isEmpty
-              ? '蓝牙表情：$face'
-              : '蓝牙已发送：${robotLabel(command)}';
-          if (face != null) _face = face;
-        });
-        return;
-      }
-      final client = HttpClient()
-        ..connectionTimeout = const Duration(seconds: 4);
-      late HttpClientResponse response;
-      if (command.isNotEmpty) {
-        // Keep movement control identical to the bundled H5 controller.
-        final parameters = command == 'stop'
-            ? {'stop': '1'}
-            : const {'forward', 'backward', 'left', 'right'}.contains(command)
-            ? {'go': command}
-            : {'pose': command};
-        response = await (await client.getUrl(
-          _url('/cmd').replace(queryParameters: parameters),
-        )).close().timeout(const Duration(seconds: 5));
-      } else {
-        // Face-only updates are not exposed in H5, so use the dedicated API.
-        final payload = utf8.encode(jsonEncode({'face': face}));
-        final request = await client.postUrl(_url('/api/command'));
-        request.headers.contentType = ContentType.json;
-        request.contentLength = payload.length;
-        request.add(payload);
-        response = await request.close().timeout(const Duration(seconds: 5));
-      }
-      final body = await utf8.decoder.bind(response).join();
-      client.close();
-      if (response.statusCode != 200) {
-        throw HttpException('HTTP ${response.statusCode}: $body');
-      }
+      // All control goes over Bluetooth, connected from the home page.
+      if (!_ble.connected) throw StateError('请先在首页左上角连接蓝牙');
+      await _ble.control(command: command.isEmpty ? null : command, face: face);
       if (!mounted) return;
       setState(() {
         _connected = true;
-        _status = command.isEmpty ? '表情：$face' : '已发送：${robotLabel(command)}';
-        if (face != null) {
-          _face = face;
-        }
+        _status = command.isEmpty
+            ? '表情：${robotLabel(face!)}'
+            : '已发送：${robotLabel(command)}';
+        if (face != null) _face = face;
       });
     } catch (error) {
       if (mounted) {
         setState(() {
           // A rejected BLE request does not mean the link is gone.
-          _connected = _usingBle;
+          _connected = _ble.connected;
           _status = '命令失败：${error is StateError ? error.message : error}';
         });
       }
@@ -194,32 +106,17 @@ class _ControlPageState extends State<ControlPage> {
             ),
             Text('遥控器', style: theme.textTheme.headlineMedium),
             const SizedBox(height: 6),
-            const Text('连接机器人 Wi-Fi，或在首页左上角连接蓝牙后开始控制'),
-            const SizedBox(height: 18),
-            TextField(
-              controller: _address,
-              keyboardType: TextInputType.url,
-              decoration: InputDecoration(
-                labelText: '机器人地址',
-                hintText: 'http://192.168.4.1',
-                border: const OutlineInputBorder(),
-                suffixIcon: IconButton(
-                  tooltip: '检测连接',
-                  onPressed: _busy ? null : _check,
-                  icon: const Icon(Icons.wifi_find),
-                ),
-              ),
-            ),
+            const Text('在首页左上角连接蓝牙后开始控制'),
             const SizedBox(height: 12),
             Card(
               child: ListTile(
                 leading: Icon(
-                  _connected ? Icons.wifi : Icons.wifi_off,
+                  _connected ? Icons.bluetooth_connected : Icons.bluetooth,
                   color: _connected ? Colors.greenAccent : Colors.orangeAccent,
                 ),
                 title: Text(_status),
                 subtitle: Text(
-                  '${_usingBle ? '蓝牙 BLE' : 'Wi-Fi HTTP'} · 当前表情：$_face',
+                  '蓝牙 BLE · 当前表情：${_face == '—' ? _face : robotLabel(_face)}',
                 ),
               ),
             ),

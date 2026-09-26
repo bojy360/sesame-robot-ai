@@ -1,6 +1,7 @@
 #include "oled_display.hpp"
 
 #include <algorithm>
+#include <cstring>
 
 extern "C" {
 #include "driver/gpio.h"
@@ -139,6 +140,44 @@ esp_err_t OledDisplay::Flush() {
 esp_err_t OledDisplay::Clear() {
     if (!ready_) return ESP_ERR_INVALID_STATE;
     framebuffer_.fill(0);
+    return Flush();
+}
+
+esp_err_t OledDisplay::DrawDigits(const char* digits) {
+    if (!ready_) return ESP_ERR_INVALID_STATE;
+    if (digits == nullptr) return ESP_ERR_INVALID_ARG;
+    // 5x7 digit glyphs, one byte per row, bit 4 = leftmost column.
+    static constexpr uint8_t kFont[10][7] = {
+        {0x0e, 0x11, 0x13, 0x15, 0x19, 0x11, 0x0e}, {0x04, 0x0c, 0x04, 0x04, 0x04, 0x04, 0x0e},
+        {0x0e, 0x11, 0x01, 0x02, 0x04, 0x08, 0x1f}, {0x1f, 0x02, 0x04, 0x02, 0x01, 0x11, 0x0e},
+        {0x02, 0x06, 0x0a, 0x12, 0x1f, 0x02, 0x02}, {0x1f, 0x10, 0x1e, 0x01, 0x01, 0x11, 0x0e},
+        {0x06, 0x08, 0x10, 0x1e, 0x11, 0x11, 0x0e}, {0x1f, 0x01, 0x02, 0x04, 0x08, 0x08, 0x08},
+        {0x0e, 0x11, 0x11, 0x0e, 0x11, 0x11, 0x0e}, {0x0e, 0x11, 0x11, 0x0f, 0x01, 0x02, 0x0c},
+    };
+    constexpr int kScale = 3;
+    constexpr int kAdvance = 6 * kScale;  // 5 columns + 1 gap
+    const int count = static_cast<int>(strlen(digits));
+    const int width = count * kAdvance - kScale;
+    if (width > kWidth) return ESP_ERR_INVALID_ARG;
+    const int left = (kWidth - width) / 2;
+    const int top = (kHeight - 7 * kScale) / 2;
+    framebuffer_.fill(0);
+    for (int i = 0; i < count; ++i) {
+        if (digits[i] < '0' || digits[i] > '9') return ESP_ERR_INVALID_ARG;
+        const uint8_t* glyph = kFont[digits[i] - '0'];
+        for (int row = 0; row < 7; ++row) {
+            for (int column = 0; column < 5; ++column) {
+                if ((glyph[row] & (0x10U >> column)) == 0) continue;
+                for (int dy = 0; dy < kScale; ++dy) {
+                    for (int dx = 0; dx < kScale; ++dx) {
+                        const int x = left + i * kAdvance + column * kScale + dx;
+                        const int y = top + row * kScale + dy;
+                        framebuffer_[(y / 8) * kWidth + x] |= static_cast<uint8_t>(1U << (y & 7));
+                    }
+                }
+            }
+        }
+    }
     return Flush();
 }
 

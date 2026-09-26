@@ -1,12 +1,14 @@
 #pragma once
 
 #include <array>
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 
 #include "face_controller.hpp"
 #include "motion_controller.hpp"
 #include "servo_controller.hpp"
+#include "wifi_manager.hpp"
 
 extern "C" {
 #include "esp_err.h"
@@ -17,12 +19,15 @@ namespace sesame {
 // BLE GATT peripheral implementing Sesame BLE protocol v1 (docs/ble-protocol.md).
 // Requests are JSON objects written to the command characteristic; each
 // request is answered by a JSON notification on the event characteristic.
-class BleController {
+// Wi-Fi provisioning uses a separate service that requires an authenticated,
+// encrypted link (LE Secure Connections, passkey shown on the OLED).
+class BleController : public WifiListener {
 public:
     static constexpr uint8_t kProtocolVersion = 1;
 
-    BleController(MotionController& motion, FaceController& faces, ServoController& servos)
-        : motion_(motion), faces_(faces), servos_(servos) {}
+    BleController(MotionController& motion, FaceController& faces, ServoController& servos,
+                  WifiManager& wifi)
+        : motion_(motion), faces_(faces), servos_(servos), wifi_(wifi) {}
 
     esp_err_t Start();
 
@@ -35,11 +40,23 @@ public:
     // (or unconditionally when `force`). Called from the joint timer task.
     void PublishJoints(bool force);
 
+    // Wi-Fi provisioning service.
+    void HandleWifiRequest(const char* request, char* response, size_t response_size);
+    void BuildWifiStatusEvent(char* output, size_t output_size) const;
+    void OnWifiStatus(const WifiStatus& status) override;
+    void OnWifiScanDone(const WifiAccessPoint* points, size_t count) override;
+
+    // Pairing: the passkey is shown on the OLED until pairing ends.
+    void OnPasskey(uint32_t passkey);
+    void OnPairingFinished();
+
 private:
     MotionController& motion_;
     FaceController& faces_;
     ServoController& servos_;
+    WifiManager& wifi_;
     std::array<int, kJointCount> published_angles_{};
+    std::atomic<bool> showing_passkey_{false};
 };
 
 }  // namespace sesame

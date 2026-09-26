@@ -2,6 +2,7 @@
 
 #include "face_controller.hpp"
 #include "motion_controller.hpp"
+#include "wifi_manager.hpp"
 
 extern "C" {
 #include "esp_err.h"
@@ -12,12 +13,10 @@ namespace sesame {
 
 class WebController {
 public:
-    WebController(MotionController& motion, FaceController& faces)
-        : motion_(motion), faces_(faces) {}
+    WebController(MotionController& motion, FaceController& faces, WifiManager& wifi)
+        : motion_(motion), faces_(faces), wifi_(wifi) {}
+    // Starts the H5/HTTP server; Wi-Fi itself is owned by WifiManager.
     esp_err_t Start();
-
-    static constexpr const char* kApSsid = "Sesame-Controller";
-    static constexpr const char* kApPassword = "12345678";
 
 private:
     static WebController* Self(httpd_req_t* request);
@@ -31,12 +30,12 @@ private:
     static esp_err_t WifiUnsupportedHandler(httpd_req_t* request);
     static esp_err_t CaptiveFallbackHandler(httpd_req_t* request);
 
-    esp_err_t StartAccessPoint();
     esp_err_t StartHttpServer();
     esp_err_t SubmitNamed(const char* name, const char* face_override = nullptr);
 
     MotionController& motion_;
     FaceController& faces_;
+    WifiManager& wifi_;
     httpd_handle_t server_ = nullptr;
 };
 

@@ -16,7 +16,7 @@ void main() {
     expect(find.text('停止'), findsOneWidget);
     await tester.tap(find.text('控制'));
     await tester.pumpAndSettle();
-    expect(find.text('机器人地址'), findsOneWidget);
+    expect(find.text('机器人地址'), findsNothing);
     await tester.scrollUntilVisible(
       find.text('紧急停止'),
       200,

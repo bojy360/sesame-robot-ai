@@ -19,6 +19,19 @@ class BleRobotController extends ChangeNotifier {
   /// Live logical joint angles streamed by the firmware (`joints` event);
   /// `null` until the first event. Disabled outputs are left out.
   final jointAngles = ValueNotifier<Map<String, int>?>(null);
+
+  // Wi-Fi provisioning service (optional; needs a paired, encrypted link).
+  BluetoothCharacteristic? _wifiRequest;
+  BluetoothCharacteristic? _wifiEvent;
+  bool _wifiUnlocked = false;
+  final _scanResults = <WifiNetwork>[];
+  Completer<List<WifiNetwork>>? _scanCompleter;
+
+  /// Latest robot Wi-Fi status once the provisioning link is unlocked.
+  final wifiStatus = ValueNotifier<WifiStatus?>(null);
+
+  bool get supportsWifi => _wifiRequest != null && _wifiEvent != null;
+  bool get wifiUnlocked => _wifiUnlocked;
   int _nextId = 1;
 
   BluetoothDevice? get device => _device;
@@ -139,6 +152,15 @@ class BleRobotController extends ChangeNotifier {
       _stateSubscription = device.connectionState.listen((state) {
         if (state == BluetoothConnectionState.disconnected) _clear();
       });
+      final wifiService = services
+          .where((s) => s.uuid == SesameBle.wifiServiceUuid)
+          .firstOrNull;
+      _wifiRequest = wifiService?.characteristics
+          .where((c) => c.uuid == SesameBle.wifiRequestUuid)
+          .firstOrNull;
+      _wifiEvent = wifiService?.characteristics
+          .where((c) => c.uuid == SesameBle.wifiEventUuid)
+          .firstOrNull;
       _device = device;
       _command = command;
       _info = info;
@@ -169,18 +191,29 @@ class BleRobotController extends ChangeNotifier {
   Future<BleResponse> request(
     String op, [
     Map<String, Object?> fields = const {},
-  ]) async {
+  ]) {
     final command = _command;
     if (command == null) throw StateError('蓝牙机器人未连接');
+    return _send(command, op, fields);
+  }
+
+  Future<BleResponse> _send(
+    BluetoothCharacteristic channel,
+    String op,
+    Map<String, Object?> fields, {
+    Duration timeout = const Duration(seconds: 3),
+  }) async {
     final id = _nextId;
     _nextId = _nextId >= 0x7fffffff ? 1 : _nextId + 1;
     final completer = Completer<BleResponse>();
     _pending[id] = completer;
     try {
-      await command.write(SesameBle.encodeRequest(id, op, fields));
-      final response = await completer.future.timeout(
-        const Duration(seconds: 3),
+      // Wi-Fi credentials may exceed one ATT packet; allow a long write.
+      await channel.write(
+        SesameBle.encodeRequest(id, op, fields),
+        allowLongWrite: channel == _wifiRequest,
       );
+      final response = await completer.future.timeout(timeout);
       if (!response.ok) throw BleProtocolException(response.error);
       return response;
     } on TimeoutException {
@@ -212,6 +245,112 @@ class BleRobotController extends ChangeNotifier {
   /// Swings one joint briefly so the user can confirm it moves.
   Future<void> wiggle(String joint) => request('wiggle', {'joint': joint});
 
+  /// Opens the encrypted provisioning link. The first time, the phone shows
+  /// a pairing prompt for the six-digit passkey on the robot's screen.
+  Future<void> unlockWifi() async {
+    final device = _device;
+    final request = _wifiRequest;
+    final event = _wifiEvent;
+    if (device == null || request == null || event == null) {
+      throw StateError('当前固件不支持蓝牙配网，请更新固件');
+    }
+    if (_wifiUnlocked) return;
+    if (Platform.isAndroid &&
+        await device.bondState.first != BluetoothBondState.bonded) {
+      // Explicit bonding gives Android a clear passkey prompt.
+      await device.createBond(timeout: 120);
+    }
+    // On iOS this read triggers pairing.
+    wifiStatus.value = WifiStatus.fromJson(
+      SesameBle.decode(await event.read()),
+    );
+    final subscription = event.onValueReceived.listen(_onWifiEvent);
+    device.cancelWhenDisconnected(subscription);
+    await event.setNotifyValue(true);
+    _wifiUnlocked = true;
+  }
+
+  void _onWifiEvent(List<int> value) {
+    final Map<String, dynamic> data;
+    try {
+      data = SesameBle.decode(value);
+    } on FormatException {
+      return;
+    }
+    final response = BleResponse(data);
+    if (response.id != null) {
+      _pending.remove(response.id)?.complete(response);
+      return;
+    }
+    switch (data['event']) {
+      case 'wifi.status':
+        wifiStatus.value = WifiStatus.fromJson(data);
+      case 'wifi.ap':
+        _scanResults.add(WifiNetwork.fromJson(data));
+      case 'wifi.scan':
+        _scanCompleter?.complete(List.of(_scanResults));
+        _scanCompleter = null;
+    }
+  }
+
+  Future<BleResponse> _wifiSend(
+    String op, [
+    Map<String, Object?> fields = const {},
+  ]) async {
+    await unlockWifi();
+    return _send(
+      _wifiRequest!,
+      op,
+      fields,
+      timeout: const Duration(seconds: 5),
+    );
+  }
+
+  /// Networks the robot can see, strongest first.
+  Future<List<WifiNetwork>> wifiScan() async {
+    await unlockWifi();
+    _scanResults.clear();
+    final completer = _scanCompleter = Completer<List<WifiNetwork>>();
+    await _wifiSend('wifi.scan');
+    try {
+      return await completer.future.timeout(const Duration(seconds: 15));
+    } on TimeoutException {
+      throw StateError('扫描超时');
+    }
+  }
+
+  /// Stores the network on the robot and waits until it connects or fails.
+  Future<WifiStatus> wifiConnect(String ssid, String password) async {
+    await _wifiSend('wifi.connect', {'ssid': ssid, 'password': password});
+    final done = Completer<WifiStatus>();
+    void check() {
+      final status = wifiStatus.value;
+      if (status == null || status.ssid != ssid || done.isCompleted) return;
+      if (status.state == WifiState.connected ||
+          status.state == WifiState.failed) {
+        done.complete(status);
+      }
+    }
+
+    wifiStatus.addListener(check);
+    check();
+    try {
+      return await done.future.timeout(const Duration(seconds: 40));
+    } on TimeoutException {
+      throw StateError('连接超时，请确认路由器为 2.4 GHz 且在信号范围内');
+    } finally {
+      wifiStatus.removeListener(check);
+    }
+  }
+
+  Future<void> wifiForget() => _wifiSend('wifi.forget');
+
+  Future<WifiStatus> refreshWifiStatus() async {
+    final status = WifiStatus.fromJson((await _wifiSend('wifi.status')).data);
+    wifiStatus.value = status;
+    return status;
+  }
+
   Future<void> disconnect() async {
     final device = _device;
     _clear();
@@ -226,6 +365,12 @@ class BleRobotController extends ChangeNotifier {
     _command = null;
     _info = const {};
     jointAngles.value = null;
+    _wifiRequest = null;
+    _wifiEvent = null;
+    _wifiUnlocked = false;
+    wifiStatus.value = null;
+    _scanCompleter?.completeError(StateError('蓝牙连接已断开'));
+    _scanCompleter = null;
     for (final completer in _pending.values) {
       completer.completeError(StateError('蓝牙连接已断开'));
     }
@@ -238,6 +383,7 @@ class BleRobotController extends ChangeNotifier {
     _device?.disconnect();
     _clear();
     jointAngles.dispose();
+    wifiStatus.dispose();
     super.dispose();
   }
 }

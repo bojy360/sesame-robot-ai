@@ -7,7 +7,7 @@
 - `docs/`：装配与接线文档及其图片资源。
 - `docs/sesame-robot-reference.md`：原始 Sesame Robot 项目说明的参考归档；用于了解历史设计和资料位置，当前硬件配置仍以根目录 `README.md` 为准。
 - `software/sesame-studio/`：基于 Python/Tkinter 的动画编辑工具。
-- `app/flutter_sesame/`：用于控制机器人的 Flutter 移动端 App；默认通过 ESP-IDF 固件的 SoftAP 和 HTTP API 通信。
+- `app/flutter_sesame/`：用于控制机器人的 Flutter 移动端 App；通过 ESP-IDF 固件的 BLE 服务控制，并通过 BLE 为机器人配网。
 
 ## 工作约定
 
@@ -15,9 +15,9 @@
 - 保持既有文件格式和命名，因为文档会通过路径引用图片、CAD、STL 和固件资源。
 - 修改面向用户的流程、前置条件、接线步骤或软件命令时，同步更新相应的 README。
 - 除非任务明确要求，不要手动编辑已发布的 CAD、STL、Gerber 或其他二进制制造文件。
-- App 与固件的控制协议变更必须同步修改 `app/flutter_sesame/README.md`；当前 App 使用 `GET /api/status`、与 H5 相同的 `GET /cmd`（运动）和 `POST /api/command`（表情），默认地址为 `http://192.168.4.1`。ESP-IDF 另提供 BLE GATT 控制服务（设备名 `Sesame-XXXX`），协议规范见 `docs/ble-protocol.md`，BLE 协议变更须同步修改该文档、固件与 App；BLE 断连必须提交 `stop`。
+- App 只通过 BLE 与 ESP-IDF 固件通信（设备名 `Sesame-XXXX`），协议规范见 `docs/ble-protocol.md`；BLE 协议变更须同步修改该文档、固件、App 与 `app/flutter_sesame/README.md`。BLE 断连必须提交 `stop`。Wi-Fi 凭据只能经由要求加密和配对码认证的配网服务传输，不得放到控制服务或明文通道。
 - 修改 ESP-IDF 固件的动作序列（`motion_controller.cpp`）或默认时序后，运行 `firmware/espidf/tools/motion_timeline/export.sh` 重新生成 App 的 `assets/motions/motions.json`。
-- 机器人 AP 为 `Sesame-Controller`。App 访问的是本地 HTTP 服务；不要在未同时更新移动端平台配置的情况下移除 Android 的 `INTERNET` 权限或明文流量配置。
+- ESP-IDF 固件不再开热点，Wi-Fi 仅作为 STA 连接经 BLE 配网的路由器，H5 页面在机器人的局域网地址提供；Arduino 固件仍使用 `Sesame-Controller` 热点。App 的 3D 查看器依赖本机 `127.0.0.1` HTTP 服务，不要移除 Android 的 `INTERNET` 权限或明文流量配置。
 
 ## 验证
 
