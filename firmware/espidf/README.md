@@ -94,6 +94,10 @@ Only one phone can be connected at a time. A BLE disconnect submits `stop` autom
 
 `sdkconfig.defaults` enables NimBLE, but an existing `sdkconfig` keeps its previous values. If your `sdkconfig` predates BLE support, delete `sdkconfig` (or enable Bluetooth → NimBLE in `idf.py menuconfig`), then run `idf.py fullclean build`. After flashing, the serial monitor should show `BLE advertising as Sesame-XXXX`. If BLE fails to start, Wi-Fi/H5 control continues and the log shows `BLE control unavailable`.
 
+## Motion timelines for the App
+
+`tools/motion_timeline/export.sh` compiles `main/motion_controller.cpp` for the host with stubbed FreeRTOS/ESP-IDF headers, runs every named motion against a virtual clock, and writes each servo write and face change to `app/flutter_sesame/assets/motions/motions.json`. The App's 3D model replays these timelines, so re-run the script after changing any motion sequence or the default timing. It needs only a C++20 compiler (`c++`); no ESP-IDF environment.
+
 ## Serial control
 
 The console accepts joint names or channel indexes. Calibration settings are currently volatile and reset on reboot.

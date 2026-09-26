@@ -31,6 +31,12 @@ App 底部有「首页」和「控制」两个 Tab。首页显示可动的机器
 Blender -b <sesame机器人_原始组件装配.blend> --python tool/export_model.py -- assets/models/sesame_robot.glb
 ```
 
+### 动作模拟
+
+「模型姿态」页的「动作模拟」列出固件全部 19 个动作（站立、休息、前进、后退、左右转、挥手、跳舞等），点击即在模型上按固件时序回放，同时显示当前表情；「关节角度」可逐个调舵机角度。两者都只驱动模型，不控制机器人。
+
+动作时间线 `assets/motions/motions.json` 不是手写的：`firmware/espidf/tools/motion_timeline/export.sh` 在电脑上编译固件原版 `motion_controller.cpp`，用虚拟时钟执行每个动作并记录每次舵机写入。时序为固件默认值（帧间隔 100 ms、走路 10 步、舵机错开 20 ms）；通过 H5 修改过这些设置的机器人，实际节奏会不同。**修改固件动作后必须重新运行该脚本。**
+
 ### 3D 查看器
 
 模型由 three.js 渲染，源码在 `web_viewer/src/`，打包输出到 `assets/viewer/`（已提交，App 构建不需要 Node）。App 在本机 `127.0.0.1` 起一个只提供这三个文件的 HTTP 服务供 WebView 加载，不依赖网络。修改查看器后重新打包：

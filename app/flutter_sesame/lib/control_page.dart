@@ -126,7 +126,9 @@ class _ControlPageState extends State<ControlPage> {
         if (!mounted) return;
         setState(() {
           _connected = true;
-          _status = command.isEmpty ? '蓝牙表情：$face' : '蓝牙已发送：${_label(command)}';
+          _status = command.isEmpty
+              ? '蓝牙表情：$face'
+              : '蓝牙已发送：${robotLabel(command)}';
           if (face != null) _face = face;
         });
         return;
@@ -161,7 +163,7 @@ class _ControlPageState extends State<ControlPage> {
       if (!mounted) return;
       setState(() {
         _connected = true;
-        _status = command.isEmpty ? '表情：$face' : '已发送：${_label(command)}';
+        _status = command.isEmpty ? '表情：$face' : '已发送：${robotLabel(command)}';
         if (face != null) {
           _face = face;
         }
@@ -340,41 +342,17 @@ class _ControlPageState extends State<ControlPage> {
         .map(
           (item) => faces
               ? FilterChip(
-                  label: Text(_label(item)),
+                  label: Text(robotLabel(item)),
                   selected: _face == item,
                   onSelected: (_) {
                     if (!_busy) _command('', face: item);
                   },
                 )
               : ActionChip(
-                  label: Text(_label(item)),
+                  label: Text(robotLabel(item)),
                   onPressed: _busy ? null : () => _command(item),
                 ),
         )
         .toList(),
   );
-  String _label(String v) =>
-      const {
-        'forward': '前进',
-        'backward': '后退',
-        'left': '左转',
-        'right': '右转',
-        'wave': '挥手',
-        'dance': '跳舞',
-        'swim': '游泳',
-        'point': '指向',
-        'pushup': '俯卧撑',
-        'bow': '鞠躬',
-        'cute': '卖萌',
-        'shake': '摇摆',
-        'shrug': '耸肩',
-        'crab': '横走',
-        'worm': '蠕动',
-        'freaky': '怪诞',
-        'dead': '躺倒',
-        'stand': '站立',
-        'walk': '走路',
-        'rest': '休息',
-      }[v] ??
-      v;
 }

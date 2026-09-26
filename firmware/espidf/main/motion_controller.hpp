@@ -52,6 +52,10 @@ struct MotionRequest {
 };
 
 class MotionController {
+    // Host tool (tools/motion_timeline) that records each command's servo
+    // timeline for the App's 3D motion simulation.
+    friend class MotionTimelineRecorder;
+
 public:
     MotionController(ServoController& servos, FaceController& faces)
         : servos_(servos), faces_(faces) {}

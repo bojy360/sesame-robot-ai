@@ -13,3 +13,30 @@ const restPose = {
   'R1': 90, 'R2': 90, 'L1': 90, 'L2': 90, //
   'R4': 90, 'R3': 90, 'L3': 90, 'L4': 90,
 };
+
+/// Chinese labels for motion commands and faces shared by the pages.
+String robotLabel(String name) =>
+    const {
+      'forward': '前进',
+      'backward': '后退',
+      'left': '左转',
+      'right': '右转',
+      'wave': '挥手',
+      'dance': '跳舞',
+      'swim': '游泳',
+      'point': '指向',
+      'pushup': '俯卧撑',
+      'bow': '鞠躬',
+      'cute': '卖萌',
+      'shake': '摇摆',
+      'shrug': '耸肩',
+      'crab': '横走',
+      'worm': '蠕动',
+      'freaky': '怪诞',
+      'dead': '躺倒',
+      'stand': '站立',
+      'walk': '走路',
+      'rest': '休息',
+      'idle': '待机',
+    }[name] ??
+    name;
