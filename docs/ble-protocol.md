@@ -24,7 +24,7 @@ UUID 基址为 `d9f8b3f0-2c1a-4d4e-9a40-17c3e531xxxx`，末 4 位为短 ID：
 |---|---|---|---|
 | `0001` | Sesame Control Service | 主服务 | 控制服务 |
 | `0002` | Command | Write / Write Without Response | App 写入请求 JSON |
-| `0003` | Event | Read / Notify | 通知请求的响应；Read 返回当前状态 |
+| `0003` | Event | Read / Notify | 通知请求的响应和主动事件；Read 返回当前状态 |
 | `0004` | Info | Read | 设备信息与协议版本 |
 
 后续的 Wi-Fi 配网等功能应作为**独立的 GATT 服务**加入（例如 ESP-IDF 标准的 `wifi_provisioning`/protocomm BLE 服务），不要复用控制服务的特征；能力通过 Info 的 `caps` 声明。
@@ -88,12 +88,26 @@ UUID 基址为 `d9f8b3f0-2c1a-4d4e-9a40-17c3e531xxxx`，末 4 位为短 ID：
 
 SG90 舵机没有反馈信号，`selftest` **无法判断舵机是否插好或损坏**。App 的自检流程在电气检查通过后，逐个发送 `wiggle` 并请用户确认舵机确实在动，只有两步都通过才判定为正常。
 
+## 事件（`0003` 通知，无 `id`）
+
+固件主动推送的消息带 `event` 字段、不带 `id`，客户端据此与响应区分。
+
+### `joints`：舵机角度
+
+```json
+{"v":1,"event":"joints","a":[135,45,45,135,0,180,0,180]}
+```
+
+- `a` 按 PCA9685 通道顺序（CH0–CH7：`R1 R2 L1 L2 R4 R3 L3 L4`）列出固件最后写给每个舵机的逻辑角度（0–180，与串口/H5 的角度含义相同，未含 trim/反向换算）；`-1` 表示该通道输出已关闭。
+- 固件每 50 ms 检查一次，角度有变化才推送；客户端订阅 `0003` 通知后立即推送一次当前值。
+- App 用它驱动 3D 模型与实物同步。角度是固件发出的指令值，不是舵机的实际位置反馈（SG90 无反馈），舵机卡住或未供电时模型仍会显示指令角度。
+
 直接读取 `0003` 返回当前状态：`{"v":1,"currentCommand":"stand","currentFace":"stand"}`。
 
 ## 设备信息（读取 `0004`）
 
 ```json
-{"v":1,"name":"Sesame-A1B2","model":"sesame","fw":"589da6a","caps":["control","status","selftest"]}
+{"v":1,"name":"Sesame-A1B2","model":"sesame","fw":"589da6a","caps":["control","status","selftest","joints"]}
 ```
 
 `caps` 列出固件支持的能力，App 据此决定显示哪些功能。

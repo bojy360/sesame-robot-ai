@@ -9,10 +9,18 @@ import 'servo_self_test.dart';
 /// Landing tab: an interactive 3D model of the robot, the link status and
 /// the servo self-test.
 class HomePage extends StatefulWidget {
-  const HomePage({super.key, required this.ble, this.showModel = true});
+  const HomePage({
+    super.key,
+    required this.ble,
+    this.showModel = true,
+    this.active = true,
+  });
 
   final BleRobotController ble;
   final bool showModel;
+
+  /// Whether this tab is visible; the 3D view pauses otherwise.
+  final bool active;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -157,17 +165,24 @@ class _HomePageState extends State<HomePage> {
           children: [
             Expanded(
               child: widget.showModel
-                  ? RobotModelView(
-                      jointAngles: _modelAngles,
+                  ? LiveRobotModel(
+                      liveAngles: _ble.jointAngles,
+                      fallbackAngles: _modelAngles,
                       servoStates: _servoColors,
                       onServoTap: _testServo,
+                      active: widget.active,
                     )
                   : const Center(child: Icon(Icons.smart_toy, size: 96)),
             ),
-            Text(
-              '拖动旋转模型；点击舵机让它摆动并确认是否正常',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall,
+            ValueListenableBuilder<Map<String, int>?>(
+              valueListenable: _ble.jointAngles,
+              builder: (context, live, _) => Text(
+                live == null
+                    ? '拖动旋转模型；点击舵机让它摆动并确认是否正常'
+                    : '模型与机器人舵机实时同步；点击舵机可单独测试',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall,
+              ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),

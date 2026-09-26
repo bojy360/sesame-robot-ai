@@ -119,7 +119,13 @@ function setServoStates(states) {
   }
 }
 
-window.sesame = { setJointAngles, setServoStates };
+// Hidden views (e.g. an inactive tab) stop rendering to save power.
+function setActive(active) {
+  renderer.setAnimationLoop(active ? renderFrame : null);
+  if (active) clock.getDelta();
+}
+
+window.sesame = { setJointAngles, setServoStates, setActive };
 
 new GLTFLoader().load('sesame_robot.glb', (gltf) => {
   const model = gltf.scene;
@@ -198,7 +204,7 @@ renderer.domElement.addEventListener('pointerup', (event) => {
 });
 
 const clock = new Clock();
-renderer.setAnimationLoop(() => {
+function renderFrame() {
   const step = SERVO_DEGREES_PER_SECOND * Math.min(clock.getDelta(), 0.1);
   for (const joint of Object.values(joints)) {
     if (joint.current === joint.target) continue;
@@ -208,4 +214,5 @@ renderer.setAnimationLoop(() => {
   }
   controls.update();
   renderer.render(scene, camera);
-});
+}
+renderer.setAnimationLoop(renderFrame);

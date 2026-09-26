@@ -28,4 +28,24 @@ void main() {
     expect(response.ok, isFalse);
     expect(BleProtocolException(response.error).toString(), '表情不存在');
   });
+
+  test('parses a joints event in channel order and skips disabled outputs', () {
+    final joints = SesameBle.jointsFromEvent(
+      SesameBle.decode(
+        utf8.encode(
+          '{"v":1,"event":"joints","a":[135,45,45,135,0,180,-1,180]}',
+        ),
+      ),
+    );
+    expect(joints, {
+      'R1': 135,
+      'R2': 45,
+      'L1': 45,
+      'L2': 135,
+      'R4': 0,
+      'R3': 180,
+      'L4': 180,
+    });
+    expect(SesameBle.jointsFromEvent({'v': 1, 'id': 3, 'ok': true}), isNull);
+  });
 }

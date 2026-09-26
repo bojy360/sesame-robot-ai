@@ -15,6 +15,10 @@ class BleRobotController extends ChangeNotifier {
   Map<String, dynamic> _info = const {};
   StreamSubscription<BluetoothConnectionState>? _stateSubscription;
   final _pending = <int, Completer<BleResponse>>{};
+
+  /// Live logical joint angles streamed by the firmware (`joints` event);
+  /// `null` until the first event. Disabled outputs are left out.
+  final jointAngles = ValueNotifier<Map<String, int>?>(null);
   int _nextId = 1;
 
   BluetoothDevice? get device => _device;
@@ -153,7 +157,12 @@ class BleRobotController extends ChangeNotifier {
       return;
     }
     final id = response.id;
-    if (id != null) _pending.remove(id)?.complete(response);
+    if (id != null) {
+      _pending.remove(id)?.complete(response);
+    } else {
+      final joints = SesameBle.jointsFromEvent(response.data);
+      if (joints != null) jointAngles.value = joints;
+    }
   }
 
   /// Sends one request and waits for its response notification.
@@ -216,6 +225,7 @@ class BleRobotController extends ChangeNotifier {
     _device = null;
     _command = null;
     _info = const {};
+    jointAngles.value = null;
     for (final completer in _pending.values) {
       completer.completeError(StateError('蓝牙连接已断开'));
     }
@@ -227,6 +237,7 @@ class BleRobotController extends ChangeNotifier {
   void dispose() {
     _device?.disconnect();
     _clear();
+    jointAngles.dispose();
     super.dispose();
   }
 }

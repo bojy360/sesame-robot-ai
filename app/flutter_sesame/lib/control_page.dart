@@ -5,11 +5,16 @@ import 'package:flutter/material.dart';
 
 import 'ble/ble_connect_page.dart';
 import 'ble/ble_robot_controller.dart';
+import 'robot_model_view.dart';
+import 'robot_pose.dart';
 
 class ControlPage extends StatefulWidget {
-  const ControlPage({super.key, required this.ble});
+  const ControlPage({super.key, required this.ble, this.active = true});
 
   final BleRobotController ble;
+
+  /// Whether this tab is visible; the 3D view pauses otherwise.
+  final bool active;
   @override
   State<ControlPage> createState() => _ControlPageState();
 }
@@ -195,6 +200,20 @@ class _ControlPageState extends State<ControlPage> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            // Live 3D mirror of the robot while connected over Bluetooth.
+            ListenableBuilder(
+              listenable: _ble,
+              builder: (context, _) => _ble.connected
+                  ? SizedBox(
+                      height: 240,
+                      child: LiveRobotModel(
+                        liveAngles: _ble.jointAngles,
+                        fallbackAngles: standPose,
+                        active: widget.active,
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
             Text('遥控器', style: theme.textTheme.headlineMedium),
             const SizedBox(height: 6),
             const Text('连接机器人 Wi-Fi，或点击右上角蓝牙图标连接后开始控制'),

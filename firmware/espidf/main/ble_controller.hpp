@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 
@@ -30,11 +31,15 @@ public:
     void BuildStatus(char* output, size_t output_size) const;
     void BuildInfo(char* output, size_t output_size) const;
     void StopMotion();
+    // Notifies the joint angles if they changed since the last notification
+    // (or unconditionally when `force`). Called from the joint timer task.
+    void PublishJoints(bool force);
 
 private:
     MotionController& motion_;
     FaceController& faces_;
     ServoController& servos_;
+    std::array<int, kJointCount> published_angles_{};
 };
 
 }  // namespace sesame

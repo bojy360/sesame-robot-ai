@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 
+import '../robot_pose.dart';
+
 /// Sesame BLE protocol v1. See docs/ble-protocol.md in the repository root.
 class SesameBle {
   SesameBle._();
@@ -38,6 +40,22 @@ class SesameBle {
     return decoded;
   }
 
+  /// Parses a `joints` event: `a` lists logical angles in channel order
+  /// (R1 R2 L1 L2 R4 R3 L3 L4), with -1 for a disabled output (omitted).
+  static Map<String, int>? jointsFromEvent(Map<String, dynamic> data) {
+    final values = data['a'];
+    if (data['event'] != 'joints' ||
+        values is! List ||
+        values.length != robotJoints.length) {
+      return null;
+    }
+    return {
+      for (var i = 0; i < values.length; i++)
+        if (values[i] is int && values[i] >= 0 && values[i] <= 180)
+          robotJoints[i]: values[i] as int,
+    };
+  }
+
   static String errorMessage(String? code) => switch (code) {
     'bad_request' => '请求格式无效',
     'unsupported_op' => '固件不支持该操作',
@@ -56,6 +74,7 @@ class BleResponse {
 
   final Map<String, dynamic> data;
 
+  /// Responses echo the request id; events (`event` field) have none.
   int? get id => data['id'] as int?;
   bool get ok => data['ok'] == true;
   String? get error => data['error'] as String?;

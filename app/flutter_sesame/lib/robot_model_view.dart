@@ -20,11 +20,15 @@ class RobotModelView extends StatefulWidget {
     required this.jointAngles,
     this.servoStates = const {},
     this.onServoTap,
+    this.active = true,
   });
 
   final Map<String, num> jointAngles;
   final Map<String, String> servoStates;
   final ValueChanged<String>? onServoTap;
+
+  /// Rendering pauses while false, e.g. when the view's tab is hidden.
+  final bool active;
 
   @override
   State<RobotModelView> createState() => _RobotModelViewState();
@@ -94,6 +98,7 @@ class _RobotModelViewState extends State<RobotModelView> {
       _ready = true;
       _pushAngles(instant: true);
       _pushStates();
+      _pushActive();
     } else if (text.startsWith('tap:')) {
       widget.onServoTap?.call(text.substring(4));
     } else if (text.startsWith('error:')) {
@@ -110,6 +115,8 @@ class _RobotModelViewState extends State<RobotModelView> {
     'window.sesame.setJointAngles(${jsonEncode(widget.jointAngles)}, $instant)',
   );
 
+  void _pushActive() => _run('window.sesame.setActive(${widget.active})');
+
   void _pushStates() =>
       _run('window.sesame.setServoStates(${jsonEncode(widget.servoStates)})');
 
@@ -118,6 +125,7 @@ class _RobotModelViewState extends State<RobotModelView> {
     super.didUpdateWidget(oldWidget);
     if (!mapEquals(oldWidget.jointAngles, widget.jointAngles)) _pushAngles();
     if (!mapEquals(oldWidget.servoStates, widget.servoStates)) _pushStates();
+    if (oldWidget.active != widget.active) _pushActive();
   }
 
   @override
@@ -140,4 +148,36 @@ class _RobotModelViewState extends State<RobotModelView> {
       },
     );
   }
+}
+
+/// [RobotModelView] that follows the firmware's streamed joint angles while
+/// Bluetooth is connected, and shows [fallbackAngles] otherwise (or for
+/// joints whose output is disabled).
+class LiveRobotModel extends StatelessWidget {
+  const LiveRobotModel({
+    super.key,
+    required this.liveAngles,
+    required this.fallbackAngles,
+    this.servoStates = const {},
+    this.onServoTap,
+    this.active = true,
+  });
+
+  final ValueListenable<Map<String, int>?> liveAngles;
+  final Map<String, num> fallbackAngles;
+  final Map<String, String> servoStates;
+  final ValueChanged<String>? onServoTap;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) =>
+      ValueListenableBuilder<Map<String, int>?>(
+        valueListenable: liveAngles,
+        builder: (context, live, _) => RobotModelView(
+          jointAngles: {...fallbackAngles, ...?live},
+          servoStates: servoStates,
+          onServoTap: onServoTap,
+          active: active,
+        ),
+      );
 }

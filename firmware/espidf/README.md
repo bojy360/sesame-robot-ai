@@ -88,6 +88,8 @@ The ESP32-S3 also advertises a BLE peripheral named `Sesame-XXXX` (the last two 
 
 The `selftest` operation reads back the PCA9685 prescale and each channel's PWM registers, and `wiggle` swings one joint ±20° around its current angle so a person can confirm it moves. The same electrical check is available on the serial console as `selftest`. SG90 servos give no feedback, so the firmware alone cannot detect an unplugged or failed servo.
 
+While a client is subscribed, the firmware also streams a `joints` event with the last commanded logical angle of all eight servos (checked every 50 ms, sent on change) so the App's 3D model can mirror the robot. These are commanded angles, not measured positions.
+
 Only one phone can be connected at a time. A BLE disconnect submits `stop` automatically. This software stop is not a substitute for disconnecting servo power in an emergency.
 
 `sdkconfig.defaults` enables NimBLE, but an existing `sdkconfig` keeps its previous values. If your `sdkconfig` predates BLE support, delete `sdkconfig` (or enable Bluetooth → NimBLE in `idf.py menuconfig`), then run `idf.py fullclean build`. After flashing, the serial monitor should show `BLE advertising as Sesame-XXXX`. If BLE fails to start, Wi-Fi/H5 control continues and the log shows `BLE control unavailable`.

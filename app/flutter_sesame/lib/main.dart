@@ -52,8 +52,8 @@ class _AppShellState extends State<AppShell> {
     body: IndexedStack(
       index: _index,
       children: [
-        HomePage(ble: _ble, showModel: widget.showModel),
-        ControlPage(ble: _ble),
+        HomePage(ble: _ble, showModel: widget.showModel, active: _index == 0),
+        ControlPage(ble: _ble, active: _index == 1),
       ],
     ),
     bottomNavigationBar: NavigationBar(

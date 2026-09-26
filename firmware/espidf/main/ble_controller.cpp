@@ -1,5 +1,6 @@
 #include "ble_controller.hpp"
 
+#include <atomic>
 #include <cstdio>
 #include <cstring>
 
@@ -9,6 +10,7 @@ extern "C" {
 #include "esp_app_desc.h"
 #include "esp_check.h"
 #include "esp_log.h"
+#include "esp_timer.h"
 #include "host/ble_att.h"
 #include "host/ble_gap.h"
 #include "host/ble_gatt.h"
@@ -32,9 +34,15 @@ constexpr size_t kMaxResponseLength = 180;
 BleController* g_controller = nullptr;
 char g_device_name[16] = "Sesame";
 uint8_t g_own_address_type = BLE_OWN_ADDR_PUBLIC;
-uint16_t g_conn_handle = BLE_HS_CONN_HANDLE_NONE;
+// Written by the NimBLE host task, read by the joint timer task.
+std::atomic<uint16_t> g_conn_handle{BLE_HS_CONN_HANDLE_NONE};
 uint16_t g_event_handle = 0;
-bool g_event_subscribed = false;
+std::atomic<bool> g_event_subscribed{false};
+std::atomic<bool> g_force_joints{false};
+esp_timer_handle_t g_joint_timer = nullptr;
+// Motion frames are 100 ms with 20 ms servo staggering; 50 ms keeps the App
+// model in step without flooding the link.
+constexpr uint64_t kJointPeriodUs = 50 * 1000;
 
 // UUID base d9f8b3f0-2c1a-4d4e-9a40-17c3e531xxxx, stored little-endian.
 #define SESAME_UUID(short_id)                                                         \
@@ -140,6 +148,8 @@ int GapEvent(ble_gap_event* event, void*) {
         case BLE_GAP_EVENT_SUBSCRIBE:
             if (event->subscribe.attr_handle == g_event_handle) {
                 g_event_subscribed = event->subscribe.cur_notify != 0;
+                // Send the current pose right away to a new subscriber.
+                if (g_event_subscribed) g_force_joints = true;
             }
             break;
         case BLE_GAP_EVENT_MTU:
@@ -200,6 +210,14 @@ void OnSync() {
     Advertise();
 }
 
+void JointTimer(void*) {
+    if (g_controller == nullptr || g_conn_handle == BLE_HS_CONN_HANDLE_NONE ||
+        !g_event_subscribed) {
+        return;
+    }
+    g_controller->PublishJoints(g_force_joints.exchange(false));
+}
+
 void OnReset(int reason) {
     ESP_LOGW(kLogTag, "BLE host reset: %d", reason);
 }
@@ -241,7 +259,38 @@ esp_err_t BleController::Start() {
         return ESP_FAIL;
     }
     nimble_port_freertos_init(HostTask);
+
+    const esp_timer_create_args_t timer_args = {
+        .callback = JointTimer,
+        .arg = nullptr,
+        .dispatch_method = ESP_TIMER_TASK,
+        .name = "ble_joints",
+        .skip_unhandled_events = true,
+    };
+    ESP_RETURN_ON_ERROR(esp_timer_create(&timer_args, &g_joint_timer), kLogTag,
+                        "create joint timer");
+    ESP_RETURN_ON_ERROR(esp_timer_start_periodic(g_joint_timer, kJointPeriodUs), kLogTag,
+                        "start joint timer");
     return ESP_OK;
+}
+
+void BleController::PublishJoints(bool force) {
+    std::array<int, kJointCount> angles{};
+    for (size_t i = 0; i < kJointCount; ++i) {
+        angles[i] = servos_.LastLogicalAngle(static_cast<Joint>(i));
+    }
+    if (!force && angles == published_angles_) return;
+    published_angles_ = angles;
+    // Channel order R1 R2 L1 L2 R4 R3 L3 L4; -1 means the output is disabled.
+    char json[96];
+    int length = snprintf(json, sizeof(json), "{\"v\":%u,\"event\":\"joints\",\"a\":[",
+                          kProtocolVersion);
+    for (size_t i = 0; i < kJointCount; ++i) {
+        length += snprintf(json + length, sizeof(json) - length, "%s%d", i == 0 ? "" : ",",
+                           angles[i]);
+    }
+    snprintf(json + length, sizeof(json) - length, "]}");
+    Notify(json);
 }
 
 void BleController::StopMotion() {
@@ -256,7 +305,7 @@ void BleController::BuildStatus(char* output, size_t output_size) const {
 void BleController::BuildInfo(char* output, size_t output_size) const {
     snprintf(output, output_size,
              "{\"v\":%u,\"name\":\"%s\",\"model\":\"sesame\",\"fw\":\"%.24s\","
-             "\"caps\":[\"control\",\"status\",\"selftest\"]}",
+             "\"caps\":[\"control\",\"status\",\"selftest\",\"joints\"]}",
              kProtocolVersion, g_device_name, esp_app_get_description()->version);
 }
 
