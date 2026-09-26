@@ -21,5 +21,16 @@ void main() {
           .first,
     );
     expect(find.text('紧急停止'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.widgetWithText(ActionChip, '休息'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(find.widgetWithText(ActionChip, '休息'), findsOneWidget);
   });
 }

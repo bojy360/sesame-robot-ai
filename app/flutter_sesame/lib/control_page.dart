@@ -289,6 +289,7 @@ class _ControlPageState extends State<ControlPage> {
             Text('动作', style: theme.textTheme.titleLarge),
             const SizedBox(height: 10),
             _chips([
+              'rest',
               'wave',
               'dance',
               'swim',
