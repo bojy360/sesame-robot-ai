@@ -163,7 +163,13 @@ void HandleConsoleLine(char* line) {
 }  // namespace
 
 extern "C" void app_main(void) {
-    ESP_ERROR_CHECK(servo_controller.Initialize());
+    // Without a PCA9685 the robot cannot move, but BLE, Wi-Fi and the face
+    // still start so the board can be provisioned and diagnosed.
+    const esp_err_t servo_error = servo_controller.Initialize();
+    if (servo_error != ESP_OK) {
+        ESP_LOGW(kLogTag, "PCA9685 unavailable; motion commands will fail: %s",
+                 esp_err_to_name(servo_error));
+    }
     const esp_err_t face_error = face_controller.Start();
     if (face_error != ESP_OK) {
         ESP_LOGW(kLogTag, "OLED face system unavailable; robot control continues: %s",

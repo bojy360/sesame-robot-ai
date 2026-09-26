@@ -50,7 +50,7 @@ idf.py build
 idf.py -p PORT flash monitor
 ```
 
-Replace `PORT` with the serial port of the ESP32-S3. The expected log is `PCA9685 ready`; all channels remain disabled until a command is entered. If I2C initialization fails, disconnect power and verify the four logic wires and the PCA9685 address before retrying.
+Replace `PORT` with the serial port of the ESP32-S3. The expected log is `PCA9685 ready`; all channels remain disabled until a command is entered. If I2C initialization fails, the log shows `PCA9685 unavailable`; BLE, Wi-Fi and the face still start, but every motion command fails and the App's self-test reports `driver_unavailable`. Disconnect power and verify the four logic wires and the PCA9685 address before retrying.
 
 The project targets the ESP32-S3 N16R8 and uses a 16 MB flash layout with 4 MB factory and OTA application slots. Because the partition table changed, use the full `flash` command above rather than flashing only the application image.
 
