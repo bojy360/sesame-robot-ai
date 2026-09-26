@@ -1,83 +1,15 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:model_viewer_plus/model_viewer_plus.dart';
-import 'package:webview_flutter/webview_flutter.dart';
 
 import 'ble/ble_robot_controller.dart';
+import 'pose_preview_page.dart';
+import 'robot_model_view.dart';
+import 'robot_pose.dart';
 import 'servo_self_test.dart';
-
-/// Recolors `Servo_<joint>` materials; states not listed keep the original
-/// color. Re-applied on load in case states arrive before the model.
-const _servoColorJs = r'''
-const sesameColors = {
-  ok: [0.1, 0.75, 0.25], fault: [0.9, 0.08, 0.08], testing: [1.0, 0.65, 0.0],
-};
-let sesameStates = {};
-let sesameOriginal = null;
-function sesameApply() {
-  const viewer = document.querySelector('model-viewer');
-  if (!viewer || !viewer.model) return;
-  if (!sesameOriginal) {
-    sesameOriginal = {};
-    for (const material of viewer.model.materials) {
-      if (material.name.startsWith('Servo_')) {
-        sesameOriginal[material.name] =
-            material.pbrMetallicRoughness.baseColorFactor.slice();
-      }
-    }
-  }
-  for (const name in sesameOriginal) {
-    const material = viewer.model.getMaterialByName(name);
-    const color = sesameColors[sesameStates[name.substring(6)]];
-    material.pbrMetallicRoughness.setBaseColorFactor(
-        color ? [...color, 1] : sesameOriginal[name]);
-    material.setEmissiveFactor(color ? color.map((c) => c * 0.5) : [0, 0, 0]);
-  }
-}
-window.setServoStates = (states) => { sesameStates = states; sesameApply(); };
-
-// A short, still press on a servo (not a camera drag) reports its joint.
-// Nearby points are sampled too because the hip servos are partly hidden.
-const sesameViewer = document.querySelector('model-viewer');
-let sesamePress = null;
-function sesameServoAt(x, y) {
-  for (const radius of [0, 10, 20]) {
-    const steps = radius === 0 ? 1 : 8;
-    for (let i = 0; i < steps; i++) {
-      const angle = (i * 2 * Math.PI) / steps;
-      const material = sesameViewer.materialFromPoint(
-          x + radius * Math.cos(angle), y + radius * Math.sin(angle));
-      if (material && material.name.startsWith('Servo_')) {
-        return material.name.substring(6);
-      }
-    }
-  }
-  return null;
-}
-sesameViewer.addEventListener('load', sesameApply);
-sesameViewer.addEventListener('pointerdown', (event) => {
-  sesamePress = {x: event.clientX, y: event.clientY, time: Date.now()};
-  sesameViewer.autoRotate = false;
-});
-sesameViewer.addEventListener('pointerup', (event) => {
-  const press = sesamePress;
-  sesamePress = null;
-  if (!press || Date.now() - press.time > 500 ||
-      Math.hypot(event.clientX - press.x, event.clientY - press.y) > 10) {
-    return;
-  }
-  const joint = sesameServoAt(event.clientX, event.clientY);
-  if (joint && window.SesameServoTap) window.SesameServoTap.postMessage(joint);
-});
-''';
 
 /// Landing tab: an interactive 3D model of the robot, the link status and
 /// the servo self-test.
 class HomePage extends StatefulWidget {
   const HomePage({super.key, required this.ble, this.showModel = true});
-
-  static const modelAsset = 'assets/models/sesame_robot.glb';
 
   final BleRobotController ble;
   final bool showModel;
@@ -87,7 +19,7 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  WebViewController? _webView;
+  Map<String, num> _modelAngles = standPose;
   final _servos = {for (final joint in servoJoints) joint: ServoState.unknown};
   String? _activeJoint;
   bool _motionConfirmed = false;
@@ -116,13 +48,21 @@ class _HomePageState extends State<HomePage> {
 
   void _setServo(String joint, ServoState state) {
     setState(() => _servos[joint] = state);
-    final js = {
-      for (final entry in _servos.entries)
-        if (entry.value != ServoState.unknown) entry.key: entry.value.name,
-    };
-    _webView
-        ?.runJavaScript('window.setServoStates?.(${jsonEncode(js)})')
-        .catchError((_) {});
+  }
+
+  Map<String, String> get _servoColors => {
+    for (final entry in _servos.entries)
+      if (entry.value != ServoState.unknown) entry.key: entry.value.name,
+  };
+
+  Future<void> _openPosePreview() async {
+    final angles = await Navigator.push<Map<String, num>>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => PosePreviewPage(initialAngles: _modelAngles),
+      ),
+    );
+    if (angles != null && mounted) setState(() => _modelAngles = angles);
   }
 
   void _toast(String message) {
@@ -200,35 +140,27 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Sesame 机器人'), centerTitle: true),
+      appBar: AppBar(
+        title: const Text('Sesame 机器人'),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            tooltip: '模型姿态',
+            icon: const Icon(Icons.tune),
+            onPressed: _openPosePreview,
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
               child: widget.showModel
-                  ? ModelViewer(
-                      src: HomePage.modelAsset,
-                      alt: 'Sesame 机器人 3D 模型',
-                      backgroundColor: Colors.transparent,
-                      cameraControls: true,
-                      disablePan: true,
-                      autoRotate: true,
-                      autoRotateDelay: 3000,
-                      cameraOrbit: '35deg 70deg auto',
-                      shadowIntensity: 1,
-                      exposure: 0.8,
-                      interactionPrompt: InteractionPrompt.none,
-                      debugLogging: false,
-                      relatedJs: _servoColorJs,
-                      javascriptChannels: {
-                        JavascriptChannel(
-                          'SesameServoTap',
-                          onMessageReceived: (message) =>
-                              _testServo(message.message),
-                        ),
-                      },
-                      onWebViewCreated: (controller) => _webView = controller,
+                  ? RobotModelView(
+                      jointAngles: _modelAngles,
+                      servoStates: _servoColors,
+                      onServoTap: _testServo,
                     )
                   : const Center(child: Icon(Icons.smart_toy, size: 96)),
             ),

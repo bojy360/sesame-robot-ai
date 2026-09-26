@@ -1,0 +1,143 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+
+/// Articulated 3D robot rendered by the bundled three.js viewer
+/// (`web_viewer/`, built into `assets/viewer/`).
+///
+/// [jointAngles] are firmware logical angles (0-180) keyed by joint name; the
+/// model moves toward them at SG90 speed. [servoStates] colors servos
+/// (`ok`, `fault`, `testing`).
+class RobotModelView extends StatefulWidget {
+  const RobotModelView({
+    super.key,
+    required this.jointAngles,
+    this.servoStates = const {},
+    this.onServoTap,
+  });
+
+  final Map<String, num> jointAngles;
+  final Map<String, String> servoStates;
+  final ValueChanged<String>? onServoTap;
+
+  @override
+  State<RobotModelView> createState() => _RobotModelViewState();
+}
+
+class _RobotModelViewState extends State<RobotModelView> {
+  // Served over loopback HTTP because WebViews block module/fetch access to
+  // bundled files on Android.
+  static const _files = {
+    '/index.html': ('assets/viewer/index.html', 'text/html; charset=utf-8'),
+    '/viewer.js': ('assets/viewer/viewer.js', 'text/javascript'),
+    '/sesame_robot.glb': (
+      'assets/models/sesame_robot.glb',
+      'model/gltf-binary',
+    ),
+  };
+
+  HttpServer? _server;
+  WebViewController? _controller;
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  Future<void> _start() async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    server.listen(_serve);
+    final controller = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setBackgroundColor(Colors.transparent)
+      ..addJavaScriptChannel('SesameViewer', onMessageReceived: _onMessage);
+    await controller.loadRequest(
+      Uri.parse('http://127.0.0.1:${server.port}/index.html'),
+    );
+    if (!mounted) {
+      await server.close(force: true);
+      return;
+    }
+    setState(() {
+      _server = server;
+      _controller = controller;
+    });
+  }
+
+  Future<void> _serve(HttpRequest request) async {
+    final response = request.response;
+    final file =
+        _files[request.uri.path == '/' ? '/index.html' : request.uri.path];
+    if (file == null) {
+      response.statusCode = HttpStatus.notFound;
+    } else {
+      final data = await rootBundle.load(file.$1);
+      response.headers.set(HttpHeaders.contentTypeHeader, file.$2);
+      response.add(
+        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+      );
+    }
+    await response.close();
+  }
+
+  void _onMessage(JavaScriptMessage message) {
+    final text = message.message;
+    if (text == 'ready') {
+      _ready = true;
+      _pushAngles(instant: true);
+      _pushStates();
+    } else if (text.startsWith('tap:')) {
+      widget.onServoTap?.call(text.substring(4));
+    } else if (text.startsWith('error:')) {
+      debugPrint('Robot model viewer: $text');
+    }
+  }
+
+  void _run(String script) {
+    if (!_ready) return;
+    _controller?.runJavaScript(script).catchError((_) {});
+  }
+
+  void _pushAngles({bool instant = false}) => _run(
+    'window.sesame.setJointAngles(${jsonEncode(widget.jointAngles)}, $instant)',
+  );
+
+  void _pushStates() =>
+      _run('window.sesame.setServoStates(${jsonEncode(widget.servoStates)})');
+
+  @override
+  void didUpdateWidget(RobotModelView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!mapEquals(oldWidget.jointAngles, widget.jointAngles)) _pushAngles();
+    if (!mapEquals(oldWidget.servoStates, widget.servoStates)) _pushStates();
+  }
+
+  @override
+  void dispose() {
+    _server?.close(force: true);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = _controller;
+    if (controller == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    return WebViewWidget(
+      controller: controller,
+      // Orbit drags belong to the model, not to surrounding scrollables.
+      gestureRecognizers: {
+        Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new),
+      },
+    );
+  }
+}

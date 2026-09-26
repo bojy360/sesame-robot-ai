@@ -1,0 +1,12 @@
+{
+  "name": "sesame-model-viewer",
+  "private": true,
+  "description": "three.js viewer for the Sesame App's articulated robot model",
+  "scripts": {
+    "build": "esbuild src/viewer.js --bundle --minify --format=iife --target=es2019 --outfile=../assets/viewer/viewer.js && cp src/index.html ../assets/viewer/index.html"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.186.1"
+  }
+}

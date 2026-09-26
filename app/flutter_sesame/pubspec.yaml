@@ -36,7 +36,6 @@ dependencies:
   cupertino_icons: ^1.0.8
   flutter_blue_plus: ^2.3.13
   permission_handler: ^12.0.3
-  model_viewer_plus: ^1.10.0
   webview_flutter: ^4.11.0
 
 dev_dependencies:
@@ -62,6 +61,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/models/sesame_robot.glb
+    - assets/viewer/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

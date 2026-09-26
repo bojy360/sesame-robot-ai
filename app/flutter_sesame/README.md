@@ -13,12 +13,29 @@ Flutter 移动端控制器，适配当前 ESP-IDF 与 Arduino 固件的 HTTP API
 
 ## 首页 3D 模型
 
-App 底部有「首页」和「控制」两个 Tab。首页用 `model_viewer_plus`（WebView + `<model-viewer>`，脚本随包内置，无需联网）显示 `assets/models/sesame_robot.glb`，可拖动旋转、双指缩放。Android 因此要求最低 API 24，并依赖已开启的明文流量配置访问本机 `127.0.0.1` 资源服务。
+App 底部有「首页」和「控制」两个 Tab。首页显示可动的机器人 3D 模型，可拖动旋转、双指缩放。右上角「模型姿态」页可以按舵机角度摆模型（仅模型，不控制机器人），「站立」「休息」与固件 `stand` / `rest` 的角度一致，用于装配时对照实物。
 
-该 GLB 由 Blender 装配文件 `sesame机器人_原始组件装配.blend` 导出：只导出当前装配场景，舵机网格减面，丢弃未使用的贴图，整体约 7 万面、4 MB。修改模型后用 Blender 4.2+ 重新导出：
+### 模型与关节
+
+`assets/models/sesame_robot.glb` 由 Blender 装配文件 `sesame机器人_原始组件装配.blend` 用 `tool/export_model.py` 导出：
+
+- 原装配从 STEP 导入时用了 -0.001 缩放，整体是镜像；导出时沿 X 轴翻回，使 +Y 为前方（OLED 和顶盖缺口一侧），R 侧腿在右。
+- 从每个 SG90 网格中找出输出花键轴，在轴上放 `Joint_<关节名>` 节点：髋关节绕竖直轴带动大腿、膝关节舵机和脚；膝关节舵机轴固定在大腿末端，舵机本体和脚一起绕水平轴转。
+- 装配姿态即固件站立姿态。关节在逻辑角 `a` 时绕节点局部轴旋转 `sign × (a − 站立角)`；`sign` 按「休息（全部 90°）时大腿横向、脚水平朝外」确定，与 `docs/build-guide/assets/sesame-angle-guide.png` 一致。关节名、站立角和 `sign` 写在 glTF extras 中。
+- 模型只模拟舵机角度，机身固定不动，不模拟重力和着地。舵机的微调（trim）和反向设置不在模型中体现。
+
+修改模型后用 Blender 4.2+ 重新导出（`--preview DIR` 可额外渲染站立/休息预览图）：
 
 ```sh
 Blender -b <sesame机器人_原始组件装配.blend> --python tool/export_model.py -- assets/models/sesame_robot.glb
+```
+
+### 3D 查看器
+
+模型由 three.js 渲染，源码在 `web_viewer/src/`，打包输出到 `assets/viewer/`（已提交，App 构建不需要 Node）。App 在本机 `127.0.0.1` 起一个只提供这三个文件的 HTTP 服务供 WebView 加载，不依赖网络。修改查看器后重新打包：
+
+```sh
+cd web_viewer && npm install && npm run build
 ```
 
 ### 舵机自检
