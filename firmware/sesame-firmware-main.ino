@@ -30,9 +30,13 @@
 // PCA9685 16-channel servo driver.  The OLED and PCA9685 share this I2C bus.
 #define PCA9685_I2C_ADDR 0x40
 #define SERVO_PWM_HZ 50
-// Preserve the original project's calibrated 0--180 degree pulse range.
-#define SERVO_MIN_US 732
-#define SERVO_MAX_US 2929
+// Logical 0--180 degrees map linearly onto this pulse range. 500--2500 us
+// matches Tower Pro SG90 / MG90S (90 degrees = 1500 us, the servo centre).
+// The original project used 732--2929 us, which drives SG90s past their end
+// stop above about 145 degrees. Changing the range moves every joint:
+// re-seat the legs in the rest pose (all 90 degrees) afterwards.
+#define SERVO_MIN_US 500
+#define SERVO_MAX_US 2500
 
 // I2C pins for the ESP32-S3 + external PCA9685 bench configuration.
 // The PCA9685 and optional OLED share this bus.

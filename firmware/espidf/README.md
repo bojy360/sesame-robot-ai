@@ -54,6 +54,26 @@ Replace `PORT` with the serial port of the ESP32-S3. The expected log is `PCA968
 
 The project targets the ESP32-S3 N16R8 and uses a 16 MB flash layout with 4 MB factory and OTA application slots. Because the partition table changed, use the full `flash` command above rather than flashing only the application image.
 
+## Servo pulse range
+
+Logical joint angles 0-180 map linearly onto a servo pulse range chosen in `idf.py menuconfig` → *Sesame robot* → *Servo model*:
+
+| Option | Range | 90 degrees |
+|---|---|---|
+| Tower Pro SG90 / MG90S (default) | 500-2500 us | 1500 us (servo centre) |
+| Original Sesame calibration | 732-2929 us | 1830 us |
+| Custom | set in menuconfig | midpoint |
+
+The boot log prints the active range (`servo pulse range 500-2500 us`). The original range drives SG90 servos past their end stop above about 145 degrees; 18 of the 19 motions use 180 degrees on some joint, so the servos stall, may strip the printed spline or brown out the supply. Changing the range moves every joint. After flashing a different range:
+
+1. Remove the legs so every shaft turns freely, power the servos and send `rest` (all joints 90 degrees).
+2. Re-seat each femur parallel to the body and each foot horizontal, pointing outward; do not tighten the screws yet.
+3. Alternate `stand` and `rest`. If a servo buzzes, heats up or stops short, send `rest` or disconnect servo power immediately.
+4. Tighten the screws gently. Replace printed parts whose spline has been rounded off.
+5. At stand the knees sit at 0 or 180 degrees, the ends of the servo's travel. If one stops a few degrees short and buzzes, limit it with `limit <joint> <min> <max>` or correct it with `trim` (both reset on reboot for now).
+
+This calibration change affects every robot flashed with this firmware; it has been build-tested only, not verified on hardware.
+
 ## H5 control
 
 After flashing and rebooting:

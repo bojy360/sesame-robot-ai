@@ -143,7 +143,7 @@ The firmware is built on the Arduino-ESP32 framework. Currently the firmware is 
 ### PWM & Servo Kinematics
 
 - **PCA9685 PWM**: The PCA9685 generates all servo signals at 50 Hz, so ESP32 LEDC/timer allocation is not used for servo control. This avoids direct-PWM timer conflicts with Wi-Fi.
-- **Pulse Width Mapping**: Leg servos are mapped from degrees (0-180) to microseconds (732us to 2929us), then converted to PCA9685 PWM ticks. Adjust `SERVO_MIN_US` and `SERVO_MAX_US` in `sesame-firmware-main.ino` only after testing without mechanical load. For 270 degree servos, begin with the manufacturer's specified range instead of reusing the MG90S values.
+- **Pulse Width Mapping**: Leg servos are mapped from degrees (0-180) to microseconds (500us to 2500us, Tower Pro SG90 / MG90S; 90 degrees = 1500us, the servo centre), then converted to PCA9685 PWM ticks. The original project used 732us to 2929us, which drives SG90 servos past their end stop above about 145 degrees; most motions use 180 degrees, so the servos stall. Changing the range moves every joint, so re-seat the legs in the rest pose after flashing. Adjust `SERVO_MIN_US` and `SERVO_MAX_US` in `sesame-firmware-main.ino` only after testing without mechanical load. For 270 degree servos, begin with the manufacturer's specified range.
 - **Staggered Activation**: To prevent VCC rail collapse (brownout) caused by simultaneous inductive loads, the `setServoAngle` helper introduces a mandatory `motorCurrentDelay` (default 20ms) between sequential pulses. This delay should be tweaked to your power setup. If you have a strong dedicated power supply you can try setting it to zero. It can also be changed while running through the AP controller settings menu.
 
 ### Communication & Networking Stack

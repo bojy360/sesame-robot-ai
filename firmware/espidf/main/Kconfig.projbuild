@@ -1,0 +1,35 @@
+menu "Sesame robot"
+
+    choice SESAME_SERVO_MODEL
+        prompt "Servo model (pulse width range)"
+        default SESAME_SERVO_SG90
+        help
+            Maps logical joint angles 0-180 to servo pulse widths. The range
+            must match the servos; a range wider than the servo's travel makes
+            it stall against its end stop at the extreme angles. Changing it
+            moves every joint, so re-seat the legs in the rest pose (all 90
+            degrees) afterwards.
+
+        config SESAME_SERVO_SG90
+            bool "Tower Pro SG90 / MG90S (500-2500 us, 90 degrees = 1500 us)"
+
+        config SESAME_SERVO_LEGACY
+            bool "Original Sesame calibration (732-2929 us)"
+
+        config SESAME_SERVO_CUSTOM
+            bool "Custom pulse range"
+    endchoice
+
+    config SESAME_SERVO_MIN_US
+        int "Pulse width at 0 degrees (us)" if SESAME_SERVO_CUSTOM
+        range 400 1500
+        default 732 if SESAME_SERVO_LEGACY
+        default 500
+
+    config SESAME_SERVO_MAX_US
+        int "Pulse width at 180 degrees (us)" if SESAME_SERVO_CUSTOM
+        range 1500 3000
+        default 2929 if SESAME_SERVO_LEGACY
+        default 2500
+
+endmenu

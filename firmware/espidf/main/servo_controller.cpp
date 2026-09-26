@@ -5,6 +5,7 @@
 
 extern "C" {
 #include "esp_check.h"
+#include "sdkconfig.h"
 #include "esp_log.h"
 #include "freertos/task.h"
 }
@@ -17,8 +18,11 @@ constexpr gpio_num_t kI2cSda = GPIO_NUM_8;
 constexpr gpio_num_t kI2cScl = GPIO_NUM_9;
 constexpr uint8_t kPca9685Address = 0x40;
 constexpr uint32_t kI2cFrequencyHz = 400000;
-constexpr uint16_t kServoMinUs = 732;
-constexpr uint16_t kServoMaxUs = 2929;
+// Logical 0-180 degrees map linearly onto this pulse range; see the
+// "Sesame robot" menu in Kconfig.projbuild (default: SG90, 500-2500 us).
+constexpr uint16_t kServoMinUs = CONFIG_SESAME_SERVO_MIN_US;
+constexpr uint16_t kServoMaxUs = CONFIG_SESAME_SERVO_MAX_US;
+static_assert(kServoMinUs < kServoMaxUs, "servo pulse range is empty");
 constexpr uint8_t kPcaMode1 = 0x00;
 constexpr uint8_t kPcaPrescale = 0xfe;
 constexpr uint8_t kPcaLed0OnLow = 0x06;
@@ -129,6 +133,8 @@ esp_err_t ServoController::Initialize() {
     ESP_RETURN_ON_ERROR(DisableAll(), kLogTag, "disable outputs at startup");
     ESP_LOGI(kLogTag, "PCA9685 ready at 0x%02x; all servo outputs are disabled",
              kPca9685Address);
+    ESP_LOGI(kLogTag, "servo pulse range %u-%u us (90 degrees = %u us)", kServoMinUs,
+             kServoMaxUs, (kServoMinUs + kServoMaxUs) / 2);
     return ESP_OK;
 }
 
