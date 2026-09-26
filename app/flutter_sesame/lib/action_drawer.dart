@@ -10,13 +10,22 @@ const drawerMotions = [
   'shrug', 'crab', 'worm', 'freaky', 'dead',
 ];
 
-/// Collapsible bottom drawer: a direction pad with stand in the middle, stop
-/// and rest beside it, and one scrollable row of the other motions. Sends
-/// commands over Bluetooth; collapsed by default so the model keeps the space.
+/// Collapsible bottom drawer: a direction pad with stand in the middle; stop,
+/// rest and the model pose page beside it; and one scrollable row of the other
+/// motions. Sends commands over Bluetooth; collapsed by default so the model
+/// keeps the space.
 class ActionDrawer extends StatefulWidget {
-  const ActionDrawer({super.key, required this.ble, required this.onMessage});
+  const ActionDrawer({
+    super.key,
+    required this.ble,
+    required this.onMessage,
+    required this.onPosePreview,
+  });
 
   final BleRobotController ble;
+
+  /// Opens the model pose page (model only, sends nothing to the robot).
+  final VoidCallback onPosePreview;
 
   /// Reports a result or error to the user.
   final ValueChanged<String> onMessage;
@@ -165,6 +174,13 @@ class _ActionDrawerState extends State<ActionDrawer> {
         onPressed: _onPressed('rest'),
         icon: const Icon(Icons.airline_seat_flat),
         label: Text(robotLabel('rest')),
+      ),
+      const SizedBox(height: 12),
+      FilledButton.tonalIcon(
+        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+        onPressed: widget.onPosePreview,
+        icon: const Icon(Icons.tune),
+        label: const Text('模型姿态'),
       ),
     ],
   );

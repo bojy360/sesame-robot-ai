@@ -135,7 +135,10 @@ class _PosePreviewPageState extends State<PosePreviewPage>
         if (!didPop) Navigator.pop(context, _angles);
       },
       child: Scaffold(
-        appBar: AppBar(title: const Text('模型姿态')),
+        appBar: AppBar(
+          title: const Text('模型姿态', style: TextStyle(fontSize: 15)),
+          centerTitle: true,
+        ),
         body: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

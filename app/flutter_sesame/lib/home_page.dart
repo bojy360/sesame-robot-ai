@@ -194,11 +194,6 @@ class _HomePageState extends State<HomePage> {
               MaterialPageRoute(builder: (_) => RpsPage(ble: _ble)),
             ),
           ),
-          IconButton(
-            tooltip: '模型姿态',
-            icon: const Icon(Icons.tune),
-            onPressed: _openPosePreview,
-          ),
         ],
       ),
       // The drawer handles the bottom inset so its background reaches the edge.
@@ -219,7 +214,11 @@ class _HomePageState extends State<HomePage> {
                     )
                   : const Center(child: Icon(Icons.smart_toy, size: 96)),
             ),
-            ActionDrawer(ble: _ble, onMessage: _toast),
+            ActionDrawer(
+              ble: _ble,
+              onMessage: _toast,
+              onPosePreview: _openPosePreview,
+            ),
           ],
         ),
       ),
