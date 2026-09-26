@@ -61,11 +61,15 @@ class _AppShellState extends State<AppShell> {
       onDestinationSelected: (index) => setState(() => _index = index),
       destinations: const [
         NavigationDestination(
+          // Labels are always shown; an empty tooltip disables the popup
+          // that could appear on launch when the WebView moves focus.
+          tooltip: '',
           icon: Icon(Icons.home_outlined),
           selectedIcon: Icon(Icons.home),
           label: '首页',
         ),
         NavigationDestination(
+          tooltip: '',
           icon: Icon(Icons.gamepad_outlined),
           selectedIcon: Icon(Icons.gamepad),
           label: '控制',

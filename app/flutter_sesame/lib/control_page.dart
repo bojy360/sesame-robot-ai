@@ -264,28 +264,9 @@ class _ControlPageState extends State<ControlPage> {
               label: const Text('紧急停止'),
             ),
             const SizedBox(height: 26),
-            Text('动作', style: theme.textTheme.titleLarge),
-            const SizedBox(height: 10),
-            _chips([
-              'rest',
-              'wave',
-              'dance',
-              'swim',
-              'point',
-              'pushup',
-              'bow',
-              'cute',
-              'shake',
-              'shrug',
-              'crab',
-              'worm',
-              'freaky',
-              'dead',
-            ], false),
-            const SizedBox(height: 26),
             Text('表情', style: theme.textTheme.titleLarge),
             const SizedBox(height: 10),
-            _chips([
+            _faceChips([
               'stand',
               'walk',
               'wave',
@@ -294,7 +275,7 @@ class _ControlPageState extends State<ControlPage> {
               'shake',
               'rest',
               'dead',
-            ], true),
+            ]),
             const SizedBox(height: 20),
             const Text('安全提示：紧急停止会向机器人发送停止指令；若控制器、供电或机构异常，请直接断开伺服电源。'),
           ],
@@ -311,24 +292,18 @@ class _ControlPageState extends State<ControlPage> {
       style: IconButton.styleFrom(minimumSize: const Size(68, 68)),
     ),
   );
-  Widget _chips(List<String> items, bool faces) => Wrap(
+  Widget _faceChips(List<String> faces) => Wrap(
     spacing: 8,
     runSpacing: 8,
-    children: items
-        .map(
-          (item) => faces
-              ? FilterChip(
-                  label: Text(robotLabel(item)),
-                  selected: _face == item,
-                  onSelected: (_) {
-                    if (!_busy) _command('', face: item);
-                  },
-                )
-              : ActionChip(
-                  label: Text(robotLabel(item)),
-                  onPressed: _busy ? null : () => _command(item),
-                ),
-        )
-        .toList(),
+    children: [
+      for (final face in faces)
+        FilterChip(
+          label: Text(robotLabel(face)),
+          selected: _face == face,
+          onSelected: (_) {
+            if (!_busy) _command('', face: face);
+          },
+        ),
+    ],
   );
 }

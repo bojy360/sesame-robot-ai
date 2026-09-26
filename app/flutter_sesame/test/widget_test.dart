@@ -8,6 +8,7 @@ void main() {
     expect(find.text('Sesame 机器人'), findsOneWidget);
     expect(find.text('首页'), findsOneWidget);
     expect(find.byTooltip('连接蓝牙'), findsOneWidget);
+    expect(find.byTooltip('控制'), findsNothing);
     expect(find.text('挥手'), findsNothing);
     await tester.tap(find.text('动作'));
     await tester.pumpAndSettle();
@@ -28,7 +29,7 @@ void main() {
     );
     expect(find.text('紧急停止'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.widgetWithText(ActionChip, '休息'),
+      find.text('表情'),
       200,
       scrollable: find
           .descendant(
@@ -37,6 +38,8 @@ void main() {
           )
           .first,
     );
-    expect(find.widgetWithText(ActionChip, '休息'), findsOneWidget);
+    // Motions live in the home drawer only; faces stay here.
+    expect(find.text('动作'), findsNothing);
+    expect(find.text('俯卧撑'), findsNothing);
   });
 }
