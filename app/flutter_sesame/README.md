@@ -11,6 +11,16 @@ Flutter 移动端控制器，适配当前 ESP-IDF 与 Arduino 固件的 HTTP API
 
 方向、动作、站立和停止沿用 H5 控制器的 `GET /cmd` 协议，因此可兼容两套现有固件。表情使用固件提供的 `POST /api/command` 接口。固件以后接入局域网时，直接把地址改成机器人的 IP 或域名。Android 已允许访问机器人本地 HTTP 服务。
 
+## 首页 3D 模型
+
+App 底部有「首页」和「控制」两个 Tab。首页用 `model_viewer_plus`（WebView + `<model-viewer>`，脚本随包内置，无需联网）显示 `assets/models/sesame_robot.glb`，可拖动旋转、双指缩放。Android 因此要求最低 API 24，并依赖已开启的明文流量配置访问本机 `127.0.0.1` 资源服务。
+
+该 GLB 由 Blender 装配文件 `sesame机器人_原始组件装配.blend` 导出：只导出当前装配场景，舵机网格减面，丢弃未使用的贴图，整体约 7 万面、4 MB。修改模型后用 Blender 4.2+ 重新导出：
+
+```sh
+Blender -b <sesame机器人_原始组件装配.blend> --python tool/export_model.py -- assets/models/sesame_robot.glb
+```
+
 ## 蓝牙 BLE 控制
 
 BLE 控制需要烧录本仓库的 ESP-IDF 固件。点击控制页右上角的蓝牙图标进入「蓝牙连接」页：App 自动按服务 UUID 扫描附近的 Sesame 机器人（设备名 `Sesame-XXXX`），点击列表项即可连接；连接成功后返回控制页，方向、动作、停止和表情按钮改走 BLE。在同一页面可以断开或重新扫描。
