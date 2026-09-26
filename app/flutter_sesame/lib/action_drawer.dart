@@ -70,10 +70,9 @@ class _ActionDrawerState extends State<ActionDrawer> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            InkWell(
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(16),
-              ),
+            // No ripple or highlight when toggling the drawer.
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
               onTap: () => setState(() => _open = !_open),
               child: SizedBox(
                 height: 36,

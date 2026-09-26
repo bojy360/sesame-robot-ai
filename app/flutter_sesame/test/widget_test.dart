@@ -5,7 +5,7 @@ import 'package:flutter_sesame/main.dart';
 void main() {
   testWidgets('shows the Sesame remote control', (tester) async {
     await tester.pumpWidget(const SesameApp(showModel: false));
-    expect(find.text('Sesame 机器人'), findsOneWidget);
+    expect(find.text('机器人'), findsOneWidget);
     expect(find.byTooltip('连接蓝牙'), findsOneWidget);
     // Single page: no bottom tabs.
     expect(find.byType(NavigationBar), findsNothing);
