@@ -36,7 +36,40 @@ function sesameApply() {
   }
 }
 window.setServoStates = (states) => { sesameStates = states; sesameApply(); };
-document.querySelector('model-viewer').addEventListener('load', sesameApply);
+
+// A short, still press on a servo (not a camera drag) reports its joint.
+// Nearby points are sampled too because the hip servos are partly hidden.
+const sesameViewer = document.querySelector('model-viewer');
+let sesamePress = null;
+function sesameServoAt(x, y) {
+  for (const radius of [0, 10, 20]) {
+    const steps = radius === 0 ? 1 : 8;
+    for (let i = 0; i < steps; i++) {
+      const angle = (i * 2 * Math.PI) / steps;
+      const material = sesameViewer.materialFromPoint(
+          x + radius * Math.cos(angle), y + radius * Math.sin(angle));
+      if (material && material.name.startsWith('Servo_')) {
+        return material.name.substring(6);
+      }
+    }
+  }
+  return null;
+}
+sesameViewer.addEventListener('load', sesameApply);
+sesameViewer.addEventListener('pointerdown', (event) => {
+  sesamePress = {x: event.clientX, y: event.clientY, time: Date.now()};
+  sesameViewer.autoRotate = false;
+});
+sesameViewer.addEventListener('pointerup', (event) => {
+  const press = sesamePress;
+  sesamePress = null;
+  if (!press || Date.now() - press.time > 500 ||
+      Math.hypot(event.clientX - press.x, event.clientY - press.y) > 10) {
+    return;
+  }
+  const joint = sesameServoAt(event.clientX, event.clientY);
+  if (joint && window.SesameServoTap) window.SesameServoTap.postMessage(joint);
+});
 ''';
 
 /// Landing tab: an interactive 3D model of the robot, the link status and
@@ -61,15 +94,17 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   WebViewController? _webView;
-  Map<String, ServoState> _servos = const {};
-  bool _testing = false;
+  final _servos = {for (final joint in servoJoints) joint: ServoState.unknown};
+  bool _checking = false;
+  String? _activeJoint;
+  bool _motionConfirmed = false;
 
   BleRobotController get _ble => widget.ble;
 
-  void _showServos(Map<String, ServoState> states) {
-    setState(() => _servos = states);
+  void _setServo(String joint, ServoState state) {
+    setState(() => _servos[joint] = state);
     final js = {
-      for (final entry in states.entries)
+      for (final entry in _servos.entries)
         if (entry.value != ServoState.unknown) entry.key: entry.value.name,
     };
     _webView
@@ -77,24 +112,78 @@ class _HomePageState extends State<HomePage> {
         .catchError((_) {});
   }
 
-  Future<void> _runSelfTest() async {
-    setState(() => _testing = true);
-    String? summary;
+  void _toast(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  static String _describe(Object error) =>
+      error is StateError ? error.message : '$error';
+
+  /// Electrical check of the PCA9685 and its channels; failures turn red.
+  Future<void> _checkDrivers() async {
+    setState(() => _checking = true);
     try {
-      summary = await ServoSelfTest(
-        context: context,
-        ble: _ble,
-        onChanged: _showServos,
-      ).run();
+      final report = await _ble.selfTest();
+      if (!mounted) return;
+      final failed = <String>[];
+      for (final joint in servoJoints) {
+        final ok = report.driverOk && report.channelOk[joint] == true;
+        if (!ok) {
+          failed.add(joint);
+          _setServo(joint, ServoState.fault);
+        } else if (_servos[joint] == ServoState.fault) {
+          _setServo(joint, ServoState.unknown);
+        }
+      }
+      _toast(
+        !report.driverOk
+            ? '舵机驱动板 PCA9685 无响应或已复位：请检查 I2C 接线和驱动板供电'
+            : failed.isEmpty
+            ? '驱动板和 8 个通道正常。点击模型上的舵机，确认它们能转动'
+            : '通道异常：${failed.join('、')}。其余舵机可点击模型逐个测试',
+      );
     } catch (error) {
-      summary = '自检失败：${error is StateError ? error.message : error}';
+      if (mounted) _toast('自检失败：${_describe(error)}');
     } finally {
-      if (mounted) setState(() => _testing = false);
+      if (mounted) setState(() => _checking = false);
     }
-    if (summary != null && mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(summary)));
+  }
+
+  /// Wiggles the tapped servo and records whether the user saw it move.
+  Future<void> _testServo(String joint) async {
+    if (!servoJoints.contains(joint) || _activeJoint != null) return;
+    if (!_ble.connected) {
+      _toast('请先在「控制」页通过蓝牙连接机器人');
+      return;
+    }
+    if (!_motionConfirmed) {
+      _motionConfirmed = await confirmServoMotion(context);
+      if (!_motionConfirmed || !mounted) return;
+    }
+    final previous = _servos[joint]!;
+    _activeJoint = joint;
+    _setServo(joint, ServoState.testing);
+    ServoAnswer? answer;
+    try {
+      do {
+        await _ble.wiggle(joint);
+        if (!mounted) return;
+        answer = await askServoMoved(context, joint);
+      } while (answer == ServoAnswer.retry && mounted);
+      if (!mounted) return;
+      _setServo(joint, switch (answer) {
+        ServoAnswer.moved => ServoState.ok,
+        ServoAnswer.notMoved => ServoState.fault,
+        _ => previous,
+      });
+    } catch (error) {
+      if (!mounted) return;
+      _setServo(joint, previous);
+      _toast('$joint 测试失败：${_describe(error)}');
+    } finally {
+      _activeJoint = null;
     }
   }
 
@@ -123,11 +212,22 @@ class _HomePageState extends State<HomePage> {
                       interactionPrompt: InteractionPrompt.none,
                       debugLogging: false,
                       relatedJs: _servoColorJs,
+                      javascriptChannels: {
+                        JavascriptChannel(
+                          'SesameServoTap',
+                          onMessageReceived: (message) =>
+                              _testServo(message.message),
+                        ),
+                      },
                       onWebViewCreated: (controller) => _webView = controller,
                     )
                   : const Center(child: Icon(Icons.smart_toy, size: 96)),
             ),
-            if (_servos.isNotEmpty) _ServoLegend(states: _servos),
+            Text(
+              '拖动旋转模型；点击舵机让它摆动并确认是否正常',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall,
+            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
               child: ListenableBuilder(
@@ -149,7 +249,7 @@ class _HomePageState extends State<HomePage> {
                         subtitle: Text(
                           _ble.connected
                               ? '固件 ${_ble.info['fw'] ?? '—'}'
-                              : '舵机自检需要先在「控制」页通过蓝牙连接机器人',
+                              : '舵机测试需要先在「控制」页通过蓝牙连接机器人',
                         ),
                       ),
                     ),
@@ -161,10 +261,10 @@ class _HomePageState extends State<HomePage> {
                             style: OutlinedButton.styleFrom(
                               minimumSize: const Size.fromHeight(52),
                             ),
-                            onPressed: _ble.connected && !_testing
-                                ? _runSelfTest
+                            onPressed: _ble.connected && !_checking
+                                ? _checkDrivers
                                 : null,
-                            icon: _testing
+                            icon: _checking
                                 ? const SizedBox.square(
                                     dimension: 18,
                                     child: CircularProgressIndicator(
@@ -197,31 +297,4 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
-}
-
-class _ServoLegend extends StatelessWidget {
-  const _ServoLegend({required this.states});
-
-  final Map<String, ServoState> states;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 20),
-    child: Wrap(
-      alignment: WrapAlignment.center,
-      spacing: 6,
-      runSpacing: 6,
-      children: [
-        for (final joint in servoJoints)
-          Chip(
-            visualDensity: VisualDensity.compact,
-            avatar: CircleAvatar(
-              backgroundColor: states[joint]!.color,
-              radius: 6,
-            ),
-            label: Text('$joint ${states[joint]!.label}'),
-          ),
-      ],
-    ),
-  );
 }
