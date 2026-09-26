@@ -26,6 +26,8 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>用于识别石头剪刀布手势。</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>用于连接和控制 Sesame 机器人。</string>
 	<key>UIApplicationSceneManifest</key>

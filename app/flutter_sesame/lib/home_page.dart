@@ -7,6 +7,7 @@ import 'face_library.dart';
 import 'pose_preview_page.dart';
 import 'robot_model_view.dart';
 import 'robot_pose.dart';
+import 'rps/rps_page.dart';
 import 'servo_self_test.dart';
 
 /// The app's only page: the Bluetooth link, an interactive 3D model of the
@@ -185,6 +186,14 @@ class _HomePageState extends State<HomePage> {
         title: const Text('Sesame 机器人'),
         centerTitle: true,
         actions: [
+          IconButton(
+            tooltip: '石头剪刀布',
+            icon: const Icon(Icons.back_hand_outlined),
+            onPressed: () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(builder: (_) => RpsPage(ble: _ble)),
+            ),
+          ),
           IconButton(
             tooltip: '模型姿态',
             icon: const Icon(Icons.tune),
