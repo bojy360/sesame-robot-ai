@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'ble/ble_robot_controller.dart';
-import 'control_page.dart';
 import 'home_page.dart';
 
 void main() => runApp(const SesameApp());
@@ -27,7 +26,7 @@ class SesameApp extends StatelessWidget {
   );
 }
 
-/// Bottom-tab shell. Owns the BLE link so it survives tab switches.
+/// Single-page shell. Owns the BLE link for the app's lifetime.
 class AppShell extends StatefulWidget {
   const AppShell({super.key, this.showModel = true});
 
@@ -39,7 +38,6 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   final _ble = BleRobotController();
-  int _index = 0;
 
   @override
   void dispose() {
@@ -48,33 +46,6 @@ class _AppShellState extends State<AppShell> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: IndexedStack(
-      index: _index,
-      children: [
-        HomePage(ble: _ble, showModel: widget.showModel, active: _index == 0),
-        ControlPage(ble: _ble, active: _index == 1),
-      ],
-    ),
-    bottomNavigationBar: NavigationBar(
-      selectedIndex: _index,
-      onDestinationSelected: (index) => setState(() => _index = index),
-      destinations: const [
-        NavigationDestination(
-          // Labels are always shown; an empty tooltip disables the popup
-          // that could appear on launch when the WebView moves focus.
-          tooltip: '',
-          icon: Icon(Icons.home_outlined),
-          selectedIcon: Icon(Icons.home),
-          label: '首页',
-        ),
-        NavigationDestination(
-          tooltip: '',
-          icon: Icon(Icons.gamepad_outlined),
-          selectedIcon: Icon(Icons.gamepad),
-          label: '控制',
-        ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) =>
+      HomePage(ble: _ble, showModel: widget.showModel);
 }

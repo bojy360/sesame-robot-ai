@@ -3,14 +3,15 @@ import 'package:flutter/material.dart';
 import 'ble/ble_robot_controller.dart';
 import 'robot_pose.dart';
 
-/// Motions offered in the home drawer, in display order after "stop".
+/// Motions in the drawer's scrollable row; walking, stand, rest and stop
+/// have their own buttons above it.
 const drawerMotions = [
-  'stand', 'rest', 'forward', 'backward', 'left', 'right', 'wave', //
-  'dance', 'swim', 'point', 'pushup', 'bow', 'cute', 'shake', 'shrug',
-  'crab', 'worm', 'freaky', 'dead',
+  'wave', 'dance', 'swim', 'point', 'pushup', 'bow', 'cute', 'shake', //
+  'shrug', 'crab', 'worm', 'freaky', 'dead',
 ];
 
-/// Collapsible bottom drawer with one scrollable row of motion buttons. Sends
+/// Collapsible bottom drawer: a direction pad with stand in the middle, stop
+/// and rest beside it, and one scrollable row of the other motions. Sends
 /// commands over Bluetooth; collapsed by default so the model keeps the space.
 class ActionDrawer extends StatefulWidget {
   const ActionDrawer({super.key, required this.ble, required this.onMessage});
@@ -45,69 +46,143 @@ class _ActionDrawerState extends State<ActionDrawer> {
     }
   }
 
+  /// Stop is never disabled, even while another command is in flight.
+  VoidCallback? _onPressed(String command) =>
+      command != 'stop' && _sending == command ? null : () => _send(command);
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Material(
       color: theme.colorScheme.surfaceContainer,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          InkWell(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-            onTap: () => setState(() => _open = !_open),
-            child: SizedBox(
-              height: 36,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    _open ? Icons.keyboard_arrow_down : Icons.keyboard_arrow_up,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 4),
-                  Text('动作', style: theme.textTheme.labelLarge),
-                ],
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            InkWell(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(16),
+              ),
+              onTap: () => setState(() => _open = !_open),
+              child: SizedBox(
+                height: 36,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      _open
+                          ? Icons.keyboard_arrow_down
+                          : Icons.keyboard_arrow_up,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 4),
+                    Text('动作', style: theme.textTheme.labelLarge),
+                  ],
+                ),
               ),
             ),
-          ),
-          AnimatedSize(
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOut,
-            alignment: Alignment.topCenter,
-            child: !_open
-                ? const SizedBox(width: double.infinity)
-                : ListenableBuilder(
-                    listenable: widget.ble,
-                    builder: (context, _) => SizedBox(
-                      height: 52,
-                      child: ListView(
-                        scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOut,
+              alignment: Alignment.topCenter,
+              child: !_open
+                  ? const SizedBox(width: double.infinity)
+                  : ListenableBuilder(
+                      listenable: widget.ble,
+                      builder: (context, _) => Column(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          ActionChip(
-                            avatar: const Icon(Icons.stop_circle_outlined),
-                            label: const Text('停止'),
-                            backgroundColor: theme.colorScheme.errorContainer,
-                            onPressed: () => _send('stop'),
-                          ),
-                          for (final motion in drawerMotions) ...[
-                            const SizedBox(width: 8),
-                            ActionChip(
-                              label: Text(robotLabel(motion)),
-                              onPressed: _sending == motion
-                                  ? null
-                                  : () => _send(motion),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                            child: Row(
+                              children: [
+                                _directionPad(),
+                                const SizedBox(width: 16),
+                                Expanded(child: _sideButtons(theme)),
+                              ],
                             ),
-                          ],
+                          ),
+                          _motionRow(),
                         ],
                       ),
                     ),
-                  ),
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }
+
+  /// Forward/backward/left/right around a stand button.
+  Widget _directionPad() => SizedBox(
+    width: 180,
+    height: 180,
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        _arrow(Icons.keyboard_arrow_up, const Alignment(0, -1), 'forward'),
+        _arrow(Icons.keyboard_arrow_left, const Alignment(-1, 0), 'left'),
+        _arrow(Icons.keyboard_arrow_right, const Alignment(1, 0), 'right'),
+        _arrow(Icons.keyboard_arrow_down, const Alignment(0, 1), 'backward'),
+        IconButton.filled(
+          tooltip: robotLabel('stand'),
+          onPressed: _onPressed('stand'),
+          icon: const Icon(Icons.accessibility_new),
+          style: IconButton.styleFrom(minimumSize: const Size(52, 52)),
+        ),
+      ],
+    ),
+  );
+
+  Widget _arrow(IconData icon, Alignment alignment, String command) => Align(
+    alignment: alignment,
+    child: IconButton.filledTonal(
+      tooltip: robotLabel(command),
+      onPressed: _onPressed(command),
+      icon: Icon(icon, size: 32),
+      style: IconButton.styleFrom(minimumSize: const Size(52, 52)),
+    ),
+  );
+
+  Widget _sideButtons(ThemeData theme) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      FilledButton.icon(
+        style: FilledButton.styleFrom(
+          backgroundColor: theme.colorScheme.error,
+          foregroundColor: theme.colorScheme.onError,
+          minimumSize: const Size.fromHeight(52),
+        ),
+        onPressed: _onPressed('stop'),
+        icon: const Icon(Icons.stop_circle_outlined),
+        label: const Text('停止'),
+      ),
+      const SizedBox(height: 12),
+      FilledButton.tonalIcon(
+        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+        onPressed: _onPressed('rest'),
+        icon: const Icon(Icons.airline_seat_flat),
+        label: Text(robotLabel('rest')),
+      ),
+    ],
+  );
+
+  Widget _motionRow() => SizedBox(
+    height: 52,
+    child: ListView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      children: [
+        for (final motion in drawerMotions) ...[
+          if (motion != drawerMotions.first) const SizedBox(width: 8),
+          ActionChip(
+            label: Text(robotLabel(motion)),
+            onPressed: _onPressed(motion),
+          ),
+        ],
+      ],
+    ),
+  );
 }

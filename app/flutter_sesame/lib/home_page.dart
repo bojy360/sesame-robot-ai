@@ -9,21 +9,14 @@ import 'robot_model_view.dart';
 import 'robot_pose.dart';
 import 'servo_self_test.dart';
 
-/// Landing tab: the Bluetooth link, an interactive 3D model of the robot
-/// with the servo self-test, and a drawer of motion buttons.
+/// The app's only page: the Bluetooth link, an interactive 3D model of the
+/// robot with the servo self-test, and a drawer of direction and motion
+/// buttons.
 class HomePage extends StatefulWidget {
-  const HomePage({
-    super.key,
-    required this.ble,
-    this.showModel = true,
-    this.active = true,
-  });
+  const HomePage({super.key, required this.ble, this.showModel = true});
 
   final BleRobotController ble;
   final bool showModel;
-
-  /// Whether this tab is visible; the 3D view pauses otherwise.
-  final bool active;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -199,7 +192,9 @@ class _HomePageState extends State<HomePage> {
           ),
         ],
       ),
+      // The drawer handles the bottom inset so its background reaches the edge.
       body: SafeArea(
+        bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -212,7 +207,6 @@ class _HomePageState extends State<HomePage> {
                       onServoTap: _testServo,
                       face: _face,
                       onScreenTap: _pickFace,
-                      active: widget.active,
                     )
                   : const Center(child: Icon(Icons.smart_toy, size: 96)),
             ),
