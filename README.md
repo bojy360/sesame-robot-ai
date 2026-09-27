@@ -29,18 +29,21 @@
 | 电源端子 `GND` | 外部电源负极，并连接 ESP32-S3 `GND` | 所有设备必须共地 |
 | `OE` | 暂不连接 | 模块默认使能输出 |
 
-舵机信号从 PCA9685 `CH0`～`CH7` 输出：
+舵机信号隔一个通道插一个，使用 PCA9685 偶数通道 `CH0`、`CH2`……`CH14`，奇数通道留空，避免插头挤在一起：
 
 | PCA9685 通道 | 机器人关节 |
 | ---: | --- |
 | CH0 | R1 |
-| CH1 | R2 |
-| CH2 | L1 |
-| CH3 | L2 |
-| CH4 | R4 |
-| CH5 | R3 |
-| CH6 | L3 |
-| CH7 | L4 |
+| CH2 | R2 |
+| CH4 | L1 |
+| CH6 | L2 |
+| CH8 | R4 |
+| CH10 | R3 |
+| CH12 | L3 |
+| CH14 | L4 |
+
+> [!NOTE]
+> 以上通道仅适用于 ESP-IDF 固件。Arduino 参考固件（`firmware/sesame-firmware-main.ino`）仍使用 `CH0`～`CH7`。
 
 > [!IMPORTANT]
 > 不要用 ESP32-S3 的 `3.3V` 引脚或 USB 端口给舵机供电。PCA9685 的 `VCC` 与舵机电源 `V+` 是两条不同的电源轨：`VCC` 接 3.3V，`V+` 接外部稳压 5V。外部 5V 电源负极、PCA9685 GND、OLED GND 和 ESP32-S3 GND 必须共地。

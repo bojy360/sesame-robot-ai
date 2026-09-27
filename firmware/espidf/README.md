@@ -4,7 +4,7 @@ This is the replacement firmware path for the Arduino sketch. It targets the ESP
 
 ## Current milestone
 
-The project initializes I2C on GPIO 8 (SDA) and GPIO 9 (SCL), configures a PCA9685 at address `0x40` for 50 Hz PWM, and provides the complete eight-servo motion layer. It includes the fixed V3.1 behavior mapping (`R1`, `R2`, `L1`, `L2`, `R4`, `R3`, `L3`, `L4` on channels 0--7), per-joint trim/direction/soft limits, staggered output, an interruptible FreeRTOS motion task, safe disabled startup, four-direction locomotion, and all legacy pose sequences. The robot is controlled over BLE by the Sesame App; Wi-Fi is station-only and provisioned from the App over an encrypted BLE service, after which the original H5 controller is served at the robot's LAN address and submits commands through the same motion queue as the serial console. A separate FreeRTOS task drives the legacy 128x64 face assets on a four-wire SPI SSD1306 and synchronizes faces with motion commands.
+The project initializes I2C on GPIO 8 (SDA) and GPIO 9 (SCL), configures a PCA9685 at address `0x40` for 50 Hz PWM, and provides the complete eight-servo motion layer. It includes the fixed V3.1 behavior mapping (`R1`, `R2`, `L1`, `L2`, `R4`, `R3`, `L3`, `L4` on the even channels 0, 2, ... 14), per-joint trim/direction/soft limits, staggered output, an interruptible FreeRTOS motion task, safe disabled startup, four-direction locomotion, and all legacy pose sequences. The robot is controlled over BLE by the Sesame App; Wi-Fi is station-only and provisioned from the App over an encrypted BLE service, after which the original H5 controller is served at the robot's LAN address and submits commands through the same motion queue as the serial console. A separate FreeRTOS task drives the legacy 128x64 face assets on a four-wire SPI SSD1306 and synchronizes faces with motion commands.
 
 ## Wiring: PCA9685 and OLED
 
@@ -22,7 +22,7 @@ Power the system off before changing any wiring. The PCA9685 and OLED use separa
 | Power-terminal `GND` | External supply negative and ESP32-S3 `GND` | Common ground |
 | `OE` | Leave disconnected | Outputs enabled by the module default |
 
-PCA9685 channels 0--7 map to `R1`, `R2`, `L1`, `L2`, `R4`, `R3`, `L3`, and `L4`, respectively. Start with one unloaded servo on CH0. Do not power servos from the ESP32-S3 3.3V pin or its USB supply. Use a regulated 5V servo supply rated for the expected current; all grounds must be common.
+Servos use every other PCA9685 header so the connectors are not packed side by side: CH0, CH2, CH4, CH6, CH8, CH10, CH12 and CH14 map to `R1`, `R2`, `L1`, `L2`, `R4`, `R3`, `L3`, and `L4`, respectively; the odd channels stay empty. The mapping is `kPcaChannels` in `main/servo_controller.cpp`. Start with one unloaded servo on CH0. Do not power servos from the ESP32-S3 3.3V pin or its USB supply. Use a regulated 5V servo supply rated for the expected current; all grounds must be common.
 
 ### Four-wire SPI OLED
 
@@ -129,7 +129,7 @@ Only one phone can be connected at a time. A BLE disconnect submits `stop` autom
 
 ## Serial control
 
-The console accepts joint names or channel indexes. Calibration settings are currently volatile and reset on reboot.
+The console accepts joint names or joint indexes 0--7 (in the order above, not PCA9685 channel numbers: `1 90` drives R2 on CH2). Calibration settings are currently volatile and reset on reboot.
 
 ```text
 R1 90                 # set one joint; "0 90" is equivalent
@@ -156,7 +156,7 @@ idle                    # idle face with randomized blinking
 
 ## Migration order
 
-1. Calibrate CH0--CH7 and verify `rest`, `stand`, and each gait with the robot supported off the ground.
+1. Calibrate all eight joints and verify `rest`, `stand`, and each gait with the robot supported off the ground.
 2. Persist calibration in NVS and add automated motion-table tests.
 3. Validate the four-wire SPI OLED on hardware, then add station-mode Wi-Fi provisioning and captive-portal DNS.
 4. Add XiaoZhi as an ESP-IDF dependency and expose the shared motion-command interface through MCP.

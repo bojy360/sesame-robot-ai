@@ -32,6 +32,10 @@ constexpr uint8_t kPcaPrescale50Hz = 121;
 constexpr std::array<const char*, kJointCount> kJointNames = {
     "R1", "R2", "L1", "L2", "R4", "R3", "L3", "L4",
 };
+// Servos plug into every other PCA9685 header (CH0, CH2, ... CH14) so the
+// connectors are not packed side by side; indexed by Joint.
+constexpr std::array<uint8_t, kJointCount> kPcaChannels = {0, 2, 4, 6, 8, 10, 12, 14};
+static_assert(kPcaChannels.back() < 16, "PCA9685 has 16 channels");
 
 class MutexLock {
 public:
@@ -88,10 +92,12 @@ esp_err_t ServoController::ReadRegister(uint8_t reg, uint8_t* data, size_t lengt
     return i2c_master_transmit_receive(pca9685_, &reg, 1, data, length, 100);
 }
 
-esp_err_t ServoController::WriteChannel(uint8_t channel, const uint8_t (&values)[4]) {
-    const esp_err_t error = WriteRegister(kPcaLed0OnLow + channel * 4, values, sizeof(values));
+esp_err_t ServoController::WriteChannel(Joint joint, const uint8_t (&values)[4]) {
+    const size_t index = static_cast<size_t>(joint);
+    const esp_err_t error =
+        WriteRegister(kPcaLed0OnLow + kPcaChannels[index] * 4, values, sizeof(values));
     if (error == ESP_OK) {
-        std::copy(std::begin(values), std::end(values), channel_registers_[channel].begin());
+        std::copy(std::begin(values), std::end(values), channel_registers_[index].begin());
     }
     return error;
 }
@@ -131,20 +137,20 @@ esp_err_t ServoController::Initialize() {
 
     ready_ = true;
     ESP_RETURN_ON_ERROR(DisableAll(), kLogTag, "disable outputs at startup");
-    ESP_LOGI(kLogTag, "PCA9685 ready at 0x%02x; all servo outputs are disabled",
-             kPca9685Address);
+    ESP_LOGI(kLogTag, "PCA9685 ready at 0x%02x; servos on CH0-CH14 (even channels), "
+             "all outputs disabled", kPca9685Address);
     ESP_LOGI(kLogTag, "servo pulse range %u-%u us (90 degrees = %u us)", kServoMinUs,
              kServoMaxUs, (kServoMinUs + kServoMaxUs) / 2);
     return ESP_OK;
 }
 
-esp_err_t ServoController::SetChannelTicks(uint8_t channel, uint16_t ticks) {
-    if (channel >= kJointCount || ticks > 4095) return ESP_ERR_INVALID_ARG;
+esp_err_t ServoController::SetChannelTicks(Joint joint, uint16_t ticks) {
+    if (!IsValidJoint(joint) || ticks > 4095) return ESP_ERR_INVALID_ARG;
     const uint8_t values[4] = {
         0x00, 0x00, static_cast<uint8_t>(ticks & 0xff),
         static_cast<uint8_t>((ticks >> 8) & 0x0f),
     };
-    return WriteChannel(channel, values);
+    return WriteChannel(joint, values);
 }
 
 esp_err_t ServoController::SetAngle(Joint joint, int logical_angle) {
@@ -153,8 +159,8 @@ esp_err_t ServoController::SetAngle(Joint joint, int logical_angle) {
     MutexLock lock(mutex_);
     if (!lock.locked()) return ESP_ERR_TIMEOUT;
 
-    const size_t channel = static_cast<size_t>(joint);
-    const ServoCalibration& calibration = calibration_[channel];
+    const size_t index = static_cast<size_t>(joint);
+    const ServoCalibration& calibration = calibration_[index];
     logical_angle = std::clamp(logical_angle, static_cast<int>(calibration.min_angle),
                                static_cast<int>(calibration.max_angle));
     int physical_angle = logical_angle + calibration.trim_degrees;
@@ -164,8 +170,8 @@ esp_err_t ServoController::SetAngle(Joint joint, int logical_angle) {
     const uint32_t pulse_us = kServoMinUs +
         (static_cast<uint32_t>(kServoMaxUs - kServoMinUs) * physical_angle) / 180;
     const uint16_t ticks = static_cast<uint16_t>((pulse_us * 4096) / 20000);
-    const esp_err_t error = SetChannelTicks(static_cast<uint8_t>(channel), ticks);
-    if (error == ESP_OK) last_logical_angle_[channel] = logical_angle;
+    const esp_err_t error = SetChannelTicks(joint, ticks);
+    if (error == ESP_OK) last_logical_angle_[index] = logical_angle;
     return error;
 }
 
@@ -174,11 +180,10 @@ esp_err_t ServoController::Disable(Joint joint) {
     if (!IsValidJoint(joint)) return ESP_ERR_INVALID_ARG;
     MutexLock lock(mutex_);
     if (!lock.locked()) return ESP_ERR_TIMEOUT;
-    const uint8_t channel = static_cast<uint8_t>(joint);
     // OFF_H bit 4 requests full-off for this PCA9685 channel.
     const uint8_t values[4] = {0x00, 0x00, 0x00, 0x10};
-    const esp_err_t error = WriteChannel(channel, values);
-    if (error == ESP_OK) last_logical_angle_[channel] = -1;
+    const esp_err_t error = WriteChannel(joint, values);
+    if (error == ESP_OK) last_logical_angle_[static_cast<size_t>(joint)] = -1;
     return error;
 }
 
@@ -186,7 +191,7 @@ esp_err_t ServoController::DisableAll() {
     if (!ready_) return ESP_ERR_INVALID_STATE;
     for (size_t i = 0; i < kJointCount; ++i) {
         ESP_RETURN_ON_ERROR(Disable(static_cast<Joint>(i)), kLogTag, "disable channel %u",
-                            static_cast<unsigned>(i));
+                            static_cast<unsigned>(kPcaChannels[i]));
     }
     return ESP_OK;
 }
@@ -224,15 +229,16 @@ ServoSelfTestResult ServoController::SelfTest() {
         ESP_LOGW(kLogTag, "self-test: PCA9685 unreachable or reset (prescale %u)", prescale);
         return result;
     }
-    for (size_t channel = 0; channel < kJointCount; ++channel) {
+    for (size_t index = 0; index < kJointCount; ++index) {
         std::array<uint8_t, 4> registers{};
-        if (ReadRegister(kPcaLed0OnLow + channel * 4, registers.data(), registers.size()) ==
-                ESP_OK &&
-            registers == channel_registers_[channel]) {
-            result.channel_ok_mask |= static_cast<uint8_t>(1u << channel);
+        if (ReadRegister(kPcaLed0OnLow + kPcaChannels[index] * 4, registers.data(),
+                         registers.size()) == ESP_OK &&
+            registers == channel_registers_[index]) {
+            result.channel_ok_mask |= static_cast<uint8_t>(1u << index);
         } else {
             ESP_LOGW(kLogTag, "self-test: channel %u (%s) register mismatch",
-                     static_cast<unsigned>(channel), JointName(static_cast<Joint>(channel)));
+                     static_cast<unsigned>(kPcaChannels[index]),
+                     JointName(static_cast<Joint>(index)));
         }
     }
     return result;
