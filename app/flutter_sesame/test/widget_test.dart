@@ -31,4 +31,47 @@ void main() {
     expect(find.text('未连接'), findsOneWidget);
     expect(find.text('连接蓝牙后才能读取机器人的网络状态'), findsOneWidget);
   });
+
+  testWidgets('camera icon opens a non-modal popover instead of a page', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const SesameApp(showModel: false));
+    await tester.tap(find.byTooltip('摄像头'));
+    await tester.pumpAndSettle();
+    // Still on the home page, with the video bubble on top.
+    expect(find.text('机器人'), findsOneWidget);
+    expect(find.text('摄像头'), findsOneWidget);
+    expect(find.text('请先连接蓝牙，App 需要通过蓝牙读取机器人的 IP 地址'), findsOneWidget);
+    // The bubble's arrow sits under the camera icon.
+    final icon = tester.getCenter(find.byIcon(Icons.videocam_outlined));
+    final bubble = tester.getRect(
+      find
+          .ancestor(of: find.text('摄像头'), matching: find.byType(Material))
+          .first,
+    );
+    expect(bubble.top, greaterThanOrEqualTo(icon.dy));
+    expect(icon.dx, inInclusiveRange(bubble.left, bubble.right));
+    // Smaller than the screen by default, and resizable from the grip.
+    final screenWidth =
+        tester.view.physicalSize.width / tester.view.devicePixelRatio;
+    expect(bubble.width, lessThan(screenWidth * 0.6 + 1));
+    await tester.drag(find.bySemanticsLabel('拖动调整大小'), const Offset(-100, 80));
+    await tester.pumpAndSettle();
+    final resized = tester.getRect(
+      find
+          .ancestor(of: find.text('摄像头'), matching: find.byType(Material))
+          .first,
+    );
+    expect(resized.width, greaterThan(bubble.width + 40));
+    expect(resized.height, greaterThan(bubble.height + 40));
+    expect(resized.right, closeTo(bubble.right, 0.5));
+    // Non-modal: the page below stays usable and the bubble stays open.
+    await tester.tap(find.text('动作'));
+    await tester.pumpAndSettle();
+    expect(find.text('停止'), findsOneWidget);
+    expect(find.text('摄像头'), findsOneWidget);
+    await tester.tap(find.byTooltip('关闭'));
+    await tester.pumpAndSettle();
+    expect(find.text('摄像头'), findsNothing);
+  });
 }

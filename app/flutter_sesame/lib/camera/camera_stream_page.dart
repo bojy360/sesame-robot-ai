@@ -21,25 +21,42 @@ Uri cameraStreamUri(String ip) => Uri(
   path: cameraStreamPath,
 );
 
-/// Live video from the robot's OV2640. The robot's IP comes from the BLE
-/// Wi-Fi status; the video itself travels over the local Wi-Fi network, so
-/// the phone must be on the same network as the robot.
-class CameraStreamPage extends StatefulWidget {
+/// Full-screen camera page.
+class CameraStreamPage extends StatelessWidget {
   const CameraStreamPage({super.key, required this.ble});
 
   final BleRobotController ble;
 
   @override
-  State<CameraStreamPage> createState() => _CameraStreamPageState();
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: Colors.black,
+    appBar: AppBar(title: const Text('摄像头')),
+    body: SafeArea(child: CameraStreamView(ble: ble)),
+  );
 }
 
-class _CameraStreamPageState extends State<CameraStreamPage> {
+/// Live video from the robot's OV2640. The robot's IP comes from the BLE
+/// Wi-Fi status; the video itself travels over the local Wi-Fi network, so
+/// the phone must be on the same network as the robot. The stream stops
+/// when the view is disposed.
+class CameraStreamView extends StatefulWidget {
+  const CameraStreamView({super.key, required this.ble, this.compact = false});
+
+  final BleRobotController ble;
+
+  /// Smaller status messages for the home page popover.
+  final bool compact;
+
+  @override
+  State<CameraStreamView> createState() => _CameraStreamViewState();
+}
+
+class _CameraStreamViewState extends State<CameraStreamView> {
   HttpClient? _client;
   StreamSubscription<List<int>>? _subscription;
   Uint8List? _frame;
   String? _ip;
   String? _error;
-  bool _connecting = false;
   bool _wasConnected = false;
 
   // Frames per second, measured over the last second.
@@ -96,8 +113,8 @@ class _CameraStreamPageState extends State<CameraStreamPage> {
   Future<void> _start() async {
     _stop();
     setState(() {
-      _connecting = true;
       _error = null;
+      _frame = null;
     });
     try {
       final ip = await _resolveIp();
@@ -118,10 +135,7 @@ class _CameraStreamPageState extends State<CameraStreamPage> {
           final frames = parser.add(chunk);
           if (frames.isEmpty || !mounted) return;
           _framesThisSecond += frames.length;
-          setState(() {
-            _frame = frames.last;
-            _connecting = false;
-          });
+          setState(() => _frame = frames.last);
         },
         onError: (Object error) => _fail(error),
         onDone: () => _fail(StateError('视频流已断开')),
@@ -135,10 +149,7 @@ class _CameraStreamPageState extends State<CameraStreamPage> {
   void _fail(Object error) {
     _stop();
     if (!mounted) return;
-    setState(() {
-      _connecting = false;
-      _error = _describe(error);
-    });
+    setState(() => _error = _describe(error));
   }
 
   /// Reads the robot's IP over the encrypted BLE Wi-Fi service.
@@ -155,101 +166,85 @@ class _CameraStreamPageState extends State<CameraStreamPage> {
 
   @override
   Widget build(BuildContext context) {
-    final connected = _ble.connected;
-    return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
-        title: const Text('摄像头'),
-        actions: [
-          IconButton(
-            tooltip: '重新连接',
-            onPressed: connected && !_connecting ? _start : null,
-            icon: const Icon(Icons.refresh),
+    final compact = widget.compact;
+    if (!_ble.connected) {
+      return _Message(
+        compact: compact,
+        icon: Icons.bluetooth_disabled,
+        text: '请先连接蓝牙，App 需要通过蓝牙读取机器人的 IP 地址',
+        action: TextButton(
+          onPressed: () => Navigator.push<bool>(
+            context,
+            MaterialPageRoute(builder: (_) => BleConnectPage(controller: _ble)),
           ),
-        ],
-      ),
-      body: SafeArea(
-        child: !connected
-            ? _Message(
-                icon: Icons.bluetooth_disabled,
-                text: '请先连接蓝牙，App 需要通过蓝牙读取机器人的 IP 地址',
-                action: TextButton(
-                  onPressed: () => Navigator.push<bool>(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => BleConnectPage(controller: _ble),
-                    ),
+          child: const Text('连接蓝牙'),
+        ),
+      );
+    }
+    if (_error != null) {
+      return _Message(
+        compact: compact,
+        icon: Icons.videocam_off,
+        text: _error!,
+        action: Wrap(
+          spacing: 8,
+          children: [
+            FilledButton(onPressed: _start, child: const Text('重试')),
+            if (_ble.supportsWifi)
+              OutlinedButton(
+                onPressed: () => Navigator.push<void>(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => WifiProvisionPage(controller: _ble),
                   ),
-                  child: const Text('连接蓝牙'),
                 ),
-              )
-            : _error != null
-            ? _Message(
-                icon: Icons.videocam_off,
-                text: _error!,
-                action: Wrap(
-                  spacing: 8,
-                  children: [
-                    FilledButton(onPressed: _start, child: const Text('重试')),
-                    if (_ble.supportsWifi)
-                      OutlinedButton(
-                        onPressed: () => Navigator.push<void>(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => WifiProvisionPage(controller: _ble),
-                          ),
-                        ),
-                        child: const Text('Wi-Fi 配网'),
-                      ),
-                  ],
-                ),
-              )
-            : _frame == null
-            ? const _Message(
-                icon: Icons.videocam,
-                text: '正在连接摄像头…\n\n首次读取网络状态时，手机会弹出蓝牙配对窗口，请输入机器人屏幕上显示的 6 位数字。',
-                busy: true,
-              )
-            : Stack(
-                children: [
-                  Positioned.fill(
-                    child: InteractiveViewer(
-                      maxScale: 4,
-                      child: Center(
-                        child: Image.memory(
-                          _frame!,
-                          gaplessPlayback: true,
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    left: 12,
-                    bottom: 12,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: Colors.black54,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        child: Text(
-                          '$_ip · $_fps fps',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                child: const Text('Wi-Fi 配网'),
               ),
-      ),
+          ],
+        ),
+      );
+    }
+    if (_frame == null) {
+      return _Message(
+        compact: compact,
+        icon: Icons.videocam,
+        text: '正在连接摄像头…\n首次读取网络状态时，手机会弹出蓝牙配对窗口，请输入机器人屏幕上显示的 6 位数字。',
+        busy: true,
+      );
+    }
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: InteractiveViewer(
+            maxScale: 4,
+            child: Center(
+              child: Image.memory(
+                _frame!,
+                gaplessPlayback: true,
+                fit: BoxFit.contain,
+              ),
+            ),
+          ),
+        ),
+        // Bottom right, clear of the popover's bottom-left resize grip.
+        Positioned(
+          right: 8,
+          bottom: 8,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: Colors.black54,
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              child: Text(
+                '$_ip · $_fps fps',
+                style: const TextStyle(color: Colors.white, fontSize: 12),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -258,33 +253,38 @@ class _Message extends StatelessWidget {
   const _Message({
     required this.icon,
     required this.text,
+    required this.compact,
     this.action,
     this.busy = false,
   });
 
   final IconData icon;
   final String text;
+  final bool compact;
   final Widget? action;
   final bool busy;
 
   @override
   Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(32),
+    child: SingleChildScrollView(
+      padding: EdgeInsets.all(compact ? 16 : 32),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (busy)
             const CircularProgressIndicator()
           else
-            Icon(icon, size: 48, color: Colors.white54),
-          const SizedBox(height: 24),
+            Icon(icon, size: compact ? 32 : 48, color: Colors.white54),
+          SizedBox(height: compact ? 12 : 24),
           Text(
             text,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white70),
+            style: TextStyle(
+              color: Colors.white70,
+              fontSize: compact ? 13 : 14,
+            ),
           ),
-          if (action != null) ...[const SizedBox(height: 16), action!],
+          if (action != null) ...[SizedBox(height: compact ? 8 : 16), action!],
         ],
       ),
     ),

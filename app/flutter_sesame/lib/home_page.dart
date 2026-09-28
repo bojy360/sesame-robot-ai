@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'action_drawer.dart';
 import 'ble/ble_connect_page.dart';
 import 'ble/ble_robot_controller.dart';
-import 'camera/camera_stream_page.dart';
+import 'camera/camera_popover.dart';
 import 'face_library.dart';
 import 'pose_preview_page.dart';
 import 'robot_info_page.dart';
@@ -31,6 +31,10 @@ class _HomePageState extends State<HomePage> {
   bool _motionConfirmed = false;
   bool _wasConnected = false;
   String _face = 'idle';
+
+  /// Camera icon rect while the camera bubble is open.
+  Rect? _cameraAnchor;
+  final _cameraIconKey = GlobalKey();
 
   BleRobotController get _ble => widget.ble;
 
@@ -166,8 +170,32 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  /// Opens the camera bubble under the icon. It stays open while the rest
+  /// of the page is used; only its close button removes it.
+  void _openCamera() {
+    if (_cameraAnchor != null) return;
+    final box = _cameraIconKey.currentContext!.findRenderObject()! as RenderBox;
+    setState(() => _cameraAnchor = box.localToGlobal(Offset.zero) & box.size);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final cameraAnchor = _cameraAnchor;
+    // The route fills the screen, so global coordinates match this Stack's.
+    return Stack(
+      children: [
+        _buildScaffold(context),
+        if (cameraAnchor != null)
+          CameraPopover(
+            anchor: cameraAnchor,
+            ble: _ble,
+            onClose: () => setState(() => _cameraAnchor = null),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildScaffold(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
@@ -186,13 +214,12 @@ class _HomePageState extends State<HomePage> {
         ),
         title: const Text('机器人'),
         actions: [
+          // The camera bubble's arrow points at this icon.
           IconButton(
+            key: _cameraIconKey,
             tooltip: '摄像头',
             icon: const Icon(Icons.videocam_outlined),
-            onPressed: () => Navigator.push<void>(
-              context,
-              MaterialPageRoute(builder: (_) => CameraStreamPage(ble: _ble)),
-            ),
+            onPressed: _openCamera,
           ),
           // Rock-paper-scissors (lib/rps/) is hidden for now; its entry
           // used this slot.
