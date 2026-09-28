@@ -256,13 +256,11 @@ class _WechatNoticeTile extends StatelessWidget {
     final granted = access == true;
     final String subtitle;
     if (!firmwareSupported) {
-      subtitle = '机器人固件不支持消息提醒，请更新固件';
+      subtitle = '需更新固件';
     } else if (granted) {
-      subtitle =
-          '已开启：蓝牙连接期间，新微信消息会显示在机器人屏幕上，机器人晃一晃提醒你。'
-          '请保持 App 在后台运行（不要从多任务中划掉）。点击可关闭。';
+      subtitle = '已开启';
     } else {
-      subtitle = '点击授予“通知使用权”。消息只经蓝牙发给机器人显示，不会上传或保存。';
+      subtitle = '未开启，点击授权';
     }
     return ListTile(
       leading: Icon(
