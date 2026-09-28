@@ -34,18 +34,35 @@ void main() {
     gate = null;
   });
 
-  test('shakes once per cooldown and ignores re-posted duplicates', () async {
+  test('waves once per burst and ignores re-posted duplicates', () async {
     final notices = forwarder();
     notices.add(_notice('你好', 1));
     await pumpEventQueue();
     notices.add(_notice('你好', 2));
-    now = now.add(const Duration(seconds: 3));
-    notices.add(_notice('在吗', 3));
+    // A steady chat keeps the burst going: screen updates, no wave.
+    for (var i = 3; i <= 5; i++) {
+      now = now.add(const Duration(seconds: 20));
+      notices.add(_notice('消息 $i', i));
+      await pumpEventQueue();
+    }
+    // After 30 s of quiet the next message waves again.
+    now = now.add(const Duration(seconds: 30));
+    notices.add(_notice('在吗？', 6));
     await pumpEventQueue();
-    now = now.add(const Duration(seconds: 20));
-    notices.add(_notice('在吗？', 4));
+    expect(sent, [(1, 'wave'), (3, null), (4, null), (5, null), (6, 'wave')]);
+  });
+
+  test('a wave is kept when its message is coalesced away', () async {
+    final notices = forwarder();
+    gate = Completer<void>();
+    notices.add(_notice('一', 1));
     await pumpEventQueue();
-    expect(sent, [(1, 'shake'), (3, null), (4, 'shake')]);
+    now = now.add(const Duration(seconds: 40));
+    notices.add(_notice('二', 2));
+    notices.add(_notice('三', 3));
+    gate!.complete();
+    await pumpEventQueue();
+    expect(sent, [(1, 'wave'), (3, 'wave')]);
   });
 
   test('coalesces messages that arrive while sending', () async {

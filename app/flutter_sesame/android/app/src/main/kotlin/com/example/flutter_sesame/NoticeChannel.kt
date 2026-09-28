@@ -11,6 +11,8 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.service.notification.NotificationListenerService
+import android.util.Log
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
@@ -34,11 +36,16 @@ class NoticeChannel(private val context: Context, messenger: BinaryMessenger) :
     init {
         methods.setMethodCallHandler(this)
         events.setStreamHandler(this)
+        rebindListener()
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
-            "isAccessGranted" -> result.success(isAccessGranted())
+            "isAccessGranted" -> {
+                val granted = isAccessGranted()
+                if (granted) rebindListener()
+                result.success(granted)
+            }
             "openAccessSettings" -> {
                 openAccessSettings()
                 result.success(null)
@@ -71,6 +78,20 @@ class NoticeChannel(private val context: Context, messenger: BinaryMessenger) :
         return enabled.split(':').any { ComponentName.unflattenFromString(it) == component }
     }
 
+    /**
+     * After the App is reinstalled or updated, Android keeps notification
+     * access granted but often does not bind the listener again, so no
+     * notifications arrive. Ask the system to rebind it.
+     */
+    private fun rebindListener() {
+        if (!isAccessGranted()) return
+        try {
+            NotificationListenerService.requestRebind(listenerComponent())
+        } catch (error: Exception) {
+            Log.w(TAG, "notification listener rebind failed", error)
+        }
+    }
+
     private fun openAccessSettings() {
         val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(
@@ -97,6 +118,7 @@ class NoticeChannel(private val context: Context, messenger: BinaryMessenger) :
         private const val HEIGHT = 64
         private const val HEADER_HEIGHT = 14
         private const val MARGIN = 2
+        private const val TAG = "SesameNotice"
 
         private val main = Handler(Looper.getMainLooper())
 
@@ -107,6 +129,7 @@ class NoticeChannel(private val context: Context, messenger: BinaryMessenger) :
         fun post(title: String, text: String, time: Long) {
             val bitmap = render(title, text)
             main.post {
+                if (sink == null) Log.w(TAG, "WeChat message dropped: Flutter is not listening")
                 sink?.success(
                     mapOf("title" to title, "text" to text, "time" to time, "bitmap" to bitmap)
                 )

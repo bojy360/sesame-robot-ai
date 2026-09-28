@@ -3,6 +3,7 @@ package com.example.flutter_sesame
 import android.app.Notification
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import android.util.Log
 
 /**
  * Receives the phone's notifications once the user grants notification
@@ -11,6 +12,14 @@ import android.service.notification.StatusBarNotification
  * dropped.
  */
 class WechatNotificationListener : NotificationListenerService() {
+    override fun onListenerConnected() {
+        Log.i(TAG, "notification listener connected")
+    }
+
+    override fun onListenerDisconnected() {
+        Log.w(TAG, "notification listener disconnected")
+    }
+
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         if (sbn.packageName != WECHAT_PACKAGE) return
         val notification = sbn.notification
@@ -21,10 +30,12 @@ class WechatNotificationListener : NotificationListenerService() {
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty().trim()
         val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty().trim()
         if (title.isEmpty() && text.isEmpty()) return
+        Log.i(TAG, "WeChat message received")
         NoticeChannel.post(title, text, sbn.postTime)
     }
 
     companion object {
         const val WECHAT_PACKAGE = "com.tencent.mm"
+        private const val TAG = "SesameNotice"
     }
 }
