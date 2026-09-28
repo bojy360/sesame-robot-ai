@@ -12,6 +12,7 @@
 extern "C" {
 #include "esp_check.h"
 #include "esp_log.h"
+#include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 }
@@ -20,6 +21,8 @@ namespace sesame {
 namespace {
 
 constexpr char kLogTag[] = "sesame_web";
+constexpr uint16_t kStreamPort = 81;
+constexpr char kStreamBoundary[] = "sesameframe";
 
 esp_err_t SendJson(httpd_req_t* request, const char* json, const char* status = nullptr) {
     if (status != nullptr) httpd_resp_set_status(request, status);
@@ -55,7 +58,30 @@ esp_err_t WebController::Start() {
     // Served on the robot's LAN address once Wi-Fi is provisioned over BLE.
     ESP_RETURN_ON_ERROR(StartHttpServer(), kLogTag, "start HTTP server");
     ESP_LOGI(kLogTag, "H5 controller ready on the robot's Wi-Fi address");
+    if (camera_.ready()) {
+        const esp_err_t error = StartStreamServer();
+        if (error == ESP_OK) {
+            ESP_LOGI(kLogTag, "camera stream on port %u at /stream", kStreamPort);
+        } else {
+            ESP_LOGW(kLogTag, "camera stream unavailable: %s", esp_err_to_name(error));
+        }
+    }
     return ESP_OK;
+}
+
+esp_err_t WebController::StartStreamServer() {
+    httpd_config_t config = HTTPD_DEFAULT_CONFIG();
+    config.server_port = kStreamPort;
+    config.ctrl_port = config.ctrl_port + 1;
+    config.max_uri_handlers = 1;
+    config.max_open_sockets = 2;
+    // Drop the viewer if Wi-Fi stalls instead of blocking the task forever.
+    config.send_wait_timeout = 3;
+    config.lru_purge_enable = true;
+    ESP_RETURN_ON_ERROR(httpd_start(&stream_server_, &config), kLogTag, "start stream httpd");
+    const httpd_uri_t route = {
+        .uri = "/stream", .method = HTTP_GET, .handler = StreamHandler, .user_ctx = this};
+    return httpd_register_uri_handler(stream_server_, &route);
 }
 
 esp_err_t WebController::StartHttpServer() {
@@ -246,6 +272,68 @@ esp_err_t WebController::CaptureHandler(httpd_req_t* request) {
         return SendJson(request, "{\"error\":\"拍照失败\"}", "500 Internal Server Error");
     }
     return error;
+}
+
+// MJPEG (multipart/x-mixed-replace) until the viewer disconnects. The
+// server has one worker task, so a second viewer waits for the first.
+esp_err_t WebController::StreamHandler(httpd_req_t* request) {
+    CameraController& camera = Self(request)->camera_;
+    char content_type[64];
+    snprintf(content_type, sizeof(content_type), "multipart/x-mixed-replace;boundary=%s",
+             kStreamBoundary);
+    httpd_resp_set_type(request, content_type);
+    httpd_resp_set_hdr(request, "Cache-Control", "no-store");
+    httpd_resp_set_hdr(request, "Access-Control-Allow-Origin", "*");
+    ESP_LOGI(kLogTag, "camera stream started");
+    // Logged every 5 s to tell a slow sensor (capture) from a slow link (send).
+    struct Stats {
+        httpd_req_t* request;
+        int64_t window_start_us;
+        int64_t capture_us;
+        int64_t send_us;
+        int64_t frame_ready_us;
+        size_t bytes;
+        unsigned frames;
+    } stats = {request, esp_timer_get_time(), 0, 0, 0, 0, 0};
+    esp_err_t error = ESP_OK;
+    while (error == ESP_OK) {
+        const int64_t capture_start_us = esp_timer_get_time();
+        error = camera.CaptureJpeg(
+            [](const camera_fb_t& frame, void* context) {
+                auto* stats = static_cast<Stats*>(context);
+                auto* req = stats->request;
+                const int64_t send_start_us = esp_timer_get_time();
+                stats->frame_ready_us = send_start_us;
+                char header[96];
+                const int length =
+                    snprintf(header, sizeof(header),
+                             "\r\n--%s\r\nContent-Type: image/jpeg\r\nContent-Length: %u\r\n\r\n",
+                             kStreamBoundary, static_cast<unsigned>(frame.len));
+                esp_err_t sent = httpd_resp_send_chunk(req, header, length);
+                if (sent == ESP_OK) {
+                    sent = httpd_resp_send_chunk(req, reinterpret_cast<const char*>(frame.buf),
+                                                 frame.len);
+                }
+                stats->send_us += esp_timer_get_time() - send_start_us;
+                stats->bytes += frame.len;
+                ++stats->frames;
+                return sent;
+            },
+            &stats);
+        if (error != ESP_OK) break;
+        stats.capture_us += stats.frame_ready_us - capture_start_us;
+        const int64_t elapsed_us = esp_timer_get_time() - stats.window_start_us;
+        if (elapsed_us >= 5 * 1000 * 1000 && stats.frames > 0) {
+            ESP_LOGI(kLogTag, "stream: %.1f fps, %u KB/frame, capture %lld ms, send %lld ms",
+                     stats.frames * 1e6 / elapsed_us,
+                     static_cast<unsigned>(stats.bytes / stats.frames / 1024),
+                     stats.capture_us / stats.frames / 1000, stats.send_us / stats.frames / 1000);
+            stats = {request, esp_timer_get_time(), 0, 0, 0, 0, 0};
+        }
+    }
+    ESP_LOGI(kLogTag, "camera stream stopped: %s", esp_err_to_name(error));
+    // The connection is broken or the camera failed; close the socket.
+    return ESP_FAIL;
 }
 
 // Same shape as the Arduino firmware so the shared H5 page can display it.

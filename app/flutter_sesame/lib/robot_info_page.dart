@@ -5,6 +5,7 @@ import 'ble/ble_connect_page.dart';
 import 'ble/ble_robot_controller.dart';
 import 'ble/sesame_ble_protocol.dart';
 import 'ble/wifi_provision_page.dart';
+import 'camera/camera_stream_page.dart';
 
 /// Basic robot information: the Bluetooth link and the robot's Wi-Fi state
 /// and IP address. Wi-Fi status is read over the encrypted provisioning
@@ -144,6 +145,17 @@ class _RobotInfoPageState extends State<RobotInfoPage> {
                 ),
                 title: Text(_error!),
               ),
+            ListTile(
+              leading: const Icon(Icons.videocam_outlined),
+              title: const Text('摄像头画面'),
+              subtitle: const Text('手机需与机器人连接同一个 Wi-Fi'),
+              trailing: const Icon(Icons.chevron_right),
+              enabled: _ble.supportsWifi,
+              onTap: () => Navigator.push<void>(
+                context,
+                MaterialPageRoute(builder: (_) => CameraStreamPage(ble: _ble)),
+              ),
+            ),
             ListTile(
               leading: const Icon(Icons.settings_ethernet),
               title: const Text('Wi-Fi 配网'),

@@ -59,7 +59,7 @@ The defaults are in `main/camera_controller.hpp`. Keep the parallel wires short 
 
 Frame buffers need the N16R8's octal PSRAM, which `sdkconfig.defaults` now enables (`CONFIG_SPIRAM`, octal mode, 80 MHz). An existing `sdkconfig` keeps `SPIRAM` disabled; enable it in `idf.py menuconfig` (Component config → ESP PSRAM → Support for external, SPI-connected RAM, mode Octal) or delete `sdkconfig` before building. Without PSRAM the firmware falls back to a single 320x240 frame in internal RAM.
 
-Test from the serial console with `camera` (prints the frame size and JPEG length) and `flash 1` / `flash 0`, or open `http://<robot-ip>/capture` in a browser. The breakout is mounted upside down, so the firmware rotates photos by 180 degrees (vertical flip plus horizontal mirror in the sensor). Change this in `idf.py menuconfig` → *Sesame robot* → *Flip camera image vertically* / *Mirror camera image horizontally*. If the image has the right shapes but garbled colours or noise, check the D0-D7 order; if capture times out, check `PCLK`, `VS` and `HREF`.
+Test from the serial console with `camera` (prints the frame size and JPEG length) and `flash 1` / `flash 0`, or open `http://<robot-ip>/capture` in a browser. Live video is served as MJPEG at `http://<robot-ip>:81/stream` by a separate HTTP server, so a running stream never blocks the H5 page on port 80. That server has one worker: a second viewer waits until the first disconnects, and a viewer that stops reading is dropped after 3 s. The Sesame App's camera page uses this endpoint. While a stream runs, the log prints `stream: <fps> fps, <size> KB/frame, capture <ms> ms, send <ms> ms` every 5 s: a large `capture` time means the sensor limits the frame rate (often dim light lengthening exposure), a large `send` time means Wi-Fi does. `sdkconfig.defaults` raises the TCP send buffer to 34560 bytes (`CONFIG_LWIP_TCP_SND_BUF_DEFAULT`) and the Wi-Fi TX block-ack window to 16 for this stream; an existing `sdkconfig` keeps its old values. The breakout is mounted upside down, so the firmware rotates photos by 180 degrees (vertical flip plus horizontal mirror in the sensor). Change this in `idf.py menuconfig` → *Sesame robot* → *Flip camera image vertically* / *Mirror camera image horizontally*. If the image has the right shapes but garbled colours or noise, check the D0-D7 order; if capture times out, check `PCLK`, `VS` and `HREF`.
 
 ## Build and flash
 
@@ -114,6 +114,7 @@ GET  /getSettings
 GET  /setSettings?frameDelay=100&walkCycles=10&motorCurrentDelay=20
 GET  /api/status
 GET  /capture                 JPEG snapshot; /capture?flash=1 lights the fill LEDs
+GET  :81/stream               MJPEG live video (multipart/x-mixed-replace)
 POST /api/command             {"command":"dance"}
 POST /api/command             {"face":"happy"}
 POST /api/command             {"command":"wave","face":"happy"}

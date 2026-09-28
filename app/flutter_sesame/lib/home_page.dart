@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'action_drawer.dart';
 import 'ble/ble_connect_page.dart';
 import 'ble/ble_robot_controller.dart';
+import 'camera/camera_stream_page.dart';
 import 'face_library.dart';
 import 'pose_preview_page.dart';
 import 'robot_info_page.dart';
@@ -186,6 +187,14 @@ class _HomePageState extends State<HomePage> {
         title: const Text('机器人', style: TextStyle(fontSize: 15)),
         centerTitle: true,
         actions: [
+          IconButton(
+            tooltip: '摄像头',
+            icon: const Icon(Icons.videocam_outlined),
+            onPressed: () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(builder: (_) => CameraStreamPage(ble: _ble)),
+            ),
+          ),
           // Rock-paper-scissors (lib/rps/) is hidden for now; its entry
           // used this slot.
           IconButton(

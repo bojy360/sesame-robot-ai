@@ -29,11 +29,13 @@ private:
     static esp_err_t StatusHandler(httpd_req_t* request);
     static esp_err_t ApiCommandHandler(httpd_req_t* request);
     static esp_err_t CaptureHandler(httpd_req_t* request);
+    static esp_err_t StreamHandler(httpd_req_t* request);
     static esp_err_t WifiStatusHandler(httpd_req_t* request);
     static esp_err_t WifiUnsupportedHandler(httpd_req_t* request);
     static esp_err_t CaptiveFallbackHandler(httpd_req_t* request);
 
     esp_err_t StartHttpServer();
+    esp_err_t StartStreamServer();
     esp_err_t SubmitNamed(const char* name, const char* face_override = nullptr);
 
     MotionController& motion_;
@@ -41,6 +43,9 @@ private:
     WifiManager& wifi_;
     CameraController& camera_;
     httpd_handle_t server_ = nullptr;
+    // MJPEG runs on its own server so a long-lived stream never blocks the
+    // H5 page and API on port 80.
+    httpd_handle_t stream_server_ = nullptr;
 };
 
 }  // namespace sesame

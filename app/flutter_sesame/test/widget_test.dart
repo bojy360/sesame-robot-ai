@@ -24,6 +24,7 @@ void main() {
   testWidgets('top-right entry opens the robot info page', (tester) async {
     await tester.pumpWidget(const SesameApp(showModel: false));
     expect(find.byTooltip('石头剪刀布'), findsNothing);
+    expect(find.byTooltip('摄像头'), findsOneWidget);
     await tester.tap(find.byTooltip('机器人信息'));
     await tester.pumpAndSettle();
     expect(find.text('机器人信息'), findsOneWidget);

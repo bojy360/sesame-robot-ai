@@ -15,3 +15,7 @@ CONFIG_BT_NIMBLE_NVS_PERSIST=y
 CONFIG_SPIRAM=y
 CONFIG_SPIRAM_MODE_OCT=y
 CONFIG_SPIRAM_SPEED_80M=y
+# MJPEG stream throughput: the default 5760-byte TCP send buffer needs
+# several round trips per ~30 KB frame, capping the stream at ~7 fps.
+CONFIG_LWIP_TCP_SND_BUF_DEFAULT=34560
+CONFIG_ESP_WIFI_TX_BA_WIN=16
