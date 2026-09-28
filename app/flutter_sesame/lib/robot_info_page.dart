@@ -5,6 +5,7 @@ import 'ble/ble_connect_page.dart';
 import 'ble/ble_robot_controller.dart';
 import 'ble/sesame_ble_protocol.dart';
 import 'camera/camera_stream_page.dart';
+import 'notice/wechat_notice.dart';
 
 /// Basic robot information: the Bluetooth link and the robot's Wi-Fi state
 /// and IP address. Wi-Fi status is read over the encrypted provisioning
@@ -18,8 +19,12 @@ class RobotInfoPage extends StatefulWidget {
   State<RobotInfoPage> createState() => _RobotInfoPageState();
 }
 
-class _RobotInfoPageState extends State<RobotInfoPage> {
+class _RobotInfoPageState extends State<RobotInfoPage>
+    with WidgetsBindingObserver {
   bool _loading = false;
+
+  /// Notification access for WeChat reminders; `null` until checked.
+  bool? _noticeAccess;
   String? _error;
   bool _wasConnected = false;
 
@@ -34,12 +39,32 @@ class _RobotInfoPageState extends State<RobotInfoPage> {
     _wasConnected = _ble.connected;
     _ble.addListener(_onBleChanged);
     if (_ble.connected) _refresh();
+    if (WechatNoticeSource.supported) {
+      WidgetsBinding.instance.addObserver(this);
+      _checkNoticeAccess();
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _ble.removeListener(_onBleChanged);
     super.dispose();
+  }
+
+  /// Re-checks notification access on return from the system settings.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _checkNoticeAccess();
+  }
+
+  Future<void> _checkNoticeAccess() async {
+    try {
+      final granted = await WechatNoticeSource.accessGranted();
+      if (mounted) setState(() => _noticeAccess = granted);
+    } catch (error) {
+      debugPrint('notification access check failed: $error');
+    }
   }
 
   void _onBleChanged() {
@@ -119,6 +144,13 @@ class _RobotInfoPageState extends State<RobotInfoPage> {
                     child: const Text('连接'),
                   ),
           ),
+          if (WechatNoticeSource.supported) ...[
+            _SectionTitle('提醒'),
+            _WechatNoticeTile(
+              access: _noticeAccess,
+              firmwareSupported: !connected || _ble.supportsNotice,
+            ),
+          ],
           _SectionTitle('网络'),
           if (!connected)
             const ListTile(
@@ -204,6 +236,43 @@ class _WifiDetails extends StatelessWidget {
             subtitle: Text('${status.rssi} dBm'),
           ),
       ],
+    );
+  }
+}
+
+/// WeChat reminders: messages appear on the robot's screen while the App
+/// runs (foreground or background) and Bluetooth is connected.
+class _WechatNoticeTile extends StatelessWidget {
+  const _WechatNoticeTile({
+    required this.access,
+    required this.firmwareSupported,
+  });
+
+  final bool? access;
+  final bool firmwareSupported;
+
+  @override
+  Widget build(BuildContext context) {
+    final granted = access == true;
+    final String subtitle;
+    if (!firmwareSupported) {
+      subtitle = '机器人固件不支持消息提醒，请更新固件';
+    } else if (granted) {
+      subtitle =
+          '已开启：蓝牙连接期间，新微信消息会显示在机器人屏幕上，机器人晃一晃提醒你。'
+          '请保持 App 在后台运行（不要从多任务中划掉）。点击可关闭。';
+    } else {
+      subtitle = '点击授予“通知使用权”。消息只经蓝牙发给机器人显示，不会上传或保存。';
+    }
+    return ListTile(
+      leading: Icon(
+        granted ? Icons.notifications_active : Icons.notifications_off_outlined,
+        color: granted && firmwareSupported ? Colors.greenAccent : null,
+      ),
+      title: const Text('微信消息提醒'),
+      subtitle: Text(subtitle),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: access == null ? null : WechatNoticeSource.openAccessSettings,
     );
   }
 }

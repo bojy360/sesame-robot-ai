@@ -129,6 +129,19 @@ esp_err_t FaceController::ShowPasskey(uint32_t passkey) {
     return xQueueOverwrite(queue_, &request) == pdTRUE ? ESP_OK : ESP_FAIL;
 }
 
+esp_err_t FaceController::ShowNotice(const uint8_t* bitmap, uint32_t duration_ms) {
+    if (queue_ == nullptr) return ESP_ERR_INVALID_STATE;
+    if (bitmap == nullptr) return ESP_ERR_INVALID_ARG;
+    {
+        std::lock_guard<std::mutex> lock(notice_mutex_);
+        memcpy(notice_.data(), bitmap, notice_.size());
+    }
+    Request request = {};
+    request.type = RequestType::Notice;
+    request.duration_ms = duration_ms;
+    return xQueueOverwrite(queue_, &request) == pdTRUE ? ESP_OK : ESP_FAIL;
+}
+
 const char* FaceController::CurrentFaceName() const {
     return current_name_.load();
 }
@@ -144,6 +157,8 @@ void FaceController::TaskLoop() {
     int direction = 1;
     bool idle = true;
     bool idle_blink = false;
+    bool notice = false;
+    TickType_t notice_end = 0;
     TickType_t next_blink = xTaskGetTickCount() + pdMS_TO_TICKS(2000);
 
     while (true) {
@@ -155,6 +170,20 @@ void FaceController::TaskLoop() {
         const uint32_t delay_ms = face == nullptr ? 250 : FrameDelayMs(*face);
         Request request = {};
         if (xQueueReceive(queue_, &request, pdMS_TO_TICKS(delay_ms)) == pdTRUE) {
+            notice = false;
+            if (request.type == RequestType::Notice) {
+                {
+                    std::lock_guard<std::mutex> lock(notice_mutex_);
+                    ESP_ERROR_CHECK_WITHOUT_ABORT(display_.DrawImage2CppBitmap(notice_.data()));
+                }
+                current_name_.store("notice");
+                face = nullptr;
+                idle = false;
+                idle_blink = false;
+                notice = true;
+                notice_end = xTaskGetTickCount() + pdMS_TO_TICKS(request.duration_ms);
+                continue;
+            }
             if (request.type == RequestType::Passkey) {
                 // Hold the passkey (no animation) until the next request.
                 ESP_ERROR_CHECK_WITHOUT_ABORT(display_.DrawDigits(request.name));
@@ -171,6 +200,17 @@ void FaceController::TaskLoop() {
             if (face == nullptr) face = FallbackFace();
             frame = 0;
             direction = 1;
+            next_blink = xTaskGetTickCount() + pdMS_TO_TICKS(2000 + esp_random() % 3001);
+            continue;
+        }
+
+        if (notice && static_cast<int32_t>(xTaskGetTickCount() - notice_end) >= 0) {
+            notice = false;
+            idle = true;
+            face = FindFace("idle");
+            if (face == nullptr) face = FallbackFace();
+            frame = 0;
+            mode = FaceAnimationMode::Loop;
             next_blink = xTaskGetTickCount() + pdMS_TO_TICKS(2000 + esp_random() % 3001);
             continue;
         }

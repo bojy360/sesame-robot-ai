@@ -112,10 +112,12 @@ void MotionController::TaskLoop() {
 void MotionController::Execute(const MotionRequest& request) {
     current_command_ = request.command;
     ESP_LOGI(kLogTag, "command: %s", MotionCommandName(request.command));
-    SetCommandFace(request.command);
-    if (request.face_override[0] != '\0') {
-        ESP_ERROR_CHECK_WITHOUT_ABORT(
-            faces_.SetFace(request.face_override, FaceAnimationMode::Loop));
+    if (!request.keep_face) {
+        SetCommandFace(request.command);
+        if (request.face_override[0] != '\0') {
+            ESP_ERROR_CHECK_WITHOUT_ABORT(
+                faces_.SetFace(request.face_override, FaceAnimationMode::Loop));
+        }
     }
     switch (request.command) {
         case MotionCommand::Stop:

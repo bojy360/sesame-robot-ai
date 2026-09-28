@@ -34,7 +34,7 @@ Wi-Fi 配网是**独立的 GATT 服务**（见下文「Wi-Fi 配网服务」）�
 - 所有载荷为 UTF-8 编码的单个 JSON 对象，一次写入/一次通知即一条完整消息，不分包。
 - 请求与响应均不超过 180 字节。客户端连接后必须协商 ATT MTU ≥ 185（Android 由 App 请求 247；iOS 自动协商），否则应拒绝使用。
 - 协议版本字段 `v` 当前为 `1`。App 连接后先读取 Info，`v` 不一致时断开并提示更新。
-- 字符串值仅允许标识符（不含转义字符）。
+- 字符串值仅允许标识符（不含转义字符）；`notice` 的 `data` 例外，为标准 base64。
 
 ## 请求（写入 `0002`）
 
@@ -54,6 +54,8 @@ Wi-Fi 配网是**独立的 GATT 服务**（见下文「Wi-Fi 配网服务」）�
 | `status` | — | 查询当前状态 |
 | `selftest` | — | 舵机电气自检，见下文 |
 | `wiggle` | `joint`（`R1`…`L4`） | 让单个舵机在当前角度（未使能时为 90°）附近 ±20° 摆动两次（约 2 秒）后停在原角度，其他舵机不动；立即返回，动作异步执行，可被任何新命令打断 |
+| `notice` | `at`、`data` | 写入提示位图的一段：`data` 为 base64（解码后 1–90 字节），写到字节偏移 `at`（0–1023）处；`at` 为 0 时先清空位图。位图为 128×64 单色，image2cpp 格式（逐行、每字节 8 个水平像素、高位在左，1 为点亮），共 1024 字节，按 90 字节分 12 段发送 |
+| `notice.show` | `ms`、`command`（均可选） | 在 OLED 上显示已写入的位图 `ms` 毫秒（默认 10000，限定在 1000–60000）后回到待机表情；期间任何表情请求都会替换它。给出 `command` 时同时执行该运动命令且不改变屏幕，但机器人正在执行其他动作时跳过运动 |
 | `ping` | — | 连通性测试 |
 
 ## 响应（`0003` 通知）
@@ -68,7 +70,7 @@ Wi-Fi 配网是**独立的 GATT 服务**（见下文「Wi-Fi 配网服务」）�
 
 | `error` | 含义 |
 |---|---|
-| `bad_request` | JSON 缺少 `op`，或 `control` 缺少 `command`/`face` |
+| `bad_request` | JSON 缺少 `op`，或 `control` 缺少 `command`/`face`，或 `notice` 的 `at`/`data` 无效 |
 | `unsupported_op` | 固件不支持该 `op` |
 | `unknown_command` | 运动命令名无效 |
 | `unknown_face` | 表情不存在 |
@@ -107,10 +109,10 @@ SG90 舵机没有反馈信号，`selftest` **无法判断舵机是否插好或�
 ## 设备信息（读取 `0004`）
 
 ```json
-{"v":1,"name":"Sesame-A1B2","model":"sesame","fw":"589da6a","caps":["control","status","selftest","joints","wifi"]}
+{"v":1,"name":"Sesame-A1B2","model":"sesame","fw":"589da6a","caps":["control","status","selftest","joints","wifi","notice"]}
 ```
 
-`caps` 列出固件支持的能力，App 据此决定显示哪些功能。
+`caps` 列出固件支持的能力，App 据此决定显示哪些功能（`notice`：支持 `notice` / `notice.show` 提示屏）。
 
 ## Wi-Fi 配网服务
 

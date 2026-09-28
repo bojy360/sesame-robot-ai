@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_sesame/ble/sesame_ble_protocol.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -76,5 +77,19 @@ void main() {
       'password': r'pa"ss\word',
     });
     expect(jsonDecode(utf8.decode(bytes))['password'], r'pa"ss\word');
+  });
+
+  test('splits a notice bitmap into requests that fit one packet', () {
+    final bitmap = Uint8List.fromList(List.generate(1024, (i) => i & 0xff));
+    final chunks = SesameBle.noticeChunks(bitmap);
+    final joined = <int>[];
+    for (final chunk in chunks) {
+      expect(chunk['at'], joined.length);
+      joined.addAll(base64Decode(chunk['data']! as String));
+      final bytes = SesameBle.encodeRequest(0x7fffffff, 'notice', chunk);
+      expect(bytes.length, lessThanOrEqualTo(180));
+    }
+    expect(joined, bitmap);
+    expect(() => SesameBle.noticeChunks(Uint8List(10)), throwsArgumentError);
   });
 }

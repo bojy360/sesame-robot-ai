@@ -5,15 +5,19 @@ import io.flutter.embedding.engine.FlutterEngine
 
 class MainActivity : FlutterActivity() {
     private var gesture: GestureChannel? = null
+    private var notice: NoticeChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         gesture = GestureChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        notice = NoticeChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         gesture?.dispose()
         gesture = null
+        notice?.dispose()
+        notice = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 }

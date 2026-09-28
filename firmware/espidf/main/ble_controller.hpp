@@ -39,6 +39,9 @@ public:
     // Notifies the joint angles if they changed since the last notification
     // (or unconditionally when `force`). Called from the joint timer task.
     void PublishJoints(bool force);
+    // Notice screen: `notice` writes bitmap chunks, `notice.show` displays them.
+    void HandleNotice(const char* op, const char* request, bool has_id, uint32_t id,
+                      char* response, size_t response_size);
 
     // Wi-Fi provisioning service.
     void HandleWifiRequest(const char* request, char* response, size_t response_size);
@@ -57,6 +60,8 @@ private:
     WifiManager& wifi_;
     std::array<int, kJointCount> published_angles_{};
     std::atomic<bool> showing_passkey_{false};
+    // Notice bitmap assembled from `notice` chunks; host task only.
+    std::array<uint8_t, OledDisplay::kBufferSize> notice_{};
 };
 
 }  // namespace sesame

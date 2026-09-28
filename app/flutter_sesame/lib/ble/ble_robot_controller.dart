@@ -31,6 +31,10 @@ class BleRobotController extends ChangeNotifier {
   final wifiStatus = ValueNotifier<WifiStatus?>(null);
 
   bool get supportsWifi => _wifiRequest != null && _wifiEvent != null;
+
+  /// Whether the firmware can show notice bitmaps (`notice` capability).
+  bool get supportsNotice =>
+      (_info['caps'] as List<dynamic>? ?? const []).contains('notice');
   bool get wifiUnlocked => _wifiUnlocked;
   int _nextId = 1;
 
@@ -240,6 +244,23 @@ class BleRobotController extends ChangeNotifier {
       driverOk: data['driver'] == true,
       channelOk: joints,
     );
+  }
+
+  /// Shows a 128x64 notice bitmap on the robot's screen for [duration],
+  /// then the robot returns to its idle face. [command] is a motion played
+  /// meanwhile; the robot skips it while another motion is running.
+  Future<void> showNotice(
+    Uint8List bitmap, {
+    String? command,
+    Duration duration = const Duration(seconds: 10),
+  }) async {
+    for (final chunk in SesameBle.noticeChunks(bitmap)) {
+      await request('notice', chunk);
+    }
+    await request('notice.show', {
+      'ms': duration.inMilliseconds,
+      'command': command,
+    });
   }
 
   /// Swings one joint briefly so the user can confirm it moves.

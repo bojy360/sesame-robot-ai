@@ -1,5 +1,6 @@
 #include "ble_controller.hpp"
 
+#include <algorithm>
 #include <atomic>
 #include <cstdio>
 #include <cstring>
@@ -37,6 +38,10 @@ constexpr size_t kMaxResponseLength = 180;
 // Wi-Fi requests carry an SSID and a passphrase; clients may use long writes.
 constexpr size_t kMaxWifiRequestLength = 256;
 constexpr size_t kMaxWifiMessageLength = 320;
+// How long `notice.show` keeps a notice on screen.
+constexpr uint32_t kDefaultNoticeMs = 10000;
+constexpr uint32_t kMinNoticeMs = 1000;
+constexpr uint32_t kMaxNoticeMs = 60000;
 
 BleController* g_controller = nullptr;
 char g_device_name[16] = "Sesame";
@@ -324,6 +329,37 @@ void HostTask(void*) {
     nimble_port_freertos_deinit();
 }
 
+// Decodes standard padded base64 into `output`; returns the byte count, or -1
+// if the input is malformed or does not fit.
+int DecodeBase64(const char* input, uint8_t* output, size_t output_size) {
+    auto value = [](char c) -> int {
+        if (c >= 'A' && c <= 'Z') return c - 'A';
+        if (c >= 'a' && c <= 'z') return c - 'a' + 26;
+        if (c >= '0' && c <= '9') return c - '0' + 52;
+        if (c == '+') return 62;
+        if (c == '/') return 63;
+        return -1;
+    };
+    const size_t length = strlen(input);
+    if (length % 4 != 0) return -1;
+    size_t written = 0;
+    for (size_t i = 0; i < length; i += 4) {
+        const bool last = i + 4 == length;
+        const int pad = last ? (input[i + 3] == '=') + (input[i + 2] == '=') : 0;
+        if (pad == 1 && input[i + 2] == '=') return -1;
+        uint32_t bits = 0;
+        for (int j = 0; j < 4; ++j) {
+            const int v = j >= 4 - pad ? 0 : value(input[i + j]);
+            if (v < 0) return -1;
+            bits = (bits << 6) | static_cast<uint32_t>(v);
+        }
+        const int count = 3 - pad;
+        if (written + count > output_size) return -1;
+        for (int j = 0; j < count; ++j) output[written++] = static_cast<uint8_t>(bits >> (16 - 8 * j));
+    }
+    return static_cast<int>(written);
+}
+
 // Writes {"v":1[,"id":N],"ok":...} followed by `extra` (already a JSON
 // fragment starting with ',' or empty).
 void WriteResponse(char* output, size_t output_size, bool has_id, uint32_t id, bool ok,
@@ -413,7 +449,7 @@ void BleController::BuildStatus(char* output, size_t output_size) const {
 void BleController::BuildInfo(char* output, size_t output_size) const {
     snprintf(output, output_size,
              "{\"v\":%u,\"name\":\"%s\",\"model\":\"sesame\",\"fw\":\"%.24s\","
-             "\"caps\":[\"control\",\"status\",\"selftest\",\"joints\",\"wifi\"]}",
+             "\"caps\":[\"control\",\"status\",\"selftest\",\"joints\",\"wifi\",\"notice\"]}",
              kProtocolVersion, g_device_name, esp_app_get_description()->version);
 }
 
@@ -470,6 +506,10 @@ void BleController::HandleRequest(const char* request, char* response, size_t re
         }
         return;
     }
+    if (strcmp(op, "notice") == 0 || strcmp(op, "notice.show") == 0) {
+        HandleNotice(op, request, has_id, id, response, response_size);
+        return;
+    }
     if (strcmp(op, "control") != 0) {
         WriteResponse(response, response_size, has_id, id, false, "unsupported_op");
         return;
@@ -495,6 +535,52 @@ void BleController::HandleRequest(const char* request, char* response, size_t re
         if (motion_.Submit(motion) != ESP_OK) error = "busy";
     } else if (faces_.SetFace(face) != ESP_OK) {
         error = "display_unavailable";
+    }
+    WriteResponse(response, response_size, has_id, id, error == nullptr, error);
+}
+
+void BleController::HandleNotice(const char* op, const char* request, bool has_id, uint32_t id,
+                                 char* response, size_t response_size) {
+    if (strcmp(op, "notice") == 0) {
+        // One chunk of the bitmap at byte offset `at`; offset 0 starts a new one.
+        char data[kMaxRequestLength] = {};
+        uint32_t at = 0;
+        uint8_t bytes[kMaxRequestLength];
+        int count = -1;
+        if (ExtractJsonUint(request, "at", &at) && at < notice_.size() &&
+            ExtractJsonString(request, "data", data, sizeof(data))) {
+            count = DecodeBase64(data, bytes, sizeof(bytes));
+        }
+        if (count <= 0 || at + count > notice_.size()) {
+            WriteResponse(response, response_size, has_id, id, false, "bad_request");
+            return;
+        }
+        if (at == 0) notice_.fill(0);
+        memcpy(notice_.data() + at, bytes, count);
+        WriteResponse(response, response_size, has_id, id, true, nullptr);
+        return;
+    }
+
+    // notice.show: display the bitmap for `ms` (default 10 s) and optionally
+    // run a motion that leaves the screen alone, if the robot is idle.
+    uint32_t duration_ms = kDefaultNoticeMs;
+    if (ExtractJsonUint(request, "ms", &duration_ms)) {
+        duration_ms = std::clamp<uint32_t>(duration_ms, kMinNoticeMs, kMaxNoticeMs);
+    }
+    char command[32] = {};
+    MotionRequest motion;
+    motion.keep_face = true;
+    const bool has_command = ExtractJsonString(request, "command", command, sizeof(command));
+    const char* error = nullptr;
+    if (has_command && !ParseMotionCommand(command, &motion.command)) {
+        error = "unknown_command";
+    } else if (!faces_.ready() || faces_.ShowNotice(notice_.data(), duration_ms) != ESP_OK) {
+        error = "display_unavailable";
+    } else if (has_command && strcmp(motion_.CurrentCommandName(), "stop") == 0 &&
+               motion_.Submit(motion) != ESP_OK) {
+        // The motion is skipped while another one runs, so a notice never
+        // interrupts the user driving the robot.
+        error = "busy";
     }
     WriteResponse(response, response_size, has_id, id, error == nullptr, error);
 }

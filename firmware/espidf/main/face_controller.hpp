@@ -1,7 +1,9 @@
 #pragma once
 
+#include <array>
 #include <atomic>
 #include <cstdint>
+#include <mutex>
 
 #include "oled_display.hpp"
 
@@ -30,15 +32,20 @@ public:
     esp_err_t EnterIdle();
     // Shows a six-digit BLE pairing passkey until the next face request.
     esp_err_t ShowPasskey(uint32_t passkey);
+    // Shows a full-screen image2cpp bitmap (OledDisplay::kBufferSize bytes,
+    // row-major, MSB first) for `duration_ms`, then returns to idle. Any
+    // face request made meanwhile replaces it.
+    esp_err_t ShowNotice(const uint8_t* bitmap, uint32_t duration_ms);
     bool HasFace(const char* name) const;
     const char* CurrentFaceName() const;
     bool ready() const { return display_.ready() && queue_ != nullptr; }
 
 private:
-    enum class RequestType : uint8_t { SetFace, Idle, Passkey };
+    enum class RequestType : uint8_t { SetFace, Idle, Passkey, Notice };
     struct Request {
         RequestType type = RequestType::SetFace;
         FaceAnimationMode mode = FaceAnimationMode::Loop;
+        uint32_t duration_ms = 0;
         char name[32] = {};
     };
 
@@ -49,6 +56,9 @@ private:
     QueueHandle_t queue_ = nullptr;
     TaskHandle_t task_ = nullptr;
     std::atomic<const char*> current_name_{"off"};
+    // Written by ShowNotice, drawn by the face task.
+    std::mutex notice_mutex_;
+    std::array<uint8_t, OledDisplay::kBufferSize> notice_{};
 };
 
 }  // namespace sesame

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'ble/ble_robot_controller.dart';
 import 'home_page.dart';
+import 'notice/notice_forwarder.dart';
+import 'notice/wechat_notice.dart';
 
 void main() => runApp(const SesameApp());
 
@@ -40,7 +42,8 @@ class SesameApp extends StatelessWidget {
   }
 }
 
-/// Single-page shell. Owns the BLE link for the app's lifetime.
+/// Single-page shell. Owns the BLE link for the app's lifetime, and on
+/// Android forwards WeChat messages to the robot while it is connected.
 class AppShell extends StatefulWidget {
   const AppShell({super.key, this.showModel = true});
 
@@ -52,9 +55,23 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   final _ble = BleRobotController();
+  NoticeForwarder? _notices;
+
+  @override
+  void initState() {
+    super.initState();
+    // The stream only carries messages once notification access is granted.
+    if (WechatNoticeSource.supported) {
+      _notices = NoticeForwarder(
+        canSend: () => _ble.connected && _ble.supportsNotice,
+        send: (bitmap, {command}) => _ble.showNotice(bitmap, command: command),
+      )..listen(WechatNoticeSource.notices());
+    }
+  }
 
   @override
   void dispose() {
+    _notices?.dispose();
     _ble.dispose();
     super.dispose();
   }

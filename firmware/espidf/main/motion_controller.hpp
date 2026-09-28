@@ -49,6 +49,8 @@ struct MotionRequest {
     Joint joint = Joint::R1;
     int16_t angle = 90;
     char face_override[32] = {};
+    // Leave the screen alone (e.g. while it shows a notice).
+    bool keep_face = false;
 };
 
 class MotionController {

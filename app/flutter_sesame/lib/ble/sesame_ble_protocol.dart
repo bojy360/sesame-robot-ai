@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 
@@ -37,6 +39,29 @@ class SesameBle {
         if (entry.value != null) entry.key: entry.value,
     }),
   );
+
+  /// Size of the OLED notice bitmap (128x64, one bit per pixel).
+  static const noticeBitmapBytes = 1024;
+
+  /// Bitmap bytes per `notice` request: 90 bytes are 120 base64 characters,
+  /// which keeps the largest request at 177 bytes.
+  static const noticeChunkBytes = 90;
+
+  /// Splits a notice bitmap into `notice` request fields (`at`, `data`).
+  static List<Map<String, Object>> noticeChunks(Uint8List bitmap) {
+    if (bitmap.length != noticeBitmapBytes) {
+      throw ArgumentError.value(bitmap.length, 'bitmap', '必须为 1024 字节');
+    }
+    return [
+      for (var at = 0; at < bitmap.length; at += noticeChunkBytes)
+        {
+          'at': at,
+          'data': base64Encode(
+            bitmap.sublist(at, min(at + noticeChunkBytes, bitmap.length)),
+          ),
+        },
+    ];
+  }
 
   static Map<String, dynamic> decode(List<int> value) {
     final decoded = jsonDecode(utf8.decode(value));
