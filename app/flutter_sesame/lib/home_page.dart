@@ -184,8 +184,7 @@ class _HomePageState extends State<HomePage> {
             onPressed: _openBle,
           ),
         ),
-        title: const Text('机器人', style: TextStyle(fontSize: 15)),
-        centerTitle: true,
+        title: const Text('机器人'),
         actions: [
           IconButton(
             tooltip: '摄像头',

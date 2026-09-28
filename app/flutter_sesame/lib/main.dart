@@ -15,15 +15,29 @@ class SesameApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     title: 'Sesame 控制器',
     debugShowCheckedModeBanner: false,
-    theme: ThemeData(
+    theme: _theme(),
+    home: AppShell(showModel: showModel),
+  );
+
+  /// Every page's navigation bar: centred title, 15 pt.
+  static ThemeData _theme() {
+    final base = ThemeData(
       colorScheme: ColorScheme.fromSeed(
         seedColor: const Color(0xfff28c28),
         brightness: Brightness.dark,
       ),
       useMaterial3: true,
-    ),
-    home: AppShell(showModel: showModel),
-  );
+    );
+    return base.copyWith(
+      appBarTheme: AppBarTheme(
+        centerTitle: true,
+        titleTextStyle: base.textTheme.titleLarge?.copyWith(
+          fontSize: 15,
+          color: base.colorScheme.onSurface,
+        ),
+      ),
+    );
+  }
 }
 
 /// Single-page shell. Owns the BLE link for the app's lifetime.

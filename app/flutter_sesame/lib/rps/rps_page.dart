@@ -275,7 +275,6 @@ class _RpsPageState extends State<RpsPage> with WidgetsBindingObserver {
     return Scaffold(
       appBar: AppBar(
         title: const Text('石头剪刀布'),
-        centerTitle: true,
         actions: [
           ListenableBuilder(
             listenable: _ble,

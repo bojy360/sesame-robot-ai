@@ -141,9 +141,6 @@ class _BleConnectPageState extends State<BleConnectPage> {
             ListTile(
               leading: const Icon(Icons.wifi),
               title: const Text('Wi-Fi 配网'),
-              subtitle: Text(
-                _ble.supportsWifi ? '通过加密蓝牙把家里的 Wi-Fi 告诉机器人' : '当前固件不支持，请更新固件',
-              ),
               trailing: const Icon(Icons.chevron_right),
               enabled: _ble.supportsWifi,
               onTap: () => Navigator.push(
@@ -173,15 +170,6 @@ class _BleConnectPageState extends State<BleConnectPage> {
                         child: const Text('去设置'),
                       )
                     : null,
-              ),
-            ),
-          _SectionTitle(_scanning ? '正在扫描附近的机器人…' : '附近的机器人'),
-          if (results.isEmpty && !_scanning)
-            const Padding(
-              padding: EdgeInsets.all(24),
-              child: Text(
-                '未发现 Sesame 机器人。\n请确认机器人已上电、已烧录支持 BLE 的固件，且没有被其他手机连接，然后点击右上角重新扫描。',
-                textAlign: TextAlign.center,
               ),
             ),
           for (final result in results)
