@@ -4,7 +4,8 @@ import MediaPipeTasksVision
 import UIKit
 
 /// MediaPipe gesture recognizer behind the `sesame/gesture` method channel.
-/// Frames arrive as BGRA from the `camera` plugin; recognition runs on one
+/// Frames arrive as BGRA from the `camera` plugin (`recognize`) or as JPEG
+/// from the robot's camera stream (`recognizeJpeg`); recognition runs on one
 /// background queue in video mode and replies on the main queue.
 final class GesturePlugin: NSObject, FlutterPlugin {
   private let queue = DispatchQueue(label: "sesame.gesture")
@@ -43,6 +44,15 @@ final class GesturePlugin: NSObject, FlutterPlugin {
         try self.recognize(
           bgra: bytes.data, width: width, height: height, bytesPerRow: bytesPerRow,
           rotation: rotation)
+      }
+    case "recognizeJpeg":
+      guard let bytes = args["bytes"] as? FlutterStandardTypedData else {
+        result(FlutterError(code: "bad_args", message: "frame missing", details: nil))
+        return
+      }
+      run(result) {
+        guard let image = UIImage(data: bytes.data) else { throw GestureError.invalidJpeg }
+        return try self.recognize(try MPImage(uiImage: image))
       }
     case "close":
       run(result) {
@@ -83,16 +93,30 @@ final class GesturePlugin: NSObject, FlutterPlugin {
   private func recognize(
     bgra: Data, width: Int, height: Int, bytesPerRow: Int, rotation: Int
   ) throws -> [String: Any]? {
-    guard let recognizer else { throw GestureError.notInitialized }
     let image = try MPImage(
       pixelBuffer: try pixelBuffer(bgra, width: width, height: height, bytesPerRow: bytesPerRow),
       orientation: orientation(rotation))
+    return try recognize(image)
+  }
+
+  /// Top gesture of the first hand plus the hand's centre (mean of its
+  /// landmarks, 0...1 of the upright image), or nil when no hand is seen.
+  private func recognize(_ image: MPImage) throws -> [String: Any]? {
+    guard let recognizer else { throw GestureError.notInitialized }
     // Video mode requires strictly increasing timestamps.
     let timestamp = max(Int(ProcessInfo.processInfo.systemUptime * 1000), lastTimestamp + 1)
     lastTimestamp = timestamp
     let result = try recognizer.recognize(videoFrame: image, timestampInMilliseconds: timestamp)
     guard let gesture = result.gestures.first?.first else { return nil }
-    return ["category": gesture.categoryName ?? "", "score": Double(gesture.score)]
+    var values: [String: Any] = [
+      "category": gesture.categoryName ?? "", "score": Double(gesture.score),
+    ]
+    if let landmarks = result.landmarks.first, !landmarks.isEmpty {
+      let count = Double(landmarks.count)
+      values["x"] = landmarks.reduce(0) { $0 + Double($1.x) } / count
+      values["y"] = landmarks.reduce(0) { $0 + Double($1.y) } / count
+    }
+    return values
   }
 
   private func pixelBuffer(
@@ -134,5 +158,6 @@ final class GesturePlugin: NSObject, FlutterPlugin {
 
 private enum GestureError: Error {
   case notInitialized
+  case invalidJpeg
   case pixelBuffer(CVReturn)
 }

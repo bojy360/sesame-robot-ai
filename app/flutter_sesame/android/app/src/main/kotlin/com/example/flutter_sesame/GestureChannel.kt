@@ -2,6 +2,7 @@ package com.example.flutter_sesame
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -19,7 +20,8 @@ import java.util.concurrent.Executors
 
 /**
  * MediaPipe gesture recognizer behind the `sesame/gesture` method channel.
- * Frames arrive as NV21 from the `camera` plugin; recognition runs on one
+ * Frames arrive as NV21 from the `camera` plugin (`recognize`) or as JPEG
+ * from the robot's camera stream (`recognizeJpeg`); recognition runs on one
  * background thread in VIDEO mode and replies on the main thread.
  */
 class GestureChannel(private val context: Context, messenger: BinaryMessenger) :
@@ -57,6 +59,14 @@ class GestureChannel(private val context: Context, messenger: BinaryMessenger) :
                     return
                 }
                 run(result) { recognize(bytes, width, height, stride, rotation) }
+            }
+            "recognizeJpeg" -> {
+                val bytes = call.argument<ByteArray>("bytes")
+                if (bytes == null) {
+                    result.error("bad_args", "frame missing", null)
+                    return
+                }
+                run(result) { recognizeJpeg(bytes) }
             }
             "close" -> run(result) { close(); null }
             else -> result.notImplemented()
@@ -107,15 +117,38 @@ class GestureChannel(private val context: Context, messenger: BinaryMessenger) :
         stride: Int,
         rotation: Int,
     ): Map<String, Any>? {
+        return recognizeBitmap(toBitmap(nv21, width, height, stride), rotation)
+    }
+
+    private fun recognizeJpeg(jpeg: ByteArray): Map<String, Any>? {
+        val bitmap = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size)
+            ?: throw IllegalArgumentException("invalid JPEG")
+        return recognizeBitmap(bitmap, 0)
+    }
+
+    /**
+     * Top gesture of the first hand plus the hand's centre (mean of its
+     * landmarks, 0..1 of the upright image), or null when no hand is seen.
+     */
+    private fun recognizeBitmap(bitmap: Bitmap, rotation: Int): Map<String, Any>? {
         val recognizer = recognizer ?: throw IllegalStateException("recognizer not initialized")
-        val image = BitmapImageBuilder(toBitmap(nv21, width, height, stride)).build()
+        val image = BitmapImageBuilder(bitmap).build()
         val options = ImageProcessingOptions.builder().setRotationDegrees(rotation).build()
         // VIDEO mode requires strictly increasing timestamps.
         val timestamp = maxOf(SystemClock.uptimeMillis(), lastTimestamp + 1)
         lastTimestamp = timestamp
-        val gesture = recognizer.recognizeForVideo(image, options, timestamp)
-            .gestures().firstOrNull()?.firstOrNull() ?: return null
-        return mapOf("category" to gesture.categoryName(), "score" to gesture.score().toDouble())
+        val result = recognizer.recognizeForVideo(image, options, timestamp)
+        val gesture = result.gestures().firstOrNull()?.firstOrNull() ?: return null
+        val landmarks = result.landmarks().firstOrNull().orEmpty()
+        val values = mutableMapOf<String, Any>(
+            "category" to gesture.categoryName(),
+            "score" to gesture.score().toDouble(),
+        )
+        if (landmarks.isNotEmpty()) {
+            values["x"] = landmarks.sumOf { it.x().toDouble() } / landmarks.size
+            values["y"] = landmarks.sumOf { it.y().toDouble() } / landmarks.size
+        }
+        return values
     }
 
     /** NV21 (Y plane, then interleaved VU at half resolution) to ARGB. */

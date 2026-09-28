@@ -5,11 +5,22 @@ import 'package:flutter/services.dart';
 
 /// Top gesture of the hand in one frame.
 class GestureResult {
-  const GestureResult(this.category, this.score);
+  const GestureResult(this.category, this.score, {this.x, this.y});
+
+  factory GestureResult.fromMap(Map<String, Object?> map) => GestureResult(
+    map['category'] as String,
+    (map['score'] as num).toDouble(),
+    x: (map['x'] as num?)?.toDouble(),
+    y: (map['y'] as num?)?.toDouble(),
+  );
 
   /// MediaPipe category, e.g. `Closed_Fist`, `Victory`, `Open_Palm`, `None`.
   final String category;
   final double score;
+
+  /// Hand centre, 0..1 of the upright frame; `null` without landmarks.
+  final double? x;
+  final double? y;
 }
 
 /// MediaPipe gesture recognizer running natively (Android
@@ -41,11 +52,17 @@ class HandGestureRecognizer {
           'bytesPerRow': plane.bytesPerRow,
           'rotation': rotation,
         });
-    if (result == null) return null;
-    return GestureResult(
-      result['category'] as String,
-      (result['score'] as num).toDouble(),
+    return result == null ? null : GestureResult.fromMap(result);
+  }
+
+  /// Recognizes a JPEG frame, e.g. from the robot's camera stream. Returns
+  /// `null` when no hand is in the frame.
+  Future<GestureResult?> recognizeJpeg(Uint8List jpeg) async {
+    final result = await _channel.invokeMapMethod<String, Object?>(
+      'recognizeJpeg',
+      {'bytes': jpeg},
     );
+    return result == null ? null : GestureResult.fromMap(result);
   }
 
   Future<void> close() => _channel.invokeMethod<void>('close');
