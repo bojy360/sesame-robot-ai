@@ -5,9 +5,9 @@ import 'ble/ble_connect_page.dart';
 import 'ble/ble_robot_controller.dart';
 import 'face_library.dart';
 import 'pose_preview_page.dart';
+import 'robot_info_page.dart';
 import 'robot_model_view.dart';
 import 'robot_pose.dart';
-import 'rps/rps_page.dart';
 import 'servo_self_test.dart';
 
 /// The app's only page: the Bluetooth link, an interactive 3D model of the
@@ -186,12 +186,14 @@ class _HomePageState extends State<HomePage> {
         title: const Text('机器人', style: TextStyle(fontSize: 15)),
         centerTitle: true,
         actions: [
+          // Rock-paper-scissors (lib/rps/) is hidden for now; its entry
+          // used this slot.
           IconButton(
-            tooltip: '石头剪刀布',
-            icon: const Icon(Icons.back_hand_outlined),
+            tooltip: '机器人信息',
+            icon: const Icon(Icons.info_outline),
             onPressed: () => Navigator.push<void>(
               context,
-              MaterialPageRoute(builder: (_) => RpsPage(ble: _ble)),
+              MaterialPageRoute(builder: (_) => RobotInfoPage(ble: _ble)),
             ),
           ),
         ],

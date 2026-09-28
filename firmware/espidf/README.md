@@ -6,9 +6,9 @@ This is the replacement firmware path for the Arduino sketch. It targets the ESP
 
 The project initializes I2C on GPIO 8 (SDA) and GPIO 9 (SCL), configures a PCA9685 at address `0x40` for 50 Hz PWM, and provides the complete eight-servo motion layer. It includes the fixed V3.1 behavior mapping (`R1`, `R2`, `L1`, `L2`, `R4`, `R3`, `L3`, `L4` on the even channels 0, 2, ... 14), per-joint trim/direction/soft limits, staggered output, an interruptible FreeRTOS motion task, safe disabled startup, four-direction locomotion, and all legacy pose sequences. The robot is controlled over BLE by the Sesame App; Wi-Fi is station-only and provisioned from the App over an encrypted BLE service, after which the original H5 controller is served at the robot's LAN address and submits commands through the same motion queue as the serial console. A separate FreeRTOS task drives the legacy 128x64 face assets on a four-wire SPI SSD1306 and synchronizes faces with motion commands.
 
-## Wiring: PCA9685 and OLED
+## Wiring: PCA9685, OLED and camera
 
-Power the system off before changing any wiring. The PCA9685 and OLED use separate buses but must share ground with the ESP32-S3 and external servo supply.
+Power the system off before changing any wiring. The PCA9685, OLED and camera use separate buses but must share ground with the ESP32-S3 and external servo supply.
 
 ### PCA9685 I2C servo controller
 
@@ -39,6 +39,27 @@ The ESP-IDF port currently targets the seven-pin 0.96-inch 128x64 SSD1306 module
 | `CS` | GPIO 13 | SPI chip select |
 
 These defaults are collected in `main/oled_display.hpp`. Confirm that these GPIOs are exposed and unused on the exact ESP32-S3 carrier before wiring. Power down the robot before changing display wiring. The PCA9685 remains on GPIO 8/9 and is electrically independent from this SPI bus.
+
+### OV2640 parallel camera
+
+The firmware targets the 18-pin **BYDZ OV2640** breakout. It carries its own oscillator and has no `XCLK` pin, so the driver runs with `pin_xclk = -1`. SCCB uses I2C1 on its own pins; the PCA9685 keeps I2C0.
+
+| Camera pin | ESP32-S3 pin | Function |
+|---|---:|---|
+| `3V3` / `GND` | `3.3V` / `GND` | Power; never the servo `V+` rail |
+| `SDA` / `SCL` | GPIO 4 / GPIO 5 | SCCB (sensor registers) |
+| `VS` / `HREF` / `PCLK` | GPIO 6 / 7 / 16 | VSYNC, line sync, pixel clock |
+| `D0`-`D3` | GPIO 10, 17, 18, 21 | Data bits 0-3 |
+| `D4`-`D7` | GPIO 39, 40, 41, 42 | Data bits 4-7 |
+| `RST` | GPIO 1 | Reset, active low (or tie to 3.3V and set `-1`) |
+| `PWDN` | GPIO 2 | Power-down, active high (or tie to GND and set `-1`) |
+| `FLASH` | GPIO 47 | Fill-light LEDs, active high (optional) |
+
+The defaults are in `main/camera_controller.hpp`. Keep the parallel wires short (10-15 cm at most). The camera is optional: if initialization fails the log shows `OV2640 camera unavailable` and the robot keeps working. On success it logs `camera ready: PID 0x26, 640x480, frame buffers in PSRAM`.
+
+Frame buffers need the N16R8's octal PSRAM, which `sdkconfig.defaults` now enables (`CONFIG_SPIRAM`, octal mode, 80 MHz). An existing `sdkconfig` keeps `SPIRAM` disabled; enable it in `idf.py menuconfig` (Component config → ESP PSRAM → Support for external, SPI-connected RAM, mode Octal) or delete `sdkconfig` before building. Without PSRAM the firmware falls back to a single 320x240 frame in internal RAM.
+
+Test from the serial console with `camera` (prints the frame size and JPEG length) and `flash 1` / `flash 0`, or open `http://<robot-ip>/capture` in a browser. The breakout is mounted upside down, so the firmware rotates photos by 180 degrees (vertical flip plus horizontal mirror in the sensor). Change this in `idf.py menuconfig` → *Sesame robot* → *Flip camera image vertically* / *Mirror camera image horizontally*. If the image has the right shapes but garbled colours or noise, check the D0-D7 order; if capture times out, check `PCLK`, `VS` and `HREF`.
 
 ## Build and flash
 
@@ -92,12 +113,13 @@ GET  /cmd?motor=1&value=90
 GET  /getSettings
 GET  /setSettings?frameDelay=100&walkCycles=10&motorCurrentDelay=20
 GET  /api/status
+GET  /capture                 JPEG snapshot; /capture?flash=1 lights the fill LEDs
 POST /api/command             {"command":"dance"}
 POST /api/command             {"face":"happy"}
 POST /api/command             {"command":"wave","face":"happy"}
 ```
 
-`GET /api/status` now reports `currentFace`. Motion commands automatically select their legacy face. A face-only API request changes the display without moving any servo, while a request containing both fields uses the supplied face as an override for that motion.
+`GET /api/status` now reports `currentFace` and `camera` (whether the OV2640 initialized). Motion commands automatically select their legacy face. A face-only API request changes the display without moving any servo, while a request containing both fields uses the supplied face as an override for that motion.
 
 `GET /api/wifi/status` reports the real station state. Scanning and connecting over HTTP are not supported (`/api/wifi/scan` and `/api/wifi/connect` answer 501): provision Wi-Fi from the App over BLE.
 
@@ -145,6 +167,8 @@ left
 right
 wave                   # also: dance, swim, point, pushup, bow, cute
                         # freaky, worm, shake, shrug, dead, crab
+camera                 # capture one JPEG frame and print its size
+flash 1                # camera fill light on (flash 0: off)
 stop                   # interrupt the active motion and return to stand
 off                    # disable every PCA9685 output
 status

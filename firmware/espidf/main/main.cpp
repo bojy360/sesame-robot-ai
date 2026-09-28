@@ -1,6 +1,7 @@
 #include <cstdio>
 #include <cstring>
 
+#include "camera_controller.hpp"
 #include "face_controller.hpp"
 #include "ble_controller.hpp"
 #include "motion_controller.hpp"
@@ -25,7 +26,9 @@ sesame::OledDisplay oled_display;
 sesame::FaceController face_controller(oled_display);
 sesame::MotionController motion_controller(servo_controller, face_controller);
 sesame::WifiManager wifi_manager;
-sesame::WebController web_controller(motion_controller, face_controller, wifi_manager);
+sesame::CameraController camera_controller;
+sesame::WebController web_controller(motion_controller, face_controller, wifi_manager,
+                                     camera_controller);
 sesame::BleController ble_controller(motion_controller, face_controller, servo_controller,
                                      wifi_manager);
 
@@ -44,14 +47,17 @@ void PrintHelp() {
         "  reverse <joint> <0|1>     Set volatile direction reversal\n"
         "  status                     Show controller state and calibration\n"
         "  selftest                   Check PCA9685 link and channel registers\n"
+        "  camera                     Capture one JPEG frame and print its size\n"
+        "  flash <0|1>                Switch the camera fill light\n"
         "  help");
 }
 
 void PrintStatus() {
-    std::printf("motion=%s face=%s pca9685=%s oled=%s\n",
+    std::printf("motion=%s face=%s pca9685=%s oled=%s camera=%s\n",
                 motion_controller.CurrentCommandName(), face_controller.CurrentFaceName(),
                 servo_controller.ready() ? "ready" : "not-ready",
-                face_controller.ready() ? "ready" : "not-ready");
+                face_controller.ready() ? "ready" : "not-ready",
+                camera_controller.ready() ? "ready" : "not-ready");
     for (size_t i = 0; i < sesame::kJointCount; ++i) {
         const auto joint = static_cast<sesame::Joint>(i);
         const sesame::ServoCalibration calibration = servo_controller.GetCalibration(joint);
@@ -92,6 +98,22 @@ void HandleConsoleLine(char* line) {
                         sesame::JointName(static_cast<sesame::Joint>(i)),
                         (result.channel_ok_mask >> i) & 1 ? "ok" : "FAIL");
         }
+        return;
+    }
+    if (strcasecmp(line, "camera") == 0) {
+        const esp_err_t error = camera_controller.CaptureJpeg(
+            [](const camera_fb_t& frame, void*) {
+                std::printf("camera: %ux%u JPEG, %u bytes\n", static_cast<unsigned>(frame.width),
+                            static_cast<unsigned>(frame.height),
+                            static_cast<unsigned>(frame.len));
+                return ESP_OK;
+            },
+            nullptr);
+        if (error != ESP_OK) std::printf("camera: %s\n", esp_err_to_name(error));
+        return;
+    }
+    if (strcasecmp(line, "flash 0") == 0 || strcasecmp(line, "flash 1") == 0) {
+        std::printf("flash: %s\n", esp_err_to_name(camera_controller.SetFlash(line[6] == '1')));
         return;
     }
     if (strcasecmp(line, "idle") == 0) {
@@ -174,6 +196,12 @@ extern "C" void app_main(void) {
     if (face_error != ESP_OK) {
         ESP_LOGW(kLogTag, "OLED face system unavailable; robot control continues: %s",
                  esp_err_to_name(face_error));
+    }
+    // The camera is optional: a missing or miswired OV2640 only disables photos.
+    const esp_err_t camera_error = camera_controller.Initialize();
+    if (camera_error != ESP_OK) {
+        ESP_LOGW(kLogTag, "OV2640 camera unavailable; robot control continues: %s",
+                 esp_err_to_name(camera_error));
     }
     ESP_ERROR_CHECK(motion_controller.Start());
     // Wi-Fi is station-only and provisioned over BLE; the robot stays

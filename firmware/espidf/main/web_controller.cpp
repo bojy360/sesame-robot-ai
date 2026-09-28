@@ -12,6 +12,8 @@
 extern "C" {
 #include "esp_check.h"
 #include "esp_log.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 }
 
 namespace sesame {
@@ -58,7 +60,7 @@ esp_err_t WebController::Start() {
 
 esp_err_t WebController::StartHttpServer() {
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
-    config.max_uri_handlers = 12;
+    config.max_uri_handlers = 16;
     config.stack_size = 8192;
     config.uri_match_fn = httpd_uri_match_wildcard;
     ESP_RETURN_ON_ERROR(httpd_start(&server_, &config), kLogTag, "start httpd");
@@ -70,6 +72,7 @@ esp_err_t WebController::StartHttpServer() {
         {.uri = "/setSettings", .method = HTTP_GET, .handler = SetSettingsHandler, .user_ctx = this},
         {.uri = "/api/status", .method = HTTP_GET, .handler = StatusHandler, .user_ctx = this},
         {.uri = "/api/command", .method = HTTP_POST, .handler = ApiCommandHandler, .user_ctx = this},
+        {.uri = "/capture", .method = HTTP_GET, .handler = CaptureHandler, .user_ctx = this},
         {.uri = "/api/wifi/status", .method = HTTP_GET, .handler = WifiStatusHandler, .user_ctx = this},
         {.uri = "/api/wifi/scan", .method = HTTP_GET, .handler = WifiUnsupportedHandler, .user_ctx = this},
         {.uri = "/api/wifi/connect", .method = HTTP_POST, .handler = WifiUnsupportedHandler, .user_ctx = this},
@@ -171,12 +174,13 @@ esp_err_t WebController::SetSettingsHandler(httpd_req_t* request) {
 esp_err_t WebController::StatusHandler(httpd_req_t* request) {
     WebController* self = Self(request);
     const WifiStatus wifi = self->wifi_.status();
-    char json[160];
+    char json[192];
     snprintf(json, sizeof(json),
              "{\"currentCommand\":\"%s\",\"currentFace\":\"%s\","
-             "\"networkConnected\":%s,\"ip\":\"%s\"}",
+             "\"networkConnected\":%s,\"ip\":\"%s\",\"camera\":%s}",
              self->motion_.CurrentCommandName(), self->faces_.CurrentFaceName(),
-             wifi.state == WifiState::Connected ? "true" : "false", wifi.ip);
+             wifi.state == WifiState::Connected ? "true" : "false", wifi.ip,
+             self->camera_.ready() ? "true" : "false");
     return SendJson(request, json);
 }
 
@@ -216,6 +220,32 @@ esp_err_t WebController::ApiCommandHandler(httpd_req_t* request) {
         return SendJson(request, "{\"error\":\"显示器不可用\"}", "503 Service Unavailable");
     }
     return SendJson(request, "{\"status\":\"ok\"}");
+}
+
+// One JPEG snapshot from the OV2640; `?flash=1` lights the fill LEDs for it.
+esp_err_t WebController::CaptureHandler(httpd_req_t* request) {
+    CameraController& camera = Self(request)->camera_;
+    if (!camera.ready()) {
+        return SendJson(request, "{\"error\":\"摄像头不可用\"}", "503 Service Unavailable");
+    }
+    char flash[4];
+    const bool use_flash = QueryValue(request, "flash", flash, sizeof(flash)) &&
+                           strcmp(flash, "1") == 0 && !camera.flash_on();
+    if (use_flash && camera.SetFlash(true) == ESP_OK) vTaskDelay(pdMS_TO_TICKS(150));
+    const esp_err_t error = camera.CaptureJpeg(
+        [](const camera_fb_t& frame, void* context) {
+            auto* req = static_cast<httpd_req_t*>(context);
+            httpd_resp_set_type(req, "image/jpeg");
+            httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+            httpd_resp_set_hdr(req, "Content-Disposition", "inline; filename=capture.jpg");
+            return httpd_resp_send(req, reinterpret_cast<const char*>(frame.buf), frame.len);
+        },
+        request);
+    if (use_flash) camera.SetFlash(false);
+    if (error == ESP_FAIL) {
+        return SendJson(request, "{\"error\":\"拍照失败\"}", "500 Internal Server Error");
+    }
+    return error;
 }
 
 // Same shape as the Arduino firmware so the shared H5 page can display it.

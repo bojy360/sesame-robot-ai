@@ -20,4 +20,14 @@ void main() {
     expect(find.text('休息'), findsOneWidget);
     expect(find.text('挥手'), findsOneWidget);
   });
+
+  testWidgets('top-right entry opens the robot info page', (tester) async {
+    await tester.pumpWidget(const SesameApp(showModel: false));
+    expect(find.byTooltip('石头剪刀布'), findsNothing);
+    await tester.tap(find.byTooltip('机器人信息'));
+    await tester.pumpAndSettle();
+    expect(find.text('机器人信息'), findsOneWidget);
+    expect(find.text('未连接'), findsOneWidget);
+    expect(find.text('连接蓝牙后才能读取机器人的网络状态'), findsOneWidget);
+  });
 }

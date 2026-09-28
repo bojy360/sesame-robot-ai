@@ -10,12 +10,13 @@
 | ESP32-S3 N16R8 | 1 | 主控制器 |
 | PCA9685 16 路 PWM 舵机驱动板（Servo LLC 接口） | 1 | I²C 地址默认 `0x40` |
 | 0.96 英寸 128×64 SSD1306 OLED（7 针、4SPI 模式） | 1 | 表情显示 |
+| OV2640 并口摄像头模块（BYDZ，18 针排针，板载晶振和补光灯） | 1 | 拍照；无 `XCLK` 引脚 |
 | MG90S 舵机 | 1 | 单舵机测试；整机共 8 个 |
 | 稳压 5V 舵机电源 | 1 | 单舵机测试建议至少 1A；8 个舵机整机至少 3A |
 
-## PCA9685 与 OLED 接线
+## PCA9685、OLED 与摄像头接线
 
-当前 ESP-IDF 固件使用两条相互独立的总线：PCA9685 使用 I²C，OLED 使用四线 SPI。接线前必须切断 ESP32 和舵机电源。
+当前 ESP-IDF 固件使用三组相互独立的接口：PCA9685 使用 I²C，OLED 使用四线 SPI，OV2640 摄像头使用 DVP 并口加独立的 SCCB 总线。接线前必须切断 ESP32 和舵机电源。
 
 ### PCA9685（I²C）
 
@@ -62,4 +63,37 @@
 | `DC` | GPIO 14 | 数据/命令选择 |
 | `RES` | GPIO 15 | 屏幕复位 |
 
-固件默认引脚定义位于 [`firmware/espidf/main/oled_display.hpp`](firmware/espidf/main/oled_display.hpp)。不同 ESP32-S3 开发板的引脚引出可能不同，焊接前请确认 GPIO 8、9、11～15 在所用开发板上可用且未连接其他外设。更完整的构建、烧录和测试说明见 [`firmware/espidf/README.md`](firmware/espidf/README.md)。
+固件默认引脚定义位于 [`firmware/espidf/main/oled_display.hpp`](firmware/espidf/main/oled_display.hpp)。
+
+### OV2640 摄像头（DVP 并口）
+
+此接线适用于照片中丝印为 **BYDZ OV2640** 的转接板：18 针排针，板载晶振，因此**没有 `XCLK` 引脚**，ESP32-S3 不需要输出摄像头时钟。
+
+| 摄像头板 | ESP32-S3 | 说明 |
+| --- | ---: | --- |
+| `3V3` | `3.3V` | 摄像头电源，**不要接 5V 或舵机 `V+`** |
+| `GND` | `GND` | 公共地 |
+| `SDA` | GPIO 4 | SCCB 数据（独立于 PCA9685 的 I²C） |
+| `SCL` | GPIO 5 | SCCB 时钟 |
+| `VS` | GPIO 6 | 帧同步 VSYNC |
+| `HREF` | GPIO 7 | 行同步 |
+| `PCLK` | GPIO 16 | 像素时钟 |
+| `D0` | GPIO 10 | 数据位 0 |
+| `D1` | GPIO 17 | 数据位 1 |
+| `D2` | GPIO 18 | 数据位 2 |
+| `D3` | GPIO 21 | 数据位 3 |
+| `D4` | GPIO 39 | 数据位 4 |
+| `D5` | GPIO 40 | 数据位 5 |
+| `D6` | GPIO 41 | 数据位 6 |
+| `D7` | GPIO 42 | 数据位 7 |
+| `RST` | GPIO 1 | 复位，低电平有效 |
+| `PWDN` | GPIO 2 | 掉电，高电平休眠 |
+| `FLASH` | GPIO 47 | 补光灯，高电平点亮；可不接 |
+
+- 引脚紧张时，可将 `RST` 直接接 3.3V、`PWDN` 直接接 GND、`FLASH` 不接，并把 [`camera_controller.hpp`](firmware/espidf/main/camera_controller.hpp) 中对应引脚改为 `-1`。
+- 并口信号频率较高，杜邦线尽量短（建议不超过 10～15 cm）。线过长会导致花屏、条纹或抓帧超时。
+- 这些引脚已避开 N16R8 的 Flash（GPIO 26～32）和八线 PSRAM（GPIO 35～37）、启动配置引脚（GPIO 0/3/45/46）、USB（GPIO 19/20）、串口日志（GPIO 43/44），以及部分开发板用于板载 RGB 灯的 GPIO 38/48。
+- 撕掉镜头上的保护膜。
+- 摄像头在机器人里是倒装的，固件默认把照片旋转 180°（垂直翻转 + 水平镜像）；如需调整，在 `idf.py menuconfig` → *Sesame robot* 中修改两个翻转选项。
+
+不同 ESP32-S3 开发板的引脚引出可能不同，焊接前请确认 GPIO 1、2、4～18、21、39～42、47 在所用开发板上可用且未连接其他外设。更完整的构建、烧录和测试说明见 [`firmware/espidf/README.md`](firmware/espidf/README.md)。

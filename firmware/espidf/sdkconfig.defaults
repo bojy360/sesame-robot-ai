@@ -11,3 +11,7 @@ CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
 CONFIG_SESAME_SERVO_SG90=y
 # Keep BLE bonds across reboots so the phone pairs once for Wi-Fi provisioning.
 CONFIG_BT_NIMBLE_NVS_PERSIST=y
+# N16R8 octal PSRAM holds the OV2640 JPEG frame buffers.
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_80M=y

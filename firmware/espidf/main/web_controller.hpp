@@ -1,5 +1,6 @@
 #pragma once
 
+#include "camera_controller.hpp"
 #include "face_controller.hpp"
 #include "motion_controller.hpp"
 #include "wifi_manager.hpp"
@@ -13,8 +14,9 @@ namespace sesame {
 
 class WebController {
 public:
-    WebController(MotionController& motion, FaceController& faces, WifiManager& wifi)
-        : motion_(motion), faces_(faces), wifi_(wifi) {}
+    WebController(MotionController& motion, FaceController& faces, WifiManager& wifi,
+                  CameraController& camera)
+        : motion_(motion), faces_(faces), wifi_(wifi), camera_(camera) {}
     // Starts the H5/HTTP server; Wi-Fi itself is owned by WifiManager.
     esp_err_t Start();
 
@@ -26,6 +28,7 @@ private:
     static esp_err_t SetSettingsHandler(httpd_req_t* request);
     static esp_err_t StatusHandler(httpd_req_t* request);
     static esp_err_t ApiCommandHandler(httpd_req_t* request);
+    static esp_err_t CaptureHandler(httpd_req_t* request);
     static esp_err_t WifiStatusHandler(httpd_req_t* request);
     static esp_err_t WifiUnsupportedHandler(httpd_req_t* request);
     static esp_err_t CaptiveFallbackHandler(httpd_req_t* request);
@@ -36,6 +39,7 @@ private:
     MotionController& motion_;
     FaceController& faces_;
     WifiManager& wifi_;
+    CameraController& camera_;
     httpd_handle_t server_ = nullptr;
 };
 

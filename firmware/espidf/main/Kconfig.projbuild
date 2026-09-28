@@ -32,4 +32,16 @@ menu "Sesame robot"
         default 2929 if SESAME_SERVO_LEGACY
         default 2500
 
+    config SESAME_CAMERA_VFLIP
+        bool "Flip camera image vertically"
+        default y
+        help
+            The OV2640 breakout is mounted upside down in the robot. With
+            SESAME_CAMERA_HMIRROR also enabled this rotates the photo by 180
+            degrees.
+
+    config SESAME_CAMERA_HMIRROR
+        bool "Mirror camera image horizontally"
+        default y
+
 endmenu
