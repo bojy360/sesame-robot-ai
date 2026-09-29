@@ -19,20 +19,6 @@ const moodFaces = <String, ({double valence, double arousal, String label})>{
 /// What the robot wants to do next; the instinct layer will act on these.
 const desires = <String>['找主人玩', '撒娇', '探索', '观察', '自娱自乐', '发呆', '休息', '生闷气'];
 
-class MindEvent {
-  MindEvent(this.time, this.text);
-
-  final DateTime time;
-  final String text;
-
-  Map<String, Object> toJson() => {'t': time.millisecondsSinceEpoch, 'x': text};
-
-  static MindEvent fromJson(Map<String, dynamic> json) => MindEvent(
-    DateTime.fromMillisecondsSinceEpoch(json['t'] as int),
-    json['x'] as String,
-  );
-}
-
 /// The robot's inner state: slow drives and a mood that drift with time and
 /// react to events. Values are 0–1 except valence (-1–1).
 class MindState {
@@ -65,7 +51,9 @@ class MindState {
 
   /// Advances the drives to [now]. Long absences are simulated too (capped
   /// at a day), so the robot has missed its owner after a night away.
-  void advance(DateTime now) {
+  /// [clingy] and [lively] (personality traits, 0–1) pace how fast the
+  /// robot misses its owner and gets bored.
+  void advance(DateTime now, {double clingy = 0.5, double lively = 0.5}) {
     var minutes = now.difference(updatedAt).inSeconds / 60;
     updatedAt = now;
     if (minutes <= 0) return;
@@ -73,8 +61,8 @@ class MindState {
     final night = now.hour >= 22 || now.hour < 7;
     final resting = desire == '休息';
     energy += minutes * (resting ? 0.02 : (night ? -0.006 : -0.002));
-    boredom += minutes * (desire == '自娱自乐' ? -0.02 : 0.012);
-    social += minutes * 0.008;
+    boredom += minutes * (desire == '自娱自乐' ? -0.02 : 0.012 * (0.5 + lively));
+    social += minutes * 0.008 * (0.5 + clingy);
     curiosity += (0.45 - curiosity) * (1 - math.exp(-minutes / 30));
     // Feelings fade back to a mild baseline.
     final fade = 1 - math.exp(-minutes / 8);

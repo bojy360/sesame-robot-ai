@@ -5,6 +5,7 @@ import 'ble/ble_connect_page.dart';
 import 'brain/mind_sheet.dart';
 import 'brain/mind_state.dart';
 import 'brain/shallow_brain.dart';
+import 'memory/memory_models.dart';
 import 'ble/ble_robot_controller.dart';
 import 'camera/camera_popover.dart';
 import 'face_library.dart';
@@ -19,10 +20,23 @@ import 'vision/vision_world_page.dart';
 /// robot with the servo self-test, and a drawer of direction and motion
 /// buttons.
 class HomePage extends StatefulWidget {
-  const HomePage({super.key, required this.ble, this.showModel = true});
+  const HomePage({
+    super.key,
+    required this.ble,
+    required this.brain,
+    this.showModel = true,
+    this.visible = true,
+  });
 
   final BleRobotController ble;
+
+  /// The robot's inner voice; its thoughts show over the model's head and
+  /// its moods on the robot's face.
+  final ShallowBrain brain;
   final bool showModel;
+
+  /// False while another tab is showing; the 3D view then stops rendering.
+  final bool visible;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -40,24 +54,20 @@ class _HomePageState extends State<HomePage> {
   Rect? _cameraAnchor;
   final _cameraIconKey = GlobalKey();
 
-  /// The robot's inner voice; its thoughts show over the model's head and
-  /// its moods on the robot's face.
-  final _brain = ShallowBrain();
-
   BleRobotController get _ble => widget.ble;
+  ShallowBrain get _brain => widget.brain;
 
   @override
   void initState() {
     super.initState();
     _ble.addListener(_onBleChanged);
     _brain.onFace = _showBrainFace;
-    _brain.init();
   }
 
   @override
   void dispose() {
     _ble.removeListener(_onBleChanged);
-    _brain.dispose();
+    _brain.onFace = null;
     super.dispose();
   }
 
@@ -66,9 +76,9 @@ class _HomePageState extends State<HomePage> {
     final connected = _ble.connected;
     if (connected && !_wasConnected) {
       _checkDrivers();
-      _brain.note('和身体连上了，可以动起来了', arousal: 0.2, urgent: true);
+      _brain.note(EventKind.body, '和身体连上了，可以动起来了', arousal: 0.2, urgent: true);
     } else if (!connected && _wasConnected) {
-      _brain.note('和身体断开了连接', valence: -0.1);
+      _brain.note(EventKind.body, '和身体断开了连接', valence: -0.1);
     }
     _wasConnected = connected;
   }
@@ -163,6 +173,7 @@ class _HomePageState extends State<HomePage> {
       await _ble.control(face: face);
       if (mounted) setState(() => _face = face);
       _brain.note(
+        EventKind.face,
         '主人给我换了个表情：${moodFaces[face]?.label ?? face}',
         social: -0.15,
         valence: 0.15,
@@ -186,7 +197,12 @@ class _HomePageState extends State<HomePage> {
     }
     final previous = _servos[joint]!;
     _activeJoint = joint;
-    _brain.note('主人在检查我的 $joint 关节', social: -0.05, curiosity: 0.1);
+    _brain.note(
+      EventKind.servo,
+      '主人在检查我的 $joint 关节',
+      social: -0.05,
+      curiosity: 0.1,
+    );
     _setServo(joint, ServoState.testing);
     ServoAnswer? answer;
     try {
@@ -269,11 +285,6 @@ class _HomePageState extends State<HomePage> {
               MaterialPageRoute(builder: (_) => const VisionWorldPage()),
             ),
           ),
-          IconButton(
-            tooltip: '浅脑',
-            icon: const Icon(Icons.psychology_outlined),
-            onPressed: () => showMindSheet(context, _brain),
-          ),
           // Rock-paper-scissors (lib/rps/) is hidden for now; its entry
           // used this slot.
           IconButton(
@@ -309,6 +320,7 @@ class _HomePageState extends State<HomePage> {
                         onBrainTap: _onBrainTap,
                         onBrainLongPress: () => showMindSheet(context, _brain),
                         onThoughtDone: _brain.bubbleDone,
+                        active: widget.visible,
                       ),
                     )
                   : const Center(child: Icon(Icons.smart_toy, size: 96)),
@@ -318,6 +330,7 @@ class _HomePageState extends State<HomePage> {
               onMessage: _toast,
               onPosePreview: _openPosePreview,
               onCommand: (command) => _brain.note(
+                EventKind.command,
                 command == 'stop' ? '主人让我停下来' : '主人让我${robotLabel(command)}',
                 boredom: -0.2,
                 social: -0.1,

@@ -66,7 +66,7 @@ class _MindPanel extends StatelessWidget {
     final state = brain.state;
     final now = DateTime.now();
     final status = switch (brain.phase) {
-      BrainPhase.off => brain.enabled ? '模型未加载' : '已关闭',
+      BrainPhase.off => brain.enabled ? '模型未加载' : '已关闭，可在「设置」里开启',
       BrainPhase.loading => '模型加载中…',
       BrainPhase.idle => '清醒中',
       BrainPhase.thinking => '正在思考…',
@@ -76,36 +76,14 @@ class _MindPanel extends StatelessWidget {
       controller: scroll,
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('浅脑', style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 2),
-                  Text(status, style: muted),
-                ],
-              ),
-            ),
-            Switch(
-              value: brain.enabled,
-              onChanged: (value) =>
-                  value ? enableBrain(context, brain) : brain.setEnabled(false),
-            ),
-          ],
-        ),
+        Text('浅脑', style: theme.textTheme.titleMedium),
+        const SizedBox(height: 2),
+        Text(status, style: muted),
         const SizedBox(height: 16),
-        _Meter(label: '精力', value: state.energy),
-        _Meter(label: '无聊', value: state.boredom),
-        _Meter(label: '想要陪伴', value: state.social),
-        _Meter(label: '好奇心', value: state.curiosity),
-        _Meter(label: '心情', value: (state.valence + 1) / 2),
-        _Meter(label: '兴奋', value: state.arousal),
-        const SizedBox(height: 8),
         Text(
           '情绪：${moodFaces[state.mood]?.label ?? state.mood} · '
-          '想做：${state.desire}（${span(now.difference(state.desireSince))}）',
+          '想做：${state.desire}（${span(now.difference(state.desireSince))}）\n'
+          '性格、状态和记忆在底部「记忆」页',
           style: theme.textTheme.bodyMedium,
         ),
         const SizedBox(height: 20),
@@ -133,9 +111,9 @@ class _MindPanel extends StatelessWidget {
                     ago(thought.time, now),
                     moodFaces[thought.mood]?.label ?? thought.mood,
                     thought.desire,
-                    if (thought.stats != null)
-                      '${(thought.stats!.total.inMilliseconds / 1000).toStringAsFixed(1)}s'
-                          ' · ${thought.stats!.tokensPerSecond.toStringAsFixed(1)} tok/s',
+                    if (thought.totalMs != null)
+                      '${(thought.totalMs! / 1000).toStringAsFixed(1)}s'
+                          ' · ${thought.tokensPerSecond.toStringAsFixed(1)} tok/s',
                   ].join(' · '),
                   style: muted,
                 ),
@@ -175,30 +153,4 @@ class _MindPanel extends StatelessWidget {
       ],
     );
   }
-}
-
-class _Meter extends StatelessWidget {
-  const _Meter({required this.label, required this.value});
-
-  final String label;
-  final double value;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: Row(
-      children: [
-        SizedBox(
-          width: 72,
-          child: Text(label, style: Theme.of(context).textTheme.bodySmall),
-        ),
-        Expanded(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(value: value, minHeight: 6),
-          ),
-        ),
-      ],
-    ),
-  );
 }

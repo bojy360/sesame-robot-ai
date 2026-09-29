@@ -8,7 +8,10 @@ void main() {
     expect(find.text('机器人'), findsOneWidget);
     expect(find.byTooltip('连接蓝牙'), findsOneWidget);
     // Single page: no bottom tabs.
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    for (final tab in ['首页', '记忆', '设置']) {
+      expect(find.text(tab), findsOneWidget);
+    }
     expect(find.text('挥手'), findsNothing);
     await tester.tap(find.text('动作'));
     await tester.pumpAndSettle();
@@ -73,5 +76,19 @@ void main() {
     await tester.tap(find.byTooltip('关闭'));
     await tester.pumpAndSettle();
     expect(find.text('摄像头'), findsNothing);
+  });
+
+  testWidgets('bottom tabs switch to memory and settings', (tester) async {
+    await tester.pumpWidget(const SesameApp(showModel: false));
+    await tester.tap(find.text('记忆'));
+    await tester.pumpAndSettle();
+    expect(find.text('性格'), findsOneWidget);
+    expect(find.text('短期记忆'), findsOneWidget);
+    expect(find.text('长期记忆'), findsOneWidget);
+    await tester.tap(find.text('设置'));
+    await tester.pumpAndSettle();
+    expect(find.text('API Key'), findsOneWidget);
+    expect(find.text('导出备份'), findsOneWidget);
+    expect(find.text('从备份恢复'), findsOneWidget);
   });
 }

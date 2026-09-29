@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import '../brain/mind_state.dart';
 import '../brain/shallow_brain.dart';
 import '../chat/chat_view.dart';
+import '../memory/mind_store.dart';
 import 'deepseek.dart';
 
 const _persona =
@@ -76,6 +77,7 @@ class DeepSeekChat extends ChangeNotifier {
     generating = true;
     notifyListeners();
     brain?.note(
+      EventKind.chat,
       '主人跟我说：「${text.length > 40 ? '${text.substring(0, 40)}…' : text}」',
       social: -0.2,
       valence: 0.1,
@@ -92,7 +94,7 @@ class DeepSeekChat extends ChangeNotifier {
         thinking: thinking,
         cancelToken: cancel,
         messages: [
-          {'role': 'system', 'content': _systemPrompt()},
+          {'role': 'system', 'content': _systemPrompt(text)},
           for (final m in context)
             {'role': m.fromUser ? 'user' : 'assistant', 'content': m.content},
           {'role': 'user', 'content': text},
@@ -130,25 +132,29 @@ class DeepSeekChat extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The persona plus, when the shallow brain is available, how the robot
-  /// feels right now and what it has been thinking.
-  String _systemPrompt() {
-    final brain = this.brain;
-    if (brain == null) return _persona;
+  /// The persona plus the robot's personality, how it feels right now,
+  /// what it has been thinking, and the memories worth recalling for
+  /// [query] (shared with the rest of the app through [MindStore]).
+  String _systemPrompt(String query) {
+    final store = brain?.store ?? MindStore.shared;
     final now = DateTime.now();
-    final state = brain.state..advance(now);
-    final thoughts = brain.thoughts.length > 3
-        ? brain.thoughts.sublist(brain.thoughts.length - 3)
-        : brain.thoughts;
+    store.tick(now);
+    final state = store.state;
+    final thoughts = store.thoughts.length > 3
+        ? store.thoughts.sublist(store.thoughts.length - 3)
+        : store.thoughts;
+    final memories = store.memoryContext(use: 'chat', query: query);
     return [
       _persona,
       '',
+      '小蛛的性格：${store.personality.describe()}',
       '小蛛此刻的状态（让语气符合它，但不要直接念出这些数值）：',
       state.describe(),
       '情绪：${moodFaces[state.mood]?.label ?? state.mood}；'
           '正想做的事：${state.desire}',
       if (thoughts.isNotEmpty) '小蛛最近心里想过：',
       for (final t in thoughts) '- “${t.text}”（${ago(t.time, now)}）',
+      if (memories.isNotEmpty) '小蛛的记忆（自然地用上，不要逐条复述）：\n$memories',
     ].join('\n');
   }
 

@@ -129,6 +129,41 @@ class DeepSeekService {
     }
   }
 
+  /// One non-streamed completion; [json] asks for a JSON object reply.
+  Future<String> complete({
+    required String apiKey,
+    required List<Map<String, Object>> messages,
+    bool json = false,
+    double temperature = 0,
+  }) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/chat/completions',
+      data: {
+        'model': DeepSeekConfig.model,
+        'messages': messages,
+        'stream': false,
+        'thinking': {'type': 'disabled'},
+        'temperature': temperature,
+        if (json) 'response_format': {'type': 'json_object'},
+      },
+      options: Options(
+        receiveTimeout: const Duration(seconds: 120),
+        headers: {
+          'Authorization': 'Bearer $apiKey',
+          'Content-Type': 'application/json',
+        },
+      ),
+    );
+    final choices = response.data?['choices'];
+    final first = choices is List && choices.isNotEmpty ? choices.first : null;
+    final message = first is Map ? first['message'] : null;
+    final content = message is Map ? message['content'] : null;
+    if (content is! String || content.trim().isEmpty) {
+      throw const FormatException('DeepSeek 返回了空内容');
+    }
+    return content;
+  }
+
   static (Map<String, dynamic>, Map<String, dynamic>?)? _parse(String line) {
     if (!line.startsWith('data:')) return null;
     final data = line.substring(5).trim();
