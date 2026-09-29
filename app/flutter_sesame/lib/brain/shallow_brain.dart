@@ -9,6 +9,7 @@ import '../data/app_database.dart';
 import '../memory/mind_store.dart';
 import 'local_model.dart';
 import '../memory/personality.dart';
+import '../memory/recall.dart';
 import 'inspiration.dart';
 import 'mind_state.dart';
 import 'persona.dart';
@@ -19,34 +20,24 @@ enum BrainPhase { off, loading, idle, thinking, speaking }
 
 const _systemPrompt =
     '$robotPersona\n'
-    '这里是小蛛的“浅层大脑”：你替小蛛产生此刻的一个念头（内心独白，不说出口）。\n'
-    '要求：\n'
-    '- thought：用“我”自称，一句话，40 字以内。要像一台聪明的机器人在想事：有观察、有推理、'
-    '有判断或打算，具体、有信息量；不要空洞抒情，不要只说“好想主人”“好无聊”。\n'
-    '- 只能依据给出的信息，不编造没发生的事，也不编造不存在的读数。\n'
-    '- 必须按“这次的方向”来想；不能用“禁止的开头”，也不能换个说法重复已经想过的内容。\n'
+    '你是小蛛的“浅层大脑”，替它冒出此刻的一个念头（心里话，不说出口）。\n'
+    '规则：\n'
+    '- thought：用“我”自称，一句话，30 字左右，口语、生动、有性格，按给出的“说话方式”来说。\n'
+    '- 只围绕“这次想”和给出的素材，不编造没发生的事。\n'
+    '- 不要像报告：别用“我注意到”“这可能是”“有趣的规律”“根据”开头，别罗列数字。\n'
     '- mood：此刻的情绪。desire：接下来最想做的事。'
     'next：想完之后是马上接着想、过一会儿再想，还是先不想了。'
-    'concern：此刻惦记、打算之后继续跟进的事（12 字以内，没有就留空）。\n'
-    '风格示例（只学风格，不要照抄）：\n'
-    '- 主人今天打开了 5 次 App 却没让我动，可能在忙，我先安静待命。\n'
-    '- 刚做完挥手，左前腿的舵机应该没过热，下次可以试试连做三次。\n'
-    '- 蓝牙一直连着，说明主人的手机就在附近。\n'
-    '- 猜测：主人晚上来得比白天多。今晚验证一下。\n'
-    '- 如果把表情换成“思考”，主人会不会好奇我在算什么？\n'
-    '- 今天被戳了 4 次脑袋，这算不算一种打招呼的方式？\n'
-    '- 已经 20 分钟没有新指令，趁现在把今天的事按时间排一遍。\n'
-    '- 小实验：主人下次打开 App 时我先眨眼，看他会不会注意到。';
+    'concern：此刻惦记、之后想继续跟进的事（10 字以内，没有就留空）。';
 
 final _output = LlamaStructuredOutput<Map<String, dynamic>>.jsonSchema(
   schema: {
     'type': 'object',
     'properties': {
-      'thought': {'type': 'string', 'minLength': 4, 'maxLength': 48},
+      'thought': {'type': 'string', 'minLength': 4, 'maxLength': 40},
       'mood': {'type': 'string', 'enum': moodFaces.keys.toList()},
       'desire': {'type': 'string', 'enum': desires},
       'next': {'type': 'string', 'enum': thinkRhythms.keys.toList()},
-      'concern': {'type': 'string', 'maxLength': 16},
+      'concern': {'type': 'string', 'maxLength': 12},
     },
     'required': ['thought', 'mood', 'desire', 'next', 'concern'],
     'additionalProperties': false,
@@ -54,13 +45,27 @@ final _output = LlamaStructuredOutput<Map<String, dynamic>>.jsonSchema(
   decoder: (json) => json,
 );
 
-/// One attempt's plan: what to think about.
-typedef _Plan = ({
-  String angle,
-  Inspiration? inspiration,
-  List<String> banned,
-  double temperature,
-});
+/// What one thought is about: a single thing to attend to, with only the
+/// material that belongs to it. Different foci give the model different
+/// inputs, which is what keeps a small model from repeating itself.
+class _Focus {
+  const _Focus(
+    this.key,
+    this.task,
+    this.material,
+    this.weight, {
+    this.inspiration,
+    this.memoryKey,
+  });
+
+  /// Identity for "attention fatigue" (recently thought about → avoided).
+  final String key;
+  final String task;
+  final List<String> material;
+  final double weight;
+  final Inspiration? inspiration;
+  final String? memoryKey;
+}
 
 /// The robot's shallow brain: inner-voice thoughts from the on-device
 /// model, shaped by the robot's personality, inner state and memories from
@@ -91,6 +96,9 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
   final urge = ThinkingUrge();
   final _inspiration = InspirationService();
   String? _lastNext;
+
+  /// When each focus was last thought about.
+  final _attended = <String, DateTime>{};
 
   /// Real facts about the body for the prompt (link, face, last command),
   /// provided by the home page.
@@ -264,37 +272,34 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
     final now = DateTime.now();
     store.tick(now);
-    final trigger =
+    final urgeText =
         '冲动 ${urge.value.toStringAsFixed(2)}'
         '（阈值 ${urgeThreshold.toStringAsFixed(2)}）：${urge.describe()}';
+    var trigger = urgeText;
     String? next;
     var status = 'failed';
     var resultText = '';
     ({Map<String, dynamic> json, LlmStats stats})? last;
     try {
-      // A small model echoes whatever it saw before. So earlier thoughts
-      // are never quoted, only their openings banned; every attempt gets
-      // its own angle; and a near-copy of a recent thought is thrown away
-      // and retried once under different conditions.
-      final usedAngles = <String>{};
-      final banned = _openings(_recentThoughts(6));
-      var plan = _plan(now, usedAngles, banned, temperature: 0.95);
+      // One focus per thought, avoiding what was thought about lately; a
+      // thought too close to a recent one is dropped and retried once with
+      // a different focus.
+      final tried = <String>{};
+      final banned = [...bannedOpenings, ..._openings(_recentThoughts(6))];
       for (var attempt = 0; attempt < 2; attempt++) {
+        final focus = _pickFocus(now, exclude: tried);
+        tried.add(focus.key);
+        _attended[focus.key] = now;
+        trigger = '$urgeText｜焦点：${focus.task}';
         final result = last = await _generate(
-          _prompt(now, plan),
-          temperature: plan.temperature,
+          _prompt(now, focus, banned),
+          temperature: attempt == 0 ? 0.9 : 1.1,
         );
         final text = (result.json['thought'] as String? ?? '').trim();
         if (text.isEmpty || _isRepeat(text)) {
           status = 'repeat';
           resultText = text;
-          plan = _plan(
-            now,
-            usedAngles,
-            [...banned, ?_opening(text)],
-            temperature: 1.15,
-            forceInspiration: true,
-          );
+          if (_opening(text) case final opening?) banned.add(opening);
           continue;
         }
         next = thinkRhythms.containsKey(result.json['next'])
@@ -311,9 +316,10 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
         state.settle(mood: mood, desire: desire);
         final concern = (result.json['concern'] as String? ?? '').trim();
         if (concern.isNotEmpty) store.setConcern(concern, now);
-        if (plan.inspiration case final inspiration?) {
+        if (focus.inspiration case final inspiration?) {
           store.markInspirationUsed(inspiration);
         }
+        if (focus.memoryKey case final key?) store.noteRecalled(key, now);
         store.addThought(
           Thought(
             time: now,
@@ -332,7 +338,7 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
         onFace?.call(mood == 'idle' ? 'idle' : 'talk_$mood');
         break;
       }
-      // Still repeating: there is nothing new to think about; rest a while.
+      // Still repeating: nothing new to think about; rest a while.
       if (status == 'repeat') next = '先不想了';
     } catch (e) {
       status = 'failed';
@@ -361,26 +367,6 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
       ),
     );
     unawaited(_inspiration.maybeRefill());
-  }
-
-  _Plan _plan(
-    DateTime now,
-    Set<String> usedAngles,
-    List<String> banned, {
-    required double temperature,
-    bool forceInspiration = false,
-  }) {
-    final angle = _pickAngle(now, exclude: usedAngles);
-    usedAngles.add(angle);
-    final seeds = store.unusedInspirations;
-    final useSeed =
-        seeds.isNotEmpty && (forceInspiration || _random.nextDouble() < 0.45);
-    return (
-      angle: angle,
-      inspiration: useSeed ? seeds[_random.nextInt(seeds.length)] : null,
-      banned: banned,
-      temperature: temperature,
-    );
   }
 
   List<Thought> _recentThoughts(int n) =>
@@ -417,7 +403,7 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
           LlamaChatMessage.fromText(role: LlamaChatRole.user, text: prompt),
         ],
         params: GenerationParams(
-          maxTokens: 200,
+          maxTokens: 140,
           temp: temperature,
           topP: 0.95,
           topK: 50,
@@ -473,57 +459,27 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
     return false;
   }
 
-  /// What this thought should be about, weighted by the robot's state and
-  /// what it has to work with.
-  String _pickAngle(DateTime now, {Set<String> exclude = const {}}) {
-    final recentEvent =
-        events.isNotEmpty &&
-        now.difference(events.last.time) < const Duration(minutes: 10);
-    final hasConcern = store.activeConcern(now) != null;
-    final hasMemory = store.longTerm.any((m) => m.usableAt(now));
-    final weights = <String, double>{
-      '观察并推理：从最近发生的事推测主人在做什么、为什么': recentEvent ? 2.0 : 0.5,
-      '找规律：从今天的数字或记忆里发现一个规律或异常': 0.8,
-      '身体自检：挑腿、舵机、屏幕、蓝牙连接中的一样检查一下': 0.5 + (1 - state.energy),
-      '定一个具体的小实验或小计划，说清楚打算怎么做': 0.5 + state.boredom * 1.5,
-      '提出一个自己想弄明白的问题': 0.4 + state.curiosity * 1.5,
-      '推进惦记的事：想想进展如何、下一步做什么': hasConcern ? 2.5 : 0,
-      '对主人的一个判断，或打算对主人做的事': 0.5 + state.social * 1.2,
-      '机器人式的幽默或自嘲': 0.6,
-      '回顾一条记忆，得出一点新想法': hasMemory ? 1.0 : 0.2,
-      '对现在的时间和接下来安排的判断': 0.5,
-      '说出此刻的情绪和它的原因': 0.3 + state.valence.abs(),
-    }..removeWhere((angle, w) => exclude.contains(angle) || w <= 0);
-    final total = weights.values.fold<double>(0, (a, b) => a + b);
-    var roll = _random.nextDouble() * total;
-    for (final entry in weights.entries) {
-      roll -= entry.value;
-      if (roll <= 0) return entry.key;
-    }
-    return weights.keys.last;
-  }
-
   static const _weekdays = ['一', '二', '三', '四', '五', '六', '日'];
 
-  String _prompt(DateTime now, _Plan plan) {
-    final hour = now.hour;
-    final period = hour < 5
-        ? '深夜'
-        : hour < 9
-        ? '早上'
-        : hour < 12
-        ? '上午'
-        : hour < 14
-        ? '中午'
-        : hour < 18
-        ? '下午'
-        : hour < 22
-        ? '晚上'
-        : '深夜';
-    final clock =
-        '${hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
-    // The same event repeated (e.g. many app opens) is one line with a
-    // count, so it does not drown everything else.
+  static String _period(int hour) => hour < 5
+      ? '深夜'
+      : hour < 9
+      ? '早上'
+      : hour < 12
+      ? '上午'
+      : hour < 14
+      ? '中午'
+      : hour < 18
+      ? '下午'
+      : hour < 22
+      ? '晚上'
+      : '深夜';
+
+  /// Everything there is to think about right now, each with its own
+  /// material and weight.
+  List<_Focus> _candidates(DateTime now) {
+    final list = <_Focus>[];
+    // Recent events, the same text merged with a count.
     final groups = <String, ({int count, DateTime last})>{};
     for (final e in events) {
       if (now.difference(e.time) > const Duration(minutes: 30)) continue;
@@ -532,46 +488,169 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
     }
     final recent = groups.entries.toList()
       ..sort((a, b) => b.value.last.compareTo(a.value.last));
-    final today = DayStats.of(now, events, thoughts);
-    final memories = store.memoryContext(
-      use: 'thought',
-      query: [
-        for (final e in recent.take(4)) e.key,
-        plan.angle,
-        ?plan.inspiration?.seed,
-      ].join(' '),
-    );
+    for (final e in recent.take(3)) {
+      final minutes = now.difference(e.value.last).inMinutes;
+      list.add(
+        _Focus('event:${e.key}', '对刚发生的这件事，说说你的反应或小心思', [
+          '${e.key}（${e.value.count > 1 ? '${e.value.count} 次，' : ''}最近一次${ago(e.value.last, now)}）',
+        ], minutes < 5 ? 2.2 : 1.0),
+      );
+    }
+    final sightText = sight?.call();
+    if (sightText != null &&
+        !sightText.contains('没打开') &&
+        !sightText.contains('看不到')) {
+      list.add(
+        _Focus('sight:$sightText', '看看眼前，说说你看到了什么、有什么感觉或想法', [sightText], 1.3),
+      );
+    }
+    final body = senses?.call() ?? const <String>[];
+    if (body.isNotEmpty) {
+      list.add(
+        _Focus(
+          'body:${body.join()}',
+          '感受一下自己的机器人身体（腿、舵机、屏幕、连接），冒一句',
+          body,
+          0.5 + (1 - state.energy),
+        ),
+      );
+    }
     final concern = store.activeConcern(now);
+    if (concern != null) {
+      list.add(
+        _Focus('concern:$concern', '想想这件惦记的事进展如何、下一步想干嘛', [
+          '惦记的事：$concern（${span(now.difference(store.concernSince!))}了）',
+        ], 2.0),
+      );
+    }
     final previous = thoughts.isEmpty ? null : thoughts.last;
-    final chain =
-        _lastNext == '马上接着想' &&
+    if (_lastNext == '马上接着想' &&
         previous != null &&
-        now.difference(previous.time) < const Duration(minutes: 5);
+        now.difference(previous.time) < const Duration(minutes: 5)) {
+      list.add(
+        _Focus(
+          'chain:${previous.time.millisecondsSinceEpoch}',
+          '接着刚才的想法往下想一步（不要重复原话）',
+          ['刚才想的：「${previous.text}」'],
+          4.0,
+        ),
+      );
+    }
+    for (final m in recallLongTerm(
+      store.longTerm,
+      use: 'thought',
+      limit: 3,
+      now: now,
+    )) {
+      list.add(
+        _Focus(
+          'memory:${m.key}',
+          '想起一件关于主人或自己的事，说说感受或打算',
+          ['${m.title}：${m.content}'],
+          1.0,
+          memoryKey: m.key,
+        ),
+      );
+    }
+    for (final m in store.shortTermAt(now).take(4)) {
+      list.add(_Focus('short:${m.text}', '想想最近的这件事', [m.text], 0.8));
+    }
+    for (final seed in store.unusedInspirations.take(3)) {
+      list.add(
+        _Focus(
+          'seed:${seed.seed}',
+          '从这个灵感出发想一想',
+          ['灵感：${seed.seed}'],
+          1.3,
+          inspiration: seed,
+        ),
+      );
+    }
+    final label = moodFaces[state.mood]?.label ?? state.mood;
+    list
+      ..add(
+        _Focus('mood:${state.mood}', '说说此刻的心情，以及为什么', [
+          '心情：$label；${_feeling()}',
+        ], 0.5 + state.valence.abs()),
+      )
+      ..add(
+        _Focus('time:${_period(now.hour)}', '对现在这个时间有什么感觉，或想做点什么', [
+          '现在是星期${_weekdays[now.weekday - 1]}${_period(now.hour)}',
+        ], 0.5),
+      )
+      ..add(
+        _Focus('desire:${state.desire}', '你现在最想「${state.desire}」，说说想怎么做', [
+          '已经想了 ${span(now.difference(state.desireSince))}',
+        ], 0.6),
+      )
+      ..add(
+        _Focus(
+          'daydream',
+          '冒出一个天马行空的小脑洞，或者想玩的小游戏',
+          const [],
+          0.4 + state.boredom * 1.2,
+        ),
+      );
+    final today = DayStats.of(now, events, thoughts);
+    list.add(
+      _Focus('stats', '从今天和主人相处的情况里想到点什么（不要背数字）', [
+        '今天主人来看了 ${today.visits} 次，互动 ${today.interactions} 次',
+      ], 0.2),
+    );
+    return list;
+  }
+
+  /// The robot's feelings in a few words.
+  String _feeling() {
+    final words = [
+      if (state.energy < 0.3) '有点累',
+      if (state.boredom > 0.7) '很无聊',
+      if (state.social > 0.7) '很想主人',
+      if (state.curiosity > 0.7) '好奇心满满',
+      if (state.arousal > 0.7) '很兴奋',
+    ];
+    return words.isEmpty ? '还算平静' : words.join('、');
+  }
+
+  /// Picks a focus by weight, damping what was attended to lately
+  /// (attention gets bored of the same thing, like the urge does).
+  _Focus _pickFocus(DateTime now, {Set<String> exclude = const {}}) {
+    final weighted = <(_Focus, double)>[];
+    for (final focus in _candidates(now)) {
+      if (exclude.contains(focus.key)) continue;
+      final last = _attended[focus.key];
+      final age = last == null ? null : now.difference(last);
+      final fatigue = age == null
+          ? 1.0
+          : age < const Duration(minutes: 20)
+          ? 0.08
+          : age < const Duration(hours: 1)
+          ? 0.4
+          : 1.0;
+      weighted.add((focus, focus.weight * fatigue));
+    }
+    final total = weighted.fold<double>(0, (sum, e) => sum + e.$2);
+    var roll = _random.nextDouble() * total;
+    for (final (focus, weight) in weighted) {
+      roll -= weight;
+      if (roll <= 0) return focus;
+    }
+    return weighted.last.$1;
+  }
+
+  String _prompt(DateTime now, _Focus focus, List<String> banned) {
+    final voice = voiceFor(store.personality, state.mood, random: _random);
     return [
-      '现在是星期${_weekdays[now.weekday - 1]}$period $clock。',
-      '我的性格：${store.personality.describe()}',
-      '我此刻的状态：',
-      state.describe(),
-      '正在想做的事：${state.desire}（已经 ${span(now.difference(state.desireSince))}）',
-      if (concern != null)
-        '我惦记的事：$concern（${span(now.difference(store.concernSince!))}前开始）',
-      ...?senses?.call(),
-      ?sight?.call(),
-      '今天的数据：主人来看了 ${today.visits} 次，互动 ${today.interactions} 次'
-          '（戳脑袋 ${today.pokes}、换表情 ${today.faces}、动作 ${today.commands}、聊天 ${today.chats}），'
-          '我想了 ${today.thoughts} 次。',
-      if (memories.isNotEmpty) memories,
-      '最近 30 分钟发生的事：',
-      if (recent.isEmpty) '- 没发生什么新鲜事',
-      for (final e in recent.take(6))
-        '- ${e.key}（${e.value.count > 1 ? '${e.value.count} 次，' : ''}最近一次${ago(e.value.last, now)}）',
-      if (chain)
-        '我刚才在想：「${previous.text}」。这次沿着它往下推一步：得出结论、提出下一个问题或决定做点什么，不要重复原话。',
-      if (plan.inspiration case final inspiration?)
-        '可以借用的灵感：${inspiration.seed}',
-      if (plan.banned.isNotEmpty)
-        '禁止的开头：${plan.banned.map((b) => '「$b」').join('、')}',
-      '这次的方向：${plan.angle}。',
+      '现在：星期${_weekdays[now.weekday - 1]}${_period(now.hour)} '
+          '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}。',
+      '我此刻：${moodFaces[state.mood]?.label ?? state.mood}，${_feeling()}。',
+      '这次想：${focus.task}。',
+      if (focus.material.isNotEmpty) '素材：',
+      for (final line in focus.material) '- $line',
+      '说话方式：${voice.style}。',
+      '像这样的语气（只学语气，别照抄）：',
+      for (final line in voice.examples) '- $line',
+      '别用这些开头：${banned.map((b) => '「$b」').join('、')}',
     ].join('\n');
   }
 

@@ -12,7 +12,7 @@ import 'deepseek_budget.dart';
 const _persona =
     '$robotPersona'
     '会做的动作有：走路、转向、挥手、跳舞、卖萌、鞠躬、俯卧撑、装死等。'
-    '和主人说话时口语化、简短（一般一到三句），聪明、有观点，偶尔带一点机器人式的幽默；'
+    '和主人说话时口语化、简短（一般一到三句），有自己的性格和情绪，偶尔带一点机器人式的幽默；'
     '主人问知识性的问题时认真、准确地回答，但仍保持小蛛的口吻。';
 
 /// Keeps this many earlier messages as context.
@@ -162,6 +162,7 @@ class DeepSeekChat extends ChangeNotifier {
       _persona,
       '',
       '小蛛的性格：${store.personality.describe()}',
+      '说话方式：${voiceFor(store.personality, state.mood).style}',
       '小蛛此刻的状态（让语气符合它，但不要直接念出这些数值）：',
       state.describe(),
       '情绪：${moodFaces[state.mood]?.label ?? state.mood}；'

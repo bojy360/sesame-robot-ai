@@ -328,6 +328,17 @@ class MindStore extends ChangeNotifier {
     ].join('\n');
   }
 
+  /// A memory came up in a thought (audit only; never raises confidence).
+  void noteRecalled(String key, DateTime now) {
+    for (final m in longTerm) {
+      if (m.key != key) continue;
+      m
+        ..recallCount += 1
+        ..lastRecalledAt = now;
+      _scheduleSave();
+    }
+  }
+
   void setDecision(String key, String decision) {
     final i = longTerm.indexWhere((m) => m.key == key);
     if (i < 0) return;
