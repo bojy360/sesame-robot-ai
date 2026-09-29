@@ -10,6 +10,8 @@ namespace sesame {
 // strings containing NUL are rejected.
 bool ExtractJsonString(const char* json, const char* key, char* output, size_t output_size);
 bool ExtractJsonUint(const char* json, const char* key, uint32_t* output);
+// Integer in -1000000..1000000, with an optional leading '-'.
+bool ExtractJsonInt(const char* json, const char* key, int32_t* output);
 
 // Writes `text` as JSON string content (without quotes), escaping quotes,
 // backslashes and control characters. Returns false if it does not fit.

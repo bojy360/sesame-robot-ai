@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'ble/ble_robot_controller.dart';
+import 'gimbal_pad.dart';
 import 'robot_pose.dart';
 
 /// Motions in the drawer's scrollable row; walking, stand, rest and stop
@@ -10,9 +11,9 @@ const drawerMotions = [
   'shrug', 'crab', 'worm', 'freaky', 'dead',
 ];
 
-/// Collapsible bottom drawer: a direction pad with stand in the middle; stop,
-/// rest and the model pose page beside it; and one scrollable row of the other
-/// motions. Sends commands over Bluetooth; collapsed by default so the model
+/// Collapsible bottom drawer: a walking pad with stand in the middle and the
+/// camera gimbal pad beside it; a row with stop, rest and the model pose
+/// page; and one scrollable row of the other motions. Sends commands over Bluetooth; collapsed by default so the model
 /// keeps the space.
 class ActionDrawer extends StatefulWidget {
   const ActionDrawer({
@@ -111,11 +112,22 @@ class _ActionDrawerState extends State<ActionDrawer> {
                             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                             child: Row(
                               children: [
-                                _directionPad(),
+                                _labeled(theme, '行走', _directionPad()),
                                 const SizedBox(width: 16),
-                                Expanded(child: _sideButtons(theme)),
+                                _labeled(
+                                  theme,
+                                  '云台',
+                                  GimbalPad(
+                                    ble: widget.ble,
+                                    onMessage: widget.onMessage,
+                                  ),
+                                ),
                               ],
                             ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                            child: _bottomButtons(theme),
                           ),
                           _motionRow(),
                         ],
@@ -127,6 +139,22 @@ class _ActionDrawerState extends State<ActionDrawer> {
       ),
     );
   }
+
+  /// A pad with a caption, shrunk to fit narrow screens.
+  Widget _labeled(ThemeData theme, String label, Widget pad) => Expanded(
+    child: Column(
+      children: [
+        Text(
+          label,
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: theme.colorScheme.outline,
+          ),
+        ),
+        const SizedBox(height: 4),
+        FittedBox(fit: BoxFit.scaleDown, child: pad),
+      ],
+    ),
+  );
 
   /// Forward/backward/left/right around a stand button.
   Widget _directionPad() => SizedBox(
@@ -159,35 +187,49 @@ class _ActionDrawerState extends State<ActionDrawer> {
     ),
   );
 
-  Widget _sideButtons(ThemeData theme) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      FilledButton.icon(
-        style: FilledButton.styleFrom(
-          backgroundColor: theme.colorScheme.error,
-          foregroundColor: theme.colorScheme.onError,
-          minimumSize: const Size.fromHeight(52),
+  Widget _bottomButtons(ThemeData theme) {
+    // Compact row: 36 dp tall, without the 48 dp padded tap target.
+    const style = ButtonStyle(
+      minimumSize: WidgetStatePropertyAll(Size.fromHeight(36)),
+      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 8)),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      visualDensity: VisualDensity.compact,
+      iconSize: WidgetStatePropertyAll(18),
+    );
+    return Row(
+      children: [
+        Expanded(
+          child: FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: theme.colorScheme.error,
+              foregroundColor: theme.colorScheme.onError,
+            ).merge(style),
+            onPressed: _onPressed('stop'),
+            icon: const Icon(Icons.stop_circle_outlined),
+            label: const Text('停止'),
+          ),
         ),
-        onPressed: _onPressed('stop'),
-        icon: const Icon(Icons.stop_circle_outlined),
-        label: const Text('停止'),
-      ),
-      const SizedBox(height: 12),
-      FilledButton.tonalIcon(
-        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-        onPressed: _onPressed('rest'),
-        icon: const Icon(Icons.airline_seat_flat),
-        label: Text(robotLabel('rest')),
-      ),
-      const SizedBox(height: 12),
-      FilledButton.tonalIcon(
-        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-        onPressed: widget.onPosePreview,
-        icon: const Icon(Icons.tune),
-        label: const Text('模型姿态'),
-      ),
-    ],
-  );
+        const SizedBox(width: 8),
+        Expanded(
+          child: FilledButton.tonalIcon(
+            style: style,
+            onPressed: _onPressed('rest'),
+            icon: const Icon(Icons.airline_seat_flat),
+            label: Text(robotLabel('rest')),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: FilledButton.tonalIcon(
+            style: style,
+            onPressed: widget.onPosePreview,
+            icon: const Icon(Icons.tune),
+            label: const Text('模型姿态'),
+          ),
+        ),
+      ],
+    );
+  }
 
   Widget _motionRow() => SizedBox(
     height: 52,

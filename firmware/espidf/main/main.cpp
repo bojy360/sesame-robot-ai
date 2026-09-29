@@ -45,6 +45,8 @@ void PrintHelp() {
         "  trim <joint> <-90..90>    Set volatile subtrim\n"
         "  limit <joint> <min> <max> Set volatile logical angle limits\n"
         "  reverse <joint> <0|1>     Set volatile direction reversal\n"
+        "  gimbal <pan> <tilt>       Point the camera gimbal (90 90 = center)\n"
+        "  gimbal off                Disable the gimbal servos\n"
         "  status                     Show controller state and calibration\n"
         "  selftest                   Check PCA9685 link and channel registers\n"
         "  camera                     Capture one JPEG frame and print its size\n"
@@ -67,6 +69,9 @@ void PrintStatus() {
                     calibration.min_angle, calibration.max_angle,
                     calibration.reversed ? "yes" : "no");
     }
+    std::printf("gimbal pan=%d tilt=%d\n",
+                servo_controller.GimbalAngle(sesame::GimbalAxis::Pan),
+                servo_controller.GimbalAngle(sesame::GimbalAxis::Tilt));
 }
 
 bool SubmitNamedMotion(const char* line) {
@@ -118,6 +123,26 @@ void HandleConsoleLine(char* line) {
     }
     if (strcasecmp(line, "idle") == 0) {
         std::printf("idle: %s\n", esp_err_to_name(face_controller.EnterIdle()));
+        return;
+    }
+    if (strcasecmp(line, "gimbal off") == 0) {
+        std::printf("gimbal: %s\n", esp_err_to_name(servo_controller.DisableGimbal()));
+        return;
+    }
+    if (strncasecmp(line, "gimbal ", 7) == 0) {
+        int pan = 0;
+        int tilt = 0;
+        if (sscanf(line + 7, "%d %d", &pan, &tilt) == 2 && pan >= 0 && pan <= 180 &&
+            tilt >= 0 && tilt <= 180) {
+            esp_err_t error = servo_controller.SetGimbal(sesame::GimbalAxis::Pan, pan);
+            if (error == ESP_OK) error = servo_controller.SetGimbal(sesame::GimbalAxis::Tilt, tilt);
+            std::printf("gimbal pan=%d tilt=%d: %s\n",
+                        servo_controller.GimbalAngle(sesame::GimbalAxis::Pan),
+                        servo_controller.GimbalAngle(sesame::GimbalAxis::Tilt),
+                        esp_err_to_name(error));
+        } else {
+            std::puts("usage: gimbal <pan 0-180> <tilt 0-180> | gimbal off");
+        }
         return;
     }
     if (strncasecmp(line, "face ", 5) == 0) {

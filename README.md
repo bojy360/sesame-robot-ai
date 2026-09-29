@@ -43,6 +43,15 @@
 | CH12 | L3 |
 | CH14 | L4 |
 
+摄像头云台的两个舵机插在腿部没用到的奇数通道上：
+
+| PCA9685 通道 | 云台舵机 |
+| ---: | --- |
+| CH11 | 底座（水平转动） |
+| CH15 | 摄像头（上下俯仰） |
+
+云台通道、角度范围和方向可在 `idf.py menuconfig` → *Sesame robot* → *Camera gimbal* 中修改；默认俯仰限制在 45°～135°，避免摄像头撞到机身。云台舵机与腿部舵机共用 `V+` 外部 5V 电源，计算电源电流时要把它们算进去。
+
 > [!NOTE]
 > 以上通道仅适用于 ESP-IDF 固件。Arduino 参考固件（`firmware/sesame-firmware-main.ino`）仍使用 `CH0`～`CH7`。
 

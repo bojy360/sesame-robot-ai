@@ -37,6 +37,55 @@ constexpr std::array<const char*, kJointCount> kJointNames = {
 constexpr std::array<uint8_t, kJointCount> kPcaChannels = {0, 2, 4, 6, 8, 10, 12, 14};
 static_assert(kPcaChannels.back() < 16, "PCA9685 has 16 channels");
 
+// Camera gimbal on two odd channels left free by the legs; indexed by
+// GimbalAxis. See the "Camera gimbal" Kconfig menu.
+struct GimbalAxisConfig {
+    uint8_t channel;
+    int min_angle;
+    int max_angle;
+    bool reversed;
+};
+#ifdef CONFIG_SESAME_GIMBAL_PAN_REVERSED
+constexpr bool kGimbalPanReversed = true;
+#else
+constexpr bool kGimbalPanReversed = false;
+#endif
+#ifdef CONFIG_SESAME_GIMBAL_TILT_REVERSED
+constexpr bool kGimbalTiltReversed = true;
+#else
+constexpr bool kGimbalTiltReversed = false;
+#endif
+constexpr std::array<GimbalAxisConfig, kGimbalAxisCount> kGimbalAxes = {{
+    {CONFIG_SESAME_GIMBAL_PAN_CHANNEL, CONFIG_SESAME_GIMBAL_PAN_MIN,
+     CONFIG_SESAME_GIMBAL_PAN_MAX, kGimbalPanReversed},
+    {CONFIG_SESAME_GIMBAL_TILT_CHANNEL, CONFIG_SESAME_GIMBAL_TILT_MIN,
+     CONFIG_SESAME_GIMBAL_TILT_MAX, kGimbalTiltReversed},
+}};
+constexpr int kGimbalCenter = 90;
+
+constexpr bool UsesLegChannel(uint8_t channel) {
+    for (const uint8_t leg : kPcaChannels) {
+        if (leg == channel) return true;
+    }
+    return false;
+}
+static_assert(!UsesLegChannel(CONFIG_SESAME_GIMBAL_PAN_CHANNEL) &&
+                  !UsesLegChannel(CONFIG_SESAME_GIMBAL_TILT_CHANNEL) &&
+                  CONFIG_SESAME_GIMBAL_PAN_CHANNEL != CONFIG_SESAME_GIMBAL_TILT_CHANNEL,
+              "gimbal channels must be distinct and not used by a leg");
+static_assert(CONFIG_SESAME_GIMBAL_PAN_MIN <= kGimbalCenter &&
+                  kGimbalCenter <= CONFIG_SESAME_GIMBAL_PAN_MAX &&
+                  CONFIG_SESAME_GIMBAL_TILT_MIN <= kGimbalCenter &&
+                  kGimbalCenter <= CONFIG_SESAME_GIMBAL_TILT_MAX,
+              "gimbal limits must include the 90 degree center");
+
+// PCA9685 ticks (4096 per 20 ms period) for a physical angle of 0-180.
+uint16_t AngleToTicks(int physical_angle) {
+    const uint32_t pulse_us = kServoMinUs +
+        (static_cast<uint32_t>(kServoMaxUs - kServoMinUs) * physical_angle) / 180;
+    return static_cast<uint16_t>((pulse_us * 4096) / 20000);
+}
+
 class MutexLock {
 public:
     explicit MutexLock(SemaphoreHandle_t mutex) : mutex_(mutex) {
@@ -137,8 +186,12 @@ esp_err_t ServoController::Initialize() {
 
     ready_ = true;
     ESP_RETURN_ON_ERROR(DisableAll(), kLogTag, "disable outputs at startup");
+    ESP_RETURN_ON_ERROR(DisableGimbal(), kLogTag, "disable gimbal at startup");
     ESP_LOGI(kLogTag, "PCA9685 ready at 0x%02x; servos on CH0-CH14 (even channels), "
              "all outputs disabled", kPca9685Address);
+    ESP_LOGI(kLogTag, "camera gimbal: pan on CH%u (%d-%d), tilt on CH%u (%d-%d), off",
+             kGimbalAxes[0].channel, kGimbalAxes[0].min_angle, kGimbalAxes[0].max_angle,
+             kGimbalAxes[1].channel, kGimbalAxes[1].min_angle, kGimbalAxes[1].max_angle);
     ESP_LOGI(kLogTag, "servo pulse range %u-%u us (90 degrees = %u us)", kServoMinUs,
              kServoMaxUs, (kServoMinUs + kServoMaxUs) / 2);
     return ESP_OK;
@@ -167,10 +220,7 @@ esp_err_t ServoController::SetAngle(Joint joint, int logical_angle) {
     physical_angle = std::clamp(physical_angle, 0, 180);
     if (calibration.reversed) physical_angle = 180 - physical_angle;
 
-    const uint32_t pulse_us = kServoMinUs +
-        (static_cast<uint32_t>(kServoMaxUs - kServoMinUs) * physical_angle) / 180;
-    const uint16_t ticks = static_cast<uint16_t>((pulse_us * 4096) / 20000);
-    const esp_err_t error = SetChannelTicks(joint, ticks);
+    const esp_err_t error = SetChannelTicks(joint, AngleToTicks(physical_angle));
     if (error == ESP_OK) last_logical_angle_[index] = logical_angle;
     return error;
 }
@@ -249,6 +299,60 @@ int ServoController::LastLogicalAngle(Joint joint) const {
     MutexLock lock(mutex_);
     if (!lock.locked()) return -1;
     return last_logical_angle_[static_cast<size_t>(joint)];
+}
+
+esp_err_t ServoController::SetGimbalLocked(GimbalAxis axis, int angle) {
+    const size_t index = static_cast<size_t>(axis);
+    const GimbalAxisConfig& config = kGimbalAxes[index];
+    angle = std::clamp(angle, config.min_angle, config.max_angle);
+    const uint16_t ticks = AngleToTicks(config.reversed ? 180 - angle : angle);
+    const uint8_t values[4] = {
+        0x00, 0x00, static_cast<uint8_t>(ticks & 0xff),
+        static_cast<uint8_t>((ticks >> 8) & 0x0f),
+    };
+    const esp_err_t error =
+        WriteRegister(kPcaLed0OnLow + config.channel * 4, values, sizeof(values));
+    if (error == ESP_OK) gimbal_angle_[index] = angle;
+    return error;
+}
+
+esp_err_t ServoController::SetGimbal(GimbalAxis axis, int angle) {
+    if (!ready_) return ESP_ERR_INVALID_STATE;
+    if (static_cast<size_t>(axis) >= kGimbalAxisCount) return ESP_ERR_INVALID_ARG;
+    MutexLock lock(mutex_);
+    if (!lock.locked()) return ESP_ERR_TIMEOUT;
+    return SetGimbalLocked(axis, angle);
+}
+
+esp_err_t ServoController::NudgeGimbal(GimbalAxis axis, int delta) {
+    if (!ready_) return ESP_ERR_INVALID_STATE;
+    if (static_cast<size_t>(axis) >= kGimbalAxisCount) return ESP_ERR_INVALID_ARG;
+    MutexLock lock(mutex_);
+    if (!lock.locked()) return ESP_ERR_TIMEOUT;
+    const int current = gimbal_angle_[static_cast<size_t>(axis)];
+    return SetGimbalLocked(axis, (current < 0 ? kGimbalCenter : current) + delta);
+}
+
+esp_err_t ServoController::DisableGimbal() {
+    if (!ready_) return ESP_ERR_INVALID_STATE;
+    MutexLock lock(mutex_);
+    if (!lock.locked()) return ESP_ERR_TIMEOUT;
+    // OFF_H bit 4 requests full-off for this PCA9685 channel.
+    const uint8_t values[4] = {0x00, 0x00, 0x00, 0x10};
+    for (size_t i = 0; i < kGimbalAxisCount; ++i) {
+        ESP_RETURN_ON_ERROR(
+            WriteRegister(kPcaLed0OnLow + kGimbalAxes[i].channel * 4, values, sizeof(values)),
+            kLogTag, "disable gimbal channel %u", static_cast<unsigned>(kGimbalAxes[i].channel));
+        gimbal_angle_[i] = -1;
+    }
+    return ESP_OK;
+}
+
+int ServoController::GimbalAngle(GimbalAxis axis) const {
+    if (static_cast<size_t>(axis) >= kGimbalAxisCount) return -1;
+    MutexLock lock(mutex_);
+    if (!lock.locked()) return -1;
+    return gimbal_angle_[static_cast<size_t>(axis)];
 }
 
 }  // namespace sesame

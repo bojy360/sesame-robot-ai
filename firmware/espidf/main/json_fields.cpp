@@ -140,4 +140,20 @@ bool ExtractJsonUint(const char* json, const char* key, uint32_t* output) {
     return true;
 }
 
+bool ExtractJsonInt(const char* json, const char* key, int32_t* output) {
+    if (output == nullptr) return false;
+    const char* cursor = FindValue(json, key);
+    if (cursor == nullptr) return false;
+    const bool negative = *cursor == '-';
+    if (negative) ++cursor;
+    if (*cursor < '0' || *cursor > '9') return false;
+    int32_t value = 0;
+    while (*cursor >= '0' && *cursor <= '9') {
+        value = value * 10 + (*cursor++ - '0');
+        if (value > 1000000) return false;
+    }
+    *output = negative ? -value : value;
+    return true;
+}
+
 }  // namespace sesame

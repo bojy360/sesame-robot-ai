@@ -29,6 +29,17 @@ constexpr size_t kJointCount = static_cast<size_t>(Joint::Count);
 const char* JointName(Joint joint);
 bool ParseJoint(const char* text, Joint* joint);
 
+// Two-servo camera gimbal on its own PCA9685 channels (see Kconfig
+// "Camera gimbal"). It is not a leg joint: motions, `off` and the joints
+// event leave it alone.
+enum class GimbalAxis : uint8_t {
+    Pan = 0,   // Base, turns left/right.
+    Tilt,      // Camera, looks up/down.
+    Count,
+};
+
+constexpr size_t kGimbalAxisCount = static_cast<size_t>(GimbalAxis::Count);
+
 struct ServoSelfTestResult {
     // PCA9685 answers on I2C and still holds the configured 50 Hz prescale.
     bool driver_ok = false;
@@ -55,6 +66,13 @@ public:
     esp_err_t SetCalibration(Joint joint, const ServoCalibration& calibration);
     ServoCalibration GetCalibration(Joint joint) const;
     int LastLogicalAngle(Joint joint) const;
+    // Moves a gimbal axis to `angle` (clamped to its Kconfig limits).
+    esp_err_t SetGimbal(GimbalAxis axis, int angle);
+    // Moves a gimbal axis by `delta` from its last angle (90 if it was off).
+    esp_err_t NudgeGimbal(GimbalAxis axis, int delta);
+    esp_err_t DisableGimbal();
+    // Last commanded gimbal angle, or -1 while the output is off.
+    int GimbalAngle(GimbalAxis axis) const;
     // Verifies the I2C link and each channel's registers. SG90 servos give no
     // feedback, so this cannot tell whether a servo is physically attached.
     ServoSelfTestResult SelfTest();
@@ -65,6 +83,7 @@ private:
     esp_err_t ReadRegister(uint8_t reg, uint8_t* data, size_t length);
     esp_err_t WriteChannel(Joint joint, const uint8_t (&values)[4]);
     esp_err_t SetChannelTicks(Joint joint, uint16_t ticks);
+    esp_err_t SetGimbalLocked(GimbalAxis axis, int angle);
     bool IsValidJoint(Joint joint) const;
 
     i2c_master_bus_handle_t i2c_bus_ = nullptr;
@@ -74,6 +93,7 @@ private:
     std::array<int, kJointCount> last_logical_angle_{{-1, -1, -1, -1, -1, -1, -1, -1}};
     // Indexed by Joint, not by PCA9685 channel.
     std::array<std::array<uint8_t, 4>, kJointCount> channel_registers_{};
+    std::array<int, kGimbalAxisCount> gimbal_angle_{{-1, -1}};
     bool ready_ = false;
 };
 

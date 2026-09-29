@@ -15,13 +15,28 @@ void main() {
     expect(find.text('挥手'), findsNothing);
     await tester.tap(find.text('动作'));
     await tester.pumpAndSettle();
-    // Direction pad, stop and rest, then the other motions.
-    for (final label in ['前进', '后退', '左转', '右转', '站立']) {
+    // Walking and gimbal pads side by side, stop/rest/pose in one row
+    // under them, then the other motions.
+    for (final label in ['前进', '后退', '左转', '右转', '站立', '云台回中']) {
       expect(find.byTooltip(label), findsOneWidget);
     }
-    expect(find.text('停止'), findsOneWidget);
-    expect(find.text('休息'), findsOneWidget);
+    for (final label in ['云台向上', '云台向下', '云台向左', '云台向右']) {
+      expect(find.bySemanticsLabel(label), findsOneWidget);
+    }
+    final stand = tester.getCenter(find.byTooltip('站立'));
+    final gimbal = tester.getCenter(find.byTooltip('云台回中'));
+    expect(gimbal.dy, closeTo(stand.dy, 0.5));
+    expect(gimbal.dx, greaterThan(stand.dx));
+    final stop = tester.getCenter(find.text('停止'));
+    for (final label in ['休息', '模型姿态']) {
+      expect(tester.getCenter(find.text(label)).dy, closeTo(stop.dy, 0.5));
+    }
+    expect(stop.dy, greaterThan(stand.dy));
     expect(find.text('挥手'), findsOneWidget);
+    // Without Bluetooth the gimbal asks to connect first.
+    await tester.tap(find.bySemanticsLabel('云台向左'));
+    await tester.pump();
+    expect(find.text('请先点击左上角蓝牙图标连接机器人'), findsOneWidget);
   });
 
   testWidgets('top-right entry opens the robot info page', (tester) async {

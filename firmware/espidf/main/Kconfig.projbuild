@@ -44,4 +44,60 @@ menu "Sesame robot"
         bool "Mirror camera image horizontally"
         default y
 
+    menu "Camera gimbal"
+        comment "Pan (base) and tilt (camera) servos on free PCA9685 channels"
+
+        config SESAME_GIMBAL_PAN_CHANNEL
+            int "Pan (base) servo PCA9685 channel"
+            range 0 15
+            default 11
+            help
+                Must not be one of the leg channels (0, 2, ... 14).
+
+        config SESAME_GIMBAL_TILT_CHANNEL
+            int "Tilt (camera) servo PCA9685 channel"
+            range 0 15
+            default 15
+            help
+                Must not be one of the leg channels (0, 2, ... 14).
+
+        config SESAME_GIMBAL_PAN_MIN
+            int "Pan minimum angle"
+            range 0 90
+            default 0
+
+        config SESAME_GIMBAL_PAN_MAX
+            int "Pan maximum angle"
+            range 90 180
+            default 180
+
+        config SESAME_GIMBAL_TILT_MIN
+            int "Tilt minimum angle"
+            range 0 90
+            default 45
+            help
+                Keeps the camera from hitting the robot body; widen only after
+                checking the mechanical travel by hand.
+
+        config SESAME_GIMBAL_TILT_MAX
+            int "Tilt maximum angle"
+            range 90 180
+            default 135
+
+        config SESAME_GIMBAL_PAN_REVERSED
+            bool "Reverse pan direction"
+            default n
+            help
+                Logical pan angles grow to the robot's left. Enable if the
+                App's left arrow turns the camera right.
+
+        config SESAME_GIMBAL_TILT_REVERSED
+            bool "Reverse tilt direction"
+            default y
+            help
+                Logical tilt angles grow upward. On by default for the current
+                gimbal, whose tilt servo points the camera down as its pulse
+                grows; disable if the App's up arrow points the camera down.
+    endmenu
+
 endmenu

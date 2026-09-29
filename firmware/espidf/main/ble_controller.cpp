@@ -449,7 +449,8 @@ void BleController::BuildStatus(char* output, size_t output_size) const {
 void BleController::BuildInfo(char* output, size_t output_size) const {
     snprintf(output, output_size,
              "{\"v\":%u,\"name\":\"%s\",\"model\":\"sesame\",\"fw\":\"%.24s\","
-             "\"caps\":[\"control\",\"status\",\"selftest\",\"joints\",\"wifi\",\"notice\"]}",
+             "\"caps\":[\"control\",\"status\",\"selftest\",\"joints\",\"wifi\",\"notice\","
+             "\"gimbal\"]}",
              kProtocolVersion, g_device_name, esp_app_get_description()->version);
 }
 
@@ -508,6 +509,10 @@ void BleController::HandleRequest(const char* request, char* response, size_t re
     }
     if (strcmp(op, "notice") == 0 || strcmp(op, "notice.show") == 0) {
         HandleNotice(op, request, has_id, id, response, response_size);
+        return;
+    }
+    if (strcmp(op, "gimbal") == 0) {
+        HandleGimbal(request, has_id, id, response, response_size);
         return;
     }
     if (strcmp(op, "control") != 0) {
@@ -583,6 +588,45 @@ void BleController::HandleNotice(const char* op, const char* request, bool has_i
         error = "busy";
     }
     WriteResponse(response, response_size, has_id, id, error == nullptr, error);
+}
+
+void BleController::HandleGimbal(const char* request, bool has_id, uint32_t id,
+                                 char* response, size_t response_size) {
+    // Absolute angles win over relative steps on the same axis; an empty
+    // request only reports the current angles.
+    constexpr int kMaxStep = 30;
+    constexpr const char* kFields[kGimbalAxisCount][2] = {{"pan", "dpan"}, {"tilt", "dtilt"}};
+    if (!servos_.ready()) {
+        WriteResponse(response, response_size, has_id, id, false, "driver_unavailable");
+        return;
+    }
+    esp_err_t error = ESP_OK;
+    for (size_t i = 0; i < kGimbalAxisCount && error == ESP_OK; ++i) {
+        const auto axis = static_cast<GimbalAxis>(i);
+        uint32_t angle = 0;
+        int32_t delta = 0;
+        if (ExtractJsonUint(request, kFields[i][0], &angle)) {
+            if (angle > 180) {
+                WriteResponse(response, response_size, has_id, id, false, "bad_request");
+                return;
+            }
+            error = servos_.SetGimbal(axis, static_cast<int>(angle));
+        } else if (ExtractJsonInt(request, kFields[i][1], &delta)) {
+            if (delta < -kMaxStep || delta > kMaxStep) {
+                WriteResponse(response, response_size, has_id, id, false, "bad_request");
+                return;
+            }
+            error = servos_.NudgeGimbal(axis, delta);
+        }
+    }
+    if (error != ESP_OK) {
+        WriteResponse(response, response_size, has_id, id, false, "driver_unavailable");
+        return;
+    }
+    char extra[40];
+    snprintf(extra, sizeof(extra), ",\"pan\":%d,\"tilt\":%d",
+             servos_.GimbalAngle(GimbalAxis::Pan), servos_.GimbalAngle(GimbalAxis::Tilt));
+    WriteResponse(response, response_size, has_id, id, true, nullptr, extra);
 }
 
 namespace {

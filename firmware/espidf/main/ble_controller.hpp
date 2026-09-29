@@ -43,6 +43,10 @@ public:
     void HandleNotice(const char* op, const char* request, bool has_id, uint32_t id,
                       char* response, size_t response_size);
 
+    // Camera gimbal: absolute `pan`/`tilt` and relative `dpan`/`dtilt`.
+    void HandleGimbal(const char* request, bool has_id, uint32_t id, char* response,
+                      size_t response_size);
+
     // Wi-Fi provisioning service.
     void HandleWifiRequest(const char* request, char* response, size_t response_size);
     void BuildWifiStatusEvent(char* output, size_t output_size) const;

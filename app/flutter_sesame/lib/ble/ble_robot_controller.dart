@@ -35,6 +35,10 @@ class BleRobotController extends ChangeNotifier {
   /// Whether the firmware can show notice bitmaps (`notice` capability).
   bool get supportsNotice =>
       (_info['caps'] as List<dynamic>? ?? const []).contains('notice');
+
+  /// Whether the firmware drives a camera gimbal (`gimbal` capability).
+  bool get supportsGimbal =>
+      (_info['caps'] as List<dynamic>? ?? const []).contains('gimbal');
   bool get wifiUnlocked => _wifiUnlocked;
   int _nextId = 1;
 
@@ -265,6 +269,24 @@ class BleRobotController extends ChangeNotifier {
 
   /// Swings one joint briefly so the user can confirm it moves.
   Future<void> wiggle(String joint) => request('wiggle', {'joint': joint});
+
+  /// Points the camera gimbal: [pan]/[tilt] are absolute angles (90 is
+  /// center), [dpan]/[dtilt] steps of at most 30 degrees from the current
+  /// angle. Returns the angles the robot now holds (-1 while an axis is off).
+  Future<({int pan, int tilt})> gimbal({
+    int? pan,
+    int? tilt,
+    int? dpan,
+    int? dtilt,
+  }) async {
+    final data = (await request('gimbal', {
+      'pan': pan,
+      'tilt': tilt,
+      'dpan': dpan,
+      'dtilt': dtilt,
+    })).data;
+    return (pan: data['pan'] as int? ?? -1, tilt: data['tilt'] as int? ?? -1);
+  }
 
   /// Opens the encrypted provisioning link. The first time, the phone shows
   /// a pairing prompt for the six-digit passkey on the robot's screen.
