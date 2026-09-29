@@ -1,5 +1,5 @@
 import 'package:flutter_sesame/memory/long_term.dart';
-import 'package:flutter_sesame/memory/memory_models.dart';
+import 'package:flutter_sesame/memory/mind_store.dart';
 import 'package:flutter_sesame/memory/personality.dart';
 import 'package:flutter_sesame/memory/recall.dart';
 import 'package:flutter_sesame/memory/short_term.dart';
@@ -229,5 +229,21 @@ void main() {
       expect(restored.history.single.reasons['clingy'], isNotEmpty);
       expect(restored.recentChange()['clingy'], lessThan(0));
     });
+  });
+
+  test('concerns expire and inspirations round-trip', () {
+    final store = MindStore.shared;
+    store.setConcern('验证主人晚上来得多', now);
+    expect(store.activeConcern(now.add(const Duration(hours: 1))), '验证主人晚上来得多');
+    expect(store.activeConcern(now.add(const Duration(hours: 4))), isNull);
+    store.addInspirations([
+      Inspiration(topic: '推理', seed: '主人为什么总在晚上来？'),
+      Inspiration(topic: '实验', seed: '试试三条腿站稳'),
+    ], now);
+    store.markInspirationUsed(store.unusedInspirations.first);
+    expect(store.unusedInspirations, hasLength(1));
+    final json = store.toJson();
+    expect((json['inspirations'] as List).length, 2);
+    expect(json['concern'], '验证主人晚上来得多');
   });
 }

@@ -61,13 +61,33 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     _ble.addListener(_onBleChanged);
-    _brain.onFace = _showBrainFace;
+    _brain
+      ..onFace = _showBrainFace
+      ..senses = _senses;
+  }
+
+  String? _lastCommand;
+  DateTime? _lastCommandAt;
+
+  /// Real facts about the body, for the brain's prompt.
+  List<String> _senses() {
+    final command = _lastCommand;
+    return [
+      _ble.connected
+          ? '身体：蓝牙已连接（${_ble.deviceName}），能真的动起来'
+          : '身体：蓝牙没连上，现在只能在手机里想',
+      '屏幕表情：${moodFaces[_face]?.label ?? robotLabel(_face)}',
+      if (command != null && _lastCommandAt != null)
+        '最近一次动作指令：${robotLabel(command)}（${ago(_lastCommandAt!, DateTime.now())}）',
+    ];
   }
 
   @override
   void dispose() {
     _ble.removeListener(_onBleChanged);
-    _brain.onFace = null;
+    _brain
+      ..onFace = null
+      ..senses = null;
     super.dispose();
   }
 
@@ -329,13 +349,17 @@ class _HomePageState extends State<HomePage> {
               ble: _ble,
               onMessage: _toast,
               onPosePreview: _openPosePreview,
-              onCommand: (command) => _brain.note(
-                EventKind.command,
-                command == 'stop' ? '主人让我停下来' : '主人让我${robotLabel(command)}',
-                boredom: -0.2,
-                social: -0.1,
-                energy: -0.03,
-              ),
+              onCommand: (command) {
+                _lastCommand = command;
+                _lastCommandAt = DateTime.now();
+                _brain.note(
+                  EventKind.command,
+                  command == 'stop' ? '主人让我停下来' : '主人让我${robotLabel(command)}',
+                  boredom: -0.2,
+                  social: -0.1,
+                  energy: -0.03,
+                );
+              },
             ),
           ],
         ),

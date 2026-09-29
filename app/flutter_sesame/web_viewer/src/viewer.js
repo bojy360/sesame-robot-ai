@@ -49,6 +49,11 @@ const SCREEN = {
 };
 const OLED_COLOR = '#9fe8ff';
 
+// Default framing: sphere radius as a share of the robot's bounding-box
+// diagonal, and how far (in brain sizes) to lift the view for the brain.
+const FRAME_RADIUS = window.__frameRadius || 0.44;
+const FRAME_LIFT = window.__frameLift || 0.6;
+
 function post(message) {
   if (window.SesameViewer) window.SesameViewer.postMessage(message);
 }
@@ -335,15 +340,13 @@ new GLTFLoader().load('sesame_robot.glb', (gltf) => {
   }
   brain.place(headAnchor, brainSize);
   brain.group.visible = true;
-  // Room for the brain wherever the camera orbits.
-  const reach = brainSize * 1.1;
-  box.expandByPoint(headAnchor.clone().add(new Vector3(reach, brainSize * 1.5, reach)));
-  box.expandByPoint(headAnchor.clone().add(new Vector3(-reach, 0, -reach)));
+  // Frame the robot close, lifted a little so the brain (which stays at
+  // the viewer's upper left) fits above it. The legs may touch the edges
+  // at some orbit angles; filling the screen matters more.
   resize();
-  framing = {
-    center: box.getCenter(new Vector3()),
-    radius: box.getSize(new Vector3()).length() * 0.55,
-  };
+  const center = box.getCenter(new Vector3());
+  center.y += brainSize * FRAME_LIFT;
+  framing = { center, radius: robotSize.length() * FRAME_RADIUS };
   camera.position.set(0.9, 0.55, -1.1);
   frame();
 

@@ -184,6 +184,30 @@ class _StateTab extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 6),
+              if (store.activeConcern(now) case final concern?)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text(
+                      '惦记的事：$concern（${span(now.difference(store.concernSince!))}）',
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ),
+                ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text(
+                    'DeepSeek 给的灵感：还剩 ${store.unusedInspirations.length} 条'
+                    '${store.lastInspirationAt == null ? '' : '（${ago(store.lastInspirationAt!, now)}更新）'}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ),
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(

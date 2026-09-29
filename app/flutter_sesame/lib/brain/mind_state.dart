@@ -17,7 +17,17 @@ const moodFaces = <String, ({double valence, double arousal, String label})>{
 };
 
 /// What the robot wants to do next; the instinct layer will act on these.
-const desires = <String>['找主人玩', '撒娇', '探索', '观察', '自娱自乐', '发呆', '休息', '生闷气'];
+const desires = <String>[
+  '找主人互动',
+  '观察',
+  '探索',
+  '做个小实验',
+  '自我检查',
+  '整理思路',
+  '发呆',
+  '休息',
+  '闹情绪',
+];
 
 /// The robot's inner state: slow drives and a mood that drift with time and
 /// react to events. Values are 0–1 except valence (-1–1).
@@ -61,7 +71,7 @@ class MindState {
     final night = now.hour >= 22 || now.hour < 7;
     final resting = desire == '休息';
     energy += minutes * (resting ? 0.02 : (night ? -0.006 : -0.002));
-    boredom += minutes * (desire == '自娱自乐' ? -0.02 : 0.012 * (0.5 + lively));
+    boredom += minutes * (desire == '做个小实验' ? -0.02 : 0.012 * (0.5 + lively));
     social += minutes * 0.008 * (0.5 + clingy);
     curiosity += (0.45 - curiosity) * (1 - math.exp(-minutes / 30));
     // Feelings fade back to a mild baseline.
@@ -102,7 +112,7 @@ class MindState {
       this.desire = desire;
       desireSince = DateTime.now();
     }
-    if (desire == '生闷气') valence -= 0.1;
+    if (desire == '闹情绪') valence -= 0.1;
     _clamp();
   }
 

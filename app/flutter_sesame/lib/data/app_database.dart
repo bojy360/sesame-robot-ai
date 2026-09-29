@@ -26,6 +26,7 @@ class BrainRun {
     'think': '本地思考',
     'deep_chat': 'DeepSeek 对话',
     'deep_memory': 'DeepSeek 整理记忆',
+    'deep_inspire': 'DeepSeek 灵感',
   };
 
   static const statuses = <String, String>{

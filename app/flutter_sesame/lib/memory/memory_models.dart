@@ -251,3 +251,21 @@ class LongTermMemory {
     );
   }
 }
+
+/// A thought seed from DeepSeek: something concrete to wonder about, test
+/// or plan, for the shallow brain to take up later.
+class Inspiration {
+  Inspiration({required this.topic, required this.seed, this.used = false});
+
+  final String topic;
+  final String seed;
+  bool used;
+
+  Map<String, Object> toJson() => {'topic': topic, 'seed': seed, 'used': used};
+
+  static Inspiration fromJson(Map<String, dynamic> json) => Inspiration(
+    topic: json['topic'] as String? ?? '',
+    seed: json['seed'] as String? ?? '',
+    used: json['used'] == true,
+  );
+}

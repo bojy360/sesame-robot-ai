@@ -494,7 +494,7 @@ export function createBrain() {
       right.y = 0;
       if (right.lengthSq() > 1e-8) right.normalize();
     }
-    anchor.copy(beamFrom).addScaledVector(right, -size * 0.75);
+    anchor.copy(beamFrom).addScaledVector(right, -size * 0.6);
     anchor.y += size * 0.95;
   }
 

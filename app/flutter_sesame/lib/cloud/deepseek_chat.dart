@@ -4,16 +4,16 @@ import 'package:flutter/foundation.dart';
 import '../brain/mind_state.dart';
 import '../brain/shallow_brain.dart';
 import '../chat/chat_view.dart';
+import '../brain/persona.dart';
 import '../memory/mind_store.dart';
 import 'deepseek.dart';
 import 'deepseek_budget.dart';
 
 const _persona =
-    '你是「小蛛」，一只住在主人桌面上的四足小机器人，性格像一只好奇、有点黏人、偶尔闹小脾气的小动物。'
-    '你有一块表情屏幕，会走路、挥手、跳舞、卖萌、装死。'
-    '和主人说话时口语化、简短（一般一到三句），带一点小情绪和拟声词；'
-    '主人问知识性的问题时可以认真回答，但仍保持小蛛的口吻。'
-    '不要说自己是 AI 或语言模型。';
+    '$robotPersona'
+    '会做的动作有：走路、转向、挥手、跳舞、卖萌、鞠躬、俯卧撑、装死等。'
+    '和主人说话时口语化、简短（一般一到三句），聪明、有观点，偶尔带一点机器人式的幽默；'
+    '主人问知识性的问题时认真、准确地回答，但仍保持小蛛的口吻。';
 
 /// Keeps this many earlier messages as context.
 const _historyLimit = 20;

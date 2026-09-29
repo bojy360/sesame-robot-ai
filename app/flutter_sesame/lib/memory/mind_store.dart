@@ -37,6 +37,16 @@ class MindStore extends ChangeNotifier {
   final thoughts = <Thought>[];
   final longTerm = <LongTermMemory>[];
   bool brainEnabled = false;
+
+  /// What the robot is currently preoccupied with (its own words), and
+  /// since when; forgotten after [concernLifetime].
+  String? concern;
+  DateTime? concernSince;
+  static const concernLifetime = Duration(hours: 3);
+
+  /// Thought seeds written by DeepSeek for the shallow brain to draw on.
+  final inspirations = <Inspiration>[];
+  DateTime? lastInspirationAt;
   DateTime? lastAnalysisAt;
   String _analysisSignature = '';
   int _nextEventId = 1;
@@ -101,6 +111,17 @@ class MindStore extends ChangeNotifier {
         ? DateTime.fromMillisecondsSinceEpoch(json['lastAnalysisAt'] as int)
         : null;
     _analysisSignature = json['analysisSignature'] as String? ?? '';
+    concern = json['concern'] as String?;
+    concernSince = json['concernSince'] is int
+        ? DateTime.fromMillisecondsSinceEpoch(json['concernSince'] as int)
+        : null;
+    inspirations.clear();
+    for (final i in json['inspirations'] as List? ?? const []) {
+      if (i is Map<String, dynamic>) inspirations.add(Inspiration.fromJson(i));
+    }
+    lastInspirationAt = json['lastInspirationAt'] is int
+        ? DateTime.fromMillisecondsSinceEpoch(json['lastInspirationAt'] as int)
+        : null;
     _nextEventId = events.fold(0, (m, e) => e.id > m ? e.id : m) + 1;
   }
 
@@ -116,6 +137,10 @@ class MindStore extends ChangeNotifier {
     'longTerm': [for (final m in longTerm) m.toJson()],
     'lastAnalysisAt': lastAnalysisAt?.millisecondsSinceEpoch,
     'analysisSignature': _analysisSignature,
+    'concern': concern,
+    'concernSince': concernSince?.millisecondsSinceEpoch,
+    'inspirations': [for (final i in inspirations) i.toJson()],
+    'lastInspirationAt': lastInspirationAt?.millisecondsSinceEpoch,
   };
 
   /// Replaces everything with a backup made by [toJson].
@@ -213,6 +238,51 @@ class MindStore extends ChangeNotifier {
   void addThought(Thought thought) {
     thoughts.add(thought);
     if (thoughts.length > 200) thoughts.removeRange(0, thoughts.length - 200);
+    _changed();
+  }
+
+  /// The current concern, unless it has been forgotten.
+  String? activeConcern([DateTime? now]) {
+    final since = concernSince;
+    if (concern == null || concern!.isEmpty || since == null) return null;
+    if ((now ?? DateTime.now()).difference(since) > concernLifetime) {
+      return null;
+    }
+    return concern;
+  }
+
+  /// Sets (or with an empty [text], clears) the concern; the same concern
+  /// keeps its start time.
+  void setConcern(String? text, DateTime now) {
+    final value = text?.trim() ?? '';
+    if (value.isEmpty) {
+      concern = null;
+      concernSince = null;
+    } else if (value != concern) {
+      concern = value;
+      concernSince = now;
+    }
+    _changed();
+  }
+
+  List<Inspiration> get unusedInspirations => [
+    for (final i in inspirations)
+      if (!i.used) i,
+  ];
+
+  void addInspirations(List<Inspiration> fresh, DateTime now) {
+    inspirations
+      ..removeWhere((i) => i.used)
+      ..addAll(fresh);
+    if (inspirations.length > 30) {
+      inspirations.removeRange(0, inspirations.length - 30);
+    }
+    lastInspirationAt = now;
+    _changed();
+  }
+
+  void markInspirationUsed(Inspiration inspiration) {
+    inspiration.used = true;
     _changed();
   }
 

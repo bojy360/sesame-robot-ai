@@ -3,15 +3,12 @@ import 'package:llamadart/llamadart.dart';
 
 import '../chat/chat_view.dart';
 import 'local_model.dart';
+import 'persona.dart';
 
 export 'local_model.dart' show LlmStats, modelDisplayName, modelSizeBytes;
 
 /// Persona for the chat test.
-const _systemPrompt =
-    '你是「小蛛」，一只住在桌面上的四足小机器人，性格像一只好奇又有点黏人的小动物。'
-    '你能看见、会摆动作、会换表情，但不会说长篇大论。'
-    '回答用口语化的中文，一到三句话，可以带一点小情绪和拟声词，'
-    '不要说自己是 AI 或语言模型。';
+const _systemPrompt = '$robotPersona回答用口语化的中文，一到三句话，聪明、有观点，偶尔带一点机器人式的幽默。';
 
 enum LlmStatus { idle, downloading, loading, ready, generating, failed }
 
