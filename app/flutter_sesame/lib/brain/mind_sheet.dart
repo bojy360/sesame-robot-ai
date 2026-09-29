@@ -1,27 +1,32 @@
 import 'package:flutter/material.dart';
 
 import '../cloud/deepseek_chat_page.dart';
+import '../vision/robot_eyes.dart';
 import 'local_chat_page.dart';
 import 'mind_state.dart';
 import 'shallow_brain.dart';
 
 /// Opens the mind panel: the thinking switch, the robot's drives and mood,
 /// recent events and thoughts (with timings), and the chat test.
-Future<void> showMindSheet(BuildContext context, ShallowBrain brain) =>
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.7,
-        maxChildSize: 0.92,
-        builder: (context, scroll) => ListenableBuilder(
-          listenable: brain,
-          builder: (context, _) => _MindPanel(brain: brain, scroll: scroll),
-        ),
-      ),
-    );
+Future<void> showMindSheet(
+  BuildContext context,
+  ShallowBrain brain, {
+  RobotEyes? eyes,
+}) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  showDragHandle: true,
+  builder: (_) => DraggableScrollableSheet(
+    expand: false,
+    initialChildSize: 0.7,
+    maxChildSize: 0.92,
+    builder: (context, scroll) => ListenableBuilder(
+      listenable: Listenable.merge([brain, ?eyes]),
+      builder: (context, _) =>
+          _MindPanel(brain: brain, eyes: eyes, scroll: scroll),
+    ),
+  ),
+);
 
 /// Turns thinking on, pointing to the download when the model is missing.
 Future<void> enableBrain(BuildContext context, ShallowBrain brain) async {
@@ -52,9 +57,10 @@ Future<void> enableBrain(BuildContext context, ShallowBrain brain) async {
 }
 
 class _MindPanel extends StatelessWidget {
-  const _MindPanel({required this.brain, required this.scroll});
+  const _MindPanel({required this.brain, this.eyes, required this.scroll});
 
   final ShallowBrain brain;
+  final RobotEyes? eyes;
   final ScrollController scroll;
 
   @override
@@ -155,6 +161,67 @@ class _MindPanel extends StatelessWidget {
             ),
           ),
         const SizedBox(height: 16),
+        if (eyes case final eyes? when eyes.enabled) ...[
+          Text('眼睛', style: theme.textTheme.titleSmall),
+          const SizedBox(height: 6),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (eyes.frame case final frame?)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.memory(
+                    frame,
+                    width: 96,
+                    height: 72,
+                    fit: BoxFit.cover,
+                    gaplessPlayback: true,
+                  ),
+                ),
+              if (eyes.frame != null) const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  '${eyes.sense()}\n状态：${eyes.status}'
+                  '${eyes.lastLook == null ? '' : '\n刚才仔细看：${eyes.lastLook}'}',
+                  style: muted,
+                ),
+              ),
+            ],
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: eyes.frame == null || eyes.looking
+                  ? null
+                  : () async {
+                      final messenger = ScaffoldMessenger.of(context);
+                      try {
+                        final text = await eyes.look();
+                        if (text == null) {
+                          messenger.showSnackBar(
+                            const SnackBar(
+                              content: Text('需要先在设置里填写 DeepSeek API Key'),
+                            ),
+                          );
+                        }
+                      } catch (e) {
+                        messenger.showSnackBar(
+                          SnackBar(content: Text('没看成：$e')),
+                        );
+                      }
+                    },
+              icon: eyes.looking
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.visibility_outlined, size: 18),
+              label: const Text('让小蛛仔细看看（DeepSeek）'),
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
         FilledButton.tonalIcon(
           onPressed: () => Navigator.push<void>(
             context,

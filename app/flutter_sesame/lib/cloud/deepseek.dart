@@ -171,6 +171,34 @@ class DeepSeekService {
     );
   }
 
+  /// Asks about a JPEG image ([question] as the user's text).
+  Future<({String content, int promptTokens, int completionTokens})>
+  describeImage({
+    required String apiKey,
+    required String system,
+    required String question,
+    required List<int> jpeg,
+  }) => complete(
+    apiKey: apiKey,
+    temperature: 0.7,
+    messages: [
+      {'role': 'system', 'content': system},
+      {
+        'role': 'user',
+        'content': [
+          {'type': 'text', 'text': question},
+          {
+            'type': 'image_url',
+            'image_url': {
+              'url': 'data:image/jpeg;base64,${base64Encode(jpeg)}',
+              'detail': 'low',
+            },
+          },
+        ],
+      },
+    ],
+  );
+
   static (Map<String, dynamic>, Map<String, dynamic>?)? _parse(String line) {
     if (!line.startsWith('data:')) return null;
     final data = line.substring(5).trim();

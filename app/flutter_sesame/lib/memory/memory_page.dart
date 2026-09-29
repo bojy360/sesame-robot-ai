@@ -184,6 +184,14 @@ class _StateTab extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 6),
+              if (brain?.sight?.call() case final sight?)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text(sight, style: theme.textTheme.bodySmall),
+                  ),
+                ),
               if (store.activeConcern(now) case final concern?)
                 Align(
                   alignment: Alignment.centerLeft,

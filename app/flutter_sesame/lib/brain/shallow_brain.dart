@@ -95,6 +95,9 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
   /// Real facts about the body for the prompt (link, face, last command),
   /// provided by the home page.
   List<String> Function()? senses;
+
+  /// What the camera sees, provided by the robot's eyes.
+  String Function()? sight;
   double get urgeThreshold => ThinkingUrge.thresholdFor(state);
   bool get asleep => ThinkingUrge.isAsleep(state);
 
@@ -212,6 +215,12 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
   void poke() {
     note(EventKind.poke, '主人戳了戳我的脑袋', social: -0.1, arousal: 0.2);
     urge.force('主人戳了戳我的脑袋', state, DateTime.now(), lastThought: _lastThoughtAt);
+    _publishUrge();
+  }
+
+  /// Something that deserves a thought right away (a gesture, a reminder).
+  void focus(String reason) {
+    urge.force(reason, state, DateTime.now(), lastThought: _lastThoughtAt);
     _publishUrge();
   }
 
@@ -547,6 +556,7 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
       if (concern != null)
         '我惦记的事：$concern（${span(now.difference(store.concernSince!))}前开始）',
       ...?senses?.call(),
+      ?sight?.call(),
       '今天的数据：主人来看了 ${today.visits} 次，互动 ${today.interactions} 次'
           '（戳脑袋 ${today.pokes}、换表情 ${today.faces}、动作 ${today.commands}、聊天 ${today.chats}），'
           '我想了 ${today.thoughts} 次。',

@@ -128,6 +128,18 @@ List<ShortTermMemory> distillShortTerm({
     );
   }
 
+  // What the eyes noticed lately (at most two).
+  final sights = within(const Duration(minutes: 30), {EventKind.sight});
+  for (final (i, sight) in sights.reversed.take(2).indexed) {
+    add(
+      'sight_$i',
+      '看见',
+      '${ago(sight.time, now)}，${sight.text}',
+      sight.time,
+      const Duration(minutes: 30),
+    );
+  }
+
   // Body link changes.
   final body = within(const Duration(minutes: 30), {EventKind.body});
   if (body.isNotEmpty) {

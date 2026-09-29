@@ -13,6 +13,7 @@ import 'pose_preview_page.dart';
 import 'robot_info_page.dart';
 import 'robot_model_view.dart';
 import 'robot_pose.dart';
+import 'vision/robot_eyes.dart';
 import 'servo_self_test.dart';
 import 'vision/vision_world_page.dart';
 
@@ -24,6 +25,7 @@ class HomePage extends StatefulWidget {
     super.key,
     required this.ble,
     required this.brain,
+    this.eyes,
     this.showModel = true,
     this.visible = true,
   });
@@ -33,6 +35,9 @@ class HomePage extends StatefulWidget {
   /// The robot's inner voice; its thoughts show over the model's head and
   /// its moods on the robot's face.
   final ShallowBrain brain;
+
+  /// The robot's camera for the brain (for "take a look" in the mind panel).
+  final RobotEyes? eyes;
   final bool showModel;
 
   /// False while another tab is showing; the 3D view then stops rendering.
@@ -338,7 +343,8 @@ class _HomePageState extends State<HomePage> {
                         thought: _brain.latest?.text,
                         thoughtSerial: _brain.bubbleSerial,
                         onBrainTap: _onBrainTap,
-                        onBrainLongPress: () => showMindSheet(context, _brain),
+                        onBrainLongPress: () =>
+                            showMindSheet(context, _brain, eyes: widget.eyes),
                         onThoughtDone: _brain.bubbleDone,
                         active: widget.visible,
                       ),

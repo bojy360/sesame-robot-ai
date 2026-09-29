@@ -47,6 +47,7 @@ class ThinkingUrge {
     EventKind.face: 0.35,
     EventKind.command: 0.3,
     EventKind.body: 0.3,
+    EventKind.sight: 0.45,
     EventKind.visit: 0.25,
     EventKind.servo: 0.15,
     EventKind.misc: 0.1,

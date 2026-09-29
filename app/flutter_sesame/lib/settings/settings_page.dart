@@ -10,14 +10,18 @@ import '../cloud/deepseek_chat_page.dart';
 import '../cloud/deepseek_usage_bar.dart';
 import '../cloud/key_dialog.dart';
 import '../memory/mind_store.dart';
+import '../vision/robot_eyes.dart';
 import 'backup_service.dart';
 
 /// App settings: the shallow brain, the DeepSeek key and budget, memory
 /// backups (manual, automatic, Baidu Netdisk) and the on-device model.
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key, required this.brain});
+  const SettingsPage({super.key, required this.brain, this.eyes});
 
   final ShallowBrain brain;
+
+  /// The robot's camera for the brain; its switches live here.
+  final RobotEyes? eyes;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -253,6 +257,45 @@ class _SettingsPageState extends State<SettingsPage> {
                       : brain.setEnabled(false),
                 ),
               ),
+              if (widget.eyes case final eyes?) ...[
+                header('视觉'),
+                ListenableBuilder(
+                  listenable: eyes,
+                  builder: (context, _) => Column(
+                    children: [
+                      SwitchListTile(
+                        secondary: const Icon(Icons.visibility_outlined),
+                        title: const Text('让浅脑用眼睛'),
+                        subtitle: Text(
+                          eyes.enabled
+                              ? '状态：${eyes.status}。约每秒用机器人摄像头拍一张，在手机上识别人、物体、手势和光线，不上传'
+                              : '打开后浅脑能看见：有人来了、比了手势、桌上多了东西、灯暗了……需要蓝牙和机器人 Wi-Fi 都连着',
+                        ),
+                        value: eyes.enabled,
+                        onChanged: eyes.setEnabled,
+                      ),
+                      SwitchListTile(
+                        secondary: const Icon(Icons.back_hand_outlined),
+                        title: const Text('手势触发动作'),
+                        subtitle: const Text(
+                          '关闭时只换表情。打开后：👍 卖萌、✌️ 跳舞、“我爱你”鞠躬、☝️ 指向、张开手掌停下，有人来了挥手（最多每 15 秒一次）',
+                        ),
+                        value: eyes.gestureMotions,
+                        onChanged: eyes.enabled ? eyes.setGestureMotions : null,
+                      ),
+                      SwitchListTile(
+                        secondary: const Icon(Icons.image_search_outlined),
+                        title: const Text('看到新东西时仔细看'),
+                        subtitle: const Text(
+                          '一周内没见过的东西，自动请 DeepSeek 看图说说（最多每 30 分钟一次，计入预算）',
+                        ),
+                        value: eyes.autoLook,
+                        onChanged: eyes.enabled ? eyes.setAutoLook : null,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               header('DeepSeek 预算'),
               const Padding(
                 padding: EdgeInsets.fromLTRB(16, 4, 16, 8),

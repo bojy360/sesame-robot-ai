@@ -9,6 +9,7 @@ enum EventKind {
   poke('戳脑袋'),
   servo('检查关节'),
   body('身体连接'),
+  sight('看见'),
   wake('醒来'),
   misc('其他');
 

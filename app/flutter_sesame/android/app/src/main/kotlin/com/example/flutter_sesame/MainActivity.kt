@@ -8,6 +8,7 @@ class MainActivity : FlutterActivity() {
     private var notice: NoticeChannel? = null
     private var vision: VisionChannel? = null
     private var backup: BackupChannel? = null
+    private var eyes: EyesChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -15,6 +16,7 @@ class MainActivity : FlutterActivity() {
         notice = NoticeChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         vision = VisionChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         backup = BackupChannel(this, flutterEngine.dartExecutor.binaryMessenger)
+        eyes = EyesChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
@@ -26,6 +28,8 @@ class MainActivity : FlutterActivity() {
         vision = null
         backup?.dispose()
         backup = null
+        eyes?.dispose()
+        eyes = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 }

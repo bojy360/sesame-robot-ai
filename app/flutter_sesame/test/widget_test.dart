@@ -88,8 +88,10 @@ void main() {
     await tester.tap(find.text('设置'));
     await tester.pumpAndSettle();
     expect(find.text('开启浅脑'), findsOneWidget);
-    expect(find.text('每日上限'), findsOneWidget);
-    expect(find.text('20 次'), findsOneWidget);
+    for (final item in ['让浅脑用眼睛', '手势触发动作', '每日上限', '20 次']) {
+      await tester.scrollUntilVisible(find.text(item), 200);
+      expect(find.text(item), findsOneWidget);
+    }
     for (final item in ['API Key', '导出备份', '从备份恢复', '自动备份', '百度网盘备份']) {
       await tester.scrollUntilVisible(find.text(item), 200);
       expect(find.text(item), findsOneWidget);
