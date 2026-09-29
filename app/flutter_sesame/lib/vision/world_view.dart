@@ -3,12 +3,11 @@ import 'dart:convert';
 import 'dart:io' hide BytesBuilder;
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../hybrid_web_view.dart';
 import 'object_labels.dart';
 import 'vision_engine.dart';
 
@@ -242,11 +241,6 @@ class _VisionWorldViewState extends State<VisionWorldView> {
     if (webView == null) {
       return const Center(child: CircularProgressIndicator());
     }
-    return WebViewWidget(
-      controller: webView,
-      gestureRecognizers: {
-        Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new),
-      },
-    );
+    return HybridWebView(controller: webView);
   }
 }

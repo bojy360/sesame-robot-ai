@@ -3,10 +3,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+
+import 'hybrid_web_view.dart';
 
 /// Articulated 3D robot rendered by the bundled three.js viewer
 /// (`web_viewer/`, built into `assets/viewer/`).
@@ -196,13 +197,8 @@ class _RobotModelViewState extends State<RobotModelView> {
     if (controller == null) {
       return const Center(child: CircularProgressIndicator());
     }
-    return WebViewWidget(
-      controller: controller,
-      // Orbit drags belong to the model, not to surrounding scrollables.
-      gestureRecognizers: {
-        Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new),
-      },
-    );
+    // Orbit drags belong to the model, not to surrounding scrollables.
+    return HybridWebView(controller: controller);
   }
 }
 
