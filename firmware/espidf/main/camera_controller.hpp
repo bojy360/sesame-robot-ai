@@ -3,6 +3,8 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "sdkconfig.h"
+
 extern "C" {
 #include "esp_camera.h"
 #include "esp_err.h"
@@ -30,9 +32,10 @@ struct CameraPins {
     int d5 = 40;
     int d6 = 41;
     int d7 = 42;
-    int reset = 1;    // Active low; -1 if tied to 3.3V
-    int pwdn = 2;     // Active high; -1 if tied to GND
-    int flash = 47;   // Fill-light LEDs, active high; -1 if unconnected
+    // Optional pins, set in menuconfig (-1 = not wired).
+    int reset = CONFIG_SESAME_CAMERA_RESET_GPIO;  // Active low; -1 if tied to 3.3V
+    int pwdn = CONFIG_SESAME_CAMERA_PWDN_GPIO;    // Active high; -1 if tied to GND
+    int flash = CONFIG_SESAME_CAMERA_FLASH_GPIO;  // Fill-light LEDs, active high
     int xclk = -1;    // Supplied by the breakout's oscillator
 };
 

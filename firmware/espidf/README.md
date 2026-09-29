@@ -51,11 +51,11 @@ The firmware targets the 18-pin **BYDZ OV2640** breakout. It carries its own osc
 | `VS` / `HREF` / `PCLK` | GPIO 6 / 7 / 16 | VSYNC, line sync, pixel clock |
 | `D0`-`D3` | GPIO 10, 17, 18, 21 | Data bits 0-3 |
 | `D4`-`D7` | GPIO 39, 40, 41, 42 | Data bits 4-7 |
-| `RST` | GPIO 1 | Reset, active low (or tie to 3.3V and set `-1`) |
-| `PWDN` | GPIO 2 | Power-down, active high (or tie to GND and set `-1`) |
+| `RST` | GPIO 1 | Reset, active low (optional, see below) |
+| `PWDN` | GPIO 2 | Power-down, active high (optional, see below) |
 | `FLASH` | GPIO 47 | Fill-light LEDs, active high (optional) |
 
-The defaults are in `main/camera_controller.hpp`. Keep the parallel wires short (10-15 cm at most). The camera is optional: if initialization fails the log shows `OV2640 camera unavailable` and the robot keeps working. On success it logs `camera ready: PID 0x26, 640x480, frame buffers in PSRAM`.
+The data and sync pins are in `main/camera_controller.hpp`; all 15 wires from `3V3` to `D7` are required, since the driver only supports the 8-bit DVP bus. `RST`, `PWDN` and `FLASH` are optional: tie `RST` to 3.3V (the driver then resets the sensor over SCCB), tie `PWDN` to GND, leave `FLASH` unconnected, and set the matching GPIO to `-1` in `idf.py menuconfig` → *Sesame robot* → *Camera optional pins*. Never tie a pin to 3.3V or GND while its GPIO is still set, since the firmware drives it. An existing `sdkconfig` keeps its previous values (defaults GPIO 1/2/47). Keep the parallel wires short (10-15 cm at most). The camera is optional: if initialization fails the log shows `OV2640 camera unavailable` and the robot keeps working. On success it logs `camera ready: PID 0x26, 640x480, frame buffers in PSRAM`.
 
 Frame buffers need the N16R8's octal PSRAM, which `sdkconfig.defaults` now enables (`CONFIG_SPIRAM`, octal mode, 80 MHz). An existing `sdkconfig` keeps `SPIRAM` disabled; enable it in `idf.py menuconfig` (Component config → ESP PSRAM → Support for external, SPI-connected RAM, mode Octal) or delete `sdkconfig` before building. Without PSRAM the firmware falls back to a single 320x240 frame in internal RAM.
 

@@ -44,6 +44,34 @@ menu "Sesame robot"
         bool "Mirror camera image horizontally"
         default y
 
+    menu "Camera optional pins"
+        comment "-1 = not wired; saves a wire and a GPIO"
+
+        config SESAME_CAMERA_RESET_GPIO
+            int "RST GPIO (-1: RST tied to 3.3V)"
+            range -1 48
+            default 1
+            help
+                Active-low hardware reset. With -1 the driver resets the
+                sensor over SCCB instead; tie the breakout's RST pin to 3.3V.
+
+        config SESAME_CAMERA_PWDN_GPIO
+            int "PWDN GPIO (-1: PWDN tied to GND)"
+            range -1 48
+            default 2
+            help
+                Active-high power-down. With -1 the sensor stays powered;
+                tie the breakout's PWDN pin to GND.
+
+        config SESAME_CAMERA_FLASH_GPIO
+            int "FLASH GPIO (-1: fill light not wired)"
+            range -1 48
+            default 47
+            help
+                Fill-light LEDs, active high. With -1 the flash commands
+                report not supported and photos are taken without it.
+    endmenu
+
     menu "Camera gimbal"
         comment "Pan (base) and tilt (camera) servos on free PCA9685 channels"
 

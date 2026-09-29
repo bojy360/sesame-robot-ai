@@ -95,11 +95,12 @@
 | `D5` | GPIO 40 | 数据位 5 |
 | `D6` | GPIO 41 | 数据位 6 |
 | `D7` | GPIO 42 | 数据位 7 |
-| `RST` | GPIO 1 | 复位，低电平有效 |
-| `PWDN` | GPIO 2 | 掉电，高电平休眠 |
+| `RST` | GPIO 1 | 复位，低电平有效；可选，见下文 |
+| `PWDN` | GPIO 2 | 掉电，高电平休眠；可选，见下文 |
 | `FLASH` | GPIO 47 | 补光灯，高电平点亮；可不接 |
 
-- 引脚紧张时，可将 `RST` 直接接 3.3V、`PWDN` 直接接 GND、`FLASH` 不接，并把 [`camera_controller.hpp`](firmware/espidf/main/camera_controller.hpp) 中对应引脚改为 `-1`。
+- **必接 15 根**：`3V3`、`GND`、`SDA`、`SCL`、`VS`、`HREF`、`PCLK`、`D0`～`D7`。DVP 并口每个像素时钟传 8 位数据，驱动只支持 8 位并口，数据线和三根同步线都不能省。
+- **可省 3 根**（最少 15 根线、13 个 GPIO）：`RST` 改接摄像头板自身的 3.3V（驱动改用 SCCB 软复位）、`PWDN` 改接 GND（摄像头常开）、`FLASH` 不接（无补光）。然后在 `idf.py menuconfig` → *Sesame robot* → *Camera optional pins* 中把对应 GPIO 设为 `-1`；未设为 `-1` 时固件会驱动该 GPIO，不要同时把它接到 3.3V 或 GND。已有 `sdkconfig` 保留旧值（默认 GPIO 1/2/47）。
 - 并口信号频率较高，杜邦线尽量短（建议不超过 10～15 cm）。线过长会导致花屏、条纹或抓帧超时。
 - 这些引脚已避开 N16R8 的 Flash（GPIO 26～32）和八线 PSRAM（GPIO 35～37）、启动配置引脚（GPIO 0/3/45/46）、USB（GPIO 19/20）、串口日志（GPIO 43/44），以及部分开发板用于板载 RGB 灯的 GPIO 38/48。
 - 撕掉镜头上的保护膜。

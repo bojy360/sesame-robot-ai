@@ -19,6 +19,7 @@ constexpr gpio_num_t kI2cSda = GPIO_NUM_8;
 constexpr gpio_num_t kI2cScl = GPIO_NUM_9;
 constexpr uint8_t kPca9685Address = 0x40;
 constexpr uint32_t kI2cFrequencyHz = 400000;
+constexpr int kI2cWriteAttempts = 3;
 // Logical 0-180 degrees map linearly onto this pulse range; see the
 // "Sesame robot" menu in Kconfig.projbuild (default: SG90, 500-2500 us).
 constexpr uint16_t kServoMinUs = CONFIG_SESAME_SERVO_MIN_US;
@@ -134,7 +135,17 @@ esp_err_t ServoController::WriteRegister(uint8_t reg, const uint8_t* data, size_
     if (pca9685_ == nullptr || data == nullptr || length > 4) return ESP_ERR_INVALID_ARG;
     uint8_t buffer[5] = {reg, 0, 0, 0, 0};
     memcpy(buffer + 1, data, length);
-    return i2c_master_transmit(pca9685_, buffer, length + 1, 100);
+    // Servo current spikes can glitch the bus while legs move; one lost
+    // write would leave a pose half done, so reset the bus and try again.
+    esp_err_t error = ESP_FAIL;
+    for (int attempt = 1; attempt <= kI2cWriteAttempts; ++attempt) {
+        error = i2c_master_transmit(pca9685_, buffer, length + 1, 100);
+        if (error == ESP_OK) return ESP_OK;
+        ESP_LOGW(kLogTag, "PCA9685 write 0x%02x failed (attempt %d/%d): %s", reg, attempt,
+                 kI2cWriteAttempts, esp_err_to_name(error));
+        if (i2c_bus_ != nullptr) i2c_master_bus_reset(i2c_bus_);
+    }
+    return error;
 }
 
 esp_err_t ServoController::ReadRegister(uint8_t reg, uint8_t* data, size_t length) {

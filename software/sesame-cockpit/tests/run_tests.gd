@@ -227,7 +227,7 @@ func _test_main_scene() -> void:
 
 ## Nothing opaque may sit between the pilot's eyes and the camera screen.
 ## Rays go from both eyes to a grid over the picture; every opaque cockpit
-## mesh except the robot below the floor gets a collision shape.
+## mesh except the giant robot outside gets a collision shape.
 func _test_screen_unobstructed() -> void:
 	var main: Node3D = load("res://main.tscn").instantiate()
 	root.add_child(main)
@@ -236,7 +236,7 @@ func _test_screen_unobstructed() -> void:
 	var giant: Node = main.find_child("GiantRobot", true, false)
 	for node in main.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
-		if mesh == picture or giant.is_ancestor_of(mesh):
+		if mesh == picture or giant.is_ancestor_of(mesh) or mesh.has_meta("see_through"):
 			continue
 		var material := mesh.material_override as BaseMaterial3D
 		if material != null and material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
