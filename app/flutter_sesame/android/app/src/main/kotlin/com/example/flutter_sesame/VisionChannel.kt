@@ -29,6 +29,7 @@ import org.opencv.core.Core
 import org.opencv.core.CvType
 import org.opencv.core.Mat
 import org.opencv.core.MatOfByte
+import org.opencv.core.MatOfInt
 import org.opencv.core.Size
 import org.opencv.imgcodecs.Imgcodecs
 import org.opencv.imgproc.Imgproc
@@ -64,6 +65,7 @@ class VisionChannel(private val context: Context, messenger: BinaryMessenger) :
 
     private var previousPose: DoubleArray? = null
     private var previousPoseTime = 0L
+    private var rejectedJumps = 0
     private var keyframePose: DoubleArray? = null
     private var keyframeTime = 0L
     private var detectTime = 0L
@@ -169,6 +171,7 @@ class VisionChannel(private val context: Context, messenger: BinaryMessenger) :
         depth?.reset()
         objects?.reset()
         previousPose = null
+        rejectedJumps = 0
         keyframePose = null
         boxes = emptyList()
         sentMapVersion = -1
@@ -202,15 +205,17 @@ class VisionChannel(private val context: Context, messenger: BinaryMessenger) :
             corners[i].get(0, 0, values)
             MarkerSighting(ids.get(i, 0)[0].toInt(), values)
         }
-        val pose = markers.track(sightings, k, previousPose)
         val now = SystemClock.elapsedRealtime()
+        val pose = plausible(markers.track(sightings, k, previousPose), now)
         val steady = pose != null && previousPose?.let { previous ->
             val seconds = max(1L, now - previousPoseTime) / 1000.0
             Rigid.distance(pose, previous) / seconds < MAX_KEYFRAME_SPEED_M_S &&
                 Rigid.angle(pose, previous) / seconds < MAX_KEYFRAME_TURN_RAD_S
         } == true
-        previousPose = pose
-        previousPoseTime = now
+        if (pose != null) {
+            previousPose = pose
+            previousPoseTime = now
+        }
 
         // Objects, a few times a second.
         val objectTracker = objects
@@ -230,15 +235,17 @@ class VisionChannel(private val context: Context, messenger: BinaryMessenger) :
             val (width, height) = DepthFusion.inputSize(k.width, k.height)
             val small = Mat()
             Imgproc.resize(uprightRgb(), small, Size(width.toDouble(), height.toDouble()), 0.0, 0.0, Imgproc.INTER_AREA)
+            val texture = textureMat(uprightRgb())
             val generation = depthModel.generation()
             val depthK = k.scaled(width, height)
             depthThread.execute {
                 try {
-                    depthModel.fuse(small, depthK, pose, generation)
+                    depthModel.fuse(small, depthK, pose, encodeJpeg(texture), generation)
                 } catch (_: Throwable) {
                     // A failed frame only means fewer points.
                 } finally {
                     small.release()
+                    texture.release()
                     depthBusy.set(false)
                 }
             }
@@ -273,6 +280,19 @@ class VisionChannel(private val context: Context, messenger: BinaryMessenger) :
             mapOf("id" to it.id, "label" to it.label, "position" to it.position.toList(), "size" to it.size.toList())
         } ?: emptyList<Any>()
         result["points"] = depthModel?.drain() ?: ByteArray(0)
+        depthModel?.takeSurface()?.let {
+            result["surface"] = mapOf(
+                "pose" to it.pose.toList(),
+                "intrinsics" to it.intrinsics,
+                "width" to it.width,
+                "height" to it.height,
+                "step" to it.step,
+                "columns" to it.columns,
+                "rows" to it.rows,
+                "depth" to it.depth,
+                "image" to it.image,
+            )
+        }
         result["stats"] = mapOf(
             "trackMs" to (SystemClock.elapsedRealtime() - started).toInt(),
             "depthMs" to (depthModel?.lastInferenceMs ?: 0L).toInt(),
@@ -281,6 +301,43 @@ class VisionChannel(private val context: Context, messenger: BinaryMessenger) :
             "mapped" to markers.poses.size,
         )
         return result
+    }
+
+    /**
+     * Drops a pose that jumps far from the last one within a moment, which is
+     * almost always the wrong one of a single marker's two IPPE solutions; a
+     * jump that persists for several frames is accepted as real.
+     */
+    private fun plausible(pose: DoubleArray?, now: Long): DoubleArray? {
+        val previous = previousPose
+        if (pose == null || previous == null || now - previousPoseTime > JUMP_WINDOW_MS) {
+            rejectedJumps = 0
+            return pose
+        }
+        val jump = Rigid.distance(pose, previous) > MAX_JUMP_M || Rigid.angle(pose, previous) > MAX_JUMP_RAD
+        if (jump && rejectedJumps < MAX_REJECTED_JUMPS) {
+            rejectedJumps++
+            return null
+        }
+        rejectedJumps = 0
+        return pose
+    }
+
+    /** Frame copy for the surface texture, [TEXTURE_WIDTH] wide. */
+    private fun textureMat(source: Mat): Mat {
+        val scale = TEXTURE_WIDTH.toDouble() / source.cols()
+        val texture = Mat()
+        Imgproc.resize(source, texture, Size(TEXTURE_WIDTH.toDouble(), source.rows() * scale), 0.0, 0.0, Imgproc.INTER_AREA)
+        return texture
+    }
+
+    private fun encodeJpeg(rgb: Mat): ByteArray {
+        val bgr = Mat()
+        Imgproc.cvtColor(rgb, bgr, Imgproc.COLOR_RGB2BGR)
+        val bytes = MatOfByte()
+        Imgcodecs.imencode(".jpg", bgr, bytes, MatOfInt(Imgcodecs.IMWRITE_JPEG_QUALITY, 80))
+        bgr.release()
+        return bytes.toArray()
     }
 
     private fun isKeyframe(pose: DoubleArray, now: Long): Boolean {
@@ -419,5 +476,10 @@ class VisionChannel(private val context: Context, messenger: BinaryMessenger) :
         const val KEYFRAME_TURN_RAD = 0.09
         const val MAX_KEYFRAME_SPEED_M_S = 0.25
         const val MAX_KEYFRAME_TURN_RAD_S = 0.6
+        const val JUMP_WINDOW_MS = 400L
+        const val MAX_JUMP_M = 0.06
+        const val MAX_JUMP_RAD = 0.35
+        const val MAX_REJECTED_JUMPS = 4
+        const val TEXTURE_WIDTH = 540
     }
 }

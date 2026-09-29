@@ -40,11 +40,30 @@ internal class DepthFusion(model: ByteArray) : Closeable {
 
     private class Voxel(var r: Int, var g: Int, var b: Int, var count: Int)
 
+    /**
+     * The latest key frame as a depth grid for a textured surface: [depth] is
+     * [columns] x [rows] float32 depths (little-endian, 0 = no depth) sampled
+     * every [step] pixels of a [width] x [height] depth image with intrinsics
+     * [intrinsics]; [image] is the frame as JPEG and [pose] world-from-camera.
+     */
+    class Surface(
+        val pose: DoubleArray,
+        val intrinsics: List<Double>,
+        val width: Int,
+        val height: Int,
+        val step: Int,
+        val columns: Int,
+        val rows: Int,
+        val depth: ByteArray,
+        val image: ByteArray,
+    )
+
     private val lock = Any()
     private val voxels = HashMap<Long, Voxel>()
     private var pending = ByteBuffer.allocate(64 * 1024).order(ByteOrder.LITTLE_ENDIAN)
     private var emitted = 0
     private var generation = 0
+    private var surface: Surface? = null
 
     /** Milliseconds of the last model run. */
     @Volatile var lastInferenceMs = 0L
@@ -63,8 +82,12 @@ internal class DepthFusion(model: ByteArray) : Closeable {
         voxels.clear()
         pending.clear()
         emitted = 0
+        surface = null
         generation++
     }
+
+    /** The newest key-frame surface, once; null when none is new. */
+    fun takeSurface(): Surface? = synchronized(lock) { surface.also { surface = null } }
 
     /**
      * New points since the last call, 16 bytes each: float32 x, y, z (world
@@ -80,9 +103,10 @@ internal class DepthFusion(model: ByteArray) : Closeable {
 
     /**
      * Estimates depth for [rgb] (CV_8UC3, sides multiples of 14) seen with
-     * intrinsics [k] from [worldFromCamera] and adds it to the map.
+     * intrinsics [k] from [worldFromCamera] and adds it to the map; [texture]
+     * (JPEG of the same frame) becomes the latest surface.
      */
-    fun fuse(rgb: Mat, k: Intrinsics, worldFromCamera: DoubleArray, frameGeneration: Int) {
+    fun fuse(rgb: Mat, k: Intrinsics, worldFromCamera: DoubleArray, texture: ByteArray, frameGeneration: Int) {
         val width = rgb.cols()
         val height = rgb.rows()
         val pixels = ByteArray(width * height * 3)
@@ -120,11 +144,36 @@ internal class DepthFusion(model: ByteArray) : Closeable {
                 )
             }
         }
+        val next = surface(depth, width, height, k, worldFromCamera, texture)
         synchronized(lock) {
             if (frameGeneration != generation) return
+            surface = next
             for (point in points) add(point)
             lastStatus = if (emitted >= MAX_POINTS) "full" else "ok"
         }
+    }
+
+    /** Depth grid for the textured surface (the viewer tears the mesh at depth jumps). */
+    private fun surface(
+        depth: FloatArray,
+        width: Int,
+        height: Int,
+        k: Intrinsics,
+        worldFromCamera: DoubleArray,
+        texture: ByteArray,
+    ): Surface {
+        val columns = (width - 1) / SURFACE_STEP + 1
+        val rows = (height - 1) / SURFACE_STEP + 1
+        val grid = ByteBuffer.allocate(columns * rows * 4).order(ByteOrder.LITTLE_ENDIAN)
+        for (row in 0 until rows) {
+            for (column in 0 until columns) {
+                val z = depth[row * SURFACE_STEP * width + column * SURFACE_STEP]
+                grid.putFloat(if (z >= MIN_DEPTH_M) z else 0f)
+            }
+        }
+        return Surface(
+            worldFromCamera, k.toList(), width, height, SURFACE_STEP, columns, rows, grid.array(), texture,
+        )
     }
 
     private fun infer(pixels: ByteArray, width: Int, height: Int): FloatArray {
@@ -224,7 +273,7 @@ internal class DepthFusion(model: ByteArray) : Closeable {
         return true
     }
 
-    /** Accumulates a point; a voxel is emitted once seen twice, to drop one-off noise. */
+    /** Accumulates a point; a voxel is emitted the first time it is hit. */
     private fun add(point: FloatArray) {
         if (emitted >= MAX_POINTS) return
         val key = key(point[0], point[1], point[2])
@@ -275,7 +324,7 @@ internal class DepthFusion(model: ByteArray) : Closeable {
         private const val STEP = 2
         private const val FIT_STEP = 4
         private const val MIN_DEPTH_M = 0.08
-        private const val MAX_DEPTH_M = 2.5
+        private const val MAX_DEPTH_M = 1.5
         private const val MAX_FIT_DEPTH_M = 3.0
         private const val MIN_FIT_SAMPLES = 150
         private const val MIN_INLIER_SHARE = 0.25
@@ -283,9 +332,10 @@ internal class DepthFusion(model: ByteArray) : Closeable {
         private const val INLIER_RATIO = 0.06
         private const val RANSAC_ITERATIONS = 150
         private const val EDGE_RATIO = 0.06f
-        private const val VOXEL_M = 0.012
-        private const val EMIT_AFTER = 2
-        private const val MAX_POINTS = 300_000
+        private const val VOXEL_M = 0.005
+        private const val EMIT_AFTER = 1
+        private const val MAX_POINTS = 800_000
+        private const val SURFACE_STEP = 2
         private const val OFFSET = 1L shl 20
         private const val MASK = (1L shl 21) - 1
     }

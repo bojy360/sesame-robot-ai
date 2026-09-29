@@ -3,7 +3,10 @@
 // The App streams over ws://<host>/ws:
 //   text   {type: 'state', pose, intrinsics, size, markerSize, map?, objects}
 //          {type: 'reset'} | {type: 'view', mode: 'orbit' | 'firstPerson'}
-//   binary new point-cloud points, 16 bytes each: float32 x, y, z, then r, g, b, 255
+//   binary first byte 1: new point-cloud points, 16 bytes each: float32 x, y, z, then r, g, b, 255
+//          first byte 2: key-frame surface: uint32 header length, JSON header
+//                        {pose, intrinsics, width, height, step, columns, rows, depthBytes},
+//                        float32 depth grid (0 = none), JPEG of the frame
 // and the viewer sends 'ready' once connected (the App then replays the world).
 //
 // World coordinates are the first marker's: metres, z up, the table at z = 0.
@@ -11,7 +14,7 @@
 // (+X right, +Y down, +Z forward).
 import {
   AxesHelper, Box3, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture,
-  DirectionalLight, EdgesGeometry, GridHelper, Group, HemisphereLight, Line,
+  DirectionalLight, DoubleSide, Texture, EdgesGeometry, GridHelper, Group, HemisphereLight, Line,
   LineBasicMaterial, LineDashedMaterial, LineSegments, Matrix4, Mesh,
   MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Points, PointsMaterial,
   Quaternion, RingGeometry, Scene, Sprite, SpriteMaterial, SRGBColorSpace, Vector3,
@@ -20,7 +23,7 @@ import {
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
-const MAX_POINTS = 300000;
+const MAX_POINTS = 800000;
 const MAX_TRAIL = 4000;
 const ACCENT = 0xf28c28;
 const EYE = 0x5ad8ff;
@@ -152,15 +155,29 @@ const pointGeometry = new BufferGeometry();
 pointGeometry.setAttribute('position', new BufferAttribute(pointPositions, 3));
 pointGeometry.setAttribute('color', new BufferAttribute(pointColors, 3, true));
 pointGeometry.setDrawRange(0, 0);
-const pointMaterial = new PointsMaterial({ size: 0.012, vertexColors: true, sizeAttenuation: true });
+// Round dots instead of squares.
+function dotTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 32;
+  const g = canvas.getContext('2d');
+  g.fillStyle = '#fff';
+  g.beginPath();
+  g.arc(16, 16, 15, 0, Math.PI * 2);
+  g.fill();
+  return new CanvasTexture(canvas);
+}
+const POINT_SIZE = 0.006;
+const pointMaterial = new PointsMaterial({
+  size: POINT_SIZE, vertexColors: true, sizeAttenuation: true, map: dotTexture(), alphaTest: 0.5,
+});
 const cloud = new Points(pointGeometry, pointMaterial);
 cloud.frustumCulled = false;
 world.add(cloud);
 let pointCount = 0;
 
 function addPoints(buffer) {
-  const view = new DataView(buffer);
-  const count = Math.min(Math.floor(buffer.byteLength / 16), MAX_POINTS - pointCount);
+  const view = new DataView(buffer, 1);
+  const count = Math.min(Math.floor(view.byteLength / 16), MAX_POINTS - pointCount);
   if (count <= 0) return;
   const start = pointCount;
   for (let i = 0; i < count; i++) {
@@ -183,6 +200,86 @@ function addPoints(buffer) {
   position.needsUpdate = true;
   color.needsUpdate = true;
   pointGeometry.setDrawRange(0, pointCount);
+}
+
+// --- Key-frame surface -------------------------------------------------------
+// The newest key frame's depth as a mesh textured with the camera image, so
+// what the camera saw stays recognisable; the point cloud keeps the history.
+const surfaceGroup = new Group();
+surfaceGroup.matrixAutoUpdate = false;
+world.add(surfaceGroup);
+let surfaceMesh = null;
+let surfaceToken = 0;
+// Neighbouring grid depths further apart than this ratio are not connected.
+const TEAR_RATIO = 1.08;
+
+async function setSurface(buffer) {
+  const view = new DataView(buffer);
+  const headerLength = view.getUint32(1, true);
+  const header = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 5, headerLength)));
+  const depthStart = 5 + headerLength;
+  const depth = new Float32Array(buffer.slice(depthStart, depthStart + header.depthBytes));
+  const jpeg = new Blob([new Uint8Array(buffer, depthStart + header.depthBytes)], { type: 'image/jpeg' });
+  const token = ++surfaceToken;
+  const image = await createImageBitmap(jpeg, { imageOrientation: 'flipY' });
+  if (token !== surfaceToken) return; // A newer surface or a reset arrived meanwhile.
+
+  const { columns, rows, step, width, height } = header;
+  const [fx, fy, cx, cy] = header.intrinsics;
+  const positions = new Float32Array(columns * rows * 3);
+  const uvs = new Float32Array(columns * rows * 2);
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < columns; c++) {
+      const i = r * columns + c;
+      const u = c * step;
+      const v = r * step;
+      const z = depth[i];
+      positions[i * 3] = ((u - cx) / fx) * z;
+      positions[i * 3 + 1] = ((v - cy) / fy) * z;
+      positions[i * 3 + 2] = z;
+      uvs[i * 2] = (u + 0.5) / width;
+      uvs[i * 2 + 1] = 1 - (v + 0.5) / height;
+    }
+  }
+  const indices = [];
+  const connected = (a, b) => {
+    const za = depth[a];
+    const zb = depth[b];
+    return za > 0 && zb > 0 && Math.max(za, zb) / Math.min(za, zb) < TEAR_RATIO;
+  };
+  for (let r = 0; r + 1 < rows; r++) {
+    for (let c = 0; c + 1 < columns; c++) {
+      const a = r * columns + c;
+      const b = a + 1;
+      const d = a + columns;
+      const e = d + 1;
+      if (connected(a, b) && connected(a, d) && connected(b, d)) indices.push(a, d, b);
+      if (connected(b, e) && connected(d, e) && connected(b, d)) indices.push(b, d, e);
+    }
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(positions, 3));
+  geometry.setAttribute('uv', new BufferAttribute(uvs, 2));
+  geometry.setIndex(indices);
+  const texture = new Texture(image);
+  texture.flipY = false; // Already flipped while decoding.
+  texture.colorSpace = SRGBColorSpace;
+  texture.needsUpdate = true;
+  const material = new MeshBasicMaterial({ map: texture, side: DoubleSide });
+  clearSurface();
+  surfaceMesh = new Mesh(geometry, material);
+  surfaceMesh.frustumCulled = false;
+  surfaceGroup.matrix.set(...header.pose);
+  surfaceGroup.add(surfaceMesh);
+}
+
+function clearSurface() {
+  if (!surfaceMesh) return;
+  surfaceGroup.remove(surfaceMesh);
+  surfaceMesh.geometry.dispose();
+  surfaceMesh.material.map.dispose();
+  surfaceMesh.material.dispose();
+  surfaceMesh = null;
 }
 
 // --- Markers ---------------------------------------------------------------
@@ -347,20 +444,24 @@ function reset() {
   trailGeometry.setDrawRange(0, 0);
   lastTrail.set(Infinity, 0, 0);
   hasPose = false;
+  surfaceToken++;
+  clearSurface();
   setMap([]);
   setObjects([]);
 }
 
 function setMode(next) {
   mode = next === 'firstPerson' ? 'firstPerson' : 'orbit';
-  pointMaterial.size = mode === 'firstPerson' ? 0.016 : 0.012;
+  pointMaterial.size = mode === 'firstPerson' ? POINT_SIZE * 1.5 : POINT_SIZE;
   resize();
 }
 
 // --- Messages --------------------------------------------------------------
 function onMessage(data) {
   if (data instanceof ArrayBuffer) {
-    addPoints(data);
+    const type = new Uint8Array(data, 0, 1)[0];
+    if (type === 1) addPoints(data);
+    else if (type === 2) setSurface(data).catch(() => {});
     return;
   }
   const message = JSON.parse(data);

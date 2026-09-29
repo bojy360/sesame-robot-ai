@@ -126,6 +126,39 @@ class MapMarker {
   final List<double> pose;
 }
 
+/// The latest key frame as a textured depth surface.
+class DepthSurface {
+  DepthSurface.fromMap(Map<Object?, Object?> map)
+    : pose = _doubles(map['pose']),
+      intrinsics = _doubles(map['intrinsics']),
+      width = map['width']! as int,
+      height = map['height']! as int,
+      step = map['step']! as int,
+      columns = map['columns']! as int,
+      rows = map['rows']! as int,
+      depth = map['depth']! as Uint8List,
+      image = map['image']! as Uint8List;
+
+  /// World-from-camera, like [VisionResult.pose].
+  final List<double> pose;
+
+  /// `[fx, fy, cx, cy]` of the [width] x [height] depth image.
+  final List<double> intrinsics;
+  final int width;
+  final int height;
+
+  /// Grid spacing in depth-image pixels.
+  final int step;
+  final int columns;
+  final int rows;
+
+  /// [columns] x [rows] float32 depths in metres (little-endian); 0 = none.
+  final Uint8List depth;
+
+  /// The frame as JPEG, covering the same view as the depth image.
+  final Uint8List image;
+}
+
 /// Pipeline timings and counters.
 class VisionStats {
   VisionStats.fromMap(Map<Object?, Object?> map)
@@ -175,6 +208,9 @@ class VisionResult {
           WorldObject.fromMap(o! as Map<Object?, Object?>),
       ],
       points = map['points']! as Uint8List,
+      surface = map['surface'] == null
+          ? null
+          : DepthSurface.fromMap(map['surface']! as Map<Object?, Object?>),
       stats = VisionStats.fromMap(map['stats']! as Map<Object?, Object?>);
 
   /// Upright frame size in pixels.
@@ -196,6 +232,9 @@ class VisionResult {
   /// New point-cloud points: 16 bytes each, float32 x, y, z (little-endian)
   /// then r, g, b, 255.
   final Uint8List points;
+
+  /// A new key-frame surface, when one finished since the previous frame.
+  final DepthSurface? surface;
   final VisionStats stats;
 
   bool get tracking => pose != null;

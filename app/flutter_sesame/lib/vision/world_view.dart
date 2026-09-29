@@ -30,6 +30,11 @@ class VisionWorldController {
   double _markerSize = VisionEngine.defaultMarkerSize;
   WorldViewMode _mode = WorldViewMode.orbit;
   String? _lastState;
+  Uint8List? _lastSurface;
+
+  // Binary message types (first byte).
+  static const _pointsType = 1;
+  static const _surfaceType = 2;
 
   void update(VisionResult result, {required double markerSize}) {
     _markerSize = markerSize;
@@ -37,7 +42,12 @@ class VisionWorldController {
     if (map != null) _map = map;
     if (result.points.isNotEmpty) {
       _points.add(result.points);
-      _socket?.add(result.points);
+      _socket?.add(_typed(_pointsType, result.points));
+    }
+    final surface = result.surface;
+    if (surface != null) {
+      _lastSurface = _surfaceMessage(surface);
+      _socket?.add(_lastSurface);
     }
     _send({
       'type': 'state',
@@ -60,6 +70,7 @@ class VisionWorldController {
 
   void reset() {
     _points.clear();
+    _lastSurface = null;
     _map = const [];
     _lastState = null;
     _send({'type': 'reset'});
@@ -68,6 +79,36 @@ class VisionWorldController {
   void setMode(WorldViewMode mode) {
     _mode = mode;
     _send({'type': 'view', 'mode': mode.name});
+  }
+
+  static Uint8List _typed(int type, Uint8List payload) =>
+      (BytesBuilder(copy: false)
+            ..addByte(type)
+            ..add(payload))
+          .takeBytes();
+
+  /// Type byte, uint32 header length, JSON header, depth grid, JPEG.
+  static Uint8List _surfaceMessage(DepthSurface surface) {
+    final header = utf8.encode(
+      jsonEncode({
+        'pose': surface.pose,
+        'intrinsics': surface.intrinsics,
+        'width': surface.width,
+        'height': surface.height,
+        'step': surface.step,
+        'columns': surface.columns,
+        'rows': surface.rows,
+        'depthBytes': surface.depth.length,
+      }),
+    );
+    final length = ByteData(4)..setUint32(0, header.length, Endian.little);
+    return (BytesBuilder(copy: false)
+          ..addByte(_surfaceType)
+          ..add(length.buffer.asUint8List())
+          ..add(header)
+          ..add(surface.depth)
+          ..add(surface.image))
+        .takeBytes();
   }
 
   List<Map<String, Object>> _mapJson() => [
@@ -96,7 +137,9 @@ class VisionWorldController {
       }),
     );
     final points = _points.toBytes();
-    if (points.isNotEmpty) socket.add(points);
+    if (points.isNotEmpty) socket.add(_typed(_pointsType, points));
+    final surface = _lastSurface;
+    if (surface != null) socket.add(surface);
     final last = _lastState;
     if (last != null) socket.add(last);
   }
