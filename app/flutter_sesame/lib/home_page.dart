@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'action_drawer.dart';
 import 'ble/ble_connect_page.dart';
-import 'brain/local_chat_page.dart';
+import 'brain/mind_sheet.dart';
+import 'brain/mind_state.dart';
+import 'brain/shallow_brain.dart';
 import 'ble/ble_robot_controller.dart';
 import 'camera/camera_popover.dart';
 import 'face_library.dart';
@@ -38,25 +40,54 @@ class _HomePageState extends State<HomePage> {
   Rect? _cameraAnchor;
   final _cameraIconKey = GlobalKey();
 
+  /// The robot's inner voice; its thoughts show over the model's head and
+  /// its moods on the robot's face.
+  final _brain = ShallowBrain();
+
   BleRobotController get _ble => widget.ble;
 
   @override
   void initState() {
     super.initState();
     _ble.addListener(_onBleChanged);
+    _brain.onFace = _showBrainFace;
+    _brain.init();
   }
 
   @override
   void dispose() {
     _ble.removeListener(_onBleChanged);
+    _brain.dispose();
     super.dispose();
   }
 
   /// Runs the electrical check once each time Bluetooth connects.
   void _onBleChanged() {
     final connected = _ble.connected;
-    if (connected && !_wasConnected) _checkDrivers();
+    if (connected && !_wasConnected) {
+      _checkDrivers();
+      _brain.note('和身体连上了，可以动起来了', arousal: 0.2, urgent: true);
+    } else if (!connected && _wasConnected) {
+      _brain.note('和身体断开了连接', valence: -0.1);
+    }
     _wasConnected = connected;
+  }
+
+  /// A face chosen by the brain: on the model, and on the robot when
+  /// connected.
+  void _showBrainFace(String face) {
+    if (!mounted) return;
+    setState(() => _face = face);
+    if (_ble.connected) _ble.control(face: face).catchError((_) {});
+  }
+
+  /// Tapping the brain lights it up, or makes it think right away.
+  void _onBrainTap() {
+    if (_brain.enabled) {
+      _brain.poke();
+    } else {
+      enableBrain(context, _brain);
+    }
   }
 
   void _setServo(String joint, ServoState state) {
@@ -131,6 +162,12 @@ class _HomePageState extends State<HomePage> {
     try {
       await _ble.control(face: face);
       if (mounted) setState(() => _face = face);
+      _brain.note(
+        '主人给我换了个表情：${moodFaces[face]?.label ?? face}',
+        social: -0.15,
+        valence: 0.15,
+        urgent: true,
+      );
     } catch (error) {
       if (mounted) _toast('切换表情失败：${_describe(error)}');
     }
@@ -149,6 +186,7 @@ class _HomePageState extends State<HomePage> {
     }
     final previous = _servos[joint]!;
     _activeJoint = joint;
+    _brain.note('主人在检查我的 $joint 关节', social: -0.05, curiosity: 0.1);
     _setServo(joint, ServoState.testing);
     ServoAnswer? answer;
     try {
@@ -232,12 +270,9 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
           IconButton(
-            tooltip: '本地小模型',
+            tooltip: '浅脑',
             icon: const Icon(Icons.psychology_outlined),
-            onPressed: () => Navigator.push<void>(
-              context,
-              MaterialPageRoute(builder: (_) => const LocalChatPage()),
-            ),
+            onPressed: () => showMindSheet(context, _brain),
           ),
           // Rock-paper-scissors (lib/rps/) is hidden for now; its entry
           // used this slot.
@@ -259,13 +294,22 @@ class _HomePageState extends State<HomePage> {
           children: [
             Expanded(
               child: widget.showModel
-                  ? LiveRobotModel(
-                      liveAngles: _ble.jointAngles,
-                      fallbackAngles: _modelAngles,
-                      servoStates: _servoColors,
-                      onServoTap: _testServo,
-                      face: _face,
-                      onScreenTap: _pickFace,
+                  ? ListenableBuilder(
+                      listenable: _brain,
+                      builder: (context, _) => LiveRobotModel(
+                        liveAngles: _ble.jointAngles,
+                        fallbackAngles: _modelAngles,
+                        servoStates: _servoColors,
+                        onServoTap: _testServo,
+                        face: _face,
+                        onScreenTap: _pickFace,
+                        brain: _brain.phase.name,
+                        thought: _brain.latest?.text,
+                        thoughtSerial: _brain.bubbleSerial,
+                        onBrainTap: _onBrainTap,
+                        onBrainLongPress: () => showMindSheet(context, _brain),
+                        onThoughtDone: _brain.bubbleDone,
+                      ),
                     )
                   : const Center(child: Icon(Icons.smart_toy, size: 96)),
             ),
@@ -273,6 +317,13 @@ class _HomePageState extends State<HomePage> {
               ble: _ble,
               onMessage: _toast,
               onPosePreview: _openPosePreview,
+              onCommand: (command) => _brain.note(
+                command == 'stop' ? '主人让我停下来' : '主人让我${robotLabel(command)}',
+                boredom: -0.2,
+                social: -0.1,
+                energy: -0.03,
+                urgent: command != 'stop',
+              ),
             ),
           ],
         ),

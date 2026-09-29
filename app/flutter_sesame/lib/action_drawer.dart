@@ -20,6 +20,7 @@ class ActionDrawer extends StatefulWidget {
     required this.ble,
     required this.onMessage,
     required this.onPosePreview,
+    this.onCommand,
   });
 
   final BleRobotController ble;
@@ -29,6 +30,9 @@ class ActionDrawer extends StatefulWidget {
 
   /// Reports a result or error to the user.
   final ValueChanged<String> onMessage;
+
+  /// A command the robot accepted.
+  final ValueChanged<String>? onCommand;
 
   @override
   State<ActionDrawer> createState() => _ActionDrawerState();
@@ -46,6 +50,7 @@ class _ActionDrawerState extends State<ActionDrawer> {
     setState(() => _sending = command);
     try {
       await widget.ble.control(command: command);
+      widget.onCommand?.call(command);
     } catch (error) {
       widget.onMessage(
         '${robotLabel(command)}失败：${error is StateError ? error.message : error}',

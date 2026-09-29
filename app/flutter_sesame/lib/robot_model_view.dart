@@ -14,7 +14,10 @@ import 'package:webview_flutter/webview_flutter.dart';
 /// [jointAngles] are firmware logical angles (0-180) keyed by joint name; the
 /// model moves toward them at SG90 speed. [servoStates] colors servos
 /// (`ok`, `fault`, `testing`). [face] is shown on the model's simulated OLED
-/// (firmware face name; `null` shows the idle face).
+/// (firmware face name; `null` shows the idle face). [brain] is the state of
+/// the neuron brain floating above the robot (`off`, `loading`, `idle`,
+/// `thinking`, `speaking`), and [thought] is typed out in a bubble over its
+/// head whenever [thoughtSerial] changes.
 class RobotModelView extends StatefulWidget {
   const RobotModelView({
     super.key,
@@ -24,6 +27,12 @@ class RobotModelView extends StatefulWidget {
     this.face,
     this.onScreenTap,
     this.active = true,
+    this.brain = 'off',
+    this.thought,
+    this.thoughtSerial = 0,
+    this.onBrainTap,
+    this.onBrainLongPress,
+    this.onThoughtDone,
   });
 
   final Map<String, num> jointAngles;
@@ -36,6 +45,15 @@ class RobotModelView extends StatefulWidget {
 
   /// Rendering pauses while false, e.g. when the view's tab is hidden.
   final bool active;
+
+  final String brain;
+  final String? thought;
+  final int thoughtSerial;
+  final VoidCallback? onBrainTap;
+  final VoidCallback? onBrainLongPress;
+
+  /// The thought bubble finished and faded.
+  final VoidCallback? onThoughtDone;
 
   @override
   State<RobotModelView> createState() => _RobotModelViewState();
@@ -108,6 +126,13 @@ class _RobotModelViewState extends State<RobotModelView> {
       _pushStates();
       _pushFace();
       _pushActive();
+      _pushBrain();
+    } else if (text == 'tap:brain') {
+      widget.onBrainTap?.call();
+    } else if (text == 'longpress:brain') {
+      widget.onBrainLongPress?.call();
+    } else if (text == 'thought:done') {
+      widget.onThoughtDone?.call();
     } else if (text == 'tap:screen') {
       widget.onScreenTap?.call();
     } else if (text.startsWith('tap:')) {
@@ -133,6 +158,12 @@ class _RobotModelViewState extends State<RobotModelView> {
 
   void _pushFace() => _run('window.sesame.setFace(${jsonEncode(widget.face)})');
 
+  void _pushBrain() =>
+      _run('window.sesame.setBrain(${jsonEncode(widget.brain)})');
+
+  void _pushThought() =>
+      _run('window.sesame.showThought(${jsonEncode(widget.thought)}, null)');
+
   @override
   void didUpdateWidget(RobotModelView oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -140,6 +171,8 @@ class _RobotModelViewState extends State<RobotModelView> {
     if (!mapEquals(oldWidget.servoStates, widget.servoStates)) _pushStates();
     if (oldWidget.face != widget.face) _pushFace();
     if (oldWidget.active != widget.active) _pushActive();
+    if (oldWidget.brain != widget.brain) _pushBrain();
+    if (oldWidget.thoughtSerial != widget.thoughtSerial) _pushThought();
   }
 
   @override
@@ -177,6 +210,12 @@ class LiveRobotModel extends StatelessWidget {
     this.face,
     this.onScreenTap,
     this.active = true,
+    this.brain = 'off',
+    this.thought,
+    this.thoughtSerial = 0,
+    this.onBrainTap,
+    this.onBrainLongPress,
+    this.onThoughtDone,
   });
 
   final ValueListenable<Map<String, int>?> liveAngles;
@@ -186,6 +225,12 @@ class LiveRobotModel extends StatelessWidget {
   final String? face;
   final VoidCallback? onScreenTap;
   final bool active;
+  final String brain;
+  final String? thought;
+  final int thoughtSerial;
+  final VoidCallback? onBrainTap;
+  final VoidCallback? onBrainLongPress;
+  final VoidCallback? onThoughtDone;
 
   @override
   Widget build(BuildContext context) =>
@@ -198,6 +243,12 @@ class LiveRobotModel extends StatelessWidget {
           face: face,
           onScreenTap: onScreenTap,
           active: active,
+          brain: brain,
+          thought: thought,
+          thoughtSerial: thoughtSerial,
+          onBrainTap: onBrainTap,
+          onBrainLongPress: onBrainLongPress,
+          onThoughtDone: onThoughtDone,
         ),
       );
 }

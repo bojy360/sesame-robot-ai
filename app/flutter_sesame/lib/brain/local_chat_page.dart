@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'local_llm.dart';
+import 'local_chat.dart';
 
 /// Chat with the on-device model, to try whether it runs on this phone and
 /// how fast. Each reply shows its time to first token and decode speed.
@@ -12,7 +12,7 @@ class LocalChatPage extends StatefulWidget {
 }
 
 class _LocalChatPageState extends State<LocalChatPage> {
-  final _llm = LocalLlm();
+  final _llm = LocalChat();
   final _input = TextEditingController();
   final _scroll = ScrollController();
   bool? _downloaded;
@@ -21,7 +21,7 @@ class _LocalChatPageState extends State<LocalChatPage> {
   void initState() {
     super.initState();
     _llm.addListener(_onChanged);
-    _llm.isDownloaded().then((value) {
+    _llm.model.isDownloaded().then((value) {
       if (!mounted) return;
       setState(() => _downloaded = value);
       // Loading from disk is free, so do it right away.
@@ -122,7 +122,7 @@ class _ModelPanel extends StatelessWidget {
     required this.onLoad,
   });
 
-  final LocalLlm llm;
+  final LocalChat llm;
   final bool? downloaded;
   final VoidCallback onLoad;
 
@@ -141,7 +141,7 @@ class _ModelPanel extends StatelessWidget {
           Expanded(
             child: Text(
               llm.status == LlmStatus.failed
-                  ? '加载失败：${llm.error ?? '未知错误'}'
+                  ? '加载失败：${llm.model.error ?? '未知错误'}'
                   : downloaded == false
                   ? '首次使用需下载模型，约 ${_mb(modelSizeBytes)} MB，建议连接 Wi-Fi'
                   : '正在检查模型…',
@@ -169,20 +169,20 @@ class _ModelPanel extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  llm.downloadedBytes == 0
+                  llm.model.downloadedBytes == 0
                       ? '准备模型…'
-                      : '下载中 ${_mb(llm.downloadedBytes)} / '
+                      : '下载中 ${_mb(llm.model.downloadedBytes)} / '
                             '${_mb(modelSizeBytes)} MB',
                   style: muted,
                 ),
               ),
               TextButton(
-                onPressed: llm.cancelDownload,
+                onPressed: llm.model.cancelDownload,
                 child: const Text('取消'),
               ),
             ],
           ),
-          LinearProgressIndicator(value: llm.downloadProgress),
+          LinearProgressIndicator(value: llm.model.downloadProgress),
         ],
       ),
       LlmStatus.loading => Row(
@@ -193,18 +193,23 @@ class _ModelPanel extends StatelessWidget {
             child: CircularProgressIndicator(strokeWidth: 2),
           ),
           const SizedBox(width: 10),
-          Text('正在加载到${llm.useGpu ? ' GPU' : ' CPU'}…', style: muted),
+          Text('正在加载到${llm.model.useGpu ? ' GPU' : ' CPU'}…', style: muted),
         ],
       ),
       LlmStatus.ready || LlmStatus.generating => Row(
         children: [
           Expanded(
-            child: Text('已加载 · 用时 ${_seconds(llm.loadTime)}', style: muted),
+            child: Text(
+              '已加载 · 用时 ${_seconds(llm.model.loadTime)}',
+              style: muted,
+            ),
           ),
           _Toggle(
             label: 'GPU',
-            value: llm.useGpu,
-            onChanged: llm.status == LlmStatus.ready ? llm.setUseGpu : null,
+            value: llm.model.useGpu,
+            onChanged: llm.status == LlmStatus.ready
+                ? llm.model.setUseGpu
+                : null,
           ),
           const SizedBox(width: 12),
           _Toggle(

@@ -3,8 +3,11 @@
 // Flutter -> JS:  window.sesame.setJointAngles({R1: 135, ...}, instant)
 //                 window.sesame.setServoStates({R1: 'ok' | 'fault' | 'testing'})
 //                 window.sesame.setFace('happy')
+//                 window.sesame.setBrain('off' | 'loading' | 'idle' | 'thinking' | 'speaking')
+//                 window.sesame.showThought('text', holdMs)  // null hides
 // JS -> Flutter:  SesameViewer.postMessage('ready' | 'tap:<joint>' | 'tap:screen' |
-//                                          'error:<text>')
+//                                          'tap:brain' | 'longpress:brain' |
+//                                          'thought:done' | 'error:<text>')
 //
 // Joint nodes carry glTF extras from tool/export_model.py: sesame_joint,
 // sesame_stand and sesame_sign. A joint at logical angle `a` is rotated about
@@ -18,6 +21,8 @@ import {
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { createBrain } from './brain.js';
+import { createBubble } from './bubble.js';
 
 // SG90 no-load speed is about 0.1 s / 60 degrees.
 const SERVO_DEGREES_PER_SECOND = 600;
@@ -62,6 +67,14 @@ sun.position.set(0.3, 0.6, 0.4);
 scene.add(sun);
 
 const camera = new PerspectiveCamera(35, 1, 0.005, 5);
+
+// The robot's "mind", floating above it, and its thought bubble.
+const brain = createBrain();
+brain.group.visible = false; // until placed over the loaded robot
+scene.add(brain.group);
+scene.add(brain.beam);
+const bubble = createBubble(document.body, () => post('thought:done'));
+const headAnchor = new Vector3();
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enablePan = false;
 controls.enableDamping = true;
@@ -101,6 +114,8 @@ function resize() {
   renderer.setSize(width, height, false);
   camera.aspect = width / Math.max(height, 1);
   camera.updateProjectionMatrix();
+  const bufferHeight = height * renderer.getPixelRatio();
+  brain.setScale(bufferHeight / (2 * Math.tan((camera.fov * Math.PI) / 360)));
   if (!userMovedCamera) frame();
 }
 window.addEventListener('resize', resize);
@@ -255,7 +270,17 @@ fetch('faces.json')
   })
   .catch((error) => post(`error:faces ${error && error.message ? error.message : error}`));
 
-window.sesame = { setJointAngles, setServoStates, setActive, setFace };
+function setBrain(state) {
+  brain.setState(state);
+  bubble.setThinking(state === 'thinking');
+}
+
+function showThought(text, holdMs) {
+  if (text) bubble.show(text, holdMs);
+  else bubble.hide();
+}
+
+window.sesame = { setJointAngles, setServoStates, setActive, setFace, setBrain, showThought };
 
 new GLTFLoader().load('sesame_robot.glb', (gltf) => {
   const model = gltf.scene;
@@ -294,6 +319,23 @@ new GLTFLoader().load('sesame_robot.glb', (gltf) => {
   // robot's front) is glTF -Z; the right side is +X.
   // The rest pose spreads the legs, so frame a sphere around the whole reach.
   const box = new Box3().setFromObject(model);
+  // Brain above the body, sized to the robot's height; the bubble hangs
+  // off the top of the head (above the OLED).
+  const robotSize = box.getSize(new Vector3());
+  const brainSize = robotSize.y * 0.85;
+  const top = box.getCenter(new Vector3());
+  headAnchor.set(top.x, box.max.y, top.z);
+  if (oled) {
+    const screen = oled.getWorldPosition(new Vector3());
+    headAnchor.set(screen.x, box.max.y, screen.z);
+  }
+  brain.place(headAnchor, brainSize);
+  brain.group.visible = true;
+  // Room for the brain wherever the camera orbits.
+  const reach = brainSize * 1.1;
+  box.expandByPoint(headAnchor.clone().add(new Vector3(reach, brainSize * 1.5, reach)));
+  box.expandByPoint(headAnchor.clone().add(new Vector3(-reach, 0, -reach)));
+  resize();
   framing = {
     center: box.getCenter(new Vector3()),
     radius: box.getSize(new Vector3()).length() * 0.55,
@@ -338,11 +380,26 @@ renderer.domElement.addEventListener('pointerdown', (event) => {
   press = { x: event.clientX, y: event.clientY, time: performance.now() };
   controls.autoRotate = false;
 });
+function brainAt(clientX, clientY) {
+  if (!brain.group.visible) return false;
+  raycaster.setFromCamera(pointer(clientX, clientY), camera);
+  return raycaster.intersectObject(brain.hitTarget, false).length > 0;
+}
 renderer.domElement.addEventListener('pointerup', (event) => {
   const start = press;
   press = null;
-  if (!start || performance.now() - start.time > 500 ||
-      Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) return;
+  if (!start || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) return;
+  const held = performance.now() - start.time;
+  if (brainAt(event.clientX, event.clientY)) {
+    if (held < 500) {
+      brain.poke();
+      post('tap:brain');
+    } else {
+      post('longpress:brain');
+    }
+    return;
+  }
+  if (held > 500) return;
   if (screenAt(event.clientX, event.clientY)) {
     post('tap:screen');
     return;
@@ -352,8 +409,10 @@ renderer.domElement.addEventListener('pointerup', (event) => {
 });
 
 const clock = new Clock();
+const projected = new Vector3();
 function renderFrame() {
-  const step = SERVO_DEGREES_PER_SECOND * Math.min(clock.getDelta(), 0.1);
+  const dt = Math.min(clock.getDelta(), 0.1);
+  const step = SERVO_DEGREES_PER_SECOND * dt;
   for (const joint of Object.values(joints)) {
     if (joint.current === joint.target) continue;
     const delta = joint.target - joint.current;
@@ -362,6 +421,16 @@ function renderFrame() {
   }
   stepFace(performance.now());
   controls.update();
+  brain.follow(camera);
+  brain.update(dt);
+  if (brain.group.visible) {
+    const { clientWidth: width, clientHeight: height } = document.body;
+    projected.copy(headAnchor).project(camera);
+    const head = { x: (projected.x + 1) / 2 * width, y: (1 - projected.y) / 2 * height };
+    brain.group.getWorldPosition(projected).project(camera);
+    const brainX = (projected.x + 1) / 2 * width;
+    bubble.update(head, brainX, width, performance.now());
+  }
   renderer.render(scene, camera);
 }
 renderer.setAnimationLoop(renderFrame);
