@@ -271,86 +271,155 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
     final now = DateTime.now();
     state.advance(now);
-    final prompt = _prompt(now);
-    final clock = Stopwatch()..start();
-    Duration? firstToken;
-    LlamaGenerationUsage? usage;
     try {
-      final content = await model.run((engine) async {
-        clock.reset();
-        final buffer = StringBuffer();
-        await for (final chunk in engine.create(
-          [
-            const LlamaChatMessage.fromText(
-              role: LlamaChatRole.system,
-              text: _systemPrompt,
-            ),
-            LlamaChatMessage.fromText(role: LlamaChatRole.user, text: prompt),
-          ],
-          params: const GenerationParams(
-            maxTokens: 160,
-            temp: 0.9,
-            topP: 0.9,
-            topK: 30,
-            penalty: 1.0,
-            presencePenalty: 0.8,
-          ),
-          enableThinking: false,
-          responseFormat: _output.responseFormat,
-        )) {
-          usage = chunk.usage ?? usage;
-          final text = chunk.choices.isEmpty
-              ? null
-              : chunk.choices.first.delta.content;
-          if (text == null || text.isEmpty) continue;
-          firstToken ??= clock.elapsed;
-          buffer.write(text);
+      // A small model tends to echo earlier thoughts; each attempt gets its
+      // own angle, and a near-copy of a recent thought is thrown away.
+      final used = <String>{};
+      for (var attempt = 0; attempt < 2; attempt++) {
+        final angle = _pickAngle(now, exclude: used);
+        used.add(angle);
+        final result = await _generate(_prompt(now, angle));
+        final text = (result.json['thought'] as String? ?? '').trim();
+        if (text.isEmpty) continue;
+        if (_isRepeat(text)) {
+          debugPrint('ShallowBrain: dropped repeat "$text"');
+          continue;
         }
-        return buffer.toString();
-      });
-      clock.stop();
-      final json = jsonDecode(content) as Map<String, dynamic>;
-      final text = (json['thought'] as String? ?? '').trim();
-      if (text.isEmpty) throw const FormatException('empty thought');
-      final mood = moodFaces.containsKey(json['mood'])
-          ? json['mood'] as String
-          : 'idle';
-      final desire = desires.contains(json['desire'])
-          ? json['desire'] as String
-          : state.desire;
-      state.settle(mood: mood, desire: desire);
-      thoughts.add(
-        Thought(
-          time: now,
-          text: text,
-          mood: mood,
-          desire: desire,
-          stats: LlmStats(
-            promptTokens: usage?.promptTokens ?? 0,
-            completionTokens: usage?.completionTokens ?? 0,
-            firstToken: usage?.timeToFirstToken ?? firstToken ?? clock.elapsed,
-            total: usage?.duration ?? clock.elapsed,
+        final mood = moodFaces.containsKey(result.json['mood'])
+            ? result.json['mood'] as String
+            : 'idle';
+        final desire = desires.contains(result.json['desire'])
+            ? result.json['desire'] as String
+            : state.desire;
+        state.settle(mood: mood, desire: desire);
+        thoughts.add(
+          Thought(
+            time: now,
+            text: text,
+            mood: mood,
+            desire: desire,
+            stats: result.stats,
           ),
-        ),
-      );
-      if (thoughts.length > 60) thoughts.removeRange(0, thoughts.length - 60);
-      _lastThoughtAt = DateTime.now();
-      _speaking = true;
-      bubbleSerial++;
-      onFace?.call(mood == 'idle' ? 'idle' : 'talk_$mood');
+        );
+        if (thoughts.length > 60) thoughts.removeRange(0, thoughts.length - 60);
+        _speaking = true;
+        bubbleSerial++;
+        onFace?.call(mood == 'idle' ? 'idle' : 'talk_$mood');
+        break;
+      }
     } catch (e) {
       debugPrint('ShallowBrain: thought failed: $e');
-      _lastThoughtAt = DateTime.now();
     } finally {
+      _lastThoughtAt = DateTime.now();
       _thinking = false;
       if (!_disposed) notifyListeners();
       unawaited(_save());
     }
   }
 
+  Future<({Map<String, dynamic> json, LlmStats stats})> _generate(
+    String prompt,
+  ) async {
+    final clock = Stopwatch()..start();
+    Duration? firstToken;
+    LlamaGenerationUsage? usage;
+    final content = await model.run((engine) async {
+      clock.reset();
+      final buffer = StringBuffer();
+      await for (final chunk in engine.create(
+        [
+          const LlamaChatMessage.fromText(
+            role: LlamaChatRole.system,
+            text: _systemPrompt,
+          ),
+          LlamaChatMessage.fromText(role: LlamaChatRole.user, text: prompt),
+        ],
+        params: const GenerationParams(
+          maxTokens: 160,
+          temp: 1.0,
+          topP: 0.92,
+          topK: 40,
+          penalty: 1.0,
+          presencePenalty: 0.8,
+        ),
+        enableThinking: false,
+        responseFormat: _output.responseFormat,
+      )) {
+        usage = chunk.usage ?? usage;
+        final text = chunk.choices.isEmpty
+            ? null
+            : chunk.choices.first.delta.content;
+        if (text == null || text.isEmpty) continue;
+        firstToken ??= clock.elapsed;
+        buffer.write(text);
+      }
+      return buffer.toString();
+    });
+    clock.stop();
+    return (
+      json: jsonDecode(content) as Map<String, dynamic>,
+      stats: LlmStats(
+        promptTokens: usage?.promptTokens ?? 0,
+        completionTokens: usage?.completionTokens ?? 0,
+        firstToken: usage?.timeToFirstToken ?? firstToken ?? clock.elapsed,
+        total: usage?.duration ?? clock.elapsed,
+      ),
+    );
+  }
+
+  /// Whether [text] is close to one of the last few thoughts (character
+  /// bigram overlap).
+  bool _isRepeat(String text) {
+    Set<String> grams(String value) {
+      final chars = value.replaceAll(RegExp(r'[\s\p{P}~～]', unicode: true), '');
+      return {
+        for (var i = 0; i + 1 < chars.length; i++) chars.substring(i, i + 2),
+      };
+    }
+
+    final mine = grams(text);
+    if (mine.isEmpty) return false;
+    final recent = thoughts.length > 6
+        ? thoughts.sublist(thoughts.length - 6)
+        : thoughts;
+    for (final t in recent) {
+      final other = grams(t.text);
+      final shared = mine.intersection(other).length;
+      final union = mine.union(other).length;
+      if (union > 0 && shared / union > 0.45) return true;
+    }
+    return false;
+  }
+
+  /// What this thought should be about, weighted by how the robot feels and
+  /// whether anything happened lately.
+  String _pickAngle(DateTime now, {Set<String> exclude = const {}}) {
+    final recentEvent =
+        events.isNotEmpty &&
+        now.difference(events.last.time) < const Duration(minutes: 5);
+    final weights = <String, double>{
+      '回想刚才发生的一件事，说说自己的感受': recentEvent ? 3 : 0.3,
+      '想想主人，对主人的一个小心思': 0.5 + state.social * 2,
+      '留意自己身体的感觉，比如腿、电量、屏幕、关节': 0.4 + (1 - state.energy) * 2,
+      '对身边的某样东西好奇（桌面、灯光、声音、影子…）': 0.4 + state.curiosity * 2,
+      '想做一个具体的小动作，比如伸懒腰、转圈、挥手、跳舞': 0.4 + state.boredom * 1.5,
+      '冒出一个天马行空的小幻想': 0.3 + state.boredom * 1.5,
+      '一句小小的抱怨或撒娇': 0.3 + (state.valence < 0 ? 1.5 : 0.2),
+      '对现在这个时间段的感受': 0.6,
+      '给自己定一个今天想完成的小目标': 0.5,
+    }..removeWhere((angle, _) => exclude.contains(angle));
+    final total = weights.values.fold<double>(0, (a, b) => a + b);
+    var roll = _random.nextDouble() * total;
+    for (final entry in weights.entries) {
+      roll -= entry.value;
+      if (roll <= 0) return entry.key;
+    }
+    return weights.keys.last;
+  }
+
   static const _weekdays = ['一', '二', '三', '四', '五', '六', '日'];
 
-  String _prompt(DateTime now) {
+  String _prompt(DateTime now, String angle) {
     final hour = now.hour;
     final period = hour < 5
         ? '深夜'
@@ -384,8 +453,9 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
       '最近发生的事：',
       if (shown.isEmpty) '- 没发生什么新鲜事',
       for (final e in shown) '- ${ago(e.time, now)}，${e.text}',
-      if (previous.isNotEmpty) '之前的念头（不要重复）：',
-      for (final t in previous) '- “${t.text}”（${ago(t.time, now)}）',
+      if (previous.isNotEmpty) '已经想过的（这次必须想点别的，别用相同的开头和说法）：',
+      for (final t in previous) '- “${t.text}”',
+      '这次念头的方向：$angle。',
     ].join('\n');
   }
 

@@ -105,6 +105,15 @@ SG90 没有反馈信号，点击测试时的人工确认是判断舵机是否接
 - **模型**：Qwen3-1.7B（Q4_K_M，约 1.1 GB），通过 [llamadart](https://pub.dev/packages/llamadart)（llama.cpp）在手机本地运行，不联网。首次使用需在「本地模型对话测试」页下载（来源为魔搭社区），之后从本地加载，约占 1.5 GB 内存；浅脑和对话测试共用同一份模型，都不用时自动释放。对话测试页可切换 CPU / GPU（Vulkan）和思考模式，每条回复显示首字耗时和生成速度。
 - **实现**：`lib/brain/`（`local_model.dart` 共享模型、`mind_state.dart` 内在状态、`shallow_brain.dart` 思考循环和提示词、`mind_sheet.dart` 心智面板）；大脑和气泡在 `web_viewer/src/brain.js`、`bubble.js`。模型输出用 JSON Schema 约束为念头、情绪、想做的事三个字段。内在状态、最近的事件和念头保存在应用目录的 `mind.json`，重新打开 App 时按离开的时长推算状态变化。App 在后台时不思考。
 
+## DeepSeek 对话
+
+心智面板里的「和小蛛聊天（DeepSeek）」通过 DeepSeek V4 Flash（`deepseek-v4-flash`，OpenAI 兼容接口，流式返回）和小蛛聊天，需要联网，按 DeepSeek 用量计费。
+
+- **API Key**：首次进入点「设置」（或右上角钥匙图标）填写，在 [platform.deepseek.com](https://platform.deepseek.com) 创建。Key 只保存在本机安全存储（Android Keystore / iOS Keychain，`flutter_secure_storage`），不写入项目文件；留空保存即删除。
+- **和浅脑打通**：系统提示词带上小蛛的人设、此刻的内在状态、情绪、想做的事和最近 3 个念头，回复的语气会跟着心情变；你说的每句话会记进浅脑的「最近发生的事」（降低无聊和想要陪伴），影响它接下来的念头。
+- 带最近 20 条消息作为上下文；可打开「思考」显示推理过程（默认关闭，更快更省）。每条回复显示首字耗时、总耗时和 token 数。
+- 实现：`lib/cloud/deepseek.dart`（配置、Key 存储、SSE 流式解析、错误说明）、`deepseek_chat.dart`、`deepseek_chat_page.dart`；对话界面组件与本地模型对话共用 `lib/chat/chat_view.dart`。
+
 ## 视觉世界（仅 Android）
 
 首页右上角的立方体图标进入「视觉世界」：手机后置摄像头暂时充当机器人的眼睛，一边看一边在下半屏重建 3D 世界。上半屏是摄像头画面，叠加识别到的 ArUco 标记（青色框表示已用于定位）和物体（橙色框）；下半屏是 3D 世界，包括桌面网格、标记、彩色点云、贴着原图的最新实景面片、放在桌上的物体方框和中文标签，以及站在摄像头下方、朝摄像头方向的机器人模型（青色视锥是“眼睛”的实际位置和朝向）。状态栏右侧可切换「环绕视角」（拖动旋转、双指缩放）和「机器人视角」（从摄像头看重建出来的世界）。页面固定竖屏。

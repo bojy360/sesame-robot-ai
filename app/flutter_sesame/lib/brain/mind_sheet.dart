@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../cloud/deepseek_chat_page.dart';
 import 'local_chat_page.dart';
 import 'mind_state.dart';
 import 'shallow_brain.dart';
@@ -154,6 +155,15 @@ class _MindPanel extends StatelessWidget {
             ),
           ),
         const SizedBox(height: 16),
+        FilledButton.tonalIcon(
+          onPressed: () => Navigator.push<void>(
+            context,
+            MaterialPageRoute(builder: (_) => DeepSeekChatPage(brain: brain)),
+          ),
+          icon: const Icon(Icons.cloud_outlined),
+          label: const Text('和小蛛聊天（DeepSeek）'),
+        ),
+        const SizedBox(height: 8),
         OutlinedButton.icon(
           onPressed: () => Navigator.push<void>(
             context,

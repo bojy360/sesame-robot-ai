@@ -1,0 +1,167 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+abstract final class DeepSeekConfig {
+  static const baseUrl = 'https://api.deepseek.com';
+  static const model = 'deepseek-v4-flash';
+  static const displayName = 'DeepSeek V4 Flash';
+}
+
+/// The DeepSeek API key, kept only in the device's secure storage
+/// (Keychain / Android Keystore), never in project files.
+class DeepSeekKeyStore {
+  DeepSeekKeyStore([FlutterSecureStorage? storage])
+    : _storage = storage ?? const FlutterSecureStorage();
+
+  static const _storageKey = 'deepseek_api_key';
+  final FlutterSecureStorage _storage;
+
+  Future<String?> read() async {
+    final value = await _storage.read(key: _storageKey);
+    return value == null || value.trim().isEmpty ? null : value.trim();
+  }
+
+  /// Saves [apiKey]; an empty value deletes the stored key.
+  Future<void> save(String apiKey) async {
+    final value = apiKey.trim();
+    if (value.isEmpty) {
+      await _storage.delete(key: _storageKey);
+    } else {
+      await _storage.write(key: _storageKey, value: value);
+    }
+  }
+}
+
+/// One event of a streamed reply.
+sealed class DeepSeekEvent {
+  const DeepSeekEvent();
+}
+
+class DeepSeekText extends DeepSeekEvent {
+  const DeepSeekText(this.text);
+  final String text;
+}
+
+/// Part of the reasoning, sent before the answer when thinking is on.
+class DeepSeekReasoning extends DeepSeekEvent {
+  const DeepSeekReasoning(this.text);
+  final String text;
+}
+
+class DeepSeekUsage extends DeepSeekEvent {
+  const DeepSeekUsage({
+    required this.promptTokens,
+    required this.completionTokens,
+  });
+  final int promptTokens;
+  final int completionTokens;
+}
+
+/// Streams chat completions from DeepSeek (OpenAI-compatible SSE).
+class DeepSeekService {
+  DeepSeekService({Dio? dio})
+    : _dio =
+          dio ??
+          Dio(
+            BaseOptions(
+              baseUrl: DeepSeekConfig.baseUrl,
+              connectTimeout: const Duration(seconds: 20),
+              receiveTimeout: const Duration(seconds: 90),
+            ),
+          );
+
+  final Dio _dio;
+
+  /// [messages] are OpenAI-style `{role, content}` maps.
+  Stream<DeepSeekEvent> stream({
+    required String apiKey,
+    required List<Map<String, Object>> messages,
+    bool thinking = false,
+    double? temperature,
+    CancelToken? cancelToken,
+  }) async* {
+    final response = await _dio.post<ResponseBody>(
+      '/chat/completions',
+      cancelToken: cancelToken,
+      data: {
+        'model': DeepSeekConfig.model,
+        'messages': messages,
+        'stream': true,
+        'stream_options': {'include_usage': true},
+        // V4 thinks by default; the robot's replies usually should not.
+        'thinking': {'type': thinking ? 'enabled' : 'disabled'},
+        'temperature': ?temperature,
+      },
+      options: Options(
+        responseType: ResponseType.stream,
+        headers: {
+          'Authorization': 'Bearer $apiKey',
+          'Content-Type': 'application/json',
+          'Accept': 'text/event-stream',
+        },
+      ),
+    );
+    final body = response.data;
+    if (body == null) throw const FormatException('DeepSeek 返回了空响应');
+    final lines = body.stream
+        .cast<List<int>>()
+        .transform(utf8.decoder)
+        .transform(const LineSplitter());
+    await for (final line in lines) {
+      final event = _parse(line);
+      if (event == null) continue;
+      final (json, delta) = event;
+      final usage = json['usage'];
+      if (usage is Map) {
+        yield DeepSeekUsage(
+          promptTokens: (usage['prompt_tokens'] as num?)?.toInt() ?? 0,
+          completionTokens: (usage['completion_tokens'] as num?)?.toInt() ?? 0,
+        );
+      }
+      final reasoning = delta?['reasoning_content'];
+      if (reasoning is String && reasoning.isNotEmpty) {
+        yield DeepSeekReasoning(reasoning);
+      }
+      final content = delta?['content'];
+      if (content is String && content.isNotEmpty) yield DeepSeekText(content);
+    }
+  }
+
+  static (Map<String, dynamic>, Map<String, dynamic>?)? _parse(String line) {
+    if (!line.startsWith('data:')) return null;
+    final data = line.substring(5).trim();
+    if (data.isEmpty || data == '[DONE]') return null;
+    try {
+      final json = jsonDecode(data);
+      if (json is! Map<String, dynamic>) return null;
+      final choices = json['choices'];
+      final first = choices is List && choices.isNotEmpty
+          ? choices.first
+          : null;
+      final delta = first is Map ? first['delta'] : null;
+      return (json, delta is Map ? Map<String, dynamic>.from(delta) : null);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// A readable message for a failed request.
+  static String describeError(Object error) {
+    if (error is! DioException) return '$error';
+    return switch (error.response?.statusCode) {
+      401 => 'API Key 无效或已失效，请重新设置',
+      402 => 'DeepSeek 账户余额不足',
+      429 => '请求太频繁，稍后再试',
+      final int code when code >= 500 => 'DeepSeek 服务暂时不可用（$code）',
+      final int code => 'DeepSeek 请求失败（$code）',
+      null => switch (error.type) {
+        DioExceptionType.connectionTimeout ||
+        DioExceptionType.receiveTimeout => '连接 DeepSeek 超时',
+        DioExceptionType.cancel => '已停止',
+        _ => '网络连接失败，请检查网络',
+      },
+    };
+  }
+}

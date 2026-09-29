@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:llamadart/llamadart.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../chat/chat_view.dart' show ChatStats;
+
 /// Qwen3-1.7B, Q4_K_M quantisation, from ModelScope (reachable in China
 /// without a proxy). Downloaded once into the app's support directory.
 final _modelUrl = Uri.parse(
@@ -17,26 +19,7 @@ const modelSizeBytes = 1107409472;
 enum ModelStatus { idle, downloading, loading, ready, failed }
 
 /// Timings of one generation.
-class LlmStats {
-  const LlmStats({
-    required this.promptTokens,
-    required this.completionTokens,
-    required this.firstToken,
-    required this.total,
-  });
-
-  final int promptTokens;
-  final int completionTokens;
-  final Duration firstToken;
-  final Duration total;
-
-  /// Decode speed, measured after the first token.
-  double get tokensPerSecond {
-    final decode = total - firstToken;
-    if (completionTokens <= 1 || decode.inMicroseconds <= 0) return 0;
-    return (completionTokens - 1) / (decode.inMicroseconds / 1e6);
-  }
-}
+typedef LlmStats = ChatStats;
 
 /// The on-device Qwen3 model (llama.cpp via llamadart), shared by the chat
 /// page and the shallow brain so it is only in memory once (~1.5 GB).

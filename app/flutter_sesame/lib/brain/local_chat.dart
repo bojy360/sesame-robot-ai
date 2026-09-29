@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:llamadart/llamadart.dart';
 
+import '../chat/chat_view.dart';
 import 'local_model.dart';
 
 export 'local_model.dart' show LlmStats, modelDisplayName, modelSizeBytes;
@@ -13,19 +14,6 @@ const _systemPrompt =
     '不要说自己是 AI 或语言模型。';
 
 enum LlmStatus { idle, downloading, loading, ready, generating, failed }
-
-class LocalChatMessage {
-  LocalChatMessage.user(this.content) : fromUser = true;
-  LocalChatMessage.robot() : fromUser = false, content = '';
-
-  final bool fromUser;
-  String content;
-  String thinking = '';
-
-  /// Timings of a finished robot reply.
-  LlmStats? stats;
-  bool cancelled = false;
-}
 
 /// Chat with the shared on-device model, timing every reply, for judging
 /// whether the phone can run the robot's local "inner voice".
@@ -42,7 +30,7 @@ class LocalChat extends ChangeNotifier {
 
   bool thinking = false;
   String? error;
-  final messages = <LocalChatMessage>[];
+  final messages = <ChatMessage>[];
 
   LlmStatus get status {
     if (_generating) return LlmStatus.generating;
@@ -69,9 +57,9 @@ class LocalChat extends ChangeNotifier {
 
   Future<void> send(String text) async {
     if (status != LlmStatus.ready) return;
-    final reply = LocalChatMessage.robot();
+    final reply = ChatMessage.robot();
     messages
-      ..add(LocalChatMessage.user(text))
+      ..add(ChatMessage.user(text))
       ..add(reply);
     _generating = true;
     notifyListeners();

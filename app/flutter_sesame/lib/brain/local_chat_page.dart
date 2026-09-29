@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../chat/chat_view.dart';
 import 'local_chat.dart';
 
 /// Chat with the on-device model, to try whether it runs on this phone and
@@ -84,7 +85,13 @@ class _LocalChatPageState extends State<LocalChatPage> {
         _ModelPanel(llm: _llm, downloaded: _downloaded, onLoad: _llm.load),
         Expanded(
           child: _llm.messages.isEmpty
-              ? const _EmptyConversation()
+              ? const ChatEmptyState(
+                  icon: Icons.pets,
+                  title: '和小蛛聊聊',
+                  body:
+                      '模型完全在手机上运行，不联网。每条回复下方会显示首字耗时和生成速度。'
+                      '可以切换 GPU 和思考模式对比。',
+                )
               : ListView.separated(
                   controller: _scroll,
                   reverse: true,
@@ -94,7 +101,7 @@ class _LocalChatPageState extends State<LocalChatPage> {
                   itemBuilder: (_, index) {
                     final message =
                         _llm.messages[_llm.messages.length - 1 - index];
-                    return _MessageBubble(
+                    return ChatMessageBubble(
                       message: message,
                       streaming:
                           index == 0 && _llm.status == LlmStatus.generating,
@@ -102,7 +109,7 @@ class _LocalChatPageState extends State<LocalChatPage> {
                   },
                 ),
         ),
-        _Composer(
+        ChatComposer(
           controller: _input,
           enabled: _llm.status == LlmStatus.ready,
           generating: _llm.status == LlmStatus.generating,
@@ -200,7 +207,7 @@ class _ModelPanel extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              '已加载 · 用时 ${_seconds(llm.model.loadTime)}',
+              '已加载 · 用时 ${formatSeconds(llm.model.loadTime)}',
               style: muted,
             ),
           ),
@@ -258,207 +265,3 @@ class _Toggle extends StatelessWidget {
     ],
   );
 }
-
-class _EmptyConversation extends StatelessWidget {
-  const _EmptyConversation();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Icon(Icons.pets, color: theme.colorScheme.primary),
-            ),
-            const SizedBox(height: 20),
-            Text('和小蛛聊聊', style: theme.textTheme.titleLarge),
-            const SizedBox(height: 8),
-            Text(
-              '模型完全在手机上运行，不联网。每条回复下方会显示首字耗时和生成速度。'
-              '可以切换 GPU 和思考模式对比。',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MessageBubble extends StatelessWidget {
-  const _MessageBubble({required this.message, required this.streaming});
-
-  final LocalChatMessage message;
-  final bool streaming;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    if (message.fromUser) {
-      return LayoutBuilder(
-        builder: (context, constraints) => Align(
-          alignment: Alignment.centerRight,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.82),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: colors.primary,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Text(
-                message.content,
-                style: TextStyle(
-                  fontSize: 15,
-                  height: 1.45,
-                  color: colors.onPrimary,
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-    final muted = TextStyle(
-      fontSize: 12,
-      height: 1.45,
-      color: colors.onSurfaceVariant,
-    );
-    final stats = message.stats;
-    final empty = message.content.isEmpty && message.thinking.isEmpty;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (message.thinking.isNotEmpty) ...[
-          Container(
-            padding: const EdgeInsets.only(left: 10),
-            decoration: BoxDecoration(
-              border: Border(left: BorderSide(color: colors.outlineVariant)),
-            ),
-            child: Text(message.thinking, style: muted),
-          ),
-          const SizedBox(height: 8),
-        ],
-        if (message.content.isNotEmpty)
-          Text(
-            message.content,
-            style: TextStyle(
-              fontSize: 15,
-              height: 1.55,
-              color: colors.onSurface,
-            ),
-          ),
-        if (streaming && empty)
-          const SizedBox(
-            width: 18,
-            height: 18,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
-        if (stats != null) ...[
-          const SizedBox(height: 6),
-          Text(
-            [
-              if (message.cancelled) '已停止',
-              '首字 ${_seconds(stats.firstToken)}',
-              '${stats.tokensPerSecond.toStringAsFixed(1)} tok/s',
-              '输入 ${stats.promptTokens} · 输出 ${stats.completionTokens} tokens',
-              '总计 ${_seconds(stats.total)}',
-            ].join(' · '),
-            style: muted.copyWith(fontSize: 11),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _Composer extends StatelessWidget {
-  const _Composer({
-    required this.controller,
-    required this.enabled,
-    required this.generating,
-    required this.onSend,
-    required this.onStop,
-  });
-
-  final TextEditingController controller;
-  final bool enabled;
-  final bool generating;
-  final VoidCallback onSend;
-  final VoidCallback onStop;
-
-  @override
-  Widget build(BuildContext context) {
-    const buttonStyle = ButtonStyle(
-      minimumSize: WidgetStatePropertyAll(Size(36, 36)),
-      maximumSize: WidgetStatePropertyAll(Size(36, 36)),
-      padding: WidgetStatePropertyAll(EdgeInsets.zero),
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-    );
-    return Container(
-      color: Theme.of(context).colorScheme.surfaceContainer,
-      padding: EdgeInsets.fromLTRB(
-        12,
-        8,
-        12,
-        8 + MediaQuery.paddingOf(context).bottom,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(
-            child: TextField(
-              controller: controller,
-              enabled: enabled,
-              minLines: 1,
-              maxLines: 4,
-              textInputAction: TextInputAction.send,
-              onSubmitted: (_) => onSend(),
-              style: const TextStyle(fontSize: 14, height: 1.4),
-              decoration: const InputDecoration(
-                hintText: '和小蛛说点什么…',
-                isDense: true,
-                border: OutlineInputBorder(),
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          generating
-              ? IconButton.filledTonal(
-                  tooltip: '停止',
-                  onPressed: onStop,
-                  style: buttonStyle,
-                  icon: const Icon(Icons.stop_rounded, size: 20),
-                )
-              : IconButton.filled(
-                  tooltip: '发送',
-                  onPressed: enabled ? onSend : null,
-                  style: buttonStyle,
-                  icon: const Icon(Icons.arrow_upward_rounded, size: 18),
-                ),
-        ],
-      ),
-    );
-  }
-}
-
-String _seconds(Duration? duration) => duration == null
-    ? '—'
-    : '${(duration.inMilliseconds / 1000).toStringAsFixed(1)}s';

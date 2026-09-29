@@ -1,0 +1,174 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+
+import '../brain/mind_state.dart';
+import '../brain/shallow_brain.dart';
+import '../chat/chat_view.dart';
+import 'deepseek.dart';
+
+const _persona =
+    '你是「小蛛」，一只住在主人桌面上的四足小机器人，性格像一只好奇、有点黏人、偶尔闹小脾气的小动物。'
+    '你有一块表情屏幕，会走路、挥手、跳舞、卖萌、装死。'
+    '和主人说话时口语化、简短（一般一到三句），带一点小情绪和拟声词；'
+    '主人问知识性的问题时可以认真回答，但仍保持小蛛的口吻。'
+    '不要说自己是 AI 或语言模型。';
+
+/// Keeps this many earlier messages as context.
+const _historyLimit = 20;
+
+/// Chat with 小蛛 through DeepSeek (the "deep brain"). When given the
+/// shallow brain, the robot's current feelings and recent thoughts go into
+/// the prompt, and each thing the owner says is noted as an event.
+class DeepSeekChat extends ChangeNotifier {
+  DeepSeekChat({this.brain, DeepSeekKeyStore? keys, DeepSeekService? service})
+    : _keys = keys ?? DeepSeekKeyStore(),
+      _service = service ?? DeepSeekService();
+
+  final ShallowBrain? brain;
+  final DeepSeekKeyStore _keys;
+  final DeepSeekService _service;
+  CancelToken? _cancel;
+
+  String? _apiKey;
+  bool loaded = false;
+  bool generating = false;
+  bool thinking = false;
+  String? error;
+  final messages = <ChatMessage>[];
+
+  bool get hasKey => _apiKey != null;
+
+  Future<void> load() async {
+    try {
+      _apiKey = await _keys.read();
+    } catch (e) {
+      error = '读取 API Key 失败：$e';
+    }
+    loaded = true;
+    notifyListeners();
+  }
+
+  Future<void> saveKey(String value) async {
+    await _keys.save(value);
+    _apiKey = value.trim().isEmpty ? null : value.trim();
+    notifyListeners();
+  }
+
+  void setThinking(bool value) {
+    thinking = value;
+    notifyListeners();
+  }
+
+  Future<void> send(String text) async {
+    final apiKey = _apiKey;
+    if (apiKey == null || generating) return;
+    final history = [
+      for (final m in messages)
+        if (!m.cancelled && m.content.isNotEmpty) m,
+    ];
+    final context = history.length > _historyLimit
+        ? history.sublist(history.length - _historyLimit)
+        : history;
+    final reply = ChatMessage.robot();
+    messages
+      ..add(ChatMessage.user(text))
+      ..add(reply);
+    generating = true;
+    notifyListeners();
+    brain?.note(
+      '主人跟我说：「${text.length > 40 ? '${text.substring(0, 40)}…' : text}」',
+      social: -0.2,
+      valence: 0.1,
+      boredom: -0.15,
+    );
+
+    final cancel = _cancel = CancelToken();
+    final clock = Stopwatch()..start();
+    Duration? firstToken;
+    DeepSeekUsage? usage;
+    try {
+      await for (final event in _service.stream(
+        apiKey: apiKey,
+        thinking: thinking,
+        cancelToken: cancel,
+        messages: [
+          {'role': 'system', 'content': _systemPrompt()},
+          for (final m in context)
+            {'role': m.fromUser ? 'user' : 'assistant', 'content': m.content},
+          {'role': 'user', 'content': text},
+        ],
+      )) {
+        switch (event) {
+          case DeepSeekText(:final text):
+            firstToken ??= clock.elapsed;
+            reply.content += text;
+          case DeepSeekReasoning(:final text):
+            firstToken ??= clock.elapsed;
+            reply.thinking += text;
+          case DeepSeekUsage():
+            usage = event;
+        }
+        notifyListeners();
+      }
+    } catch (e) {
+      if (!reply.cancelled) {
+        error = DeepSeekService.describeError(e);
+        if (reply.content.isEmpty) reply.content = '（没有回复）';
+      }
+    }
+    clock.stop();
+    reply.content = reply.content.trim();
+    reply.thinking = reply.thinking.trim();
+    reply.stats = ChatStats(
+      promptTokens: usage?.promptTokens ?? 0,
+      completionTokens: usage?.completionTokens ?? 0,
+      firstToken: firstToken ?? clock.elapsed,
+      total: clock.elapsed,
+    );
+    _cancel = null;
+    generating = false;
+    notifyListeners();
+  }
+
+  /// The persona plus, when the shallow brain is available, how the robot
+  /// feels right now and what it has been thinking.
+  String _systemPrompt() {
+    final brain = this.brain;
+    if (brain == null) return _persona;
+    final now = DateTime.now();
+    final state = brain.state..advance(now);
+    final thoughts = brain.thoughts.length > 3
+        ? brain.thoughts.sublist(brain.thoughts.length - 3)
+        : brain.thoughts;
+    return [
+      _persona,
+      '',
+      '小蛛此刻的状态（让语气符合它，但不要直接念出这些数值）：',
+      state.describe(),
+      '情绪：${moodFaces[state.mood]?.label ?? state.mood}；'
+          '正想做的事：${state.desire}',
+      if (thoughts.isNotEmpty) '小蛛最近心里想过：',
+      for (final t in thoughts) '- “${t.text}”（${ago(t.time, now)}）',
+    ].join('\n');
+  }
+
+  void stop() {
+    if (!generating) return;
+    if (messages.isNotEmpty) messages.last.cancelled = true;
+    _cancel?.cancel();
+  }
+
+  void clearConversation() {
+    if (generating) return;
+    messages.clear();
+    notifyListeners();
+  }
+
+  void clearError() => error = null;
+
+  @override
+  void dispose() {
+    _cancel?.cancel();
+    super.dispose();
+  }
+}
