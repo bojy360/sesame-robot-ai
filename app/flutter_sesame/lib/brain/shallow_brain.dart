@@ -15,6 +15,10 @@ import 'mind_state.dart';
 import 'persona.dart';
 import 'urge.dart';
 
+/// Firmware face (`firmware/face-bitmaps.h`) looped on the robot's OLED
+/// while a thought is being generated.
+const thinkingFace = 'brainstorm';
+
 /// What the 3D brain shows (see `web_viewer/src/brain.js`).
 enum BrainPhase { off, loading, idle, thinking, speaking }
 
@@ -270,6 +274,9 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
     _thinking = true;
     _speaking = false;
     notifyListeners();
+    // The robot's screen shows the thinking animation until the thought
+    // lands (then its mood's talking face) or fails (its mood again).
+    onFace?.call(thinkingFace);
     final now = DateTime.now();
     store.tick(now);
     final urgeText =
@@ -340,9 +347,11 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
       }
       // Still repeating: nothing new to think about; rest a while.
       if (status == 'repeat') next = '先不想了';
+      if (status != 'ok') onFace?.call(state.mood);
     } catch (e) {
       status = 'failed';
       resultText = '$e';
+      onFace?.call(state.mood);
     } finally {
       _lastThoughtAt = DateTime.now();
       urge.fired(_lastThoughtAt!, next: next);

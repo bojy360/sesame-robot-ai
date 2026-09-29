@@ -44,6 +44,7 @@ String robotLabel(String name) =>
       'surprised': '惊讶',
       'confused': '困惑',
       'thinking': '思考',
+      'brainstorm': '思考中',
       'sad': '难过',
       'angry': '生气',
       'sleepy': '困倦',

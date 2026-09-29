@@ -188,6 +188,8 @@ const FaceFpsEntry faceFpsEntries[] = {
   { "talk_confused", 1 },
   { "thinking", 1 },
   { "talk_thinking", 1 },
+  // Shown by the App while its shallow brain is thinking.
+  { "brainstorm", 3 },
 };
 
 

@@ -9,7 +9,8 @@ import 'robot_pose.dart';
 /// faces the firmware shows during motions.
 const pickerFaces = [
   'idle', 'happy', 'love', 'excited', 'cute', 'surprised', 'confused', //
-  'thinking', 'sad', 'angry', 'sleepy', 'rest', 'walk', 'dance', 'wave',
+  'thinking', 'brainstorm', 'sad', 'angry', 'sleepy', 'rest', 'walk', 'dance',
+  'wave',
   'swim', 'point', 'pushup', 'bow', 'shake', 'shrug', 'crab', 'worm',
   'freaky', 'dead',
 ];

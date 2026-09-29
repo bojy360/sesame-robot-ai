@@ -43,6 +43,8 @@ const FaceEntry kFaces[] = {
     FACE_ENTRY(excited, 1), FACE_ENTRY(talk_excited, 1),
     FACE_ENTRY(confused, 1), FACE_ENTRY(talk_confused, 1),
     FACE_ENTRY(thinking, 1), FACE_ENTRY(talk_thinking, 1),
+    // Shown by the App while its shallow brain is thinking.
+    FACE_ENTRY(brainstorm, 3),
     // Rock-paper-scissors hands shown by the App's game.
     FACE_ENTRY(rps_rock, 1), FACE_ENTRY(rps_scissors, 1), FACE_ENTRY(rps_paper, 1),
 };
