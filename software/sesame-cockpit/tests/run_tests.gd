@@ -17,6 +17,7 @@ func _run() -> void:
 	await _test_levers()
 	await _test_robot_rig()
 	await _test_main_scene()
+	await _test_screen_unobstructed()
 	print("%d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -220,5 +221,44 @@ func _test_main_scene() -> void:
 	check(main.link.move == "left", "main: stick left turns left, got %s" % main.link.move)
 	stick.release(hand)
 	hand.queue_free()
+	main.queue_free()
+	await process_frame
+
+
+## Nothing opaque may sit between the pilot's eyes and the camera screen.
+## Rays go from both eyes to a grid over the picture; every opaque cockpit
+## mesh except the robot below the floor gets a collision shape.
+func _test_screen_unobstructed() -> void:
+	var main: Node3D = load("res://main.tscn").instantiate()
+	root.add_child(main)
+	await process_frame
+	var picture: MeshInstance3D = main.find_child("Picture", true, false)
+	var giant: Node = main.find_child("GiantRobot", true, false)
+	for node in main.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		if mesh == picture or giant.is_ancestor_of(mesh):
+			continue
+		var material := mesh.material_override as BaseMaterial3D
+		if material != null and material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+			continue
+		mesh.create_trimesh_collision()
+	await physics_frame
+	await physics_frame
+	var space := main.get_world_3d().direct_space_state
+	var size := (picture.mesh as QuadMesh).size
+	var blocked: Dictionary = {}
+	for eye_x in [-0.032, 0.032]:
+		var eye := Vector3(eye_x, CockpitBuilder.EYE_HEIGHT, 0)
+		for ix in 7:
+			for iy in 5:
+				var local := Vector3((ix / 6.0 - 0.5) * size.x * 0.96, (iy / 4.0 - 0.5) * size.y * 0.96, 0)
+				var target := picture.global_transform * local
+				# Stop just short of the picture so it does not count.
+				var query := PhysicsRayQueryParameters3D.create(eye, eye.lerp(target, 0.99))
+				var hit := space.intersect_ray(query)
+				if not hit.is_empty():
+					var hit_node: Node = hit.collider.get_parent()
+					blocked[hit_node.name] = blocked.get(hit_node.name, 0) + 1
+	check(blocked.is_empty(), "screen: view blocked by %s" % [blocked])
 	main.queue_free()
 	await process_frame

@@ -208,12 +208,12 @@ func _pod(root: Node3D) -> void:
 	dome.rings = 32
 	_add(root, dome, Vector3.ZERO, glass, Vector3.ZERO, "Canopy")
 
-	# Canopy frame: a spine over the head and two cross arches.
+	# Canopy frame: cross arches only. A front-to-back spine would run down
+	# the middle of the view in front of the screen (tests check the view).
 	var frame := mat(Color(0.3, 0.33, 0.36), 0.8, 0.3)
-	_ring(root, POD_RADIUS, 0.06, Vector3.ZERO, frame, Vector3(0, 0, 90))
-	for z in [-1.1, 0.7]:
+	for z in [-1.1, 0.7, 1.5]:
 		_ring(root, sqrt(POD_RADIUS * POD_RADIUS - z * z), 0.06, Vector3(0, 0, z), frame,
-			Vector3(90, 0, 0))
+			Vector3(90, 0, 0)).name = "CanopyArch"
 
 
 func _dashboard(root: Node3D) -> void:
