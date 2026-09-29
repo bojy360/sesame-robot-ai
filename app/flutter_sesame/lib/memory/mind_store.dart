@@ -130,22 +130,53 @@ class MindStore extends ChangeNotifier {
 
   // --- Events, thoughts, state -------------------------------------------
 
-  static const _traitNudges = <EventKind, Map<String, double>>{
-    EventKind.visit: {'clingy': 0.003},
-    EventKind.absence: {'clingy': 0.004, 'proud': 0.006},
-    EventKind.chat: {'clingy': 0.003, 'curious': 0.002},
-    EventKind.face: {'lively': 0.002},
-    EventKind.command: {'lively': 0.004},
-    EventKind.poke: {'naughty': 0.004},
-    EventKind.servo: {'timid': 0.002},
-  };
+  /// Advances the drives to now, paced by the personality, and settles the
+  /// personality for any day that has ended.
+  void tick([DateTime? now]) {
+    final at = now ?? DateTime.now();
+    settlePersonality(at);
+    state.advance(
+      at,
+      clingy: personality['clingy'],
+      lively: personality['lively'],
+    );
+  }
 
-  /// Advances the drives to now, paced by the personality.
-  void tick([DateTime? now]) => state.advance(
-    now ?? DateTime.now(),
-    clingy: personality['clingy'],
-    lively: personality['lively'],
-  );
+  /// Settles each full day since the last settlement (at most two weeks
+  /// back, and never before the robot's first event).
+  void settlePersonality(DateTime now) {
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = dayKey(today.subtract(const Duration(days: 1)));
+    if (personality.lastSettled == yesterday || events.isEmpty) return;
+    var day = personality.lastSettled.isEmpty
+        ? DateTime(
+            events.first.time.year,
+            events.first.time.month,
+            events.first.time.day,
+          )
+        : DateTime.parse(personality.lastSettled).add(const Duration(days: 1));
+    final earliest = today.subtract(const Duration(days: 14));
+    if (day.isBefore(earliest)) day = earliest;
+    var changed = false;
+    while (day.isBefore(today)) {
+      personality.apply(
+        settleDay(dayKey(day), DayStats.of(day, events, thoughts), personality),
+      );
+      changed = true;
+      day = DateTime(day.year, day.month, day.day + 1);
+    }
+    if (changed) _changed();
+  }
+
+  /// How today would move the personality if it ended now.
+  PersonalityDay personalityPreview([DateTime? now]) {
+    final at = now ?? DateTime.now();
+    return settleDay(
+      dayKey(at),
+      DayStats.of(at, events, thoughts),
+      personality,
+    );
+  }
 
   MindEvent note(
     EventKind kind,
@@ -175,8 +206,6 @@ class MindStore extends ChangeNotifier {
     );
     events.add(event);
     _pruneEvents(now);
-    final nudge = _traitNudges[kind];
-    if (nudge != null) personality.nudge(nudge, now);
     _changed();
     return event;
   }
@@ -184,13 +213,6 @@ class MindStore extends ChangeNotifier {
   void addThought(Thought thought) {
     thoughts.add(thought);
     if (thoughts.length > 200) thoughts.removeRange(0, thoughts.length - 200);
-    personality.nudge({
-      if (thought.mood == 'sad' || thought.mood == 'angry') 'proud': 0.002,
-      if (thought.mood == 'excited' || thought.mood == 'happy') 'lively': 0.001,
-      if (thought.mood == 'surprised') 'timid': 0.001,
-      if (thought.desire == '探索' || thought.desire == '观察') 'curious': 0.002,
-      if (thought.desire == '撒娇' || thought.desire == '找主人玩') 'clingy': 0.001,
-    }, thought.time);
     _changed();
   }
 

@@ -142,22 +142,92 @@ void main() {
     expect(recalled.map((m) => m.key), ['a']);
   });
 
-  test('personality changes at most 4% per trait per day', () {
-    final personality = Personality();
-    final before = personality['naughty'];
-    for (var i = 0; i < 100; i++) {
-      personality.nudge({'naughty': 0.01}, now);
-    }
-    expect(
-      personality['naughty'],
-      closeTo(before + Personality.dailyLimit, 1e-9),
+  group('personality settlement', () {
+    final day = DateTime(2026, 9, 28);
+    List<MindEvent> events(Map<EventKind, int> counts, {DateTime? on}) => [
+      for (final MapEntry(:key, :value) in counts.entries)
+        for (var i = 0; i < value; i++)
+          event(key, (on ?? day).add(Duration(hours: 10, minutes: i))),
+    ];
+    PersonalityDay settle(List<MindEvent> list, [Personality? p]) => settleDay(
+      dayKey(day),
+      DayStats.of(day, list, const []),
+      p ?? Personality(),
     );
-    personality.nudge({'naughty': 0.01}, now.add(const Duration(days: 1)));
-    expect(
-      personality['naughty'],
-      closeTo(before + Personality.dailyLimit + 0.01, 1e-9),
-    );
-    final restored = Personality.fromJson(personality.toJson());
-    expect(restored['naughty'], personality['naughty']);
+
+    test('a day without the owner: more independent, huffy and jumpy', () {
+      final result = settle(const []);
+      expect(result.deltas['clingy'], lessThan(0));
+      expect(result.deltas['proud'], greaterThan(0));
+      expect(result.deltas['timid'], greaterThan(0));
+      expect(result.deltas['lively'], lessThan(0));
+      expect(result.deltas['naughty'], lessThan(0));
+      expect(result.reasons['clingy'], contains('一整天没来看它'));
+    });
+
+    test('a day of play: clingier, less huffy, bolder, livelier', () {
+      final result = settle(
+        events({
+          EventKind.visit: 2,
+          EventKind.chat: 3,
+          EventKind.command: 4,
+          EventKind.poke: 3,
+        }),
+      );
+      expect(result.deltas['clingy'], greaterThan(0));
+      expect(result.deltas['proud'], lessThan(0));
+      expect(result.deltas['timid'], lessThan(0));
+      expect(result.deltas['lively'], greaterThan(0));
+      expect(result.deltas['naughty'], greaterThan(0));
+    });
+
+    test('changes are capped per day and untouched traits drift back', () {
+      final result = settle(events({EventKind.command: 50}));
+      for (final delta in result.deltas.values) {
+        expect(delta.abs(), lessThanOrEqualTo(Personality.dailyLimit + 1e-9));
+      }
+      final drifted = Personality({'proud': 0.8});
+      final back = settle(
+        events({EventKind.visit: 1, EventKind.command: 1}),
+        drifted,
+      );
+      expect(back.deltas['proud'], closeTo(-Personality.regression, 1e-9));
+    });
+
+    test('new kinds of event feed curiosity; the same old day dulls it', () {
+      final older = events({
+        EventKind.visit: 1,
+      }, on: day.subtract(const Duration(days: 2)));
+      final fresh = settleDay(
+        dayKey(day),
+        DayStats.of(day, [
+          ...older,
+          ...events({EventKind.visit: 1, EventKind.chat: 1}),
+        ], const []),
+        Personality(),
+      );
+      expect(fresh.deltas['curious'], greaterThan(0));
+      final dull = settleDay(
+        dayKey(day),
+        DayStats.of(day, [
+          ...older,
+          ...events({EventKind.visit: 1}),
+        ], const []),
+        Personality(),
+      );
+      expect(dull.deltas['curious'], lessThan(0));
+    });
+
+    test('applied days are kept with reasons and survive a round trip', () {
+      final personality = Personality();
+      final before = personality['clingy'];
+      personality.apply(settle(const []));
+      expect(personality['clingy'], lessThan(before));
+      expect(personality.lastSettled, dayKey(day));
+      final restored = Personality.fromJson(personality.toJson());
+      expect(restored['clingy'], personality['clingy']);
+      expect(restored.history.single.reasons['clingy'], isNotEmpty);
+      expect(restored.recentChange()['clingy'], lessThan(0));
+    });
   });
 }

@@ -106,7 +106,9 @@ class _StateTab extends StatelessWidget {
       children: [
         _Section(
           title: '性格',
-          subtitle: '由经历慢慢塑造，每项每天最多变化 4%',
+          subtitle:
+              '按你每天和它相处的方式塑造：每天零点后结算前一天，每项最多 ±4，'
+              '没被影响的慢慢回到本来的样子',
           child: Column(
             children: [
               RadarChart(
@@ -120,6 +122,27 @@ class _StateTab extends StatelessWidget {
                 personality.describe(),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 12),
+              _TraitChanges(
+                title: '最近 7 天',
+                deltas: personality.recentChange(),
+                empty: '还没有结算过，明天就能看到',
+                show: personality.history.isNotEmpty,
+              ),
+              const SizedBox(height: 8),
+              _TraitChanges(
+                title: '今天（预估）',
+                deltas: store.personalityPreview(now).deltas,
+                empty: '',
+                show: true,
+              ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () => _showPersonalityHistory(context, store),
+                  child: const Text('看每天为什么变'),
+                ),
               ),
             ],
           ),
@@ -255,6 +278,120 @@ class _RecentRunsState extends State<_RecentRuns> {
       ),
     );
   }
+}
+
+/// One row of trait changes, e.g. "黏人 +6 · 傲娇 −3".
+class _TraitChanges extends StatelessWidget {
+  const _TraitChanges({
+    required this.title,
+    required this.deltas,
+    required this.empty,
+    required this.show,
+  });
+
+  final String title;
+  final Map<String, double> deltas;
+  final String empty;
+  final bool show;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final moved = [
+      for (final t in Personality.traits)
+        if ((deltas[t.key] ?? 0).abs() >= 0.001) (t, deltas[t.key]!),
+    ];
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 84,
+          child: Text(title, style: theme.textTheme.bodySmall),
+        ),
+        Expanded(
+          child: !show || moved.isEmpty
+              ? Text(
+                  show ? '没有变化' : empty,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                )
+              : Wrap(
+                  spacing: 10,
+                  runSpacing: 4,
+                  children: [
+                    for (final (trait, delta) in moved)
+                      Text(
+                        '${trait.label} ${formatTraitDelta(delta)}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: delta > 0 ? colors.primary : colors.tertiary,
+                        ),
+                      ),
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+/// +0.03 → "+3", −0.004 → "−0.4".
+String formatTraitDelta(double delta) {
+  final points = delta * 100;
+  final text = points.abs() >= 1
+      ? points.abs().round().toString()
+      : points.abs().toStringAsFixed(1);
+  return '${delta > 0 ? '+' : '−'}$text';
+}
+
+void _showPersonalityHistory(BuildContext context, MindStore store) {
+  final theme = Theme.of(context);
+  final preview = store.personalityPreview();
+  final days = [preview, ...store.personality.history.reversed];
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (context) => DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.6,
+      maxChildSize: 0.9,
+      builder: (context, scroll) => ListView(
+        controller: scroll,
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
+        children: [
+          Text('性格是怎么变的', style: theme.textTheme.titleMedium),
+          const SizedBox(height: 4),
+          Text(
+            '每天零点后按前一天的相处情况结算。常陪它玩更黏人、不傲娇；很久不来更傲娇、更独立；'
+            '常让它动更活泼；常逗它更调皮；熟络了胆子变大；遇到新鲜事更好奇。',
+            style: theme.textTheme.bodySmall,
+          ),
+          for (final (i, day) in days.indexed) ...[
+            const SizedBox(height: 16),
+            Text(
+              i == 0 ? '${day.date}（今天，预估）' : day.date,
+              style: theme.textTheme.titleSmall,
+            ),
+            const SizedBox(height: 6),
+            for (final t in Personality.traits)
+              if (day.deltas[t.key] case final delta?)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text(
+                    '${t.label} ${formatTraitDelta(delta)}：'
+                    '${(day.reasons[t.key] ?? const []).join('；')}',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ),
+            if (day.deltas.isEmpty)
+              Text('没有变化', style: theme.textTheme.bodySmall),
+          ],
+        ],
+      ),
+    ),
+  );
 }
 
 class _Meter extends StatelessWidget {
