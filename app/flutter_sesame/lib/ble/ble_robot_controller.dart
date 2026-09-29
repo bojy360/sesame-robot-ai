@@ -95,7 +95,7 @@ class BleRobotController extends ChangeNotifier {
       case BluetoothAdapterState.on:
         return;
       case BluetoothAdapterState.unauthorized:
-        throw StateError('未授权使用蓝牙，请在系统设置中允许 Sesame 控制器使用蓝牙');
+        throw StateError('未授权使用蓝牙，请在系统设置中允许小蛛机器人使用蓝牙');
       default:
         throw StateError('请先开启手机蓝牙');
     }

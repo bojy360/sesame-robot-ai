@@ -112,7 +112,7 @@ class _VisionWorldPageState extends State<VisionWorldPage>
       if (!mounted) return;
       setState(
         () => _error = error.code.contains('AccessDenied')
-            ? '没有相机权限，请在系统设置中允许 Sesame 控制器使用相机'
+            ? '没有相机权限，请在系统设置中允许小蛛机器人使用相机'
             : '相机启动失败：${error.description ?? error.code}',
       );
     } catch (error) {

@@ -15,7 +15,7 @@ class SesameApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'Sesame 控制器',
+    title: '小蛛机器人',
     debugShowCheckedModeBanner: false,
     theme: _theme(),
     home: AppShell(showModel: showModel),
