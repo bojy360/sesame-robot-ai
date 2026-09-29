@@ -6,6 +6,7 @@
 #include <cstdint>
 
 #include "face_controller.hpp"
+#include "gimbal_controller.hpp"
 #include "motion_controller.hpp"
 #include "servo_controller.hpp"
 #include "wifi_manager.hpp"
@@ -26,8 +27,8 @@ public:
     static constexpr uint8_t kProtocolVersion = 1;
 
     BleController(MotionController& motion, FaceController& faces, ServoController& servos,
-                  WifiManager& wifi)
-        : motion_(motion), faces_(faces), servos_(servos), wifi_(wifi) {}
+                  GimbalController& gimbal, WifiManager& wifi)
+        : motion_(motion), faces_(faces), servos_(servos), gimbal_(gimbal), wifi_(wifi) {}
 
     esp_err_t Start();
 
@@ -43,7 +44,8 @@ public:
     void HandleNotice(const char* op, const char* request, bool has_id, uint32_t id,
                       char* response, size_t response_size);
 
-    // Camera gimbal: absolute `pan`/`tilt` and relative `dpan`/`dtilt`.
+    // Camera gimbal: absolute `pan`/`tilt`, relative `dpan`/`dtilt` and
+    // speeds `vpan`/`vtilt`.
     void HandleGimbal(const char* request, bool has_id, uint32_t id, char* response,
                       size_t response_size);
 
@@ -61,6 +63,7 @@ private:
     MotionController& motion_;
     FaceController& faces_;
     ServoController& servos_;
+    GimbalController& gimbal_;
     WifiManager& wifi_;
     std::array<int, kJointCount> published_angles_{};
     std::atomic<bool> showing_passkey_{false};

@@ -270,20 +270,26 @@ class BleRobotController extends ChangeNotifier {
   /// Swings one joint briefly so the user can confirm it moves.
   Future<void> wiggle(String joint) => request('wiggle', {'joint': joint});
 
-  /// Points the camera gimbal: [pan]/[tilt] are absolute angles (90 is
-  /// center), [dpan]/[dtilt] steps of at most 30 degrees from the current
-  /// angle. Returns the angles the robot now holds (-1 while an axis is off).
+  /// Points the camera gimbal; the robot moves there smoothly. [pan]/[tilt]
+  /// are absolute angles (90 is center), [dpan]/[dtilt] steps of at most 30
+  /// degrees, and [vpan]/[vtilt] speeds of at most 180 degrees per second
+  /// (positive: left/up) that the robot drops 500 ms after the last one.
+  /// Returns the angles the robot now holds (-1 while an axis is off).
   Future<({int pan, int tilt})> gimbal({
     int? pan,
     int? tilt,
     int? dpan,
     int? dtilt,
+    int? vpan,
+    int? vtilt,
   }) async {
     final data = (await request('gimbal', {
       'pan': pan,
       'tilt': tilt,
       'dpan': dpan,
       'dtilt': dtilt,
+      'vpan': vpan,
+      'vtilt': vtilt,
     })).data;
     return (pan: data['pan'] as int? ?? -1, tilt: data['tilt'] as int? ?? -1);
   }

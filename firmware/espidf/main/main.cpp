@@ -3,6 +3,7 @@
 
 #include "camera_controller.hpp"
 #include "face_controller.hpp"
+#include "gimbal_controller.hpp"
 #include "ble_controller.hpp"
 #include "motion_controller.hpp"
 #include "oled_display.hpp"
@@ -22,6 +23,7 @@ namespace {
 constexpr char kLogTag[] = "sesame";
 
 sesame::ServoController servo_controller;
+sesame::GimbalController gimbal_controller(servo_controller);
 sesame::OledDisplay oled_display;
 sesame::FaceController face_controller(oled_display);
 sesame::MotionController motion_controller(servo_controller, face_controller);
@@ -30,7 +32,7 @@ sesame::CameraController camera_controller;
 sesame::WebController web_controller(motion_controller, face_controller, wifi_manager,
                                      camera_controller);
 sesame::BleController ble_controller(motion_controller, face_controller, servo_controller,
-                                     wifi_manager);
+                                     gimbal_controller, wifi_manager);
 
 void PrintHelp() {
     std::puts(
@@ -126,7 +128,7 @@ void HandleConsoleLine(char* line) {
         return;
     }
     if (strcasecmp(line, "gimbal off") == 0) {
-        std::printf("gimbal: %s\n", esp_err_to_name(servo_controller.DisableGimbal()));
+        std::printf("gimbal: %s\n", esp_err_to_name(gimbal_controller.Off()));
         return;
     }
     if (strncasecmp(line, "gimbal ", 7) == 0) {
@@ -134,12 +136,12 @@ void HandleConsoleLine(char* line) {
         int tilt = 0;
         if (sscanf(line + 7, "%d %d", &pan, &tilt) == 2 && pan >= 0 && pan <= 180 &&
             tilt >= 0 && tilt <= 180) {
-            esp_err_t error = servo_controller.SetGimbal(sesame::GimbalAxis::Pan, pan);
-            if (error == ESP_OK) error = servo_controller.SetGimbal(sesame::GimbalAxis::Tilt, tilt);
-            std::printf("gimbal pan=%d tilt=%d: %s\n",
-                        servo_controller.GimbalAngle(sesame::GimbalAxis::Pan),
-                        servo_controller.GimbalAngle(sesame::GimbalAxis::Tilt),
-                        esp_err_to_name(error));
+            // Moves smoothly; `status` shows where it ended up.
+            esp_err_t error = gimbal_controller.SetTarget(sesame::GimbalAxis::Pan, pan);
+            if (error == ESP_OK) {
+                error = gimbal_controller.SetTarget(sesame::GimbalAxis::Tilt, tilt);
+            }
+            std::printf("gimbal -> pan=%d tilt=%d: %s\n", pan, tilt, esp_err_to_name(error));
         } else {
             std::puts("usage: gimbal <pan 0-180> <tilt 0-180> | gimbal off");
         }
@@ -216,6 +218,9 @@ extern "C" void app_main(void) {
     if (servo_error != ESP_OK) {
         ESP_LOGW(kLogTag, "PCA9685 unavailable; motion commands will fail: %s",
                  esp_err_to_name(servo_error));
+    }
+    if (servo_error == ESP_OK) {
+        ESP_ERROR_CHECK_WITHOUT_ABORT(gimbal_controller.Start());
     }
     const esp_err_t face_error = face_controller.Start();
     if (face_error != ESP_OK) {

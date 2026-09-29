@@ -1,6 +1,7 @@
 #include "servo_controller.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 
 extern "C" {
@@ -301,36 +302,32 @@ int ServoController::LastLogicalAngle(Joint joint) const {
     return last_logical_angle_[static_cast<size_t>(joint)];
 }
 
-esp_err_t ServoController::SetGimbalLocked(GimbalAxis axis, int angle) {
+esp_err_t ServoController::SetGimbal(GimbalAxis axis, float angle) {
+    if (!ready_) return ESP_ERR_INVALID_STATE;
     const size_t index = static_cast<size_t>(axis);
+    if (index >= kGimbalAxisCount) return ESP_ERR_INVALID_ARG;
     const GimbalAxisConfig& config = kGimbalAxes[index];
-    angle = std::clamp(angle, config.min_angle, config.max_angle);
-    const uint16_t ticks = AngleToTicks(config.reversed ? 180 - angle : angle);
+    angle = std::clamp(angle, static_cast<float>(config.min_angle),
+                       static_cast<float>(config.max_angle));
+    const float physical = config.reversed ? 180.0f - angle : angle;
+    const float pulse_us = kServoMinUs + (kServoMaxUs - kServoMinUs) * physical / 180.0f;
+    const auto ticks = static_cast<uint16_t>(std::lround(pulse_us * 4096.0f / 20000.0f));
     const uint8_t values[4] = {
         0x00, 0x00, static_cast<uint8_t>(ticks & 0xff),
         static_cast<uint8_t>((ticks >> 8) & 0x0f),
     };
+    MutexLock lock(mutex_);
+    if (!lock.locked()) return ESP_ERR_TIMEOUT;
     const esp_err_t error =
         WriteRegister(kPcaLed0OnLow + config.channel * 4, values, sizeof(values));
-    if (error == ESP_OK) gimbal_angle_[index] = angle;
+    if (error == ESP_OK) gimbal_angle_[index] = static_cast<int>(std::lround(angle));
     return error;
 }
 
-esp_err_t ServoController::SetGimbal(GimbalAxis axis, int angle) {
-    if (!ready_) return ESP_ERR_INVALID_STATE;
-    if (static_cast<size_t>(axis) >= kGimbalAxisCount) return ESP_ERR_INVALID_ARG;
-    MutexLock lock(mutex_);
-    if (!lock.locked()) return ESP_ERR_TIMEOUT;
-    return SetGimbalLocked(axis, angle);
-}
-
-esp_err_t ServoController::NudgeGimbal(GimbalAxis axis, int delta) {
-    if (!ready_) return ESP_ERR_INVALID_STATE;
-    if (static_cast<size_t>(axis) >= kGimbalAxisCount) return ESP_ERR_INVALID_ARG;
-    MutexLock lock(mutex_);
-    if (!lock.locked()) return ESP_ERR_TIMEOUT;
-    const int current = gimbal_angle_[static_cast<size_t>(axis)];
-    return SetGimbalLocked(axis, (current < 0 ? kGimbalCenter : current) + delta);
+void ServoController::GimbalLimits(GimbalAxis axis, float* min_angle, float* max_angle) {
+    const size_t index = std::min(static_cast<size_t>(axis), kGimbalAxisCount - 1);
+    *min_angle = static_cast<float>(kGimbalAxes[index].min_angle);
+    *max_angle = static_cast<float>(kGimbalAxes[index].max_angle);
 }
 
 esp_err_t ServoController::DisableGimbal() {

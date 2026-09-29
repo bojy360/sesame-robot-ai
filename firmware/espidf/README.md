@@ -22,7 +22,7 @@ Power the system off before changing any wiring. The PCA9685, OLED and camera us
 | Power-terminal `GND` | External supply negative and ESP32-S3 `GND` | Common ground |
 | `OE` | Leave disconnected | Outputs enabled by the module default |
 
-Servos use every other PCA9685 header so the connectors are not packed side by side: CH0, CH2, CH4, CH6, CH8, CH10, CH12 and CH14 map to `R1`, `R2`, `L1`, `L2`, `R4`, `R3`, `L3`, and `L4`, respectively; the odd channels stay empty. The mapping is `kPcaChannels` in `main/servo_controller.cpp`. A two-servo camera gimbal uses two of the free odd channels: CH11 turns the base (pan) and CH15 tilts the camera. Its channels, angle limits (tilt defaults to 45-135 degrees so the camera clears the body) and directions are in `idf.py menuconfig` → *Sesame robot* → *Camera gimbal*. The gimbal is independent of the legs: motions, `stop` and `off` leave it where it is, and its outputs are off until the first gimbal command. The gimbal servos draw from the same 5V `V+` rail as the legs; include them in the supply current budget. Start with one unloaded servo on CH0. Do not power servos from the ESP32-S3 3.3V pin or its USB supply. Use a regulated 5V servo supply rated for the expected current; all grounds must be common.
+Servos use every other PCA9685 header so the connectors are not packed side by side: CH0, CH2, CH4, CH6, CH8, CH10, CH12 and CH14 map to `R1`, `R2`, `L1`, `L2`, `R4`, `R3`, `L3`, and `L4`, respectively; the odd channels stay empty. The mapping is `kPcaChannels` in `main/servo_controller.cpp`. A two-servo camera gimbal uses two of the free odd channels: CH11 turns the base (pan) and CH15 tilts the camera. Its channels, angle limits (tilt defaults to 45-135 degrees so the camera clears the body) and directions are in `idf.py menuconfig` → *Sesame robot* → *Camera gimbal*. The gimbal is independent of the legs: motions, `stop` and `off` leave it where it is, and its outputs are off until the first gimbal command. `main/gimbal_controller.cpp` moves it at 50 Hz with limited acceleration and sub-degree PWM steps, so App commands only set a target or a speed; a speed command expires 500 ms after the last refresh, and a BLE disconnect stops it. The gimbal servos draw from the same 5V `V+` rail as the legs; include them in the supply current budget. Start with one unloaded servo on CH0. Do not power servos from the ESP32-S3 3.3V pin or its USB supply. Use a regulated 5V servo supply rated for the expected current; all grounds must be common.
 
 ### Four-wire SPI OLED
 
@@ -174,7 +174,7 @@ camera                 # capture one JPEG frame and print its size
 flash 1                # camera fill light on (flash 0: off)
 stop                   # interrupt the active motion and return to stand
 off                    # disable every leg servo output
-gimbal 90 90           # point the camera gimbal: pan (base) and tilt (camera), 90 90 = center
+gimbal 90 90           # move the camera gimbal smoothly: pan (base) and tilt (camera), 90 90 = center
 gimbal off             # disable the two gimbal outputs
 status
 face happy              # change only the OLED face

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'ble/ble_robot_controller.dart';
 
-/// Direction pad for the camera gimbal: hold an arrow to keep turning,
-/// tap the middle to center it. Left/right turn the base (pan), up/down
+/// Direction pad for the camera gimbal: hold an arrow to keep turning
+/// smoothly, tap the middle to center it. Left/right turn the base (pan), up/down
 /// tilt the camera.
 class GimbalPad extends StatefulWidget {
   const GimbalPad({super.key, required this.ble, required this.onMessage});
@@ -13,12 +13,14 @@ class GimbalPad extends StatefulWidget {
   /// Reports an error to the user.
   final ValueChanged<String> onMessage;
 
-  /// Degrees per step while an arrow is held; each step waits for the
-  /// robot's response, so the speed follows the link.
-  static const step = 3;
+  /// Turning speed while an arrow is held, in degrees per second. The
+  /// robot moves the servos smoothly at this speed on its own.
+  static const speed = 60;
 
-  /// Pause between steps while an arrow is held.
-  static const stepInterval = Duration(milliseconds: 60);
+  /// While an arrow is held the speed is resent this often; the robot stops
+  /// on its own 500 ms after the last one, so a lost release cannot leave
+  /// the gimbal turning.
+  static const keepAlive = Duration(milliseconds: 150);
 
   @override
   State<GimbalPad> createState() => _GimbalPadState();
@@ -52,17 +54,24 @@ class _GimbalPadState extends State<GimbalPad> {
     if (!_moving) _move();
   }
 
-  void _release() => _held = null;
+  void _release() {
+    if (_held == null) return;
+    _held = null;
+    // Stop right away instead of waiting for the robot's timeout.
+    if (_ble.connected) {
+      _ble.gimbal(vpan: 0, vtilt: 0).catchError((_) => (pan: -1, tilt: -1));
+    }
+  }
 
-  /// Steps the gimbal until the arrow is released; a quick tap is one step.
+  /// Keeps the held speed alive until the arrow is released.
   Future<void> _move() async {
     _moving = true;
     try {
       while (mounted && _ble.connected) {
         final held = _held;
         if (held == null) break;
-        await _ble.gimbal(dpan: held.dpan, dtilt: held.dtilt);
-        await Future<void>.delayed(GimbalPad.stepInterval);
+        await _ble.gimbal(vpan: held.dpan, vtilt: held.dtilt);
+        await Future<void>.delayed(GimbalPad.keepAlive);
       }
     } catch (error) {
       _held = null;
@@ -126,7 +135,8 @@ class _GimbalPadState extends State<GimbalPad> {
     alignment: alignment,
     // No tooltip: it would pop up while an arrow is held.
     child: Listener(
-      onPointerDown: (_) => _press(pan * GimbalPad.step, tilt * GimbalPad.step),
+      onPointerDown: (_) =>
+          _press(pan * GimbalPad.speed, tilt * GimbalPad.speed),
       onPointerUp: (_) => _release(),
       onPointerCancel: (_) => _release(),
       child: IconButton.filledTonal(

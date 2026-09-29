@@ -66,11 +66,12 @@ public:
     esp_err_t SetCalibration(Joint joint, const ServoCalibration& calibration);
     ServoCalibration GetCalibration(Joint joint) const;
     int LastLogicalAngle(Joint joint) const;
-    // Moves a gimbal axis to `angle` (clamped to its Kconfig limits).
-    esp_err_t SetGimbal(GimbalAxis axis, int angle);
-    // Moves a gimbal axis by `delta` from its last angle (90 if it was off).
-    esp_err_t NudgeGimbal(GimbalAxis axis, int delta);
+    // Sets a gimbal axis to `angle` at once (clamped to its Kconfig limits);
+    // fractional angles use the PCA9685's full resolution. GimbalController
+    // drives this for smooth motion.
+    esp_err_t SetGimbal(GimbalAxis axis, float angle);
     esp_err_t DisableGimbal();
+    static void GimbalLimits(GimbalAxis axis, float* min_angle, float* max_angle);
     // Last commanded gimbal angle, or -1 while the output is off.
     int GimbalAngle(GimbalAxis axis) const;
     // Verifies the I2C link and each channel's registers. SG90 servos give no
@@ -83,7 +84,6 @@ private:
     esp_err_t ReadRegister(uint8_t reg, uint8_t* data, size_t length);
     esp_err_t WriteChannel(Joint joint, const uint8_t (&values)[4]);
     esp_err_t SetChannelTicks(Joint joint, uint16_t ticks);
-    esp_err_t SetGimbalLocked(GimbalAxis axis, int angle);
     bool IsValidJoint(Joint joint) const;
 
     i2c_master_bus_handle_t i2c_bus_ = nullptr;

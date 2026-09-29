@@ -1,0 +1,195 @@
+#include "gimbal_controller.hpp"
+
+#include <algorithm>
+#include <cmath>
+
+extern "C" {
+#include "esp_log.h"
+#include "esp_timer.h"
+}
+
+namespace sesame {
+namespace {
+
+constexpr char kLogTag[] = "sesame_gimbal";
+// One update per 20 ms servo PWM period; faster updates cannot move the servo.
+constexpr uint32_t kPeriodMs = 20;
+constexpr float kPeriodS = kPeriodMs / 1000.0f;
+// Reaches 60 deg/s in 75 ms and stops from it within about 2 degrees.
+constexpr float kAccelDps2 = 800.0f;
+constexpr float kCenter = 90.0f;
+constexpr float kArrived = 0.05f;
+
+class MutexLock {
+public:
+    explicit MutexLock(SemaphoreHandle_t mutex) : mutex_(mutex) {
+        locked_ = mutex_ != nullptr && xSemaphoreTake(mutex_, portMAX_DELAY) == pdTRUE;
+    }
+    ~MutexLock() {
+        if (locked_) xSemaphoreGive(mutex_);
+    }
+    bool locked() const { return locked_; }
+
+private:
+    SemaphoreHandle_t mutex_;
+    bool locked_ = false;
+};
+
+float Approach(float value, float goal, float step) {
+    return value < goal ? std::min(value + step, goal) : std::max(value - step, goal);
+}
+
+}  // namespace
+
+esp_err_t GimbalController::Start() {
+    if (!servos_.ready()) return ESP_ERR_INVALID_STATE;
+    mutex_ = xSemaphoreCreateMutex();
+    if (mutex_ == nullptr) return ESP_ERR_NO_MEM;
+    if (xTaskCreate(TaskEntry, "gimbal", 3072, this, 5, &task_) != pdPASS) {
+        return ESP_ERR_NO_MEM;
+    }
+    return ESP_OK;
+}
+
+void GimbalController::TaskEntry(void* context) {
+    static_cast<GimbalController*>(context)->TaskLoop();
+}
+
+void GimbalController::EnsureOn(AxisState& state) {
+    if (state.on) return;
+    state = AxisState{};
+    state.on = true;
+}
+
+esp_err_t GimbalController::SetTarget(GimbalAxis axis, float angle) {
+    const size_t index = static_cast<size_t>(axis);
+    if (task_ == nullptr) return ESP_ERR_INVALID_STATE;
+    if (index >= kGimbalAxisCount) return ESP_ERR_INVALID_ARG;
+    float min_angle = 0;
+    float max_angle = 180;
+    ServoController::GimbalLimits(axis, &min_angle, &max_angle);
+    MutexLock lock(mutex_);
+    if (!lock.locked()) return ESP_ERR_TIMEOUT;
+    AxisState& state = axes_[index];
+    EnsureOn(state);
+    state.velocity_mode = false;
+    state.target = std::clamp(angle, min_angle, max_angle);
+    return ESP_OK;
+}
+
+esp_err_t GimbalController::Nudge(GimbalAxis axis, float delta) {
+    const size_t index = static_cast<size_t>(axis);
+    if (index >= kGimbalAxisCount) return ESP_ERR_INVALID_ARG;
+    float base = kCenter;
+    {
+        MutexLock lock(mutex_);
+        if (!lock.locked()) return ESP_ERR_TIMEOUT;
+        const AxisState& state = axes_[index];
+        if (state.on) base = state.velocity_mode ? state.position : state.target;
+    }
+    return SetTarget(axis, base + delta);
+}
+
+esp_err_t GimbalController::SetVelocity(GimbalAxis axis, float dps) {
+    const size_t index = static_cast<size_t>(axis);
+    if (task_ == nullptr) return ESP_ERR_INVALID_STATE;
+    if (index >= kGimbalAxisCount) return ESP_ERR_INVALID_ARG;
+    MutexLock lock(mutex_);
+    if (!lock.locked()) return ESP_ERR_TIMEOUT;
+    AxisState& state = axes_[index];
+    // A stop for an axis that is off must not switch it on.
+    if (!state.on && dps == 0) return ESP_OK;
+    EnsureOn(state);
+    state.velocity_mode = true;
+    state.velocity = std::clamp(dps, -kMaxSpeedDps, kMaxSpeedDps);
+    state.deadline_us = esp_timer_get_time() + kVelocityTimeoutMs * 1000LL;
+    return ESP_OK;
+}
+
+void GimbalController::Halt() {
+    for (size_t i = 0; i < kGimbalAxisCount; ++i) {
+        SetVelocity(static_cast<GimbalAxis>(i), 0);
+    }
+}
+
+esp_err_t GimbalController::Off() {
+    MutexLock lock(mutex_);
+    if (!lock.locked()) return ESP_ERR_TIMEOUT;
+    for (AxisState& state : axes_) state = AxisState{};
+    return servos_.DisableGimbal();
+}
+
+int GimbalController::Angle(GimbalAxis axis) const {
+    return servos_.GimbalAngle(axis);
+}
+
+void GimbalController::TaskLoop() {
+    TickType_t wake = xTaskGetTickCount();
+    std::array<float, kGimbalAxisCount> written{};
+    written.fill(-1);
+    while (true) {
+        vTaskDelayUntil(&wake, pdMS_TO_TICKS(kPeriodMs));
+        // Writes happen under the lock so Off() cannot be undone by a
+        // position computed just before it (lock order: gimbal, then servo).
+        MutexLock lock(mutex_);
+        if (!lock.locked()) continue;
+        std::array<float, kGimbalAxisCount> outputs{};
+        outputs.fill(-1);
+        {
+            const int64_t now = esp_timer_get_time();
+            for (size_t i = 0; i < kGimbalAxisCount; ++i) {
+                AxisState& state = axes_[i];
+                if (!state.on) continue;
+                float min_angle = 0;
+                float max_angle = 180;
+                ServoController::GimbalLimits(static_cast<GimbalAxis>(i), &min_angle,
+                                              &max_angle);
+                float goal_speed = 0;
+                if (state.velocity_mode) {
+                    if (now < state.deadline_us) goal_speed = state.velocity;
+                } else {
+                    // Brake early enough to stop on the target without overshoot.
+                    const float distance = state.target - state.position;
+                    const float brake = std::sqrt(2 * kAccelDps2 * std::fabs(distance));
+                    goal_speed = std::copysign(std::min(kMoveSpeedDps, brake), distance);
+                    if (std::fabs(distance) < kArrived) goal_speed = 0;
+                }
+                state.speed = Approach(state.speed, goal_speed, kAccelDps2 * kPeriodS);
+                float next = state.position + state.speed * kPeriodS;
+                if (!state.velocity_mode &&
+                    (std::fabs(state.target - next) < kArrived ||
+                     (state.target - state.position) * (state.target - next) < 0)) {
+                    next = state.target;
+                    state.speed = 0;
+                }
+                if (next <= min_angle || next >= max_angle) {
+                    next = std::clamp(next, min_angle, max_angle);
+                    state.speed = 0;
+                }
+                state.position = next;
+                // A finished velocity move holds where it stopped.
+                if (state.velocity_mode && goal_speed == 0 && state.speed == 0) {
+                    state.velocity_mode = false;
+                    state.target = state.position;
+                }
+                outputs[i] = state.position;
+            }
+        }
+        for (size_t i = 0; i < kGimbalAxisCount; ++i) {
+            if (outputs[i] < 0) {
+                written[i] = -1;
+                continue;
+            }
+            if (outputs[i] == written[i]) continue;
+            const esp_err_t error = servos_.SetGimbal(static_cast<GimbalAxis>(i), outputs[i]);
+            if (error == ESP_OK) {
+                written[i] = outputs[i];
+            } else {
+                ESP_LOGW(kLogTag, "set axis %u: %s", static_cast<unsigned>(i),
+                         esp_err_to_name(error));
+            }
+        }
+    }
+}
+
+}  // namespace sesame

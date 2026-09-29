@@ -439,6 +439,8 @@ void BleController::PublishJoints(bool force) {
 
 void BleController::StopMotion() {
     motion_.Submit({MotionCommand::Stop, Joint::R1, 90});
+    // A held gimbal arrow must not keep turning after the link drops.
+    gimbal_.Halt();
 }
 
 void BleController::BuildStatus(char* output, size_t output_size) const {
@@ -592,10 +594,12 @@ void BleController::HandleNotice(const char* op, const char* request, bool has_i
 
 void BleController::HandleGimbal(const char* request, bool has_id, uint32_t id,
                                  char* response, size_t response_size) {
-    // Absolute angles win over relative steps on the same axis; an empty
-    // request only reports the current angles.
+    // Per axis, an absolute angle wins over a relative step, which wins over
+    // a speed; an empty request only reports the current angles.
     constexpr int kMaxStep = 30;
-    constexpr const char* kFields[kGimbalAxisCount][2] = {{"pan", "dpan"}, {"tilt", "dtilt"}};
+    constexpr int kMaxSpeed = static_cast<int>(GimbalController::kMaxSpeedDps);
+    constexpr const char* kFields[kGimbalAxisCount][3] = {
+        {"pan", "dpan", "vpan"}, {"tilt", "dtilt", "vtilt"}};
     if (!servos_.ready()) {
         WriteResponse(response, response_size, has_id, id, false, "driver_unavailable");
         return;
@@ -604,19 +608,21 @@ void BleController::HandleGimbal(const char* request, bool has_id, uint32_t id,
     for (size_t i = 0; i < kGimbalAxisCount && error == ESP_OK; ++i) {
         const auto axis = static_cast<GimbalAxis>(i);
         uint32_t angle = 0;
-        int32_t delta = 0;
+        int32_t value = 0;
+        bool valid = true;
         if (ExtractJsonUint(request, kFields[i][0], &angle)) {
-            if (angle > 180) {
-                WriteResponse(response, response_size, has_id, id, false, "bad_request");
-                return;
-            }
-            error = servos_.SetGimbal(axis, static_cast<int>(angle));
-        } else if (ExtractJsonInt(request, kFields[i][1], &delta)) {
-            if (delta < -kMaxStep || delta > kMaxStep) {
-                WriteResponse(response, response_size, has_id, id, false, "bad_request");
-                return;
-            }
-            error = servos_.NudgeGimbal(axis, delta);
+            valid = angle <= 180;
+            if (valid) error = gimbal_.SetTarget(axis, static_cast<float>(angle));
+        } else if (ExtractJsonInt(request, kFields[i][1], &value)) {
+            valid = value >= -kMaxStep && value <= kMaxStep;
+            if (valid) error = gimbal_.Nudge(axis, static_cast<float>(value));
+        } else if (ExtractJsonInt(request, kFields[i][2], &value)) {
+            valid = value >= -kMaxSpeed && value <= kMaxSpeed;
+            if (valid) error = gimbal_.SetVelocity(axis, static_cast<float>(value));
+        }
+        if (!valid) {
+            WriteResponse(response, response_size, has_id, id, false, "bad_request");
+            return;
         }
     }
     if (error != ESP_OK) {
@@ -625,7 +631,7 @@ void BleController::HandleGimbal(const char* request, bool has_id, uint32_t id,
     }
     char extra[40];
     snprintf(extra, sizeof(extra), ",\"pan\":%d,\"tilt\":%d",
-             servos_.GimbalAngle(GimbalAxis::Pan), servos_.GimbalAngle(GimbalAxis::Tilt));
+             gimbal_.Angle(GimbalAxis::Pan), gimbal_.Angle(GimbalAxis::Tilt));
     WriteResponse(response, response_size, has_id, id, true, nullptr, extra);
 }
 
