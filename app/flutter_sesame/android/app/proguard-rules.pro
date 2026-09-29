@@ -10,3 +10,7 @@
 -dontwarn com.google.mediapipe.**
 -dontwarn com.google.common.flogger.**
 -dontwarn com.google.protobuf.**
+# OpenCV and ONNX Runtime (VisionChannel.kt) call back into Java classes by
+# name from JNI.
+-keep class org.opencv.** { *; }
+-keep class ai.onnxruntime.** { *; }

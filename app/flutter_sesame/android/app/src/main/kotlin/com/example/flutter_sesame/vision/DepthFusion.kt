@@ -1,0 +1,292 @@
+package com.example.flutter_sesame.vision
+
+import ai.onnxruntime.OnnxTensor
+import ai.onnxruntime.OrtEnvironment
+import ai.onnxruntime.OrtSession
+import android.os.SystemClock
+import java.io.Closeable
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.nio.FloatBuffer
+import java.util.Random
+import kotlin.math.abs
+import kotlin.math.floor
+import org.opencv.core.Mat
+
+/**
+ * Depth Anything V2 (Small) relative depth, made metric against the table
+ * plane and fused into a coloured voxel map of the world.
+ *
+ * The model's output is disparity up to an unknown scale and shift, and both
+ * change from frame to frame. The markers lie on the table, so every pixel
+ * whose ray hits the plane z = 0 has a known depth *if* it shows the table; a
+ * RANSAC line fit of 1/depth against disparity over those pixels ignores the
+ * ones showing objects instead and yields the frame's scale and shift.
+ *
+ * [fuse] runs on its own thread; [drain] and [reset] may be called from
+ * another one.
+ */
+internal class DepthFusion(model: ByteArray) : Closeable {
+    private val env = OrtEnvironment.getEnvironment()
+    private val session: OrtSession = env.createSession(
+        model,
+        OrtSession.SessionOptions().apply {
+            setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
+            setIntraOpNumThreads(4)
+        },
+    )
+    private val inputName = session.inputNames.first()
+    private val random = Random(7)
+
+    private class Voxel(var r: Int, var g: Int, var b: Int, var count: Int)
+
+    private val lock = Any()
+    private val voxels = HashMap<Long, Voxel>()
+    private var pending = ByteBuffer.allocate(64 * 1024).order(ByteOrder.LITTLE_ENDIAN)
+    private var emitted = 0
+    private var generation = 0
+
+    /** Milliseconds of the last model run. */
+    @Volatile var lastInferenceMs = 0L
+        private set
+
+    /** Outcome of the last fusion: `ok`, `no_table` or `full`. */
+    @Volatile var lastStatus = "none"
+        private set
+
+    val voxelCount: Int get() = synchronized(lock) { emitted }
+
+    /** Frames started before a [reset] are dropped when they finish. */
+    fun generation(): Int = synchronized(lock) { generation }
+
+    fun reset() = synchronized(lock) {
+        voxels.clear()
+        pending.clear()
+        emitted = 0
+        generation++
+    }
+
+    /**
+     * New points since the last call, 16 bytes each: float32 x, y, z (world
+     * metres, little-endian) then r, g, b, 255.
+     */
+    fun drain(): ByteArray = synchronized(lock) {
+        val bytes = ByteArray(pending.position())
+        pending.flip()
+        pending.get(bytes)
+        pending.clear()
+        bytes
+    }
+
+    /**
+     * Estimates depth for [rgb] (CV_8UC3, sides multiples of 14) seen with
+     * intrinsics [k] from [worldFromCamera] and adds it to the map.
+     */
+    fun fuse(rgb: Mat, k: Intrinsics, worldFromCamera: DoubleArray, frameGeneration: Int) {
+        val width = rgb.cols()
+        val height = rgb.rows()
+        val pixels = ByteArray(width * height * 3)
+        rgb.get(0, 0, pixels)
+        val started = SystemClock.elapsedRealtime()
+        val disparity = infer(pixels, width, height)
+        lastInferenceMs = SystemClock.elapsedRealtime() - started
+
+        val fit = fitTable(disparity, width, height, k, worldFromCamera)
+        if (fit == null) {
+            lastStatus = "no_table"
+            return
+        }
+        val (a, b) = fit
+        val depth = FloatArray(width * height) {
+            val inverse = a * disparity[it] + b
+            if (inverse > 1 / MAX_DEPTH_M) (1 / inverse).toFloat() else 0f
+        }
+        val points = ArrayList<FloatArray>()
+        for (v in STEP until height - STEP step STEP) {
+            for (u in STEP until width - STEP step STEP) {
+                val z = depth[v * width + u]
+                if (z < MIN_DEPTH_M || !smooth(depth, width, u, v, z)) continue
+                val ray = k.ray(u.toDouble(), v.toDouble())
+                val p = Rigid.point(worldFromCamera, ray[0] * z, ray[1] * z, z.toDouble())
+                if (p[2] < -0.015) continue // Below the table: noise.
+                val i = (v * width + u) * 3
+                points.add(
+                    floatArrayOf(
+                        p[0].toFloat(), p[1].toFloat(), p[2].toFloat(),
+                        (pixels[i].toInt() and 0xff).toFloat(),
+                        (pixels[i + 1].toInt() and 0xff).toFloat(),
+                        (pixels[i + 2].toInt() and 0xff).toFloat(),
+                    ),
+                )
+            }
+        }
+        synchronized(lock) {
+            if (frameGeneration != generation) return
+            for (point in points) add(point)
+            lastStatus = if (emitted >= MAX_POINTS) "full" else "ok"
+        }
+    }
+
+    private fun infer(pixels: ByteArray, width: Int, height: Int): FloatArray {
+        val plane = width * height
+        val input = FloatBuffer.allocate(3 * plane)
+        for (c in 0 until 3) {
+            for (i in 0 until plane) {
+                val value = (pixels[i * 3 + c].toInt() and 0xff) / 255f
+                input.put(c * plane + i, (value - MEAN[c]) / STD[c])
+            }
+        }
+        OnnxTensor.createTensor(env, input, longArrayOf(1, 3, height.toLong(), width.toLong())).use { tensor ->
+            session.run(mapOf(inputName to tensor)).use { result ->
+                val output = (result.get(0) as OnnxTensor).floatBuffer
+                return FloatArray(output.remaining()).also { output.get(it) }
+            }
+        }
+    }
+
+    /**
+     * Scale and shift (1/depth = a * disparity + b) from the pixels that see
+     * the table plane, or null when too little of the table is in view.
+     */
+    private fun fitTable(
+        disparity: FloatArray,
+        width: Int,
+        height: Int,
+        k: Intrinsics,
+        worldFromCamera: DoubleArray,
+    ): Pair<Double, Double>? {
+        val origin = Rigid.translation(worldFromCamera)
+        val xs = ArrayList<Double>()
+        val ys = ArrayList<Double>()
+        for (v in 0 until height step FIT_STEP) {
+            for (u in 0 until width step FIT_STEP) {
+                val ray = k.ray(u.toDouble(), v.toDouble())
+                // With the ray's camera z = 1, the ray parameter is the depth.
+                val t = hitTable(origin, Rigid.direction(worldFromCamera, ray)) ?: continue
+                if (t < MIN_DEPTH_M || t > MAX_FIT_DEPTH_M) continue
+                xs.add(disparity[v * width + u].toDouble())
+                ys.add(1 / t)
+            }
+        }
+        if (xs.size < MIN_FIT_SAMPLES) return null
+        var bestA = 0.0
+        var bestB = 0.0
+        var bestCount = 0
+        repeat(RANSAC_ITERATIONS) {
+            val i = random.nextInt(xs.size)
+            val j = random.nextInt(xs.size)
+            val dx = xs[i] - xs[j]
+            if (abs(dx) < 1e-6) return@repeat
+            val a = (ys[i] - ys[j]) / dx
+            if (a <= 0) return@repeat // Nearer (larger disparity) must mean larger 1/depth.
+            val b = ys[i] - a * xs[i]
+            val count = xs.indices.count { abs(a * xs[it] + b - ys[it]) < INLIER_RATIO * ys[it] }
+            if (count > bestCount) {
+                bestCount = count
+                bestA = a
+                bestB = b
+            }
+        }
+        if (bestCount < MIN_FIT_SAMPLES || bestCount < xs.size * MIN_INLIER_SHARE) return null
+        // Least squares on the inliers, which must span a useful depth range.
+        var n = 0
+        var sx = 0.0
+        var sy = 0.0
+        var sxx = 0.0
+        var sxy = 0.0
+        var nearest = 0.0
+        var farthest = Double.MAX_VALUE
+        for (i in xs.indices) {
+            if (abs(bestA * xs[i] + bestB - ys[i]) >= INLIER_RATIO * ys[i]) continue
+            n++
+            sx += xs[i]
+            sy += ys[i]
+            sxx += xs[i] * xs[i]
+            sxy += xs[i] * ys[i]
+            nearest = maxOf(nearest, ys[i])
+            farthest = minOf(farthest, ys[i])
+        }
+        if (nearest / farthest < MIN_DEPTH_SPAN) return null
+        val denominator = n * sxx - sx * sx
+        if (abs(denominator) < 1e-12) return bestA to bestB
+        val a = (n * sxy - sx * sy) / denominator
+        return if (a > 0) a to (sy - a * sx) / n else bestA to bestB
+    }
+
+    /** False at depth edges, where pixels smear between foreground and background. */
+    private fun smooth(depth: FloatArray, width: Int, u: Int, v: Int, z: Float): Boolean {
+        for (neighbour in intArrayOf(
+            v * width + u - STEP, v * width + u + STEP, (v - STEP) * width + u, (v + STEP) * width + u,
+        )) {
+            val ratio = depth[neighbour] / z
+            if (ratio < 1 - EDGE_RATIO || ratio > 1 + EDGE_RATIO) return false
+        }
+        return true
+    }
+
+    /** Accumulates a point; a voxel is emitted once seen twice, to drop one-off noise. */
+    private fun add(point: FloatArray) {
+        if (emitted >= MAX_POINTS) return
+        val key = key(point[0], point[1], point[2])
+        val voxel = voxels.getOrPut(key) { Voxel(0, 0, 0, 0) }
+        voxel.r += point[3].toInt()
+        voxel.g += point[4].toInt()
+        voxel.b += point[5].toInt()
+        voxel.count++
+        if (voxel.count != EMIT_AFTER) return
+        if (pending.remaining() < 16) {
+            pending = ByteBuffer.allocate(pending.capacity() * 2).order(ByteOrder.LITTLE_ENDIAN)
+                .put(pending.flip() as ByteBuffer)
+        }
+        val x = (floor(point[0] / VOXEL_M) + 0.5) * VOXEL_M
+        val y = (floor(point[1] / VOXEL_M) + 0.5) * VOXEL_M
+        val z = (floor(point[2] / VOXEL_M) + 0.5) * VOXEL_M
+        pending.putFloat(x.toFloat()).putFloat(y.toFloat()).putFloat(z.toFloat())
+        pending.put((voxel.r / voxel.count).toByte())
+        pending.put((voxel.g / voxel.count).toByte())
+        pending.put((voxel.b / voxel.count).toByte())
+        pending.put(255.toByte())
+        emitted++
+    }
+
+    private fun key(x: Float, y: Float, z: Float): Long {
+        val i = (floor(x / VOXEL_M).toLong() + OFFSET) and MASK
+        val j = (floor(y / VOXEL_M).toLong() + OFFSET) and MASK
+        val k = (floor(z / VOXEL_M).toLong() + OFFSET) and MASK
+        return (i shl 42) or (j shl 21) or k
+    }
+
+    override fun close() {
+        session.close()
+    }
+
+    companion object {
+        /** Model input width; the height follows the frame's aspect ratio. */
+        const val INPUT_WIDTH = 252
+
+        /** Model input size for a [width] x [height] frame, both multiples of 14. */
+        fun inputSize(width: Int, height: Int): Pair<Int, Int> {
+            val h = maxOf(14, Math.round(INPUT_WIDTH * height.toDouble() / width / 14).toInt() * 14)
+            return INPUT_WIDTH to h
+        }
+
+        private val MEAN = floatArrayOf(0.485f, 0.456f, 0.406f)
+        private val STD = floatArrayOf(0.229f, 0.224f, 0.225f)
+        private const val STEP = 2
+        private const val FIT_STEP = 4
+        private const val MIN_DEPTH_M = 0.08
+        private const val MAX_DEPTH_M = 2.5
+        private const val MAX_FIT_DEPTH_M = 3.0
+        private const val MIN_FIT_SAMPLES = 150
+        private const val MIN_INLIER_SHARE = 0.25
+        private const val MIN_DEPTH_SPAN = 1.25
+        private const val INLIER_RATIO = 0.06
+        private const val RANSAC_ITERATIONS = 150
+        private const val EDGE_RATIO = 0.06f
+        private const val VOXEL_M = 0.012
+        private const val EMIT_AFTER = 2
+        private const val MAX_POINTS = 300_000
+        private const val OFFSET = 1L shl 20
+        private const val MASK = (1L shl 21) - 1
+    }
+}

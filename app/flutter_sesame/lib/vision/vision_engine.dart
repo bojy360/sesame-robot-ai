@@ -1,0 +1,270 @@
+import 'dart:io';
+
+import 'package:camera/camera.dart';
+import 'package:flutter/services.dart';
+
+/// A camera frame for [VisionEngine]. [rotation] is the clockwise rotation in
+/// degrees that makes the frame upright; all results are in the upright frame.
+sealed class VisionFrame {
+  const VisionFrame(this.rotation);
+
+  final int rotation;
+
+  Map<String, Object?> get arguments;
+}
+
+/// NV21 frame from the `camera` plugin on Android. [cameraId] (the Camera2
+/// id, `CameraDescription.name`) lets the native side read the lens
+/// intrinsics.
+class Nv21Frame extends VisionFrame {
+  Nv21Frame(this.image, {required this.cameraId, required int rotation})
+    : super(rotation);
+
+  final CameraImage image;
+  final String cameraId;
+
+  @override
+  Map<String, Object?> get arguments => {
+    'format': 'nv21',
+    'bytes': image.planes.first.bytes,
+    'width': image.width,
+    'height': image.height,
+    'bytesPerRow': image.planes.first.bytesPerRow,
+    'rotation': rotation,
+    'cameraId': cameraId,
+  };
+}
+
+/// JPEG frame, e.g. from the robot's camera stream. Pass calibrated
+/// [intrinsics] (`[fx, fy, cx, cy]` in pixels, before rotation) when known;
+/// otherwise the horizontal field of view [hfov] in degrees is used.
+class JpegFrame extends VisionFrame {
+  const JpegFrame(this.bytes, {int rotation = 0, this.intrinsics, this.hfov})
+    : super(rotation);
+
+  final Uint8List bytes;
+  final List<double>? intrinsics;
+  final double? hfov;
+
+  @override
+  Map<String, Object?> get arguments => {
+    'format': 'jpeg',
+    'bytes': bytes,
+    'rotation': rotation,
+    'intrinsics': ?intrinsics,
+    'hfov': ?hfov,
+  };
+}
+
+/// An ArUco marker in the frame; [corners] are 0..1 of the frame size.
+class MarkerSighting {
+  MarkerSighting.fromMap(Map<Object?, Object?> map)
+    : id = map['id']! as int,
+      mapped = map['mapped']! as bool,
+      corners = _offsets(map['corners']! as List<Object?>);
+
+  final int id;
+
+  /// Whether the marker is part of the world map (usable for the pose).
+  final bool mapped;
+  final List<Offset> corners;
+
+  static List<Offset> _offsets(List<Object?> values) => [
+    for (var i = 0; i + 1 < values.length; i += 2)
+      Offset(
+        (values[i]! as num).toDouble(),
+        (values[i + 1]! as num).toDouble(),
+      ),
+  ];
+}
+
+/// A detected object in the frame; [box] is 0..1 of the frame size.
+class DetectedBox {
+  DetectedBox.fromMap(Map<Object?, Object?> map)
+    : label = map['label']! as String,
+      score = (map['score']! as num).toDouble(),
+      box = _rect(map['box']! as List<Object?>);
+
+  /// COCO label, e.g. `cup`.
+  final String label;
+  final double score;
+  final Rect box;
+
+  static Rect _rect(List<Object?> v) => Rect.fromLTRB(
+    (v[0]! as num).toDouble(),
+    (v[1]! as num).toDouble(),
+    (v[2]! as num).toDouble(),
+    (v[3]! as num).toDouble(),
+  );
+}
+
+/// An object placed on the table in world coordinates (metres, z up).
+class WorldObject {
+  WorldObject.fromMap(Map<Object?, Object?> map)
+    : id = map['id']! as int,
+      label = map['label']! as String,
+      position = _doubles(map['position']),
+      size = _doubles(map['size']);
+
+  final int id;
+  final String label;
+
+  /// Footprint centre on the table.
+  final List<double> position;
+
+  /// Width, depth, height.
+  final List<double> size;
+}
+
+/// One marker of the world map with its world-from-marker pose.
+class MapMarker {
+  MapMarker.fromMap(Map<Object?, Object?> map)
+    : id = map['id']! as int,
+      pose = _doubles(map['pose']);
+
+  final int id;
+  final List<double> pose;
+}
+
+/// Pipeline timings and counters.
+class VisionStats {
+  VisionStats.fromMap(Map<Object?, Object?> map)
+    : trackMs = map['trackMs']! as int,
+      depthMs = map['depthMs']! as int,
+      depthStatus = map['depthStatus']! as String,
+      points = map['points']! as int,
+      mapped = map['mapped']! as int;
+
+  final int trackMs;
+  final int depthMs;
+
+  /// `ok`, `no_table` (not enough table in view to scale depth), `full`,
+  /// `none` (no depth frame yet) or `off` (no depth model).
+  final String depthStatus;
+  final int points;
+
+  /// Markers in the world map.
+  final int mapped;
+}
+
+/// Result of one frame.
+class VisionResult {
+  VisionResult.fromMap(Map<Object?, Object?> map)
+    : imageSize = Size(
+        (map['width']! as int).toDouble(),
+        (map['height']! as int).toDouble(),
+      ),
+      intrinsics = _doubles(map['intrinsics']),
+      pose = map['pose'] == null ? null : _doubles(map['pose']),
+      markers = [
+        for (final m in map['markers']! as List<Object?>)
+          MarkerSighting.fromMap(m! as Map<Object?, Object?>),
+      ],
+      map = map['map'] == null
+          ? null
+          : [
+              for (final m in map['map']! as List<Object?>)
+                MapMarker.fromMap(m! as Map<Object?, Object?>),
+            ],
+      boxes = [
+        for (final b in map['boxes']! as List<Object?>)
+          DetectedBox.fromMap(b! as Map<Object?, Object?>),
+      ],
+      objects = [
+        for (final o in map['objects']! as List<Object?>)
+          WorldObject.fromMap(o! as Map<Object?, Object?>),
+      ],
+      points = map['points']! as Uint8List,
+      stats = VisionStats.fromMap(map['stats']! as Map<Object?, Object?>);
+
+  /// Upright frame size in pixels.
+  final Size imageSize;
+
+  /// Upright `[fx, fy, cx, cy]` in pixels.
+  final List<double> intrinsics;
+
+  /// World-from-camera transform, row-major 4x4, OpenCV camera axes (+X
+  /// right, +Y down, +Z forward in the upright frame); `null` when lost.
+  final List<double>? pose;
+  final List<MarkerSighting> markers;
+
+  /// The whole marker map, only when it changed since the previous frame.
+  final List<MapMarker>? map;
+  final List<DetectedBox> boxes;
+  final List<WorldObject> objects;
+
+  /// New point-cloud points: 16 bytes each, float32 x, y, z (little-endian)
+  /// then r, g, b, 255.
+  final Uint8List points;
+  final VisionStats stats;
+
+  bool get tracking => pose != null;
+}
+
+/// Which optional parts of the pipeline loaded.
+class VisionFeatures {
+  const VisionFeatures({
+    required this.depth,
+    required this.objects,
+    required this.errors,
+  });
+
+  final bool depth;
+  final bool objects;
+  final List<String> errors;
+}
+
+/// Robot-vision pipeline running natively (Android `VisionChannel.kt`):
+/// ArUco camera pose, Depth Anything V2 point cloud and object detection.
+class VisionEngine {
+  static const _channel = MethodChannel('sesame/vision');
+  static const depthModelAsset =
+      'assets/models/depth_anything_v2_small_uint8.onnx';
+  static const detectorModelAsset = 'assets/models/efficientdet_lite0.tflite';
+
+  /// Printed marker side (black square) in metres.
+  static const defaultMarkerSize = 0.05;
+
+  /// Only the Android pipeline exists for now.
+  static bool get supported => Platform.isAndroid;
+
+  Future<VisionFeatures> open({double markerSize = defaultMarkerSize}) async {
+    final depth = await rootBundle.load(depthModelAsset);
+    final detector = await rootBundle.load(detectorModelAsset);
+    final result = await _channel.invokeMapMethod<String, Object?>('init', {
+      'depthModel': depth.buffer.asUint8List(
+        depth.offsetInBytes,
+        depth.lengthInBytes,
+      ),
+      'detectorModel': detector.buffer.asUint8List(
+        detector.offsetInBytes,
+        detector.lengthInBytes,
+      ),
+      'markerSize': markerSize,
+    });
+    return VisionFeatures(
+      depth: result?['depth'] == true,
+      objects: result?['objects'] == true,
+      errors: [...?(result?['errors'] as List<Object?>?)?.cast<String>()],
+    );
+  }
+
+  Future<VisionResult> process(VisionFrame frame) async {
+    final result = await _channel.invokeMethod<Map<Object?, Object?>>(
+      'process',
+      frame.arguments,
+    );
+    return VisionResult.fromMap(result!);
+  }
+
+  /// Clears the world map, point cloud and objects; optionally changes the
+  /// marker size.
+  Future<void> reset({double? markerSize}) =>
+      _channel.invokeMethod<void>('reset', {'markerSize': ?markerSize});
+
+  Future<void> close() => _channel.invokeMethod<void>('close');
+}
+
+List<double> _doubles(Object? values) => [
+  for (final v in values! as List<Object?>) (v! as num).toDouble(),
+];

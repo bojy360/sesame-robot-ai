@@ -63,6 +63,8 @@ flutter:
   assets:
     - assets/models/sesame_robot.glb
     - assets/models/gesture_recognizer.task
+    - assets/models/depth_anything_v2_small_uint8.onnx
+    - assets/models/efficientdet_lite0.tflite
     - assets/viewer/
     - assets/motions/motions.json
 

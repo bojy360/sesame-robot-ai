@@ -10,6 +10,7 @@ import 'robot_info_page.dart';
 import 'robot_model_view.dart';
 import 'robot_pose.dart';
 import 'servo_self_test.dart';
+import 'vision/vision_world_page.dart';
 
 /// The app's only page: the Bluetooth link, an interactive 3D model of the
 /// robot with the servo self-test, and a drawer of direction and motion
@@ -220,6 +221,14 @@ class _HomePageState extends State<HomePage> {
             tooltip: '摄像头',
             icon: const Icon(Icons.videocam_outlined),
             onPressed: _openCamera,
+          ),
+          IconButton(
+            tooltip: '视觉世界',
+            icon: const Icon(Icons.view_in_ar),
+            onPressed: () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(builder: (_) => const VisionWorldPage()),
+            ),
           ),
           // Rock-paper-scissors (lib/rps/) is hidden for now; its entry
           // used this slot.

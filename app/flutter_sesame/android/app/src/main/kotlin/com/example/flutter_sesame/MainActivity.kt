@@ -6,11 +6,13 @@ import io.flutter.embedding.engine.FlutterEngine
 class MainActivity : FlutterActivity() {
     private var gesture: GestureChannel? = null
     private var notice: NoticeChannel? = null
+    private var vision: VisionChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         gesture = GestureChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         notice = NoticeChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        vision = VisionChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
@@ -18,6 +20,8 @@ class MainActivity : FlutterActivity() {
         gesture = null
         notice?.dispose()
         notice = null
+        vision?.dispose()
+        vision = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 }
