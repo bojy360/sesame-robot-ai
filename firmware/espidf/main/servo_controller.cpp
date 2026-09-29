@@ -155,10 +155,24 @@ esp_err_t ServoController::ReadRegister(uint8_t reg, uint8_t* data, size_t lengt
 
 esp_err_t ServoController::WriteChannel(Joint joint, const uint8_t (&values)[4]) {
     const size_t index = static_cast<size_t>(joint);
-    const esp_err_t error =
-        WriteRegister(kPcaLed0OnLow + kPcaChannels[index] * 4, values, sizeof(values));
-    if (error == ESP_OK) {
-        std::copy(std::begin(values), std::end(values), channel_registers_[index].begin());
+    const uint8_t reg = kPcaLed0OnLow + kPcaChannels[index] * 4;
+    // A bus glitch from servo inrush can land an ACKed write with corrupted
+    // bytes, leaving one leg at its old pose until the command is repeated;
+    // read the registers back and rewrite until they match.
+    esp_err_t error = ESP_FAIL;
+    for (int attempt = 1; attempt <= kI2cWriteAttempts; ++attempt) {
+        error = WriteRegister(reg, values, sizeof(values));
+        if (error != ESP_OK) continue;
+        uint8_t readback[4] = {};
+        error = ReadRegister(reg, readback, sizeof(readback));
+        if (error == ESP_OK && memcmp(readback, values, sizeof(values)) == 0) {
+            std::copy(std::begin(values), std::end(values), channel_registers_[index].begin());
+            return ESP_OK;
+        }
+        if (error == ESP_OK) error = ESP_ERR_INVALID_RESPONSE;
+        ESP_LOGW(kLogTag, "channel %u (%s) verify failed (attempt %d/%d): %s",
+                 static_cast<unsigned>(kPcaChannels[index]), JointName(joint), attempt,
+                 kI2cWriteAttempts, esp_err_to_name(error));
     }
     return error;
 }

@@ -1,6 +1,7 @@
 #include "motion_controller.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cstring>
 
 extern "C" {
@@ -241,15 +242,26 @@ bool MotionController::DelayInterruptible(uint32_t duration_ms) {
 bool MotionController::Set(std::initializer_list<JointTarget> targets) {
     // A failed joint must not skip the rest of the frame, or a pose like
     // rest/stand is left half done until the user sends it again.
-    bool ok = true;
+    std::array<const JointTarget*, kJointCount> failed{};
+    size_t failed_count = 0;
     for (const JointTarget& target : targets) {
         const esp_err_t error = servos_.SetAngle(target.joint, target.angle);
         if (error != ESP_OK) {
             ESP_LOGE(kLogTag, "set %s failed: %s", JointName(target.joint),
                      esp_err_to_name(error));
-            ok = false;
+            if (failed_count < failed.size()) failed[failed_count++] = &target;
         }
         if (!DelayInterruptible(servo_stagger_ms_)) return false;
+    }
+    // Retry once the other legs have stopped drawing inrush current.
+    bool ok = true;
+    for (size_t i = 0; i < failed_count; ++i) {
+        const esp_err_t error = servos_.SetAngle(failed[i]->joint, failed[i]->angle);
+        if (error != ESP_OK) {
+            ESP_LOGE(kLogTag, "retry %s failed: %s", JointName(failed[i]->joint),
+                     esp_err_to_name(error));
+            ok = false;
+        }
     }
     return ok;
 }
