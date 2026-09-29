@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'action_drawer.dart';
 import 'ble/ble_connect_page.dart';
+import 'brain/local_chat_page.dart';
 import 'ble/ble_robot_controller.dart';
 import 'camera/camera_popover.dart';
 import 'face_library.dart';
@@ -228,6 +229,14 @@ class _HomePageState extends State<HomePage> {
             onPressed: () => Navigator.push<void>(
               context,
               MaterialPageRoute(builder: (_) => const VisionWorldPage()),
+            ),
+          ),
+          IconButton(
+            tooltip: '本地小模型',
+            icon: const Icon(Icons.psychology_outlined),
+            onPressed: () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(builder: (_) => const LocalChatPage()),
             ),
           ),
           // Rock-paper-scissors (lib/rps/) is hidden for now; its entry
