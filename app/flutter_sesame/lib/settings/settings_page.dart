@@ -210,6 +210,7 @@ class _SettingsPageState extends State<SettingsPage> {
       child: Text(
         text,
         style: theme.textTheme.titleSmall?.copyWith(
+          fontSize: 14,
           color: theme.colorScheme.primary,
         ),
       ),
@@ -217,153 +218,166 @@ class _SettingsPageState extends State<SettingsPage> {
     final brain = widget.brain;
     return Scaffold(
       appBar: AppBar(title: const Text('设置')),
-      body: AbsorbPointer(
-        absorbing: _busy,
-        child: ListView(
-          padding: const EdgeInsets.only(bottom: 24),
-          children: [
-            header('浅脑'),
-            ListenableBuilder(
-              listenable: brain,
-              builder: (context, _) => SwitchListTile(
-                secondary: const Icon(Icons.psychology_outlined),
-                title: const Text('开启浅脑'),
-                subtitle: Text(switch (brain.phase) {
-                  BrainPhase.off => brain.enabled ? '模型未加载' : '小蛛不会自己想事情',
-                  BrainPhase.loading => '模型加载中…',
-                  BrainPhase.thinking => '正在思考…',
-                  _ => '想不想、什么时候想，由它的思考冲动决定',
-                }),
-                value: brain.enabled,
-                onChanged: (value) => value
-                    ? enableBrain(context, brain)
-                    : brain.setEnabled(false),
-              ),
-            ),
-            header('DeepSeek 预算'),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 4, 16, 8),
-              child: DeepSeekUsageBar(),
-            ),
-            ListenableBuilder(
-              listenable: _budget,
-              builder: (context, _) => Column(
-                children: [
-                  _WheelTile(
-                    icon: Icons.data_usage,
-                    title: '每日上限',
-                    subtitle: '当天调用满了，浅脑就不再自动调用',
-                    value: _budget.dailyLimit,
-                    unit: '次',
-                    values: [for (var i = 1; i <= 100; i++) i],
-                    onChanged: _budget.setDailyLimit,
-                  ),
-                  _WheelTile(
-                    icon: Icons.timer_outlined,
-                    title: '自动调用最小间隔',
-                    subtitle: '两次自动调用之间至少隔这么久',
-                    value: _budget.minGapMinutes,
-                    unit: '分钟',
-                    values: const [
-                      0,
-                      1,
-                      2,
-                      3,
-                      5,
-                      10,
-                      15,
-                      20,
-                      30,
-                      45,
-                      60,
-                      90,
-                      120,
-                    ],
-                    onChanged: _budget.setMinGapMinutes,
-                  ),
-                ],
-              ),
-            ),
-            header('DeepSeek'),
-            ListTile(
-              leading: const Icon(Icons.key_outlined),
-              title: const Text('API Key'),
-              subtitle: Text(
-                _hasKey == null
-                    ? '读取中…'
-                    : _hasKey!
-                    ? '已设置 · 只保存在本机安全存储中'
-                    : '未设置 · DeepSeek 对话和长期记忆整理需要它',
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: _editKey,
-            ),
-            ListTile(
-              leading: const Icon(Icons.cloud_outlined),
-              title: const Text('和小蛛聊天'),
-              subtitle: const Text('${DeepSeekConfig.displayName} · 按用量计费'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.push<void>(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => DeepSeekChatPage(brain: brain),
+      // Compact type: 14 for item titles, 12 for descriptions.
+      body: ListTileTheme(
+        data: ListTileThemeData(
+          titleTextStyle: theme.textTheme.bodyMedium?.copyWith(
+            fontSize: 14,
+            color: theme.colorScheme.onSurface,
+          ),
+          subtitleTextStyle: theme.textTheme.bodySmall?.copyWith(
+            fontSize: 12,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        child: AbsorbPointer(
+          absorbing: _busy,
+          child: ListView(
+            padding: const EdgeInsets.only(bottom: 24),
+            children: [
+              header('浅脑'),
+              ListenableBuilder(
+                listenable: brain,
+                builder: (context, _) => SwitchListTile(
+                  secondary: const Icon(Icons.psychology_outlined),
+                  title: const Text('开启浅脑'),
+                  subtitle: Text(switch (brain.phase) {
+                    BrainPhase.off => brain.enabled ? '模型未加载' : '小蛛不会自己想事情',
+                    BrainPhase.loading => '模型加载中…',
+                    BrainPhase.thinking => '正在思考…',
+                    _ => '想不想、什么时候想，由它的思考冲动决定',
+                  }),
+                  value: brain.enabled,
+                  onChanged: (value) => value
+                      ? enableBrain(context, brain)
+                      : brain.setEnabled(false),
                 ),
               ),
-            ),
-            header('数据备份'),
-            ListTile(
-              leading: const Icon(Icons.upload_file_outlined),
-              title: const Text('导出备份'),
-              subtitle: const Text('性格、状态、事件、念头、长期记忆和执行记录；不含 API Key 和模型文件'),
-              onTap: _export,
-            ),
-            ListTile(
-              leading: const Icon(Icons.restore_outlined),
-              title: const Text('从备份恢复'),
-              subtitle: const Text('选一个导出的 JSON 文件替换当前数据'),
-              onTap: _import,
-            ),
-            SwitchListTile(
-              secondary: const Icon(Icons.backup_outlined),
-              title: const Text('自动备份'),
-              subtitle: const Text(
-                '离开 App 时自动备份（最多每 6 小时一次），只保留最近 5 份。'
-                'Android 存在「文档/小蛛机器人」，卸载 App 后文件还在。',
-              ),
-              value: _autoBackup,
-              onChanged: _setAutoBackup,
-            ),
-            ListTile(
-              leading: const Icon(Icons.folder_open_outlined),
-              title: const Text('自动备份文件'),
-              subtitle: const Text('查看，或从某一份恢复'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: _showAutoBackups,
-            ),
-            ListTile(
-              leading: const Icon(Icons.cloud_upload_outlined),
-              title: const Text('百度网盘备份'),
-              subtitle: const Text('生成一份备份，交给百度网盘 App 选择目录上传'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: _shareToBaidu,
-            ),
-            header('本地模型'),
-            ListTile(
-              leading: const Icon(Icons.memory_outlined),
-              title: const Text('本地模型与对话测试'),
-              subtitle: const Text('浅脑使用的 Qwen3-1.7B：下载、加载、测速'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.push<void>(
-                context,
-                MaterialPageRoute(builder: (_) => const LocalChatPage()),
-              ),
-            ),
-            if (_busy)
+              header('DeepSeek 预算'),
               const Padding(
-                padding: EdgeInsets.all(24),
-                child: Center(child: CircularProgressIndicator()),
+                padding: EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: DeepSeekUsageBar(),
               ),
-          ],
+              ListenableBuilder(
+                listenable: _budget,
+                builder: (context, _) => Column(
+                  children: [
+                    _WheelTile(
+                      icon: Icons.data_usage,
+                      title: '每日上限',
+                      subtitle: '当天调用满了，浅脑就不再自动调用',
+                      value: _budget.dailyLimit,
+                      unit: '次',
+                      values: [for (var i = 1; i <= 100; i++) i],
+                      onChanged: _budget.setDailyLimit,
+                    ),
+                    _WheelTile(
+                      icon: Icons.timer_outlined,
+                      title: '自动调用最小间隔',
+                      subtitle: '两次自动调用之间至少隔这么久',
+                      value: _budget.minGapMinutes,
+                      unit: '分钟',
+                      values: const [
+                        0,
+                        1,
+                        2,
+                        3,
+                        5,
+                        10,
+                        15,
+                        20,
+                        30,
+                        45,
+                        60,
+                        90,
+                        120,
+                      ],
+                      onChanged: _budget.setMinGapMinutes,
+                    ),
+                  ],
+                ),
+              ),
+              header('DeepSeek'),
+              ListTile(
+                leading: const Icon(Icons.key_outlined),
+                title: const Text('API Key'),
+                subtitle: Text(
+                  _hasKey == null
+                      ? '读取中…'
+                      : _hasKey!
+                      ? '已设置 · 只保存在本机安全存储中'
+                      : '未设置 · DeepSeek 对话和长期记忆整理需要它',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _editKey,
+              ),
+              ListTile(
+                leading: const Icon(Icons.cloud_outlined),
+                title: const Text('和小蛛聊天'),
+                subtitle: const Text('${DeepSeekConfig.displayName} · 按用量计费'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.push<void>(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => DeepSeekChatPage(brain: brain),
+                  ),
+                ),
+              ),
+              header('数据备份'),
+              ListTile(
+                leading: const Icon(Icons.upload_file_outlined),
+                title: const Text('导出备份'),
+                subtitle: const Text('性格、状态、事件、念头、长期记忆和执行记录；不含 API Key 和模型文件'),
+                onTap: _export,
+              ),
+              ListTile(
+                leading: const Icon(Icons.restore_outlined),
+                title: const Text('从备份恢复'),
+                subtitle: const Text('选一个导出的 JSON 文件替换当前数据'),
+                onTap: _import,
+              ),
+              SwitchListTile(
+                secondary: const Icon(Icons.backup_outlined),
+                title: const Text('自动备份'),
+                subtitle: const Text(
+                  '离开 App 时自动备份（最多每 6 小时一次），只保留最近 5 份。'
+                  'Android 存在「文档/小蛛机器人」，卸载 App 后文件还在。',
+                ),
+                value: _autoBackup,
+                onChanged: _setAutoBackup,
+              ),
+              ListTile(
+                leading: const Icon(Icons.folder_open_outlined),
+                title: const Text('自动备份文件'),
+                subtitle: const Text('查看，或从某一份恢复'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _showAutoBackups,
+              ),
+              ListTile(
+                leading: const Icon(Icons.cloud_upload_outlined),
+                title: const Text('百度网盘备份'),
+                subtitle: const Text('生成一份备份，交给百度网盘 App 选择目录上传'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _shareToBaidu,
+              ),
+              header('本地模型'),
+              ListTile(
+                leading: const Icon(Icons.memory_outlined),
+                title: const Text('本地模型与对话测试'),
+                subtitle: const Text('浅脑使用的 Qwen3-1.7B：下载、加载、测速'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.push<void>(
+                  context,
+                  MaterialPageRoute(builder: (_) => const LocalChatPage()),
+                ),
+              ),
+              if (_busy)
+                const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -456,8 +470,8 @@ class _WheelTile extends StatelessWidget {
     subtitle: Text(subtitle),
     trailing: OutlinedButton.icon(
       onPressed: () => _pick(context),
-      icon: const Icon(Icons.unfold_more, size: 18),
-      label: Text('$value $unit'),
+      icon: const Icon(Icons.unfold_more, size: 16),
+      label: Text('$value $unit', style: const TextStyle(fontSize: 12)),
     ),
     onTap: () => _pick(context),
   );
