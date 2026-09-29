@@ -76,7 +76,7 @@ class _HomePageState extends State<HomePage> {
     final connected = _ble.connected;
     if (connected && !_wasConnected) {
       _checkDrivers();
-      _brain.note(EventKind.body, '和身体连上了，可以动起来了', arousal: 0.2, urgent: true);
+      _brain.note(EventKind.body, '和身体连上了，可以动起来了', arousal: 0.2);
     } else if (!connected && _wasConnected) {
       _brain.note(EventKind.body, '和身体断开了连接', valence: -0.1);
     }
@@ -177,7 +177,6 @@ class _HomePageState extends State<HomePage> {
         '主人给我换了个表情：${moodFaces[face]?.label ?? face}',
         social: -0.15,
         valence: 0.15,
-        urgent: true,
       );
     } catch (error) {
       if (mounted) _toast('切换表情失败：${_describe(error)}');
@@ -315,6 +314,7 @@ class _HomePageState extends State<HomePage> {
                         face: _face,
                         onScreenTap: _pickFace,
                         brain: _brain.phase.name,
+                        urge: _brain.urge.value,
                         thought: _brain.latest?.text,
                         thoughtSerial: _brain.bubbleSerial,
                         onBrainTap: _onBrainTap,
@@ -335,7 +335,6 @@ class _HomePageState extends State<HomePage> {
                 boredom: -0.2,
                 social: -0.1,
                 energy: -0.03,
-                urgent: command != 'stop',
               ),
             ),
           ],

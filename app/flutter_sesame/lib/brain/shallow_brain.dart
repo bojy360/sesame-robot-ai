@@ -5,9 +5,11 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:llamadart/llamadart.dart';
 
+import '../data/app_database.dart';
 import '../memory/mind_store.dart';
 import 'local_model.dart';
 import 'mind_state.dart';
+import 'urge.dart';
 
 /// What the 3D brain shows (see `web_viewer/src/brain.js`).
 enum BrainPhase { off, loading, idle, thinking, speaking }
@@ -16,10 +18,11 @@ const _systemPrompt = '''
 你是「小蛛」的内心。小蛛是一只住在主人桌面上的四足小机器人，像一只小动物。它有一块表情屏幕，会走路、挥手、跳舞，但不会说话，只在心里想。
 每次我会告诉你小蛛的性格、此刻的状态、记忆和最近发生的事，你替它产生此刻的一个念头。
 要求：
-- thought：第一人称的内心独白，口语化，像小动物的小心思，不超过30个字，可以有拟声词和小情绪，要符合它的性格。
+- thought：第一人称的内心独白，用“我”自称，不要说“小蛛”，口语化，像小动物的小心思，不超过30个字，可以有拟声词和小情绪，要符合它的性格。
 - 念头要符合此刻的状态、记忆和最近发生的事；没什么新鲜事时，可以自发冒出一个小念头。
 - 不要重复之前的念头，不要说自己是AI或模型，不要编造没有发生的事。
-- mood：此刻的情绪。desire：接下来最想做的事。''';
+- mood：此刻的情绪。desire：接下来最想做的事。
+- next：想完这个之后，是还想马上接着想（比如正惦记着什么、心里有事），过一会儿再想，还是先不想了（比如困了、正开心地玩、没什么好想的）。''';
 
 final _output = LlamaStructuredOutput<Map<String, dynamic>>.jsonSchema(
   schema: {
@@ -28,18 +31,20 @@ final _output = LlamaStructuredOutput<Map<String, dynamic>>.jsonSchema(
       'thought': {'type': 'string', 'minLength': 2, 'maxLength': 40},
       'mood': {'type': 'string', 'enum': moodFaces.keys.toList()},
       'desire': {'type': 'string', 'enum': desires},
+      'next': {'type': 'string', 'enum': thinkRhythms.keys.toList()},
     },
-    'required': ['thought', 'mood', 'desire'],
+    'required': ['thought', 'mood', 'desire', 'next'],
     'additionalProperties': false,
   },
   decoder: (json) => json,
 );
 
-/// The robot's shallow brain: every minute or so (sooner after something
-/// happens) an inner-voice thought from the on-device model, shaped by the
-/// robot's personality, inner state and memories from [MindStore]. Each
-/// thought picks a mood (shown as the robot's face) and a desire, and feeds
-/// back into the state.
+/// The robot's shallow brain: inner-voice thoughts from the on-device
+/// model, shaped by the robot's personality, inner state and memories from
+/// [MindStore]. *When* it thinks is not a timer but its [urge], built up by
+/// surprises, feelings and drives (see [ThinkingUrge]). Each thought picks
+/// a mood (shown as the robot's face), a desire and how soon to think
+/// again, feeds back into the state, and is logged in [AppDatabase].
 class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
   ShallowBrain({LocalModel? model, MindStore? store})
     : model = model ?? LocalModel.shared,
@@ -54,9 +59,15 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
   bool _foreground = true;
   bool _disposed = false;
   Timer? _tick;
-  DateTime _nextThought = DateTime.now();
+  DateTime _lastTick = DateTime.now();
   DateTime? _lastThoughtAt;
+  double _shownUrge = 0;
   final _random = math.Random();
+
+  /// Decides when to think.
+  final urge = ThinkingUrge();
+  double get urgeThreshold => ThinkingUrge.thresholdFor(state);
+  bool get asleep => ThinkingUrge.isAsleep(state);
 
   MindState get state => store.state;
   List<MindEvent> get events => store.events;
@@ -106,7 +117,7 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
     if (value && !await model.isDownloaded()) return false;
     store.setBrainEnabled(value);
     if (value) {
-      note(EventKind.wake, '我醒过来了，脑袋开始转了', arousal: 0.2, urgent: true);
+      note(EventKind.wake, '我醒过来了，脑袋开始转了', arousal: 0.2);
       await _start();
     } else {
       _stop();
@@ -120,7 +131,8 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
       _holding = true;
       unawaited(model.acquire());
     }
-    _tick ??= Timer.periodic(const Duration(seconds: 3), (_) => _onTick());
+    _lastTick = DateTime.now();
+    _tick ??= Timer.periodic(const Duration(seconds: 2), (_) => _onTick());
   }
 
   void _stop() {
@@ -132,8 +144,8 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
-  /// Records something that happened to the robot. [urgent] events make it
-  /// think soon instead of at the next regular moment.
+  /// Records something that happened to the robot; how surprising it is
+  /// (and how much it moved the robot's feelings) feeds the urge to think.
   void note(
     EventKind kind,
     String text, {
@@ -143,8 +155,9 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
     double curiosity = 0,
     double valence = 0,
     double arousal = 0,
-    bool urgent = false,
   }) {
+    final valenceBefore = state.valence;
+    final arousalBefore = state.arousal;
     store.note(
       kind,
       text,
@@ -155,13 +168,22 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
       valence: valence,
       arousal: arousal,
     );
-    if (urgent) _thinkSoon(const Duration(seconds: 4));
+    urge.onEvent(
+      kind,
+      text,
+      DateTime.now(),
+      feelingChange:
+          (state.valence - valenceBefore).abs() +
+          (state.arousal - arousalBefore).abs(),
+    );
+    _publishUrge();
   }
 
   /// The owner poked the brain: think right away.
   void poke() {
     note(EventKind.poke, '主人戳了戳我的脑袋', social: -0.1, arousal: 0.2);
-    _thinkSoon(Duration.zero, minGap: const Duration(seconds: 6));
+    urge.force('主人戳了戳我的脑袋', state, DateTime.now(), lastThought: _lastThoughtAt);
+    _publishUrge();
   }
 
   /// The bubble finished showing the latest thought.
@@ -172,30 +194,26 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
   }
 
-  void _thinkSoon(
-    Duration delay, {
-    Duration minGap = const Duration(seconds: 20),
-  }) {
-    var at = DateTime.now().add(delay);
-    final last = _lastThoughtAt;
-    if (last != null && at.isBefore(last.add(minGap))) at = last.add(minGap);
-    if (at.isBefore(_nextThought)) _nextThought = at;
-  }
-
-  void _scheduleNext() {
-    // Sleepy robots think less often.
-    final base = state.energy < 0.3 ? 120 : 60;
-    _nextThought = DateTime.now().add(
-      Duration(seconds: base + _random.nextInt(40)),
-    );
-  }
-
   void _onTick() {
+    final now = DateTime.now();
+    final seconds = now.difference(_lastTick).inMilliseconds / 1000;
+    _lastTick = now;
     if (!_foreground || !enabled) return;
-    store.tick();
-    if (!_thinking && model.isReady && !DateTime.now().isBefore(_nextThought)) {
+    store.tick(now);
+    if (_thinking) return;
+    urge.grow(seconds, state, now);
+    if (model.isReady && urge.shouldFire(seconds, state, now)) {
       unawaited(_think());
+    } else {
+      _publishUrge();
     }
+  }
+
+  /// Tells listeners (the 3D brain's spark rate) when the urge moved.
+  void _publishUrge() {
+    if ((urge.value - _shownUrge).abs() < 0.03) return;
+    _shownUrge = urge.value;
+    notifyListeners();
   }
 
   void _onModel() {
@@ -205,10 +223,16 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> _think() async {
     _thinking = true;
     _speaking = false;
-    _scheduleNext();
     notifyListeners();
     final now = DateTime.now();
     store.tick(now);
+    final trigger =
+        '冲动 ${urge.value.toStringAsFixed(2)}'
+        '（阈值 ${urgeThreshold.toStringAsFixed(2)}）：${urge.describe()}';
+    String? next;
+    var status = 'failed';
+    var resultText = '';
+    ({Map<String, dynamic> json, LlmStats stats})? last;
     try {
       // A small model tends to echo earlier thoughts; each attempt gets its
       // own angle, and a near-copy of a recent thought is thrown away.
@@ -216,13 +240,19 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
       for (var attempt = 0; attempt < 2; attempt++) {
         final angle = _pickAngle(now, exclude: used);
         used.add(angle);
-        final result = await _generate(_prompt(now, angle));
+        final result = last = await _generate(_prompt(now, angle));
         final text = (result.json['thought'] as String? ?? '').trim();
         if (text.isEmpty) continue;
         if (_isRepeat(text)) {
-          debugPrint('ShallowBrain: dropped repeat "$text"');
+          status = 'repeat';
+          resultText = text;
           continue;
         }
+        next = thinkRhythms.containsKey(result.json['next'])
+            ? result.json['next'] as String
+            : null;
+        status = 'ok';
+        resultText = text;
         final mood = moodFaces.containsKey(result.json['mood'])
             ? result.json['mood'] as String
             : 'idle';
@@ -248,12 +278,31 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
         break;
       }
     } catch (e) {
-      debugPrint('ShallowBrain: thought failed: $e');
+      status = 'failed';
+      resultText = '$e';
     } finally {
       _lastThoughtAt = DateTime.now();
+      urge.fired(_lastThoughtAt!, next: next);
+      _shownUrge = urge.value;
       _thinking = false;
       if (!_disposed) notifyListeners();
     }
+    final stats = last?.stats;
+    await AppDatabase.shared.insertRun(
+      BrainRun(
+        time: now,
+        kind: 'think',
+        status: status,
+        trigger: trigger,
+        result: resultText,
+        mood: status == 'ok' ? state.mood : null,
+        desire: status == 'ok' ? state.desire : null,
+        next: next,
+        durationMs: DateTime.now().difference(now).inMilliseconds,
+        promptTokens: stats?.promptTokens ?? 0,
+        completionTokens: stats?.completionTokens ?? 0,
+      ),
+    );
   }
 
   Future<({Map<String, dynamic> json, LlmStats stats})> _generate(
@@ -415,7 +464,6 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
         social: -0.3,
         valence: 0.3,
         arousal: 0.3,
-        urgent: true,
       );
     } else if (away > const Duration(minutes: 10)) {
       note(
@@ -423,7 +471,6 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
         '主人打开App来看我了，隔了 ${span(away)}',
         social: -0.2,
         valence: 0.2,
-        urgent: true,
       );
     } else {
       note(EventKind.visit, '主人打开App来看我了', social: -0.1, valence: 0.1);

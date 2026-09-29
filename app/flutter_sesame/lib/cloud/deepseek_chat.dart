@@ -6,6 +6,7 @@ import '../brain/shallow_brain.dart';
 import '../chat/chat_view.dart';
 import '../memory/mind_store.dart';
 import 'deepseek.dart';
+import 'deepseek_budget.dart';
 
 const _persona =
     '你是「小蛛」，一只住在主人桌面上的四足小机器人，性格像一只好奇、有点黏人、偶尔闹小脾气的小动物。'
@@ -130,6 +131,19 @@ class DeepSeekChat extends ChangeNotifier {
     _cancel = null;
     generating = false;
     notifyListeners();
+    await DeepSeekBudget.shared.record(
+      kind: 'deep_chat',
+      status: reply.cancelled
+          ? 'cancelled'
+          : reply.content == '（没有回复）'
+          ? 'failed'
+          : 'ok',
+      trigger: '主人说：$text',
+      result: reply.content,
+      promptTokens: usage?.promptTokens ?? 0,
+      completionTokens: usage?.completionTokens ?? 0,
+      durationMs: clock.elapsedMilliseconds,
+    );
   }
 
   /// The persona plus the robot's personality, how it feels right now,

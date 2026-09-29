@@ -79,6 +79,28 @@ class _MindPanel extends StatelessWidget {
         Text('浅脑', style: theme.textTheme.titleMedium),
         const SizedBox(height: 2),
         Text(status, style: muted),
+        if (brain.enabled) ...[
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Text('思考冲动', style: theme.textTheme.bodySmall),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: (brain.urge.value / brain.urgeThreshold).clamp(0, 1),
+                    minHeight: 6,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (brain.urge.sources.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text('来自：${brain.urge.describe()}', style: muted),
+          ],
+        ],
         const SizedBox(height: 16),
         Text(
           '情绪：${moodFaces[state.mood]?.label ?? state.mood} · '

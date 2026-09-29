@@ -5,7 +5,8 @@
 //
 //   off       model not loaded: dim, no sparks
 //   loading   model loading: slow breathing, a few sparks
-//   idle      awake between thoughts
+//   idle      awake between thoughts; sparks quicken as the urge to think
+//             (setUrge, 0–1+) builds up towards the next thought
 //   thinking  a thought is being generated: storm of sparks, plus signals
 //             streaming up from the robot's head
 //   speaking  a thought bubble is showing
@@ -220,6 +221,8 @@ export function createBrain() {
   const target = { ...STATES.off, color: rawColor(STATES.off.color), hot: rawColor(STATES.off.hot) };
   const current = { ...target, color: target.color.clone(), hot: target.hot.clone() };
   let stateName = 'off';
+  let preset = STATES.off;
+  let urge = 0;
 
   // Faint folded shells give the brain its silhouette.
   const shellMaterial = new ShaderMaterial(additive({
@@ -361,6 +364,11 @@ export function createBrain() {
     time += dt;
     // Ease towards the target state.
     const k = 1 - Math.exp(-dt * 3);
+    // While awake, the building urge shows as busier sparks.
+    const u = stateName === 'idle' ? Math.min(urge, 1.2) : 0;
+    target.rate = preset.rate + u * u * 14;
+    target.base = preset.base + u * 0.25;
+    target.wire = preset.wire + u * 0.1;
     for (const key of ['base', 'wire', 'shell', 'rate', 'speed']) {
       current[key] += (target[key] - current[key]) * k;
     }
@@ -453,7 +461,7 @@ export function createBrain() {
   }
 
   function setState(name) {
-    const preset = STATES[name] || STATES.idle;
+    preset = STATES[name] || STATES.idle;
     stateName = STATES[name] ? name : 'idle';
     Object.assign(target, preset, { color: rawColor(preset.color), hot: rawColor(preset.hot) });
   }
@@ -505,6 +513,9 @@ export function createBrain() {
     place,
     poke() {
       pulse = 1;
+    },
+    setUrge(value) {
+      urge = Math.max(0, Number(value) || 0);
     },
     get state() {
       return stateName;

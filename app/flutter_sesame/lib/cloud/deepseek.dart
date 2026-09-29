@@ -130,7 +130,7 @@ class DeepSeekService {
   }
 
   /// One non-streamed completion; [json] asks for a JSON object reply.
-  Future<String> complete({
+  Future<({String content, int promptTokens, int completionTokens})> complete({
     required String apiKey,
     required List<Map<String, Object>> messages,
     bool json = false,
@@ -161,7 +161,14 @@ class DeepSeekService {
     if (content is! String || content.trim().isEmpty) {
       throw const FormatException('DeepSeek 返回了空内容');
     }
-    return content;
+    final usage = response.data?['usage'];
+    int tokens(String key) =>
+        usage is Map ? (usage[key] as num?)?.toInt() ?? 0 : 0;
+    return (
+      content: content,
+      promptTokens: tokens('prompt_tokens'),
+      completionTokens: tokens('completion_tokens'),
+    );
   }
 
   static (Map<String, dynamic>, Map<String, dynamic>?)? _parse(String line) {

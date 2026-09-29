@@ -33,14 +33,17 @@ class LongTermAnalyzer {
 
   final DeepSeekService _service;
 
-  Future<List<LongTermMemory>> analyze({
+  Future<
+    ({List<LongTermMemory> memories, int promptTokens, int completionTokens})
+  >
+  analyze({
     required String apiKey,
     required List<MindEvent> events,
     required List<LongTermMemory> existing,
     required String personality,
   }) async {
     final byId = {for (final e in events) e.id: e};
-    final content = await _service.complete(
+    final reply = await _service.complete(
       apiKey: apiKey,
       json: true,
       messages: [
@@ -71,14 +74,18 @@ class LongTermAnalyzer {
         },
       ],
     );
-    final decoded = jsonDecode(_stripFence(content));
+    final decoded = jsonDecode(_stripFence(reply.content));
     if (decoded is! Map || decoded['memories'] is! List) {
       throw const FormatException('长期记忆分析格式不正确');
     }
-    return [
-      for (final raw in (decoded['memories'] as List).take(12))
-        if (raw is Map<String, dynamic>) ?_admit(raw, byId),
-    ];
+    return (
+      memories: [
+        for (final raw in (decoded['memories'] as List).take(12))
+          if (raw is Map<String, dynamic>) ?_admit(raw, byId),
+      ],
+      promptTokens: reply.promptTokens,
+      completionTokens: reply.completionTokens,
+    );
   }
 
   LongTermMemory? _admit(Map<String, dynamic> json, Map<int, MindEvent> byId) {

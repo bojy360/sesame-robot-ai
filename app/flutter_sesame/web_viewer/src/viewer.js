@@ -5,6 +5,7 @@
 //                 window.sesame.setFace('happy')
 //                 window.sesame.setBrain('off' | 'loading' | 'idle' | 'thinking' | 'speaking')
 //                 window.sesame.showThought('text', holdMs)  // null hides
+//                 window.sesame.setUrge(0.4)  // urge to think, quickens idle sparks
 // JS -> Flutter:  SesameViewer.postMessage('ready' | 'tap:<joint>' | 'tap:screen' |
 //                                          'tap:brain' | 'longpress:brain' |
 //                                          'thought:done' | 'error:<text>')
@@ -280,7 +281,10 @@ function showThought(text, holdMs) {
   else bubble.hide();
 }
 
-window.sesame = { setJointAngles, setServoStates, setActive, setFace, setBrain, showThought };
+window.sesame = {
+  setJointAngles, setServoStates, setActive, setFace, setBrain, showThought,
+  setUrge: brain.setUrge,
+};
 
 new GLTFLoader().load('sesame_robot.glb', (gltf) => {
   const model = gltf.scene;

@@ -87,8 +87,12 @@ void main() {
     expect(find.text('长期记忆'), findsOneWidget);
     await tester.tap(find.text('设置'));
     await tester.pumpAndSettle();
-    expect(find.text('API Key'), findsOneWidget);
-    expect(find.text('导出备份'), findsOneWidget);
-    expect(find.text('从备份恢复'), findsOneWidget);
+    expect(find.text('开启浅脑'), findsOneWidget);
+    expect(find.text('每日上限'), findsOneWidget);
+    expect(find.text('20 次'), findsOneWidget);
+    for (final item in ['API Key', '导出备份', '从备份恢复', '自动备份', '百度网盘备份']) {
+      await tester.scrollUntilVisible(find.text(item), 200);
+      expect(find.text(item), findsOneWidget);
+    }
   });
 }

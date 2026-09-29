@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../brain/mind_state.dart';
 import '../cloud/deepseek.dart';
+import '../cloud/deepseek_budget.dart';
 import 'long_term.dart';
 import 'memory_models.dart';
 import 'personality.dart';
@@ -41,6 +42,7 @@ class MindStore extends ChangeNotifier {
   int _nextEventId = 1;
 
   bool analyzing = false;
+  DateTime? _lastBlockedAt;
   String? analysisError;
 
   File? _file;
@@ -256,18 +258,45 @@ class MindStore extends ChangeNotifier {
   }
 
   /// Runs the DeepSeek analysis when the data changed since the last run
-  /// (or always with [force]). Returns false when no API key is set.
-  Future<bool> analyzeLongTerm({bool force = false}) async {
+  /// (or always with [force]). [automatic] runs respect the DeepSeek budget
+  /// and throttle; the owner's own request does not. Returns false when no
+  /// API key is set.
+  Future<bool> analyzeLongTerm({
+    bool force = false,
+    bool automatic = false,
+  }) async {
     if (analyzing) return true;
     final apiKey = await _keys.read();
     if (apiKey == null) return false;
     final signature = _signature();
     if (!force && signature == _analysisSignature) return true;
+    final trigger = automatic ? '每日自动整理（${events.length} 件事）' : '主人点了「现在整理」';
+    final budget = DeepSeekBudget.shared;
+    if (automatic) {
+      final blocked = await budget.blockReason();
+      if (blocked != null) {
+        // Logged at most hourly, so app switches do not flood the log.
+        final last = _lastBlockedAt;
+        if (last != null &&
+            DateTime.now().difference(last) < const Duration(hours: 1)) {
+          return true;
+        }
+        _lastBlockedAt = DateTime.now();
+        await budget.record(
+          kind: 'deep_memory',
+          status: 'blocked',
+          trigger: trigger,
+          result: blocked,
+        );
+        return true;
+      }
+    }
     analyzing = true;
     analysisError = null;
     notifyListeners();
+    final clock = Stopwatch()..start();
     try {
-      final fresh = await LongTermAnalyzer().analyze(
+      final result = await LongTermAnalyzer().analyze(
         apiKey: apiKey,
         events: events.length > 400
             ? events.sublist(events.length - 400)
@@ -275,14 +304,33 @@ class MindStore extends ChangeNotifier {
         existing: longTerm,
         personality: personality.describe(),
       );
-      final merged = LongTermAnalyzer.merge(longTerm, fresh);
+      final merged = LongTermAnalyzer.merge(longTerm, result.memories);
       longTerm
         ..clear()
         ..addAll(merged);
       _analysisSignature = signature;
       lastAnalysisAt = DateTime.now();
+      final active = result.memories.where((m) => m.status == 'active');
+      await budget.record(
+        kind: 'deep_memory',
+        status: 'ok',
+        trigger: trigger,
+        result:
+            '得到 ${result.memories.length} 条结论，生效 ${active.length} 条'
+            '${active.isEmpty ? '' : '：${active.map((m) => m.title).join('；')}'}',
+        promptTokens: result.promptTokens,
+        completionTokens: result.completionTokens,
+        durationMs: clock.elapsedMilliseconds,
+      );
     } catch (e) {
       analysisError = DeepSeekService.describeError(e);
+      await budget.record(
+        kind: 'deep_memory',
+        status: 'failed',
+        trigger: trigger,
+        result: analysisError!,
+        durationMs: clock.elapsedMilliseconds,
+      );
     } finally {
       analyzing = false;
       _changed();
@@ -298,7 +346,7 @@ class MindStore extends ChangeNotifier {
       return;
     }
     if (events.length < 10) return;
-    await analyzeLongTerm();
+    await analyzeLongTerm(automatic: true);
   }
 
   // --- Saving --------------------------------------------------------------

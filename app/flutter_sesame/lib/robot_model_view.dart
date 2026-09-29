@@ -28,6 +28,7 @@ class RobotModelView extends StatefulWidget {
     this.onScreenTap,
     this.active = true,
     this.brain = 'off',
+    this.urge = 0,
     this.thought,
     this.thoughtSerial = 0,
     this.onBrainTap,
@@ -47,6 +48,9 @@ class RobotModelView extends StatefulWidget {
   final bool active;
 
   final String brain;
+
+  /// Urge to think (0–1+); quickens the idle brain's sparks.
+  final double urge;
   final String? thought;
   final int thoughtSerial;
   final VoidCallback? onBrainTap;
@@ -127,6 +131,7 @@ class _RobotModelViewState extends State<RobotModelView> {
       _pushFace();
       _pushActive();
       _pushBrain();
+      _pushUrge();
     } else if (text == 'tap:brain') {
       widget.onBrainTap?.call();
     } else if (text == 'longpress:brain') {
@@ -161,6 +166,9 @@ class _RobotModelViewState extends State<RobotModelView> {
   void _pushBrain() =>
       _run('window.sesame.setBrain(${jsonEncode(widget.brain)})');
 
+  void _pushUrge() =>
+      _run('window.sesame.setUrge(${widget.urge.toStringAsFixed(2)})');
+
   void _pushThought() =>
       _run('window.sesame.showThought(${jsonEncode(widget.thought)}, null)');
 
@@ -172,6 +180,7 @@ class _RobotModelViewState extends State<RobotModelView> {
     if (oldWidget.face != widget.face) _pushFace();
     if (oldWidget.active != widget.active) _pushActive();
     if (oldWidget.brain != widget.brain) _pushBrain();
+    if (oldWidget.urge != widget.urge) _pushUrge();
     if (oldWidget.thoughtSerial != widget.thoughtSerial) _pushThought();
   }
 
@@ -211,6 +220,7 @@ class LiveRobotModel extends StatelessWidget {
     this.onScreenTap,
     this.active = true,
     this.brain = 'off',
+    this.urge = 0,
     this.thought,
     this.thoughtSerial = 0,
     this.onBrainTap,
@@ -226,6 +236,9 @@ class LiveRobotModel extends StatelessWidget {
   final VoidCallback? onScreenTap;
   final bool active;
   final String brain;
+
+  /// Urge to think (0–1+); quickens the idle brain's sparks.
+  final double urge;
   final String? thought;
   final int thoughtSerial;
   final VoidCallback? onBrainTap;
@@ -244,6 +257,7 @@ class LiveRobotModel extends StatelessWidget {
           onScreenTap: onScreenTap,
           active: active,
           brain: brain,
+          urge: urge,
           thought: thought,
           thoughtSerial: thoughtSerial,
           onBrainTap: onBrainTap,

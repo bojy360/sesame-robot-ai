@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../brain/brain_runs_page.dart';
 import '../brain/mind_state.dart';
+import '../brain/shallow_brain.dart';
+import '../cloud/deepseek_usage_bar.dart';
+import '../data/app_database.dart';
 import 'mind_store.dart';
 import 'personality.dart';
 import 'radar_chart.dart';
@@ -8,9 +12,12 @@ import 'radar_chart.dart';
 /// The robot's memory, in three tabs: its state (personality radar, drives,
 /// mood), short-term memories and long-term memories.
 class MemoryPage extends StatelessWidget {
-  const MemoryPage({super.key, this.store});
+  const MemoryPage({super.key, this.store, this.brain});
 
   final MindStore? store;
+
+  /// For the urge to think; the page works without it.
+  final ShallowBrain? brain;
 
   @override
   Widget build(BuildContext context) {
@@ -29,10 +36,10 @@ class MemoryPage extends StatelessWidget {
           ),
         ),
         body: ListenableBuilder(
-          listenable: store,
+          listenable: Listenable.merge([store, ?brain]),
           builder: (context, _) => TabBarView(
             children: [
-              _StateTab(store: store),
+              _StateTab(store: store, brain: brain),
               _ShortTermTab(store: store),
               _LongTermTab(store: store),
             ],
@@ -80,9 +87,10 @@ class _Section extends StatelessWidget {
 }
 
 class _StateTab extends StatelessWidget {
-  const _StateTab({required this.store});
+  const _StateTab({required this.store, this.brain});
 
   final MindStore store;
+  final ShallowBrain? brain;
 
   @override
   Widget build(BuildContext context) {
@@ -127,6 +135,31 @@ class _StateTab extends StatelessWidget {
               _Meter(label: '好奇心', value: state.curiosity),
               _Meter(label: '心情', value: (state.valence + 1) / 2),
               _Meter(label: '兴奋', value: state.arousal),
+              if (brain case final brain?) ...[
+                const Divider(height: 20),
+                _Meter(
+                  label: '思考冲动',
+                  value: (brain.urge.value / brain.urgeThreshold).clamp(0, 1),
+                ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    !brain.enabled
+                        ? '浅脑已关闭'
+                        : brain.isThinking
+                        ? '正在思考…'
+                        : [
+                            if (brain.asleep) '睡着了，不太会想事情',
+                            if (brain.urge.sources.isNotEmpty)
+                              '来自：${brain.urge.describe()}',
+                            '满了就很可能会想一次',
+                          ].join('；'),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 6),
               Align(
                 alignment: Alignment.centerLeft,
@@ -153,24 +186,73 @@ class _StateTab extends StatelessWidget {
             ],
           ),
         ),
-        _Section(
-          title: '最近发生的事',
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (store.events.isEmpty) const Text('还没有'),
-              for (final e in store.events.reversed.take(15))
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: Text(
-                    '${ago(e.time, now)} · ${e.kind.label} · ${e.text}',
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ),
-            ],
-          ),
-        ),
+        const _Section(title: 'DeepSeek 消耗', child: DeepSeekUsageBar()),
+        _RecentRuns(),
       ],
+    );
+  }
+}
+
+/// The latest 20 brain runs; tap through to the full log.
+class _RecentRuns extends StatefulWidget {
+  @override
+  State<_RecentRuns> createState() => _RecentRunsState();
+}
+
+class _RecentRunsState extends State<_RecentRuns> {
+  final _db = AppDatabase.shared;
+  List<BrainRun> _runs = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _db.addListener(_load);
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _db.removeListener(_load);
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final runs = await _db.runs(limit: 20);
+    if (mounted) setState(() => _runs = runs);
+  }
+
+  void _openAll() => Navigator.push<void>(
+    context,
+    MaterialPageRoute(builder: (_) => const BrainRunsPage()),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ListTile(
+            title: Text('浅脑执行记录', style: theme.textTheme.titleSmall),
+            subtitle: const Text('每次思考和 DeepSeek 调用：为什么、想了什么、花了多少'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: _openAll,
+          ),
+          if (_runs.isEmpty)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Text('还没有记录'),
+            ),
+          for (final run in _runs)
+            InkWell(
+              onTap: _openAll,
+              child: BrainRunTile(run: run, dense: true),
+            ),
+        ],
+      ),
     );
   }
 }

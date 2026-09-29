@@ -6,6 +6,8 @@ import 'home_page.dart';
 import 'memory/memory_page.dart';
 import 'notice/notice_forwarder.dart';
 import 'notice/wechat_notice.dart';
+import 'memory/mind_store.dart';
+import 'settings/backup_service.dart';
 import 'settings/settings_page.dart';
 
 void main() => runApp(const SesameApp());
@@ -57,7 +59,7 @@ class AppShell extends StatefulWidget {
   State<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
+class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   final _ble = BleRobotController();
   final _brain = ShallowBrain();
   NoticeForwarder? _notices;
@@ -66,7 +68,8 @@ class _AppShellState extends State<AppShell> {
   @override
   void initState() {
     super.initState();
-    _brain.init();
+    WidgetsBinding.instance.addObserver(this);
+    _brain.init().then((_) => BackupService.shared.maybeAutoBackup());
     // The stream only carries messages once notification access is granted.
     if (WechatNoticeSource.supported) {
       _notices = NoticeForwarder(
@@ -78,10 +81,22 @@ class _AppShellState extends State<AppShell> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _notices?.dispose();
     _brain.dispose();
     _ble.dispose();
     super.dispose();
+  }
+
+  /// Leaving the app is a good moment for an automatic backup (after the
+  /// brain has saved the memory).
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) {
+      MindStore.shared.flush().then(
+        (_) => BackupService.shared.maybeAutoBackup(),
+      );
+    }
   }
 
   @override
@@ -95,7 +110,7 @@ class _AppShellState extends State<AppShell> {
           showModel: widget.showModel,
           visible: _tab == 0,
         ),
-        const MemoryPage(),
+        MemoryPage(brain: _brain),
         SettingsPage(brain: _brain),
       ],
     ),
