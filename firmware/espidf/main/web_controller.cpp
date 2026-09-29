@@ -38,6 +38,23 @@ bool QueryValue(httpd_req_t* request, const char* key, char* output, size_t outp
     return httpd_query_key_value(query, key, output, output_size) == ESP_OK;
 }
 
+// Reads a small POST body into `body` (NUL-terminated); false if it is
+// empty, too large or the connection fails.
+bool ReadBody(httpd_req_t* request, char* body, size_t size) {
+    if (request->content_len <= 0 || static_cast<size_t>(request->content_len) >= size) {
+        return false;
+    }
+    size_t received = 0;
+    while (received < static_cast<size_t>(request->content_len)) {
+        const int result = httpd_req_recv(request, body + received,
+                                          request->content_len - received);
+        if (result <= 0) return false;
+        received += result;
+    }
+    body[received] = '\0';
+    return true;
+}
+
 bool ParseIntQuery(httpd_req_t* request, const char* key, int* value) {
     char text[16];
     if (!QueryValue(request, key, text, sizeof(text))) return false;
@@ -85,6 +102,18 @@ esp_err_t WebController::StartStreamServer() {
 }
 
 esp_err_t WebController::StartHttpServer() {
+    const esp_timer_create_args_t timer_args = {
+        .callback = DriveWatchdog,
+        .arg = this,
+        .dispatch_method = ESP_TIMER_TASK,
+        .name = "drive_watchdog",
+        .skip_unhandled_events = true,
+    };
+    ESP_RETURN_ON_ERROR(esp_timer_create(&timer_args, &drive_timer_), kLogTag,
+                        "create drive watchdog");
+    ESP_RETURN_ON_ERROR(esp_timer_start_periodic(drive_timer_, 100 * 1000), kLogTag,
+                        "start drive watchdog");
+
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
     config.max_uri_handlers = 16;
     config.stack_size = 8192;
@@ -98,6 +127,8 @@ esp_err_t WebController::StartHttpServer() {
         {.uri = "/setSettings", .method = HTTP_GET, .handler = SetSettingsHandler, .user_ctx = this},
         {.uri = "/api/status", .method = HTTP_GET, .handler = StatusHandler, .user_ctx = this},
         {.uri = "/api/command", .method = HTTP_POST, .handler = ApiCommandHandler, .user_ctx = this},
+        {.uri = "/api/drive", .method = HTTP_POST, .handler = DriveHandler, .user_ctx = this},
+        {.uri = "/api/gimbal", .method = HTTP_POST, .handler = GimbalHandler, .user_ctx = this},
         {.uri = "/capture", .method = HTTP_GET, .handler = CaptureHandler, .user_ctx = this},
         {.uri = "/api/wifi/status", .method = HTTP_GET, .handler = WifiStatusHandler, .user_ctx = this},
         {.uri = "/api/wifi/scan", .method = HTTP_GET, .handler = WifiUnsupportedHandler, .user_ctx = this},
@@ -200,29 +231,32 @@ esp_err_t WebController::SetSettingsHandler(httpd_req_t* request) {
 esp_err_t WebController::StatusHandler(httpd_req_t* request) {
     WebController* self = Self(request);
     const WifiStatus wifi = self->wifi_.status();
-    char json[192];
-    snprintf(json, sizeof(json),
-             "{\"currentCommand\":\"%s\",\"currentFace\":\"%s\","
-             "\"networkConnected\":%s,\"ip\":\"%s\",\"camera\":%s}",
-             self->motion_.CurrentCommandName(), self->faces_.CurrentFaceName(),
-             wifi.state == WifiState::Connected ? "true" : "false", wifi.ip,
-             self->camera_.ready() ? "true" : "false");
+    char json[320];
+    int length = snprintf(json, sizeof(json),
+                          "{\"currentCommand\":\"%s\",\"currentFace\":\"%s\","
+                          "\"networkConnected\":%s,\"ip\":\"%s\",\"camera\":%s,"
+                          "\"pan\":%d,\"tilt\":%d,\"joints\":[",
+                          self->motion_.CurrentCommandName(), self->faces_.CurrentFaceName(),
+                          wifi.state == WifiState::Connected ? "true" : "false", wifi.ip,
+                          self->camera_.ready() ? "true" : "false",
+                          self->gimbal_.Angle(GimbalAxis::Pan),
+                          self->gimbal_.Angle(GimbalAxis::Tilt));
+    // Same order and meaning as the BLE `joints` event (-1: output off).
+    for (size_t i = 0; i < kJointCount && length < static_cast<int>(sizeof(json)); ++i) {
+        length += snprintf(json + length, sizeof(json) - length, "%s%d", i == 0 ? "" : ",",
+                           self->servos_.LastLogicalAngle(static_cast<Joint>(i)));
+    }
+    if (length < static_cast<int>(sizeof(json))) {
+        snprintf(json + length, sizeof(json) - length, "]}");
+    }
     return SendJson(request, json);
 }
 
 esp_err_t WebController::ApiCommandHandler(httpd_req_t* request) {
-    if (request->content_len <= 0 || request->content_len >= 512) {
+    char body[512];
+    if (!ReadBody(request, body, sizeof(body))) {
         return SendJson(request, "{\"error\":\"请求内容长度无效\"}", "400 Bad Request");
     }
-    char body[512];
-    size_t received = 0;
-    while (received < static_cast<size_t>(request->content_len)) {
-        const int result = httpd_req_recv(request, body + received,
-                                          request->content_len - received);
-        if (result <= 0) return ESP_FAIL;
-        received += result;
-    }
-    body[received] = '\0';
     WebController* self = Self(request);
     char command[32] = {};
     char face[32] = {};
@@ -246,6 +280,74 @@ esp_err_t WebController::ApiCommandHandler(httpd_req_t* request) {
         return SendJson(request, "{\"error\":\"显示器不可用\"}", "503 Service Unavailable");
     }
     return SendJson(request, "{\"status\":\"ok\"}");
+}
+
+// Hold-to-walk for remote cockpits: {"move":"forward|backward|left|right|stop"}.
+// A move walks until "stop", another command, or kDriveTimeoutMs without a
+// refresh; repeating the current move only refreshes the deadline, so the
+// gait continues without restarting.
+esp_err_t WebController::DriveHandler(httpd_req_t* request) {
+    char body[96];
+    char move[16] = {};
+    MotionCommand command = MotionCommand::Stop;
+    if (!ReadBody(request, body, sizeof(body)) ||
+        !ExtractJsonString(body, "move", move, sizeof(move)) ||
+        !ParseMotionCommand(move, &command) ||
+        (command != MotionCommand::Stop && command != MotionCommand::Forward &&
+         command != MotionCommand::Backward && command != MotionCommand::Left &&
+         command != MotionCommand::Right)) {
+        return SendJson(request, "{\"error\":\"move 无效\"}", "400 Bad Request");
+    }
+    WebController* self = Self(request);
+    self->drive_deadline_us_ = esp_timer_get_time() + kDriveTimeoutMs * 1000LL;
+    // Another controller (App, serial) may have replaced the walk meanwhile.
+    const bool walking = self->drive_move_ == command && command != MotionCommand::Stop &&
+                         strcmp(self->motion_.CurrentCommandName(), move) == 0;
+    if (!walking) {
+        MotionRequest motion{command, Joint::R1, 90};
+        motion.walk_cycles = MotionRequest::kWalkUntilStopped;
+        if (self->motion_.Submit(motion) != ESP_OK) {
+            return SendJson(request, "{\"error\":\"机器人忙\"}", "503 Service Unavailable");
+        }
+        self->drive_move_ = command;
+    }
+    return SendJson(request, "{\"status\":\"ok\"}");
+}
+
+void WebController::DriveWatchdog(void* context) {
+    auto* self = static_cast<WebController*>(context);
+    const MotionCommand move = self->drive_move_;
+    if (move == MotionCommand::Stop || esp_timer_get_time() < self->drive_deadline_us_) {
+        return;
+    }
+    self->drive_move_ = MotionCommand::Stop;
+    // Only stop the walk this API started; the App may have taken over.
+    if (strcmp(self->motion_.CurrentCommandName(), MotionCommandName(move)) == 0) {
+        ESP_LOGW(kLogTag, "drive not refreshed for %u ms; stopping",
+                 static_cast<unsigned>(kDriveTimeoutMs));
+        self->motion_.Submit({MotionCommand::Stop, Joint::R1, 90});
+    }
+}
+
+// Same request fields and error codes as the BLE `gimbal` operation.
+esp_err_t WebController::GimbalHandler(httpd_req_t* request) {
+    char body[128];
+    if (!ReadBody(request, body, sizeof(body))) {
+        return SendJson(request, "{\"error\":\"bad_request\"}", "400 Bad Request");
+    }
+    WebController* self = Self(request);
+    const char* error =
+        self->servos_.ready() ? self->gimbal_.ApplyJson(body) : "driver_unavailable";
+    char json[64];
+    if (error != nullptr) {
+        snprintf(json, sizeof(json), "{\"error\":\"%s\"}", error);
+        return SendJson(request, json,
+                        strcmp(error, "bad_request") == 0 ? "400 Bad Request"
+                                                          : "503 Service Unavailable");
+    }
+    snprintf(json, sizeof(json), "{\"pan\":%d,\"tilt\":%d}",
+             self->gimbal_.Angle(GimbalAxis::Pan), self->gimbal_.Angle(GimbalAxis::Tilt));
+    return SendJson(request, json);
 }
 
 // One JPEG snapshot from the OV2640; `?flash=1` lights the fill LEDs for it.

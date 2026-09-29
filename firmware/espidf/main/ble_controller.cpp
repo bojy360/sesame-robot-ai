@@ -594,42 +594,9 @@ void BleController::HandleNotice(const char* op, const char* request, bool has_i
 
 void BleController::HandleGimbal(const char* request, bool has_id, uint32_t id,
                                  char* response, size_t response_size) {
-    // Per axis, an absolute angle wins over a relative step, which wins over
-    // a speed; an empty request only reports the current angles.
-    constexpr int kMaxStep = 30;
-    constexpr int kMaxSpeed = static_cast<int>(GimbalController::kMaxSpeedDps);
-    constexpr const char* kFields[kGimbalAxisCount][3] = {
-        {"pan", "dpan", "vpan"}, {"tilt", "dtilt", "vtilt"}};
-    if (!servos_.ready()) {
-        WriteResponse(response, response_size, has_id, id, false, "driver_unavailable");
-        return;
-    }
-    // `track`: absolute angles are a stream (head tracking) to follow closely.
-    uint32_t track = 0;
-    ExtractJsonUint(request, "track", &track);
-    esp_err_t error = ESP_OK;
-    for (size_t i = 0; i < kGimbalAxisCount && error == ESP_OK; ++i) {
-        const auto axis = static_cast<GimbalAxis>(i);
-        uint32_t angle = 0;
-        int32_t value = 0;
-        bool valid = true;
-        if (ExtractJsonUint(request, kFields[i][0], &angle)) {
-            valid = angle <= 180;
-            if (valid) error = gimbal_.SetTarget(axis, static_cast<float>(angle), track != 0);
-        } else if (ExtractJsonInt(request, kFields[i][1], &value)) {
-            valid = value >= -kMaxStep && value <= kMaxStep;
-            if (valid) error = gimbal_.Nudge(axis, static_cast<float>(value));
-        } else if (ExtractJsonInt(request, kFields[i][2], &value)) {
-            valid = value >= -kMaxSpeed && value <= kMaxSpeed;
-            if (valid) error = gimbal_.SetVelocity(axis, static_cast<float>(value));
-        }
-        if (!valid) {
-            WriteResponse(response, response_size, has_id, id, false, "bad_request");
-            return;
-        }
-    }
-    if (error != ESP_OK) {
-        WriteResponse(response, response_size, has_id, id, false, "driver_unavailable");
+    const char* error = servos_.ready() ? gimbal_.ApplyJson(request) : "driver_unavailable";
+    if (error != nullptr) {
+        WriteResponse(response, response_size, has_id, id, false, error);
         return;
     }
     char extra[40];

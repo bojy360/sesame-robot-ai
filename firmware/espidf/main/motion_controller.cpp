@@ -109,6 +109,10 @@ void MotionController::TaskLoop() {
     }
 }
 
+uint8_t MotionController::WalkCycles(const MotionRequest& request) const {
+    return request.walk_cycles != 0 ? request.walk_cycles : walk_cycles_.load();
+}
+
 void MotionController::Execute(const MotionRequest& request) {
     current_command_ = request.command;
     ESP_LOGI(kLogTag, "command: %s", MotionCommandName(request.command));
@@ -130,16 +134,16 @@ void MotionController::Execute(const MotionRequest& request) {
             Stand();
             break;
         case MotionCommand::Forward:
-            WalkForward();
+            WalkForward(WalkCycles(request));
             break;
         case MotionCommand::Backward:
-            WalkBackward();
+            WalkBackward(WalkCycles(request));
             break;
         case MotionCommand::Left:
-            TurnLeft();
+            TurnLeft(WalkCycles(request));
             break;
         case MotionCommand::Right:
-            TurnRight();
+            TurnRight(WalkCycles(request));
             break;
         case MotionCommand::Wave: Wave(); break;
         case MotionCommand::Dance: Dance(); break;
@@ -418,10 +422,10 @@ void MotionController::Crab() {
     Stand();
 }
 
-void MotionController::WalkForward() {
+void MotionController::WalkForward(uint8_t cycles) {
     if (!Set({{Joint::R3, 135}, {Joint::L3, 45}, {Joint::R2, 100}, {Joint::L1, 25}}) ||
         !DelayInterruptible(frame_delay_ms_)) return;
-    for (uint8_t i = 0; i < walk_cycles_; ++i) {
+    for (uint8_t i = 0; cycles == MotionRequest::kWalkUntilStopped || i < cycles; ++i) {
         if (!Set({{Joint::R3, 135}, {Joint::L3, 0}}) || !DelayInterruptible(frame_delay_ms_)) return;
         if (!Set({{Joint::L4, 135}, {Joint::L2, 90}, {Joint::R4, 0}, {Joint::R1, 180}}) ||
             !DelayInterruptible(frame_delay_ms_)) return;
@@ -434,9 +438,9 @@ void MotionController::WalkForward() {
     FinishLocomotion();
 }
 
-void MotionController::WalkBackward() {
+void MotionController::WalkBackward(uint8_t cycles) {
     if (!DelayInterruptible(frame_delay_ms_)) return;
-    for (uint8_t i = 0; i < walk_cycles_; ++i) {
+    for (uint8_t i = 0; cycles == MotionRequest::kWalkUntilStopped || i < cycles; ++i) {
         if (!Set({{Joint::R3, 135}, {Joint::L3, 0}}) || !DelayInterruptible(frame_delay_ms_)) return;
         if (!Set({{Joint::L4, 135}, {Joint::L2, 135}, {Joint::R4, 0}, {Joint::R1, 90}}) ||
             !DelayInterruptible(frame_delay_ms_)) return;
@@ -449,8 +453,8 @@ void MotionController::WalkBackward() {
     FinishLocomotion();
 }
 
-void MotionController::TurnLeft() {
-    for (uint8_t i = 0; i < walk_cycles_; ++i) {
+void MotionController::TurnLeft(uint8_t cycles) {
+    for (uint8_t i = 0; cycles == MotionRequest::kWalkUntilStopped || i < cycles; ++i) {
         if (!Set({{Joint::R3, 135}, {Joint::L4, 135}}) || !DelayInterruptible(frame_delay_ms_)) return;
         if (!Set({{Joint::R1, 180}, {Joint::L2, 180}}) || !DelayInterruptible(frame_delay_ms_)) return;
         if (!Set({{Joint::R3, 180}, {Joint::L4, 180}}) || !DelayInterruptible(frame_delay_ms_)) return;
@@ -463,8 +467,8 @@ void MotionController::TurnLeft() {
     FinishLocomotion();
 }
 
-void MotionController::TurnRight() {
-    for (uint8_t i = 0; i < walk_cycles_; ++i) {
+void MotionController::TurnRight(uint8_t cycles) {
+    for (uint8_t i = 0; cycles == MotionRequest::kWalkUntilStopped || i < cycles; ++i) {
         if (!Set({{Joint::R4, 45}, {Joint::L3, 45}}) || !DelayInterruptible(frame_delay_ms_)) return;
         if (!Set({{Joint::R2, 0}, {Joint::L1, 0}}) || !DelayInterruptible(frame_delay_ms_)) return;
         if (!Set({{Joint::R4, 0}, {Joint::L3, 0}}) || !DelayInterruptible(frame_delay_ms_)) return;

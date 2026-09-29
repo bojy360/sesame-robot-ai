@@ -118,9 +118,13 @@ GET  :81/stream               MJPEG live video (multipart/x-mixed-replace)
 POST /api/command             {"command":"dance"}
 POST /api/command             {"face":"happy"}
 POST /api/command             {"command":"wave","face":"happy"}
+POST /api/drive               {"move":"forward"}   hold-to-walk; also backward, left, right, stop
+POST /api/gimbal              {"pan":90,"tilt":90} same fields as the BLE gimbal operation
 ```
 
-`GET /api/status` now reports `currentFace` and `camera` (whether the OV2640 initialized). Motion commands automatically select their legacy face. A face-only API request changes the display without moving any servo, while a request containing both fields uses the supplied face as an override for that motion.
+`GET /api/status` reports `currentFace`, `camera` (whether the OV2640 initialized), the gimbal angles `pan`/`tilt` and `joints`, the eight logical joint angles in channel order `R1 R2 L1 L2 R4 R3 L3 L4` (`-1` while an output is off, as in the BLE `joints` event).
+
+`POST /api/drive` is for remote cockpits such as the [Quest VR cockpit](../../software/sesame-cockpit/README.md). A move walks continuously (not the configured number of gait cycles) until `stop`, another command, or 600 ms pass without the same move being posted again; repeating the current move only refreshes that deadline, so the gait keeps going without restarting. A client that crashes or loses Wi-Fi therefore stops the robot within 600 ms. The watchdog only stops the walk it started, so a command from the App in the meantime is left alone. `POST /api/gimbal` accepts the fields of the BLE `gimbal` operation (`pan`/`tilt`, `dpan`/`dtilt`, `vpan`/`vtilt`, `track`) and answers `{"pan":..,"tilt":..}`, or `{"error":"bad_request"}` (400) / `{"error":"driver_unavailable"}` (503). Motion commands automatically select their legacy face. A face-only API request changes the display without moving any servo, while a request containing both fields uses the supplied face as an override for that motion.
 
 `GET /api/wifi/status` reports the real station state. Scanning and connecting over HTTP are not supported (`/api/wifi/scan` and `/api/wifi/connect` answer 501): provision Wi-Fi from the App over BLE.
 

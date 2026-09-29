@@ -1,5 +1,7 @@
 #include "gimbal_controller.hpp"
 
+#include "json_fields.hpp"
+
 #include <algorithm>
 #include <cmath>
 
@@ -122,6 +124,36 @@ esp_err_t GimbalController::Off() {
 
 int GimbalController::Angle(GimbalAxis axis) const {
     return servos_.GimbalAngle(axis);
+}
+
+const char* GimbalController::ApplyJson(const char* json) {
+    // Per axis, an absolute angle wins over a relative step, which wins over
+    // a speed; `track` marks absolute angles as a stream to follow closely.
+    constexpr int kMaxStep = 30;
+    constexpr int kMaxSpeed = static_cast<int>(kMaxSpeedDps);
+    constexpr const char* kFields[kGimbalAxisCount][3] = {
+        {"pan", "dpan", "vpan"}, {"tilt", "dtilt", "vtilt"}};
+    if (task_ == nullptr) return "driver_unavailable";
+    uint32_t track = 0;
+    ExtractJsonUint(json, "track", &track);
+    for (size_t i = 0; i < kGimbalAxisCount; ++i) {
+        const auto axis = static_cast<GimbalAxis>(i);
+        uint32_t angle = 0;
+        int32_t value = 0;
+        esp_err_t error = ESP_OK;
+        if (ExtractJsonUint(json, kFields[i][0], &angle)) {
+            if (angle > 180) return "bad_request";
+            error = SetTarget(axis, static_cast<float>(angle), track != 0);
+        } else if (ExtractJsonInt(json, kFields[i][1], &value)) {
+            if (value < -kMaxStep || value > kMaxStep) return "bad_request";
+            error = Nudge(axis, static_cast<float>(value));
+        } else if (ExtractJsonInt(json, kFields[i][2], &value)) {
+            if (value < -kMaxSpeed || value > kMaxSpeed) return "bad_request";
+            error = SetVelocity(axis, static_cast<float>(value));
+        }
+        if (error != ESP_OK) return "driver_unavailable";
+    }
+    return nullptr;
 }
 
 void GimbalController::TaskLoop() {

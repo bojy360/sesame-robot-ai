@@ -12,6 +12,11 @@ A visual Python-based tool for creating animations.
 
 [Go to Sesame Studio Documentation ->](sesame-studio/README.md)
 
+### [Sesame Cockpit](sesame-cockpit/)
+A Godot 4 VR cockpit for Meta Quest 3: drive the robot from a virtual mech pod with the live camera on the main screen, a throttle lever and a turn stick, over Wi-Fi.
+
+[Go to Sesame Cockpit Documentation ->](sesame-cockpit/README.md)
+
 ### Sesame Companion App
 A Python application for advanced robot control and interaction over your local network.
 

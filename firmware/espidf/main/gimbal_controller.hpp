@@ -48,6 +48,9 @@ public:
     esp_err_t Off();
     // Rounded commanded angle, or -1 while the output is off.
     int Angle(GimbalAxis axis) const;
+    // Applies a `gimbal` request (docs/ble-protocol.md), shared by BLE and
+    // HTTP: returns nullptr on success, else the protocol error code.
+    const char* ApplyJson(const char* json);
 
 private:
     struct AxisState {

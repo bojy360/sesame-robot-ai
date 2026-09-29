@@ -1,0 +1,9 @@
+# Godot editor cache and Android build template.
+.godot/
+android/
+export/
+*.apk
+*.aab
+
+# Third-party plugin (Godot OpenXR Vendors), installed per README.
+addons/godotopenxrvendors/

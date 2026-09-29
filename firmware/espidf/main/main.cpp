@@ -29,8 +29,8 @@ sesame::FaceController face_controller(oled_display);
 sesame::MotionController motion_controller(servo_controller, face_controller);
 sesame::WifiManager wifi_manager;
 sesame::CameraController camera_controller;
-sesame::WebController web_controller(motion_controller, face_controller, wifi_manager,
-                                     camera_controller);
+sesame::WebController web_controller(motion_controller, face_controller, servo_controller,
+                                     gimbal_controller, wifi_manager, camera_controller);
 sesame::BleController ble_controller(motion_controller, face_controller, servo_controller,
                                      gimbal_controller, wifi_manager);
 

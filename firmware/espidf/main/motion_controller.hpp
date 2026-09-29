@@ -51,6 +51,10 @@ struct MotionRequest {
     char face_override[32] = {};
     // Leave the screen alone (e.g. while it shows a notice).
     bool keep_face = false;
+    // Gait cycles for forward/backward/left/right: 0 uses the configured
+    // count, kWalkUntilStopped walks until another command interrupts it.
+    uint8_t walk_cycles = 0;
+    static constexpr uint8_t kWalkUntilStopped = 0xff;
 };
 
 class MotionController {
@@ -80,14 +84,15 @@ private:
     static void TaskEntry(void* context);
     void TaskLoop();
     void Execute(const MotionRequest& request);
+    uint8_t WalkCycles(const MotionRequest& request) const;
     bool Set(std::initializer_list<JointTarget> targets);
     bool DelayInterruptible(uint32_t duration_ms);
     bool Rest();
     bool Stand();
-    void WalkForward();
-    void WalkBackward();
-    void TurnLeft();
-    void TurnRight();
+    void WalkForward(uint8_t cycles);
+    void WalkBackward(uint8_t cycles);
+    void TurnLeft(uint8_t cycles);
+    void TurnRight(uint8_t cycles);
     void Wave();
     void Dance();
     void Swim();
