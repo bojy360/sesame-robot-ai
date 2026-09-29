@@ -27,12 +27,17 @@ public:
     // A velocity command expires this long after the last one, so a lost
     // release (or link) stops the gimbal instead of driving it to the stop.
     static constexpr uint32_t kVelocityTimeoutMs = 500;
+    // Tracking: filter time constant and speed limit.
+    static constexpr float kTrackTimeConstantS = 0.06f;
+    static constexpr float kTrackMaxSpeedDps = 360.0f;
 
     explicit GimbalController(ServoController& servos) : servos_(servos) {}
 
     esp_err_t Start();
-    // Moves smoothly to `angle`, clamped to the axis limits.
-    esp_err_t SetTarget(GimbalAxis axis, float angle);
+    // Moves smoothly to `angle`, clamped to the axis limits. With `track`,
+    // follows a stream of targets (e.g. head tracking) closely through a
+    // short low-pass filter instead of the slower move profile.
+    esp_err_t SetTarget(GimbalAxis axis, float angle, bool track = false);
     // Moves `delta` degrees from the current target (90 if the axis is off).
     esp_err_t Nudge(GimbalAxis axis, float delta);
     // Turns at `dps` degrees/second (positive: left/up) until the next
@@ -48,6 +53,7 @@ private:
     struct AxisState {
         bool on = false;
         bool velocity_mode = false;
+        bool tracking = false;
         float position = 90.0f;
         float target = 90.0f;
         float velocity = 0.0f;  // Commanded speed in velocity mode.

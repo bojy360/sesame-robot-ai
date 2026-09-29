@@ -8,6 +8,7 @@ import '../ble/ble_connect_page.dart';
 import '../ble/ble_robot_controller.dart';
 import '../ble/sesame_ble_protocol.dart';
 import '../ble/wifi_provision_page.dart';
+import '../vr/vr_camera_page.dart';
 import 'mjpeg_parser.dart';
 import 'wave_responder.dart';
 
@@ -21,6 +22,18 @@ Uri cameraStreamUri(String ip) => Uri(
   port: cameraStreamPort,
   path: cameraStreamPath,
 );
+
+/// Reads the robot's IP over the encrypted BLE Wi-Fi service.
+Future<String> robotCameraIp(BleRobotController ble) async {
+  if (!ble.supportsWifi) {
+    throw StateError('当前固件不支持读取网络状态，请更新固件');
+  }
+  final status = await ble.refreshWifiStatus();
+  if (status.state != WifiState.connected || status.ip.isEmpty) {
+    throw StateError('机器人未连接 Wi-Fi（${status.label}），请先配网');
+  }
+  return status.ip;
+}
 
 /// Full-screen camera page.
 class CameraStreamPage extends StatelessWidget {
@@ -128,7 +141,7 @@ class _CameraStreamViewState extends State<CameraStreamView> {
       _frame = null;
     });
     try {
-      final ip = await _resolveIp();
+      final ip = await robotCameraIp(_ble);
       if (!mounted) return;
       setState(() => _ip = ip);
       final client = _client = HttpClient()
@@ -164,6 +177,17 @@ class _CameraStreamViewState extends State<CameraStreamView> {
     setState(() => _error = _describe(error));
   }
 
+  /// Head-mounted view with the gimbal following the phone. The robot
+  /// serves one video viewer at a time, so this view pauses meanwhile.
+  Future<void> _openVr() async {
+    _stop();
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(builder: (_) => VrCameraPage(ble: _ble)),
+    );
+    if (mounted && _ble.connected) _start();
+  }
+
   /// Started on the first frame so the recognizer only loads with video.
   WaveResponder _waveResponder() {
     final existing = _wave;
@@ -185,18 +209,6 @@ class _CameraStreamViewState extends State<CameraStreamView> {
       _wave?.close();
       _wave = null;
     }
-  }
-
-  /// Reads the robot's IP over the encrypted BLE Wi-Fi service.
-  Future<String> _resolveIp() async {
-    if (!_ble.supportsWifi) {
-      throw StateError('当前固件不支持读取网络状态，请更新固件');
-    }
-    final status = await _ble.refreshWifiStatus();
-    if (status.state != WifiState.connected || status.ip.isEmpty) {
-      throw StateError('机器人未连接 Wi-Fi（${status.label}），请先配网');
-    }
-    return status.ip;
   }
 
   @override
@@ -269,6 +281,32 @@ class _CameraStreamViewState extends State<CameraStreamView> {
             status: _wave?.status,
             unanswered: _waveUnanswered,
             onTap: _toggleWave,
+          ),
+        ),
+        Positioned(
+          right: 8,
+          top: 8,
+          child: Material(
+            color: Colors.black54,
+            borderRadius: BorderRadius.circular(4),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(4),
+              onTap: _openVr,
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.vrpano, size: 14, color: Colors.white),
+                    SizedBox(width: 4),
+                    Text(
+                      'VR 头控',
+                      style: TextStyle(color: Colors.white, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
         // Bottom right, clear of the popover's bottom-left resize grip.

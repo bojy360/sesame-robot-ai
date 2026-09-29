@@ -604,6 +604,9 @@ void BleController::HandleGimbal(const char* request, bool has_id, uint32_t id,
         WriteResponse(response, response_size, has_id, id, false, "driver_unavailable");
         return;
     }
+    // `track`: absolute angles are a stream (head tracking) to follow closely.
+    uint32_t track = 0;
+    ExtractJsonUint(request, "track", &track);
     esp_err_t error = ESP_OK;
     for (size_t i = 0; i < kGimbalAxisCount && error == ESP_OK; ++i) {
         const auto axis = static_cast<GimbalAxis>(i);
@@ -612,7 +615,7 @@ void BleController::HandleGimbal(const char* request, bool has_id, uint32_t id,
         bool valid = true;
         if (ExtractJsonUint(request, kFields[i][0], &angle)) {
             valid = angle <= 180;
-            if (valid) error = gimbal_.SetTarget(axis, static_cast<float>(angle));
+            if (valid) error = gimbal_.SetTarget(axis, static_cast<float>(angle), track != 0);
         } else if (ExtractJsonInt(request, kFields[i][1], &value)) {
             valid = value >= -kMaxStep && value <= kMaxStep;
             if (valid) error = gimbal_.Nudge(axis, static_cast<float>(value));

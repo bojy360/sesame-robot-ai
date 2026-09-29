@@ -274,6 +274,8 @@ class BleRobotController extends ChangeNotifier {
   /// are absolute angles (90 is center), [dpan]/[dtilt] steps of at most 30
   /// degrees, and [vpan]/[vtilt] speeds of at most 180 degrees per second
   /// (positive: left/up) that the robot drops 500 ms after the last one.
+  /// With [track], [pan]/[tilt] are one sample of a stream (head tracking)
+  /// that the robot follows closely instead of moving there at a set speed.
   /// Returns the angles the robot now holds (-1 while an axis is off).
   Future<({int pan, int tilt})> gimbal({
     int? pan,
@@ -282,6 +284,7 @@ class BleRobotController extends ChangeNotifier {
     int? dtilt,
     int? vpan,
     int? vtilt,
+    bool track = false,
   }) async {
     final data = (await request('gimbal', {
       'pan': pan,
@@ -290,6 +293,7 @@ class BleRobotController extends ChangeNotifier {
       'dtilt': dtilt,
       'vpan': vpan,
       'vtilt': vtilt,
+      'track': track ? 1 : null,
     })).data;
     return (pan: data['pan'] as int? ?? -1, tilt: data['tilt'] as int? ?? -1);
   }

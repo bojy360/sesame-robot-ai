@@ -61,7 +61,7 @@ void GimbalController::EnsureOn(AxisState& state) {
     state.on = true;
 }
 
-esp_err_t GimbalController::SetTarget(GimbalAxis axis, float angle) {
+esp_err_t GimbalController::SetTarget(GimbalAxis axis, float angle, bool track) {
     const size_t index = static_cast<size_t>(axis);
     if (task_ == nullptr) return ESP_ERR_INVALID_STATE;
     if (index >= kGimbalAxisCount) return ESP_ERR_INVALID_ARG;
@@ -73,6 +73,7 @@ esp_err_t GimbalController::SetTarget(GimbalAxis axis, float angle) {
     AxisState& state = axes_[index];
     EnsureOn(state);
     state.velocity_mode = false;
+    state.tracking = track;
     state.target = std::clamp(angle, min_angle, max_angle);
     return ESP_OK;
 }
@@ -144,6 +145,23 @@ void GimbalController::TaskLoop() {
                 float max_angle = 180;
                 ServoController::GimbalLimits(static_cast<GimbalAxis>(i), &min_angle,
                                               &max_angle);
+                if (!state.velocity_mode && state.tracking) {
+                    // First-order follow: smooths 1 degree target steps sent
+                    // at ~25 Hz into continuous motion with little lag.
+                    static const float kAlpha = 1.0f - std::exp(-kPeriodS / kTrackTimeConstantS);
+                    constexpr float kMaxStep = kTrackMaxSpeedDps * kPeriodS;
+                    float step = (state.target - state.position) * kAlpha;
+                    if (std::fabs(state.target - state.position) < kArrived) {
+                        step = state.target - state.position;
+                    }
+                    step = std::clamp(step, -kMaxStep, kMaxStep);
+                    state.position = std::clamp(state.position + step, min_angle, max_angle);
+                    // Kept so a following velocity or stop command ramps
+                    // down from the current speed.
+                    state.speed = step / kPeriodS;
+                    outputs[i] = state.position;
+                    continue;
+                }
                 float goal_speed = 0;
                 if (state.velocity_mode) {
                     if (now < state.deadline_us) goal_speed = state.velocity;

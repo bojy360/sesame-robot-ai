@@ -1,0 +1,287 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../ble/ble_robot_controller.dart';
+import '../camera/camera_stream_page.dart';
+import '../camera/mjpeg_parser.dart';
+import 'head_tracking.dart';
+
+/// Head-mounted view of the robot's camera: landscape, full screen, the same
+/// frame side by side for a phone VR headset, while the camera gimbal turns
+/// with the wearer's head. Tapping the screen (the headset's button) makes
+/// the current head direction "straight ahead"; back exits.
+class VrCameraPage extends StatefulWidget {
+  const VrCameraPage({super.key, required this.ble});
+
+  final BleRobotController ble;
+
+  /// How often at most a new gimbal target is sent; each waits for the
+  /// previous one, and the robot smooths between them.
+  static const sendInterval = Duration(milliseconds: 40);
+
+  @override
+  State<VrCameraPage> createState() => _VrCameraPageState();
+}
+
+class _VrCameraPageState extends State<VrCameraPage> {
+  final _aim = HeadAim();
+  HeadPose? _pose;
+  StreamSubscription<HeadPose>? _poses;
+  String? _headError;
+
+  ({int pan, int tilt})? _target;
+  ({int pan, int tilt})? _sent;
+  bool _sending = false;
+  Timer? _sendTimer;
+  String? _gimbalError;
+
+  HttpClient? _client;
+  StreamSubscription<List<int>>? _video;
+  Uint8List? _frame;
+  String? _videoError;
+  int _framesThisSecond = 0;
+  int _fps = 0;
+  Timer? _fpsTimer;
+
+  /// Shows "recentered" briefly after a tap.
+  Timer? _recenteredTimer;
+
+  BleRobotController get _ble => widget.ble;
+
+  bool get _canAim => _ble.connected && _ble.supportsGimbal;
+
+  @override
+  void initState() {
+    super.initState();
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    _fpsTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() {
+        _fps = _framesThisSecond;
+        _framesThisSecond = 0;
+      });
+    });
+    if (!_ble.connected) {
+      _videoError = '请先连接蓝牙';
+    } else {
+      _startVideo();
+    }
+    if (!_ble.supportsGimbal) {
+      _gimbalError = '当前固件不支持云台，只显示画面';
+    } else if (_ble.connected) {
+      // Start from the center so the first recentered pose matches it.
+      _ble.gimbal(pan: 90, tilt: 90).catchError((_) => (pan: -1, tilt: -1));
+    }
+    _poses = headPoses().listen(_onPose, onError: _onHeadError);
+    _sendTimer = Timer.periodic(VrCameraPage.sendInterval, (_) => _send());
+  }
+
+  @override
+  void dispose() {
+    _poses?.cancel();
+    _sendTimer?.cancel();
+    _fpsTimer?.cancel();
+    _recenteredTimer?.cancel();
+    _stopVideo();
+    if (_canAim) {
+      _ble.gimbal(pan: 90, tilt: 90).catchError((_) => (pan: -1, tilt: -1));
+    }
+    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    super.dispose();
+  }
+
+  void _onPose(HeadPose pose) {
+    _pose = pose;
+    if (!_aim.centered) _aim.recenter(pose);
+    _target = _aim.aim(pose);
+  }
+
+  void _onHeadError(Object error) {
+    if (!mounted) return;
+    setState(
+      () => _headError = switch (error) {
+        PlatformException(:final message?) => message,
+        MissingPluginException() => '当前平台暂不支持头部追踪（仅支持 Android）',
+        _ => '头部追踪不可用：$error',
+      },
+    );
+  }
+
+  void _recenter() {
+    final pose = _pose;
+    if (pose == null) return;
+    _aim.recenter(pose);
+    _target = _aim.aim(pose);
+    _recenteredTimer?.cancel();
+    _recenteredTimer = Timer(const Duration(milliseconds: 1200), () {
+      if (mounted) setState(() => _recenteredTimer = null);
+    });
+    setState(() {});
+  }
+
+  /// Sends the latest target if it changed, one request at a time, so a
+  /// slow link drops stale targets instead of queueing them.
+  void _send() {
+    final target = _target;
+    if (target == null || target == _sent || _sending || !_canAim) return;
+    _sending = true;
+    _ble
+        .gimbal(pan: target.pan, tilt: target.tilt, track: true)
+        .then((_) {
+          _sent = target;
+          if (_gimbalError != null && mounted) {
+            setState(() => _gimbalError = null);
+          }
+        })
+        .catchError((Object error) {
+          if (!mounted) return;
+          setState(
+            () => _gimbalError =
+                '云台控制失败：${error is StateError ? error.message : error}',
+          );
+        })
+        .whenComplete(() => _sending = false);
+  }
+
+  void _stopVideo() {
+    _video?.cancel();
+    _video = null;
+    _client?.close(force: true);
+    _client = null;
+  }
+
+  Future<void> _startVideo() async {
+    _stopVideo();
+    setState(() => _videoError = null);
+    try {
+      final ip = await robotCameraIp(_ble);
+      if (!mounted) return;
+      final client = _client = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 5);
+      final request = await client.getUrl(cameraStreamUri(ip));
+      final response = await request.close().timeout(
+        const Duration(seconds: 5),
+      );
+      if (response.statusCode != HttpStatus.ok) {
+        throw StateError('机器人返回错误 ${response.statusCode}');
+      }
+      final parser = MjpegParser();
+      _video = response.listen(
+        (chunk) {
+          final frames = parser.add(chunk);
+          if (frames.isEmpty || !mounted) return;
+          _framesThisSecond += frames.length;
+          setState(() => _frame = frames.last);
+        },
+        onError: (Object error) => _videoFailed(error),
+        onDone: () => _videoFailed(StateError('视频流已断开')),
+        cancelOnError: true,
+      );
+    } catch (error) {
+      _videoFailed(error);
+    }
+  }
+
+  void _videoFailed(Object error) {
+    _stopVideo();
+    if (!mounted) return;
+    setState(
+      () => _videoError = switch (error) {
+        StateError(:final message) => message,
+        SocketException() ||
+        TimeoutException() => '无法连接机器人，请确认手机和机器人在同一个 Wi-Fi 网络',
+        _ => '$error',
+      },
+    );
+  }
+
+  String get _status {
+    final errors = [?_videoError, ?_headError, ?_gimbalError];
+    if (errors.isNotEmpty) return errors.join('\n');
+    if (_recenteredTimer != null) return '已校准正前方';
+    final sent = _sent;
+    final angles = sent == null ? '' : '水平 ${sent.pan}° 俯仰 ${sent.tilt}° · ';
+    return '$angles$_fps fps · 轻触屏幕校准正前方';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final frame = _frame;
+    Widget eye() => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (frame != null)
+            Center(
+              child: Image.memory(
+                frame,
+                gaplessPlayback: true,
+                fit: BoxFit.contain,
+              ),
+            )
+          else if (_videoError == null)
+            const Center(child: CircularProgressIndicator()),
+          Align(
+            alignment: const Alignment(0, 0.85),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Colors.black54,
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                child: Text(
+                  _status,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white, fontSize: 11),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _recenter,
+        child: Stack(
+          children: [
+            Row(
+              children: [
+                Expanded(child: eye()),
+                const SizedBox(
+                  width: 2,
+                  child: ColoredBox(color: Colors.white12),
+                ),
+                Expanded(child: eye()),
+              ],
+            ),
+            // For leaving before the phone goes into the headset; the
+            // system back gesture also works.
+            Positioned(
+              left: 4,
+              top: 4,
+              child: IconButton(
+                tooltip: '退出 VR',
+                color: Colors.white54,
+                icon: const Icon(Icons.close),
+                onPressed: () => Navigator.pop(context),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
