@@ -47,7 +47,8 @@ def attempt():
     passes = os.environ.get("ROUTE_PASSES", "40")
     cmd = ["java", "-jar", JAR, "-de", dsn, "-do", ses, "-mp", passes,
            "--gui.enabled=false", "-l", "en"]
-    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.run(cmd, check=True, cwd=WORK,  # 日志写到被忽略的 freerouting/ 目录
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     board = pcbnew.LoadBoard(PCB)
     if not pcbnew.ImportSpecctraSES(board, ses):
         sys.exit("SES 导入失败")

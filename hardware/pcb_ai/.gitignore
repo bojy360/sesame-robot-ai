@@ -6,3 +6,5 @@ kicad/*.kicad_prl
 kicad/~*.lck
 scripts/freerouting.jar
 scripts/__pycache__/
+en/
+scripts/en/
