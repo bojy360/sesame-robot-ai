@@ -16,6 +16,7 @@ Use the sections below to jump to the files that match the version you are assem
 | [bom](bom/README.md) | Full bill of materials covering both wiring approaches, plus power budget notes and links back to the build tutorial. Start here to gather every component before printing or soldering. |
 | [cad](cad/README.md) | Parametric STEP and Fusion 360 source models for every printed part. Great for remixing joint geometry or adapting the shell—just note the caution about features that may not translate across CAD packages. |
 | [pcb](pcb/README.md) | Sesame Distro Board V3 (current), V2 (legacy), and V1 (legacy) schematics, layout files, Gerber files, BOM, and Pick-and-Place files. Includes ordering instructions for PCBway fabrication and assembly services. |
+| [pcb_ai](pcb_ai/README.md) | Sesame AI main board rev A (KiCad 10): ESP32-S3 + PCA9685 + 5V/6A servo buck + 3.3V buck + IMU on one 4-layer board, pin-compatible with the ESP-IDF firmware. Includes JLCPCB-ready Gerber/BOM/CPL files and a step-by-step beginner guide (Chinese). Not yet hardware-verified. |
 | [printing](printing/README.md) | Practical PLA print settings, support callouts, and image references for joint orientation and the top cover’s manual supports. |
 
 ## Getting Started

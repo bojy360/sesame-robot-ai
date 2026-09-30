@@ -1,0 +1,49 @@
+﻿数量,位号,型号/值,封装,立创编号,安装方式,备注
+1,C1,100uF 16V,CAP-SMD_BD6.3-L6.6-W6.6-LS7.2-FD,C37308,嘉立创贴片,
+9,"C2,C6,C7,C14,C16,C21,C23,C25,C26",100nF,C_0603_1608Metric,C14663,嘉立创贴片,
+6,"C3,C4,C5,C13,C20,C24",10uF,C_0805_2012Metric,C15850,嘉立创贴片,
+6,"C8,C9,C10,C17,C18,C19",22uF,C_0805_2012Metric,C45783,嘉立创贴片,
+2,"C11,C12",470uF 10V,CAP-SMD_BD6.3-L6.6-W6.6-FD,C335982,嘉立创贴片,舵机 5V 储能，吸收舵机启动电流
+1,C15,10nF,C_0603_1608Metric,C57112,嘉立创贴片,软启动约 1.5ms
+1,C22,1uF,C_0603_1608Metric,C15849,嘉立创贴片,EN 上电延时
+2,"D1,D2",B5819W,SOD-123_L2.7-W1.6-LS3.7-RD-1,C8598,嘉立创贴片,
+1,D3,RED PWR,LED0603-RD,C2286,嘉立创贴片,
+1,D4,GREEN STATUS,LED0603-RD,C72043,嘉立创贴片,
+1,J1,BATTERY 2S 7.4V,JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical,C158012,自己焊（插件）,XH2.54 电池座；1 脚为正极（丝印 +），接线前用万用表确认电池插头极性
+1,J2,POWER SW,SolderWire-0.5sqmm_1x02_P4.6mm_D0.9mm_OD2.1mm,,自己焊（插件）,船型开关焊线孔；不装开关时用粗导线短接
+1,J3,USB-C,USB-C-SMD_TYPE-C-16PIN-2MD-073,C2765186,嘉立创贴片,
+1,J4,UART,PinHeader_1x03_P2.54mm_Vertical,,自己焊（插件）,调试串口，可不焊
+1,J5,CAMERA OV2640,PinHeader_1x18_P2.54mm_Vertical,,自己焊（插件）,杜邦线接 BYDZ OV2640 转接板，按丝印一一对应
+1,J6,OLED SPI,PinHeader_1x07_P2.54mm_Vertical,,自己焊（插件）,顺序与 7 针 SSD1306 模块一致
+1,J10,R1 CH0,ServoHeader_1x03_P2.54mm,,自己焊（插件）,舵机插头：橙=信号，红=+5V，棕=GND
+1,J11,R2 CH2,ServoHeader_1x03_P2.54mm,,自己焊（插件）,舵机插头：橙=信号，红=+5V，棕=GND
+1,J12,L1 CH4,ServoHeader_1x03_P2.54mm,,自己焊（插件）,舵机插头：橙=信号，红=+5V，棕=GND
+1,J13,L2 CH6,ServoHeader_1x03_P2.54mm,,自己焊（插件）,舵机插头：橙=信号，红=+5V，棕=GND
+1,J14,R4 CH8,ServoHeader_1x03_P2.54mm,,自己焊（插件）,舵机插头：橙=信号，红=+5V，棕=GND
+1,J15,R3 CH10,ServoHeader_1x03_P2.54mm,,自己焊（插件）,舵机插头：橙=信号，红=+5V，棕=GND
+1,J16,L3 CH12,ServoHeader_1x03_P2.54mm,,自己焊（插件）,舵机插头：橙=信号，红=+5V，棕=GND
+1,J17,L4 CH14,ServoHeader_1x03_P2.54mm,,自己焊（插件）,舵机插头：橙=信号，红=+5V，棕=GND
+1,J18,PAN CH11,ServoHeader_1x03_P2.54mm,,自己焊（插件）,舵机插头：橙=信号，红=+5V，棕=GND
+1,J19,TILT CH15,ServoHeader_1x03_P2.54mm,,自己焊（插件）,舵机插头：橙=信号，红=+5V，棕=GND
+1,L1,3.3uH 10A,IND-SMD_ASPI-0630LR-R47M-T15,C2041346,嘉立创贴片,
+1,L2,4.7uH 3.3A,IND-SMD_L4.0-W4.0,C602031,嘉立创贴片,
+1,Q1,AO4407A,SOP-8_L5.0-W4.0-P1.27-LS6.0-BL,C2841482,嘉立创贴片,P-MOS 防反接：电池接反时关断
+4,"R1,R9,R13,R14",10k,R_0603_1608Metric,C25804,嘉立创贴片,
+2,"R2,R6",100k,R_0603_1608Metric,C25803,嘉立创贴片,
+1,R3,33k,R_0603_1608Metric,C4216,嘉立创贴片,
+2,"R4,R5",5.1k,R_0603_1608Metric,C23186,嘉立创贴片,
+1,R7,47k,R_0603_1608Metric,C25819,嘉立创贴片,
+1,R8,75k,R_0603_1608Metric,C23242,嘉立创贴片,Vout = 0.6 x (1 + 75k/10k) = 5.1V
+1,R10,62k,R_0603_1608Metric,C23221,嘉立创贴片,Vout = 0.8 x (1 + 62k/20k) = 3.28V
+1,R11,20k,R_0603_1608Metric,C4184,嘉立创贴片,
+2,"R12,R15",1k,R_0603_1608Metric,C21190,嘉立创贴片,
+2,"R16,R17",4.7k,R_0603_1608Metric,C23162,嘉立创贴片,
+10,"R20,R21,R22,R23,R24,R25,R26,R27,R28,R29",220,R_0603_1608Metric,C22962,嘉立创贴片,
+1,SW1,RST,SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5,C318884,嘉立创贴片,只用对角引脚 1/4，避免内部短接方向搞错
+1,SW2,BOOT,SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5,C318884,嘉立创贴片,
+1,U1,USBLC6-2SC6,SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL,C2687116,嘉立创贴片,USB 静电保护
+1,U2,TPS56637,VQFN-HR-10_L3.0-W3.0_RPA,C841386,嘉立创贴片,MODE 接地 = Eco 模式，轻载省电
+1,U3,TPS62933,SOT-583-8_L2.1-W1.2-P0.50-LS1.6-BR,C3200405,嘉立创贴片,RT 悬空 = 500kHz；EN 悬空 = 常开
+1,U4,ESP32-S3-WROOM-1-N16R8,WIRELM-SMD_ESP32-S3-WROOM-1,C2913202,嘉立创贴片,IO35~37 被八线 PSRAM 占用，IO45/46 为启动配置脚，均不连接
+1,U5,PCA9685PW,TSSOP-28_L9.7-W4.4-P0.65-LS6.4-TL,C2678753,嘉立创贴片,A0~A5、EXTCLK、OE 接地
+1,U6,QMI8658A,LGA-14_L3.0-W2.5-P0.50-TL,C3021082,嘉立创贴片,六轴 IMU，I2C 地址 0x6B（SA0 接高），CS 接高选 I2C
