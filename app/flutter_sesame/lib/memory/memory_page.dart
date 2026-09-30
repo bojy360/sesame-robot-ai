@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../brain/brain_runs_page.dart';
 import '../brain/mind_state.dart';
 import '../brain/shallow_brain.dart';
+import '../cloud/deepseek_budget.dart';
 import '../cloud/deepseek_usage_bar.dart';
 import '../data/app_database.dart';
 import '../ui/ui.dart';
@@ -37,7 +38,7 @@ class MemoryPage extends StatelessWidget {
           ),
         ),
         body: ListenableBuilder(
-          listenable: Listenable.merge([store, ?brain]),
+          listenable: Listenable.merge([store, ?brain, DeepSeekBudget.shared]),
           builder: (context, _) => TabBarView(
             children: [
               _StateTab(store: store, brain: brain),
@@ -555,7 +556,9 @@ class _LongTermTab extends StatelessWidget {
               ],
               const SizedBox(height: 12),
               FilledButton.tonalIcon(
-                onPressed: store.analyzing ? null : () => _analyze(context),
+                onPressed: store.analyzing || !DeepSeekBudget.shared.enabled
+                    ? null
+                    : () => _analyze(context),
                 icon: store.analyzing
                     ? const SizedBox(
                         width: 16,
@@ -563,7 +566,13 @@ class _LongTermTab extends StatelessWidget {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.auto_awesome),
-                label: Text(store.analyzing ? '整理中…' : '现在整理'),
+                label: Text(
+                  store.analyzing
+                      ? '整理中…'
+                      : DeepSeekBudget.shared.enabled
+                      ? '现在整理'
+                      : 'DeepSeek 已关闭',
+                ),
               ),
             ],
           ),

@@ -238,7 +238,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
               ),
               ListenableBuilder(
-                listenable: eyes,
+                listenable: Listenable.merge([eyes, _budget]),
                 builder: (context, _) => Column(
                   children: [
                     SwitchListTile(
@@ -257,8 +257,10 @@ class _SettingsPageState extends State<SettingsPage> {
                     SwitchListTile(
                       secondary: const Icon(Icons.image_search_outlined),
                       title: const Text('看到新东西时仔细看'),
-                      value: eyes.autoLook,
-                      onChanged: eyes.enabled ? eyes.setAutoLook : null,
+                      value: eyes.autoLook && _budget.enabled,
+                      onChanged: eyes.enabled && _budget.enabled
+                          ? eyes.setAutoLook
+                          : null,
                     ),
                   ],
                 ),
@@ -270,80 +272,89 @@ class _SettingsPageState extends State<SettingsPage> {
                 title: 'DeepSeek',
                 text:
                     '云端模型，按用量计费。API Key 只保存在本机安全存储中。\n\n'
+                    '关闭后聊天、整理长期记忆、看图和灵感都不会调用 DeepSeek。\n\n'
                     '每日上限和最小间隔只限制浅脑的自动调用；你主动聊天和整理记忆不受限，但计入用量。',
               ),
-            ),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(
-                Spacing.lg,
-                0,
-                Spacing.lg,
-                Spacing.sm,
-              ),
-              child: DeepSeekUsageBar(),
-            ),
-            ListTile(
-              leading: const Icon(Icons.key_outlined),
-              title: const Text('API Key'),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(switch (_hasKey) {
-                    null => '',
-                    true => '已设置',
-                    false => '未设置',
-                  }),
-                  chevron,
-                ],
-              ),
-              onTap: _editKey,
             ),
             ListenableBuilder(
               listenable: _budget,
               builder: (context, _) => Column(
                 children: [
-                  _WheelTile(
-                    icon: Icons.data_usage,
-                    title: '每日上限',
-                    value: _budget.dailyLimit,
-                    unit: '次',
-                    values: [for (var i = 1; i <= 100; i++) i],
-                    onChanged: _budget.setDailyLimit,
+                  SwitchListTile(
+                    secondary: const Icon(Icons.cloud_outlined),
+                    title: const Text('启用 DeepSeek'),
+                    value: _budget.enabled,
+                    onChanged: _budget.setEnabled,
                   ),
-                  _WheelTile(
-                    icon: Icons.timer_outlined,
-                    title: '最小间隔',
-                    value: _budget.minGapMinutes,
-                    unit: '分钟',
-                    values: const [
-                      0,
-                      1,
-                      2,
-                      3,
-                      5,
-                      10,
-                      15,
-                      20,
-                      30,
-                      45,
-                      60,
-                      90,
-                      120,
-                    ],
-                    onChanged: _budget.setMinGapMinutes,
-                  ),
+                  if (_budget.enabled) ...[
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        Spacing.lg,
+                        0,
+                        Spacing.lg,
+                        Spacing.sm,
+                      ),
+                      child: DeepSeekUsageBar(),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.key_outlined),
+                      title: const Text('API Key'),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(switch (_hasKey) {
+                            null => '',
+                            true => '已设置',
+                            false => '未设置',
+                          }),
+                          chevron,
+                        ],
+                      ),
+                      onTap: _editKey,
+                    ),
+                    _WheelTile(
+                      icon: Icons.data_usage,
+                      title: '每日上限',
+                      value: _budget.dailyLimit,
+                      unit: '次',
+                      values: [for (var i = 1; i <= 100; i++) i],
+                      onChanged: _budget.setDailyLimit,
+                    ),
+                    _WheelTile(
+                      icon: Icons.timer_outlined,
+                      title: '最小间隔',
+                      value: _budget.minGapMinutes,
+                      unit: '分钟',
+                      values: const [
+                        0,
+                        1,
+                        2,
+                        3,
+                        5,
+                        10,
+                        15,
+                        20,
+                        30,
+                        45,
+                        60,
+                        90,
+                        120,
+                      ],
+                      onChanged: _budget.setMinGapMinutes,
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.chat_bubble_outline),
+                      title: const Text('和小蛛聊天'),
+                      trailing: chevron,
+                      onTap: () => Navigator.push<void>(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => DeepSeekChatPage(brain: brain),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
-              ),
-            ),
-            ListTile(
-              leading: const Icon(Icons.chat_bubble_outline),
-              title: const Text('和小蛛聊天'),
-              trailing: chevron,
-              onTap: () => Navigator.push<void>(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => DeepSeekChatPage(brain: brain),
-                ),
               ),
             ),
             const SectionHeader(

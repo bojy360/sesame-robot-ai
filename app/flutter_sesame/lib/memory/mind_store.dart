@@ -362,13 +362,14 @@ class MindStore extends ChangeNotifier {
 
   /// Runs the DeepSeek analysis when the data changed since the last run
   /// (or always with [force]). [automatic] runs respect the DeepSeek budget
-  /// and throttle; the owner's own request does not. Returns false when no
-  /// API key is set.
+  /// and throttle; the owner's own request does not. Does nothing while
+  /// DeepSeek is switched off. Returns false when no API key is set.
   Future<bool> analyzeLongTerm({
     bool force = false,
     bool automatic = false,
   }) async {
     if (analyzing) return true;
+    if (!await DeepSeekBudget.shared.isEnabled()) return true;
     final apiKey = await _keys.read();
     if (apiKey == null) return false;
     final signature = _signature();

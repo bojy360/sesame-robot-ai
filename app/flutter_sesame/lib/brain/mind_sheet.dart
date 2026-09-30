@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../cloud/deepseek_budget.dart';
 import '../cloud/deepseek_chat_page.dart';
 import '../ui/ui.dart';
 import '../vision/robot_eyes.dart';
@@ -21,7 +22,7 @@ Future<void> showMindSheet(
     initialChildSize: 0.7,
     maxChildSize: 0.92,
     builder: (context, scroll) => ListenableBuilder(
-      listenable: Listenable.merge([brain, ?eyes]),
+      listenable: Listenable.merge([brain, ?eyes, DeepSeekBudget.shared]),
       builder: (context, _) =>
           _MindPanel(brain: brain, eyes: eyes, scroll: scroll),
     ),
@@ -58,6 +59,7 @@ class _MindPanel extends StatelessWidget {
     final muted = theme.textTheme.bodySmall;
     final state = brain.state;
     final now = DateTime.now();
+    final deepSeek = DeepSeekBudget.shared.enabled;
     final status = switch (brain.phase) {
       BrainPhase.off => brain.enabled ? '模型未加载' : '已关闭',
       BrainPhase.loading => '加载中…',
@@ -171,49 +173,52 @@ class _MindPanel extends StatelessWidget {
               ),
             ],
           ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: eyes.frame == null || eyes.looking
-                  ? null
-                  : () async {
-                      final messenger = ScaffoldMessenger.of(context);
-                      try {
-                        final text = await eyes.look();
-                        if (text == null) {
+          if (deepSeek)
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: eyes.frame == null || eyes.looking
+                    ? null
+                    : () async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        try {
+                          final text = await eyes.look();
+                          if (text == null) {
+                            messenger.showSnackBar(
+                              const SnackBar(
+                                content: Text('请先设置 DeepSeek API Key'),
+                              ),
+                            );
+                          }
+                        } catch (e) {
                           messenger.showSnackBar(
-                            const SnackBar(
-                              content: Text('请先设置 DeepSeek API Key'),
-                            ),
+                            SnackBar(content: Text('没看成：$e')),
                           );
                         }
-                      } catch (e) {
-                        messenger.showSnackBar(
-                          SnackBar(content: Text('没看成：$e')),
-                        );
-                      }
-                    },
-              icon: eyes.looking
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.visibility_outlined, size: 18),
-              label: const Text('仔细看看'),
+                      },
+                icon: eyes.looking
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.visibility_outlined, size: 18),
+                label: const Text('仔细看看'),
+              ),
             ),
-          ),
           const SizedBox(height: 12),
         ],
-        FilledButton.tonalIcon(
-          onPressed: () => Navigator.push<void>(
-            context,
-            MaterialPageRoute(builder: (_) => DeepSeekChatPage(brain: brain)),
+        if (deepSeek) ...[
+          FilledButton.tonalIcon(
+            onPressed: () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(builder: (_) => DeepSeekChatPage(brain: brain)),
+            ),
+            icon: const Icon(Icons.cloud_outlined),
+            label: const Text('聊天'),
           ),
-          icon: const Icon(Icons.cloud_outlined),
-          label: const Text('聊天'),
-        ),
-        const SizedBox(height: 8),
+          const SizedBox(height: 8),
+        ],
         OutlinedButton.icon(
           onPressed: () => Navigator.push<void>(
             context,

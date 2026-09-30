@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../brain/shallow_brain.dart';
 import '../chat/chat_view.dart';
-import 'deepseek.dart';
-import 'deepseek_chat.dart';
 import '../ui/ui.dart';
+import 'deepseek.dart';
+import 'deepseek_budget.dart';
+import 'deepseek_chat.dart';
 import 'key_dialog.dart';
 
 /// Chat with 小蛛 through DeepSeek. The API key is entered here once and
@@ -87,40 +88,47 @@ class _DeepSeekChatPageState extends State<DeepSeekChatPage> {
         ),
       ],
     ),
-    body: !_chat.loaded
-        ? const Center(child: CircularProgressIndicator())
-        : Column(
-            children: [
-              _StatusPanel(chat: _chat, onEditKey: _editKey),
-              Expanded(
-                child: _chat.messages.isEmpty
-                    ? const ChatEmptyState(
-                        icon: Icons.cloud_outlined,
-                        title: '和小蛛聊聊',
-                      )
-                    : ListView.separated(
-                        controller: _scroll,
-                        reverse: true,
-                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                        itemCount: _chat.messages.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 20),
-                        itemBuilder: (_, index) => ChatMessageBubble(
-                          message:
-                              _chat.messages[_chat.messages.length - 1 - index],
-                          streaming: index == 0 && _chat.generating,
-                        ),
-                      ),
-              ),
-              ChatComposer(
-                controller: _input,
-                enabled: _chat.hasKey && !_chat.generating,
-                generating: _chat.generating,
-                onSend: _send,
-                onStop: _chat.stop,
-              ),
-            ],
-          ),
+    body: ListenableBuilder(
+      listenable: DeepSeekBudget.shared,
+      builder: (context, _) => _body(),
+    ),
   );
+
+  Widget _body() => !DeepSeekBudget.shared.enabled
+      ? const EmptyState(icon: Icons.cloud_off_outlined, text: 'DeepSeek 已关闭')
+      : !_chat.loaded
+      ? const Center(child: CircularProgressIndicator())
+      : Column(
+          children: [
+            _StatusPanel(chat: _chat, onEditKey: _editKey),
+            Expanded(
+              child: _chat.messages.isEmpty
+                  ? const ChatEmptyState(
+                      icon: Icons.cloud_outlined,
+                      title: '和小蛛聊聊',
+                    )
+                  : ListView.separated(
+                      controller: _scroll,
+                      reverse: true,
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                      itemCount: _chat.messages.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 20),
+                      itemBuilder: (_, index) => ChatMessageBubble(
+                        message:
+                            _chat.messages[_chat.messages.length - 1 - index],
+                        streaming: index == 0 && _chat.generating,
+                      ),
+                    ),
+            ),
+            ChatComposer(
+              controller: _input,
+              enabled: _chat.hasKey && !_chat.generating,
+              generating: _chat.generating,
+              onSend: _send,
+              onStop: _chat.stop,
+            ),
+          ],
+        );
 }
 
 class _StatusPanel extends StatelessWidget {

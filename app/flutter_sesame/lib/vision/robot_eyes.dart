@@ -342,6 +342,7 @@ class RobotEyes extends ChangeNotifier with WidgetsBindingObserver {
   Future<String?> look({bool automatic = false, String? reason}) async {
     final jpeg = frame;
     if (looking || jpeg == null) return null;
+    if (!await DeepSeekBudget.shared.isEnabled()) return null;
     final apiKey = await DeepSeekKeyStore().read();
     if (apiKey == null) return null;
     final budget = DeepSeekBudget.shared;

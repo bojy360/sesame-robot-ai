@@ -2,8 +2,11 @@ import 'package:flutter/foundation.dart';
 
 import '../data/app_database.dart';
 
-/// Daily budget and throttle for DeepSeek calls, and the record of every
-/// call (in the brain's run log).
+/// The DeepSeek master switch, the daily budget and throttle for DeepSeek
+/// calls, and the record of every call (in the brain's run log).
+///
+/// While [enabled] is off nothing calls DeepSeek, automatic or not;
+/// [DeepSeekService] refuses every request as a last line of defence.
 ///
 /// Every call counts towards today's usage. Automatic calls (the brain's
 /// own, e.g. tidying long-term memory) are refused when the budget is used
@@ -20,6 +23,9 @@ class DeepSeekBudget extends ChangeNotifier {
   final AppDatabase _db;
   Future<void>? _loading;
 
+  /// Master switch; on by default.
+  bool enabled = true;
+
   int dailyLimit = defaultDailyLimit;
   int minGapMinutes = defaultMinGapMinutes;
 
@@ -32,6 +38,7 @@ class DeepSeekBudget extends ChangeNotifier {
 
   Future<void> _refresh({bool withSettings = false}) async {
     if (withSettings) {
+      enabled = await _db.setting('deepseek_enabled') != '0';
       dailyLimit =
           int.tryParse(await _db.setting('deepseek_daily_limit') ?? '') ??
           defaultDailyLimit;
@@ -52,6 +59,18 @@ class DeepSeekBudget extends ChangeNotifier {
     );
     lastCallAt = billed.isEmpty ? null : billed.last.time;
     notifyListeners();
+  }
+
+  Future<void> setEnabled(bool value) async {
+    enabled = value;
+    await _db.setSetting('deepseek_enabled', value ? '1' : '0');
+    notifyListeners();
+  }
+
+  /// Whether DeepSeek may be called at all.
+  Future<bool> isEnabled() async {
+    await load();
+    return enabled;
   }
 
   Future<void> setDailyLimit(int value) async {

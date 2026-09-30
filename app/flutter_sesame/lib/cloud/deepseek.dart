@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import 'deepseek_budget.dart';
+
 abstract final class DeepSeekConfig {
   static const baseUrl = 'https://api.deepseek.com';
   static const model = 'deepseek-v4-flash';
@@ -59,10 +61,20 @@ class DeepSeekUsage extends DeepSeekEvent {
   final int completionTokens;
 }
 
-/// Streams chat completions from DeepSeek (OpenAI-compatible SSE).
+/// Thrown instead of sending a request while DeepSeek is switched off.
+class DeepSeekDisabledException implements Exception {
+  const DeepSeekDisabledException();
+
+  @override
+  String toString() => 'DeepSeek 已关闭';
+}
+
+/// Streams chat completions from DeepSeek (OpenAI-compatible SSE). Every
+/// request first checks the master switch ([DeepSeekBudget.enabled]).
 class DeepSeekService {
-  DeepSeekService({Dio? dio})
-    : _dio =
+  DeepSeekService({Dio? dio, Future<bool> Function()? isEnabled})
+    : _isEnabled = isEnabled ?? DeepSeekBudget.shared.isEnabled,
+      _dio =
           dio ??
           Dio(
             BaseOptions(
@@ -73,6 +85,11 @@ class DeepSeekService {
           );
 
   final Dio _dio;
+  final Future<bool> Function() _isEnabled;
+
+  Future<void> _checkEnabled() async {
+    if (!await _isEnabled()) throw const DeepSeekDisabledException();
+  }
 
   /// [messages] are OpenAI-style `{role, content}` maps.
   Stream<DeepSeekEvent> stream({
@@ -82,6 +99,7 @@ class DeepSeekService {
     double? temperature,
     CancelToken? cancelToken,
   }) async* {
+    await _checkEnabled();
     final response = await _dio.post<ResponseBody>(
       '/chat/completions',
       cancelToken: cancelToken,
@@ -136,6 +154,7 @@ class DeepSeekService {
     bool json = false,
     double temperature = 0,
   }) async {
+    await _checkEnabled();
     final response = await _dio.post<Map<String, dynamic>>(
       '/chat/completions',
       data: {
@@ -219,6 +238,7 @@ class DeepSeekService {
 
   /// A readable message for a failed request.
   static String describeError(Object error) {
+    if (error is DeepSeekDisabledException) return '$error';
     if (error is! DioException) return '$error';
     return switch (error.response?.statusCode) {
       401 => 'API Key 无效或已失效，请重新设置',

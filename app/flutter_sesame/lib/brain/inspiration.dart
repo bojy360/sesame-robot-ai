@@ -38,6 +38,7 @@ class InspirationService {
     final last = _store.lastInspirationAt;
     final now = DateTime.now();
     if (last != null && now.difference(last) < interval) return;
+    if (!await _budget.isEnabled()) return;
     final apiKey = await _keys.read();
     if (apiKey == null) return;
     const trigger = '浅脑的灵感快用完了';
