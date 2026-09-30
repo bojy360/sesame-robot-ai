@@ -108,16 +108,11 @@ class _PosePreviewPageState extends State<PosePreviewPage>
     final motion = _playing;
     if (motion != null) {
       final face = _face == null ? '' : ' · 表情 ${robotLabel(_face!)}';
-      return '模拟中：${robotLabel(motion.name)} '
+      return '${robotLabel(motion.name)} '
           '${(_elapsedMs / 1000).toStringAsFixed(1)} / '
           '${(motion.durationMs / 1000).toStringAsFixed(1)} s$face';
     }
-    final timing = _library?.timing;
-    return timing == null
-        ? '仅调整 3D 模型，不会控制机器人。'
-        : '仅模拟，不会控制机器人。动作取自固件，时序为固件默认：帧间隔 '
-              '${timing['frameDelayMs']} ms，走路 ${timing['walkCycles']} 步，'
-              '舵机错开 ${timing['staggerMs']} ms。';
+    return '仅模型预览';
   }
 
   /// Model only, like the rest of this page.
@@ -149,13 +144,17 @@ class _PosePreviewPageState extends State<PosePreviewPage>
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Text(_status, style: theme.textTheme.bodySmall),
+                child: Text(
+                  _status,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall,
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: SegmentedButton<bool>(
                   segments: const [
-                    ButtonSegment(value: true, label: Text('动作模拟')),
+                    ButtonSegment(value: true, label: Text('动作')),
                     ButtonSegment(value: false, label: Text('关节角度')),
                   ],
                   selected: {_showMotions},
@@ -177,7 +176,7 @@ class _PosePreviewPageState extends State<PosePreviewPage>
   Widget _motionPanel() {
     final library = _library;
     if (_loadError != null) {
-      return Center(child: Text('动作数据加载失败：$_loadError'));
+      return Center(child: Text('加载失败：$_loadError'));
     }
     if (library == null) {
       return const Center(child: CircularProgressIndicator());

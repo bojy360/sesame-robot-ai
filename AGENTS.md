@@ -16,6 +16,7 @@
 - 修改面向用户的流程、前置条件、接线步骤或软件命令时，同步更新相应的 README。
 - 除非任务明确要求，不要手动编辑已发布的 CAD、STL、Gerber 或其他二进制制造文件。
 - App 只通过 BLE 与 ESP-IDF 固件通信（设备名 `Sesame-XXXX`），协议规范见 `docs/ble-protocol.md`；BLE 协议变更须同步修改该文档、固件、App 与 `app/flutter_sesame/README.md`。BLE 断连必须提交 `stop`。Wi-Fi 凭据只能经由要求加密和配对码认证的配网服务传输，不得放到控制服务或明文通道。
+- App 界面遵循 `docs/app-ui-guidelines.md`：使用 `lib/ui/` 的主题和组件，不写解释性说明文字，文案尽量短。
 - 修改 ESP-IDF 固件的动作序列（`motion_controller.cpp`）或默认时序后，运行 `firmware/espidf/tools/motion_timeline/export.sh` 重新生成 App 的 `assets/motions/motions.json`。
 - ESP-IDF 固件不再开热点，Wi-Fi 仅作为 STA 连接经 BLE 配网的路由器，H5 页面在机器人的局域网地址提供；Arduino 固件仍使用 `Sesame-Controller` 热点。App 的 3D 查看器依赖本机 `127.0.0.1` HTTP 服务，不要移除 Android 的 `INTERNET` 权限或明文流量配置。
 

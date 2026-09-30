@@ -36,7 +36,7 @@ void main() {
     // Without Bluetooth the gimbal asks to connect first.
     await tester.tap(find.bySemanticsLabel('云台向左'));
     await tester.pump();
-    expect(find.text('请先点击左上角蓝牙图标连接机器人'), findsOneWidget);
+    expect(find.text('请先连接蓝牙'), findsOneWidget);
   });
 
   testWidgets('top-right entry opens the robot info page', (tester) async {
@@ -47,7 +47,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('机器人信息'), findsOneWidget);
     expect(find.text('未连接'), findsOneWidget);
-    expect(find.text('连接蓝牙后才能读取机器人的网络状态'), findsOneWidget);
+    expect(find.text('连接蓝牙后可查看'), findsOneWidget);
   });
 
   testWidgets('camera icon opens a non-modal popover instead of a page', (
@@ -59,7 +59,7 @@ void main() {
     // Still on the home page, with the video bubble on top.
     expect(find.text('机器人'), findsOneWidget);
     expect(find.text('摄像头'), findsOneWidget);
-    expect(find.text('请先连接蓝牙，App 需要通过蓝牙读取机器人的 IP 地址'), findsOneWidget);
+    expect(find.text('请先连接蓝牙'), findsOneWidget);
     // The bubble's arrow sits under the camera icon.
     final icon = tester.getCenter(find.byIcon(Icons.videocam_outlined));
     final bubble = tester.getRect(

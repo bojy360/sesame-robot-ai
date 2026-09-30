@@ -8,6 +8,7 @@ import '../ble/ble_connect_page.dart';
 import '../ble/ble_robot_controller.dart';
 import '../ble/sesame_ble_protocol.dart';
 import '../ble/wifi_provision_page.dart';
+import '../ui/ui.dart';
 import '../vr/vr_camera_page.dart';
 import 'mjpeg_parser.dart';
 import 'wave_responder.dart';
@@ -26,11 +27,11 @@ Uri cameraStreamUri(String ip) => Uri(
 /// Reads the robot's IP over the encrypted BLE Wi-Fi service.
 Future<String> robotCameraIp(BleRobotController ble) async {
   if (!ble.supportsWifi) {
-    throw StateError('当前固件不支持读取网络状态，请更新固件');
+    throw StateError('固件不支持，请更新');
   }
   final status = await ble.refreshWifiStatus();
   if (status.state != WifiState.connected || status.ip.isEmpty) {
-    throw StateError('机器人未连接 Wi-Fi（${status.label}），请先配网');
+    throw StateError('机器人未联网，请先配网');
   }
   return status.ip;
 }
@@ -90,7 +91,7 @@ class _CameraStreamViewState extends State<CameraStreamView> {
 
   static String _describe(Object error) => switch (error) {
     StateError(:final message) => message,
-    SocketException() || TimeoutException() => '无法连接机器人，请确认手机和机器人在同一个 Wi-Fi 网络',
+    SocketException() || TimeoutException() => '连不上，请确认手机与机器人在同一 Wi-Fi',
     HttpException(:final message) => message,
     _ => '$error',
   };
@@ -151,7 +152,7 @@ class _CameraStreamViewState extends State<CameraStreamView> {
         const Duration(seconds: 5),
       );
       if (response.statusCode != HttpStatus.ok) {
-        throw StateError('机器人返回错误 ${response.statusCode}，请确认固件支持视频流且摄像头已接好');
+        throw StateError('摄像头错误 ${response.statusCode}');
       }
       final parser = MjpegParser();
       _subscription = response.listen(
@@ -218,7 +219,7 @@ class _CameraStreamViewState extends State<CameraStreamView> {
       return _Message(
         compact: compact,
         icon: Icons.bluetooth_disabled,
-        text: '请先连接蓝牙，App 需要通过蓝牙读取机器人的 IP 地址',
+        text: connectFirst,
         action: TextButton(
           onPressed: () => Navigator.push<bool>(
             context,
@@ -255,7 +256,7 @@ class _CameraStreamViewState extends State<CameraStreamView> {
       return _Message(
         compact: compact,
         icon: Icons.videocam,
-        text: '正在连接摄像头…\n首次读取网络状态时，手机会弹出蓝牙配对窗口，请输入机器人屏幕上显示的 6 位数字。',
+        text: '连接中…',
         busy: true,
       );
     }
@@ -300,7 +301,7 @@ class _CameraStreamViewState extends State<CameraStreamView> {
                     Icon(Icons.vrpano, size: 14, color: Colors.white),
                     SizedBox(width: 4),
                     Text(
-                      'VR 头控',
+                      'VR',
                       style: TextStyle(color: Colors.white, fontSize: 12),
                     ),
                   ],
@@ -347,19 +348,21 @@ class _WaveChip extends StatelessWidget {
   final VoidCallback onTap;
 
   static String _label(WaveStatus status, bool unanswered) => switch (status) {
-    WaveStatus.starting => '挥手互动：启动中',
-    WaveStatus.watching when unanswered => '看到挥手，但蓝牙未连接',
-    WaveStatus.watching => '挥手互动：向它挥手',
-    WaveStatus.handSeen => '看到你的手了',
-    WaveStatus.responding => '👋 它在向你挥手',
-    WaveStatus.unavailable => '挥手识别不可用',
+    WaveStatus.starting => '启动中',
+    WaveStatus.watching when unanswered => '蓝牙未连接',
+    WaveStatus.watching => '向它挥手',
+    WaveStatus.handSeen => '看到手了',
+    WaveStatus.responding => '挥手中',
+    WaveStatus.unavailable => '不可用',
   };
 
   @override
   Widget build(BuildContext context) {
     final status = this.status;
     Widget chip(String text, {bool active = false}) => Material(
-      color: active ? Colors.orange.withValues(alpha: 0.85) : Colors.black54,
+      color: active
+          ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.85)
+          : Colors.black54,
       borderRadius: BorderRadius.circular(4),
       child: InkWell(
         borderRadius: BorderRadius.circular(4),
@@ -384,7 +387,7 @@ class _WaveChip extends StatelessWidget {
         ),
       ),
     );
-    if (!enabled) return chip('挥手互动：关');
+    if (!enabled) return chip('挥手');
     if (status == null) return chip(_label(WaveStatus.starting, false));
     return ValueListenableBuilder<WaveStatus>(
       valueListenable: status,

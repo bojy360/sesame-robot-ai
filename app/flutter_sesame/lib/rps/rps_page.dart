@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import '../ble/ble_robot_controller.dart';
 import 'gesture_recognizer.dart';
 import 'rps_game.dart';
+import '../ui/ui.dart';
 
 enum _Phase { idle, countdown, capture, result }
 
@@ -283,7 +284,7 @@ class _RpsPageState extends State<RpsPage> with WidgetsBindingObserver {
               child: Icon(
                 _ble.connected ? Icons.smart_toy : Icons.smart_toy_outlined,
                 color: _ble.connected
-                    ? Colors.greenAccent
+                    ? theme.colorScheme.success
                     : theme.colorScheme.outline,
               ),
             ),

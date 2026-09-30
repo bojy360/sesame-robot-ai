@@ -6,6 +6,7 @@ import 'ble/ble_robot_controller.dart';
 import 'ble/sesame_ble_protocol.dart';
 import 'camera/camera_stream_page.dart';
 import 'notice/wechat_notice.dart';
+import 'ui/ui.dart';
 
 /// Basic robot information: the Bluetooth link and the robot's Wi-Fi state
 /// and IP address. Wi-Fi status is read over the encrypted provisioning
@@ -76,7 +77,7 @@ class _RobotInfoPageState extends State<RobotInfoPage>
 
   Future<void> _refresh() async {
     if (!_ble.supportsWifi) {
-      setState(() => _error = '当前固件不支持读取网络状态，请更新固件');
+      setState(() => _error = '固件不支持，请更新');
       return;
     }
     setState(() {
@@ -86,7 +87,7 @@ class _RobotInfoPageState extends State<RobotInfoPage>
     try {
       await _ble.refreshWifiStatus();
     } catch (error) {
-      if (mounted) setState(() => _error = '读取网络状态失败：${_describe(error)}');
+      if (mounted) setState(() => _error = '读取失败：${_describe(error)}');
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -94,9 +95,7 @@ class _RobotInfoPageState extends State<RobotInfoPage>
 
   void _copyIp(String ip) {
     Clipboard.setData(ClipboardData(text: ip));
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('已复制 $ip')));
+    showToast(context, '已复制');
   }
 
   @override
@@ -122,15 +121,17 @@ class _RobotInfoPageState extends State<RobotInfoPage>
       ),
       body: ListView(
         children: [
-          _SectionTitle('蓝牙'),
+          const SectionHeader('蓝牙'),
           ListTile(
             leading: Icon(
               connected ? Icons.bluetooth_connected : Icons.bluetooth_disabled,
-              color: connected ? Colors.greenAccent : theme.colorScheme.outline,
+              color: connected
+                  ? theme.colorScheme.success
+                  : theme.colorScheme.outline,
             ),
-            title: Text(connected ? '已连接 ${_ble.deviceName}' : '未连接'),
+            title: Text(connected ? _ble.deviceName : '未连接'),
             subtitle: connected && _ble.info['fw'] != null
-                ? Text('固件版本 ${_ble.info['fw']}')
+                ? Text('固件 ${_ble.info['fw']}')
                 : null,
             trailing: connected
                 ? null
@@ -145,17 +146,17 @@ class _RobotInfoPageState extends State<RobotInfoPage>
                   ),
           ),
           if (WechatNoticeSource.supported) ...[
-            _SectionTitle('提醒'),
+            const SectionHeader('提醒'),
             _WechatNoticeTile(
               access: _noticeAccess,
               firmwareSupported: !connected || _ble.supportsNotice,
             ),
           ],
-          _SectionTitle('网络'),
+          const SectionHeader('网络'),
           if (!connected)
             const ListTile(
               leading: Icon(Icons.wifi_off),
-              title: Text('连接蓝牙后才能读取机器人的网络状态'),
+              title: Text('连接蓝牙后可查看'),
             )
           else ...[
             ValueListenableBuilder<WifiStatus?>(
@@ -165,22 +166,15 @@ class _RobotInfoPageState extends State<RobotInfoPage>
             ),
             if (_loading && _ble.wifiStatus.value == null)
               const ListTile(
-                title: Text('正在读取…'),
-                subtitle: Text('首次读取时，手机会弹出蓝牙配对窗口，请输入机器人屏幕上显示的 6 位数字。'),
+                leading: Icon(Icons.pin_outlined),
+                title: Text('读取中…'),
+                subtitle: Text(pairingHint),
               ),
-            if (_error != null)
-              ListTile(
-                leading: Icon(
-                  Icons.error_outline,
-                  color: theme.colorScheme.error,
-                ),
-                title: Text(_error!),
-              ),
+            if (_error != null) ErrorBanner(_error!),
             ListTile(
               leading: const Icon(Icons.videocam_outlined),
-              title: const Text('摄像头画面'),
-              subtitle: const Text('手机需与机器人连接同一个 Wi-Fi'),
-              trailing: const Icon(Icons.chevron_right),
+              title: const Text('摄像头'),
+              trailing: chevron,
               enabled: _ble.supportsWifi,
               onTap: () => Navigator.push<void>(
                 context,
@@ -211,29 +205,34 @@ class _WifiDetails extends StatelessWidget {
           leading: Icon(
             online ? Icons.wifi : Icons.wifi_off,
             color: online
-                ? Colors.greenAccent
+                ? Theme.of(context).colorScheme.success
                 : Theme.of(context).colorScheme.outline,
           ),
-          title: const Text('连接状态'),
-          subtitle: Text(status.label),
+          title: const Text('Wi-Fi'),
+          trailing: Text(status.label),
         ),
         ListTile(
           leading: const Icon(Icons.lan_outlined),
           title: const Text('IP 地址'),
-          subtitle: Text(online && status.ip.isNotEmpty ? status.ip : '—'),
           trailing: online && status.ip.isNotEmpty
-              ? IconButton(
-                  tooltip: '复制 IP',
-                  icon: const Icon(Icons.copy),
-                  onPressed: () => onCopyIp(status.ip),
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(status.ip),
+                    const SizedBox(width: Spacing.sm),
+                    const Icon(Icons.copy, size: 18),
+                  ],
                 )
+              : const Text('—'),
+          onTap: online && status.ip.isNotEmpty
+              ? () => onCopyIp(status.ip)
               : null,
         ),
         if (online)
           ListTile(
             leading: const Icon(Icons.signal_cellular_alt),
-            title: const Text('信号强度'),
-            subtitle: Text('${status.rssi} dBm'),
+            title: const Text('信号'),
+            trailing: Text('${status.rssi} dBm'),
           ),
       ],
     );
@@ -254,43 +253,27 @@ class _WechatNoticeTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final granted = access == true;
-    final String subtitle;
+    final String state;
     if (!firmwareSupported) {
-      subtitle = '需更新固件';
+      state = '需更新固件';
     } else if (granted) {
-      subtitle = '已开启';
+      state = '已开启';
     } else {
-      subtitle = '未开启，点击授权';
+      state = '未开启';
     }
     return ListTile(
       leading: Icon(
         granted ? Icons.notifications_active : Icons.notifications_off_outlined,
-        color: granted && firmwareSupported ? Colors.greenAccent : null,
+        color: granted && firmwareSupported
+            ? Theme.of(context).colorScheme.success
+            : null,
       ),
-      title: const Text('微信消息提醒'),
-      subtitle: Text(subtitle),
-      trailing: const Icon(Icons.chevron_right),
+      title: const Text('微信消息'),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [Text(state), chevron],
+      ),
       onTap: access == null ? null : WechatNoticeSource.openAccessSettings,
-    );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-      child: Text(
-        text,
-        style: theme.textTheme.labelLarge?.copyWith(
-          color: theme.colorScheme.primary,
-        ),
-      ),
     );
   }
 }

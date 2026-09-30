@@ -26,31 +26,20 @@ class _KeyDialogState extends State<_KeyDialog> {
   @override
   Widget build(BuildContext context) => AlertDialog(
     title: const Text('DeepSeek API Key'),
-    content: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        TextField(
-          controller: _controller,
-          autofocus: true,
-          obscureText: _obscure,
-          autocorrect: false,
-          enableSuggestions: false,
-          decoration: InputDecoration(
-            hintText: 'sk-…',
-            border: const OutlineInputBorder(),
-            suffixIcon: IconButton(
-              icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
-              onPressed: () => setState(() => _obscure = !_obscure),
-            ),
-          ),
+    content: TextField(
+      controller: _controller,
+      autofocus: true,
+      obscureText: _obscure,
+      autocorrect: false,
+      enableSuggestions: false,
+      decoration: InputDecoration(
+        hintText: 'sk-…',
+        helperText: '留空即删除',
+        suffixIcon: IconButton(
+          icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
+          onPressed: () => setState(() => _obscure = !_obscure),
         ),
-        const SizedBox(height: 8),
-        Text(
-          '在 platform.deepseek.com 创建。只保存在本机安全存储中；留空保存即删除。',
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-      ],
+      ),
     ),
     actions: [
       TextButton(

@@ -5,6 +5,7 @@ import '../brain/mind_state.dart';
 import '../brain/shallow_brain.dart';
 import '../cloud/deepseek_usage_bar.dart';
 import '../data/app_database.dart';
+import '../ui/ui.dart';
 import 'mind_store.dart';
 import 'personality.dart';
 import 'radar_chart.dart';
@@ -50,42 +51,6 @@ class MemoryPage extends StatelessWidget {
   }
 }
 
-class _Section extends StatelessWidget {
-  const _Section({required this.title, this.subtitle, required this.child});
-
-  final String title;
-  final String? subtitle;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(title, style: theme.textTheme.titleSmall),
-            if (subtitle != null) ...[
-              const SizedBox(height: 2),
-              Text(
-                subtitle!,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-            const SizedBox(height: 12),
-            child,
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _StateTab extends StatelessWidget {
   const _StateTab({required this.store, this.brain});
 
@@ -104,11 +69,15 @@ class _StateTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _Section(
+        SectionCard(
           title: '性格',
-          subtitle:
-              '按你每天和它相处的方式塑造：每天零点后结算前一天，每项最多 ±4，'
-              '没被影响的慢慢回到本来的样子',
+          trailing: const InfoButton(
+            title: '性格怎么变',
+            text:
+                '每天零点后按前一天的相处结算，每项最多 ±4，没被影响的慢慢回到本来的样子。\n\n'
+                '常陪它玩更黏人、不傲娇；很久不来更傲娇、更独立；常让它动更活泼；'
+                '常逗它更调皮；熟络了胆子变大；遇到新鲜事更好奇。',
+          ),
           child: Column(
             children: [
               RadarChart(
@@ -127,12 +96,12 @@ class _StateTab extends StatelessWidget {
               _TraitChanges(
                 title: '最近 7 天',
                 deltas: personality.recentChange(),
-                empty: '还没有结算过，明天就能看到',
+                empty: '明天可见',
                 show: personality.history.isNotEmpty,
               ),
               const SizedBox(height: 8),
               _TraitChanges(
-                title: '今天（预估）',
+                title: '今天',
                 deltas: store.personalityPreview(now).deltas,
                 empty: '',
                 show: true,
@@ -141,15 +110,14 @@ class _StateTab extends StatelessWidget {
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: () => _showPersonalityHistory(context, store),
-                  child: const Text('看每天为什么变'),
+                  child: const Text('每日变化'),
                 ),
               ),
             ],
           ),
         ),
-        _Section(
+        SectionCard(
           title: '此刻',
-          subtitle: '随时间自然变化，也会被发生的事和自己的念头影响',
           child: Column(
             children: [
               _Meter(label: '精力', value: state.energy),
@@ -170,16 +138,13 @@ class _StateTab extends StatelessWidget {
                     !brain.enabled
                         ? '浅脑已关闭'
                         : brain.isThinking
-                        ? '正在思考…'
+                        ? '思考中…'
                         : [
-                            if (brain.asleep) '睡着了，不太会想事情',
+                            if (brain.asleep) '睡着了',
                             if (brain.urge.sources.isNotEmpty)
-                              '来自：${brain.urge.describe()}',
-                            '满了就很可能会想一次',
-                          ].join('；'),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
+                              brain.urge.describe(),
+                          ].join(' · '),
+                    style: theme.textTheme.bodySmall,
                   ),
                 ),
               ],
@@ -208,11 +173,8 @@ class _StateTab extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 4),
                   child: Text(
-                    'DeepSeek 给的灵感：还剩 ${store.unusedInspirations.length} 条'
-                    '${store.lastInspirationAt == null ? '' : '（${ago(store.lastInspirationAt!, now)}更新）'}',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
+                    '灵感 ${store.unusedInspirations.length} 条',
+                    style: theme.textTheme.bodySmall,
                   ),
                 ),
               ),
@@ -227,7 +189,7 @@ class _StateTab extends StatelessWidget {
             ],
           ),
         ),
-        _Section(
+        SectionCard(
           title: '今天',
           child: Row(
             children: [
@@ -241,7 +203,7 @@ class _StateTab extends StatelessWidget {
             ],
           ),
         ),
-        const _Section(title: 'DeepSeek 消耗', child: DeepSeekUsageBar()),
+        const SectionCard(title: 'DeepSeek', child: DeepSeekUsageBar()),
         _RecentRuns(),
       ],
     );
@@ -285,21 +247,19 @@ class _RecentRunsState extends State<_RecentRuns> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      clipBehavior: Clip.antiAlias,
+      margin: const EdgeInsets.only(bottom: Spacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ListTile(
-            title: Text('浅脑执行记录', style: theme.textTheme.titleSmall),
-            subtitle: const Text('每次思考和 DeepSeek 调用：为什么、想了什么、花了多少'),
-            trailing: const Icon(Icons.chevron_right),
+            title: Text('执行记录', style: theme.textTheme.titleSmall),
+            trailing: chevron,
             onTap: _openAll,
           ),
           if (_runs.isEmpty)
             const Padding(
               padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: Text('还没有记录'),
+              child: Text('暂无'),
             ),
           for (final run in _runs)
             InkWell(
@@ -338,17 +298,12 @@ class _TraitChanges extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-          width: 84,
+          width: 72,
           child: Text(title, style: theme.textTheme.bodySmall),
         ),
         Expanded(
           child: !show || moved.isEmpty
-              ? Text(
-                  show ? '没有变化' : empty,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                )
+              ? Text(show ? '无变化' : empty, style: theme.textTheme.bodySmall)
               : Wrap(
                   spacing: 10,
                   runSpacing: 4,
@@ -384,7 +339,6 @@ void _showPersonalityHistory(BuildContext context, MindStore store) {
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    showDragHandle: true,
     builder: (context) => DraggableScrollableSheet(
       expand: false,
       initialChildSize: 0.6,
@@ -393,17 +347,11 @@ void _showPersonalityHistory(BuildContext context, MindStore store) {
         controller: scroll,
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
         children: [
-          Text('性格是怎么变的', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 4),
-          Text(
-            '每天零点后按前一天的相处情况结算。常陪它玩更黏人、不傲娇；很久不来更傲娇、更独立；'
-            '常让它动更活泼；常逗它更调皮；熟络了胆子变大；遇到新鲜事更好奇。',
-            style: theme.textTheme.bodySmall,
-          ),
+          Text('每日变化', style: theme.textTheme.titleMedium),
           for (final (i, day) in days.indexed) ...[
             const SizedBox(height: 16),
             Text(
-              i == 0 ? '${day.date}（今天，预估）' : day.date,
+              i == 0 ? '${day.date}（今天）' : day.date,
               style: theme.textTheme.titleSmall,
             ),
             const SizedBox(height: 6),
@@ -418,7 +366,7 @@ void _showPersonalityHistory(BuildContext context, MindStore store) {
                   ),
                 ),
             if (day.deltas.isEmpty)
-              Text('没有变化', style: theme.textTheme.bodySmall),
+              Text('无变化', style: theme.textTheme.bodySmall),
           ],
         ],
       ),
@@ -473,12 +421,7 @@ class _Stat extends StatelessWidget {
       child: Column(
         children: [
           Text(value, style: theme.textTheme.headlineSmall),
-          Text(
-            label,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
+          Text(label, style: theme.textTheme.bodySmall),
         ],
       ),
     );
@@ -492,34 +435,20 @@ class _ShortTermTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final now = DateTime.now();
     final memories = store.shortTermAt(now);
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text(
-          '由本地规则从最近发生的事中提炼，不调用模型；每条都有有效期，过期自动消失。'
-          '小蛛想事情和聊天时会用到它们。',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: 12),
         if (memories.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 48),
-            child: Center(child: Text('最近没什么值得记住的事')),
-          ),
+          const EmptyState(icon: Icons.bubble_chart_outlined, text: '暂无短期记忆'),
         for (final m in memories)
           Card(
-            margin: const EdgeInsets.only(bottom: 10),
+            margin: const EdgeInsets.only(bottom: Spacing.sm),
             child: ListTile(
               leading: _Chip(m.category),
               title: Text(m.text),
-              subtitle: Text(
-                '${ago(m.startsAt, now)}开始 · 还剩 ${span(m.expiresAt.difference(now))}',
-              ),
+              subtitle: Text('剩 ${span(m.expiresAt.difference(now))}'),
             ),
           ),
       ],
@@ -536,14 +465,16 @@ class _Chip extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: Spacing.sm, vertical: 2),
       decoration: BoxDecoration(
         color: colors.secondaryContainer,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(Radii.sm),
       ),
       child: Text(
         text,
-        style: TextStyle(fontSize: 12, color: colors.onSecondaryContainer),
+        style: Theme.of(
+          context,
+        ).textTheme.labelSmall?.copyWith(color: colors.onSecondaryContainer),
       ),
     );
   }
@@ -555,35 +486,19 @@ class _LongTermTab extends StatelessWidget {
   final MindStore store;
 
   Future<void> _analyze(BuildContext context) async {
-    final go = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('整理长期记忆？'),
-        content: const Text(
-          '会把最近 30 天小蛛记录的事件（包括你在对话里说的话）发送给 DeepSeek，'
-          '找出跨越多天的规律。证据足够的才会生效。',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('整理'),
-          ),
-        ],
-      ),
+    final go = await confirmAction(
+      context,
+      title: '整理长期记忆？',
+      message: '最近 30 天的事件（含对话）会发给 DeepSeek',
+      confirm: '整理',
     );
-    if (go != true) return;
+    if (!go) return;
     final hasKey = await store.analyzeLongTerm(force: true);
     if (!context.mounted) return;
     final message = !hasKey
-        ? '请先在「设置」里填写 DeepSeek API Key'
+        ? '请先设置 DeepSeek API Key'
         : store.analysisError ?? '整理完成';
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    showToast(context, message);
   }
 
   @override
@@ -607,11 +522,14 @@ class _LongTermTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _Section(
+        SectionCard(
           title: '长期记忆',
-          subtitle:
-              '由 DeepSeek 分析跨天的事件得出。至少 3 个事件、覆盖 2 天、没有反例才会生效；'
-              '只由聊天内容支持的结论只作为候选。每天自动整理一次。',
+          trailing: const InfoButton(
+            title: '长期记忆',
+            text:
+                '由 DeepSeek 分析跨天的事件得出，每天自动整理一次。'
+                '至少 3 个事件、覆盖 2 天、没有反例才会生效；只由聊天内容支持的结论只作为候选。',
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -623,13 +541,13 @@ class _LongTermTab extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                last == null ? '还没有整理过' : '上次整理：${ago(last, now)}',
+                last == null ? '未整理' : '${ago(last, now)}整理',
                 style: theme.textTheme.bodySmall,
               ),
               if (store.analysisError != null) ...[
                 const SizedBox(height: 4),
                 Text(
-                  '上次整理失败：${store.analysisError}',
+                  '整理失败：${store.analysisError}',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.error,
                   ),
@@ -651,13 +569,10 @@ class _LongTermTab extends StatelessWidget {
           ),
         ),
         if (active.isEmpty && candidates.isEmpty && paused.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 40),
-            child: Center(child: Text('还没有长期记忆，多陪小蛛玩几天吧')),
-          ),
+          const EmptyState(icon: Icons.auto_awesome_outlined, text: '暂无长期记忆'),
         if (active.isNotEmpty) _GroupTitle('生效中'),
         for (final m in active) _MemoryCard(store: store, memory: m),
-        if (candidates.isNotEmpty) _GroupTitle('候选（证据不足，暂不使用）'),
+        if (candidates.isNotEmpty) _GroupTitle('候选'),
         for (final m in candidates) _MemoryCard(store: store, memory: m),
         if (paused.isNotEmpty) _GroupTitle('已暂停'),
         for (final m in paused) _MemoryCard(store: store, memory: m),
@@ -688,9 +603,8 @@ class _MemoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Card(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: const EdgeInsets.only(bottom: Spacing.sm),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
         onTap: () => _showDetail(context),
         child: Padding(
           padding: const EdgeInsets.all(14),
@@ -718,15 +632,12 @@ class _MemoryCard extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 [
-                  '证据 ${memory.evidence.length} 条',
+                  '证据 ${memory.evidence.length}',
                   if (memory.counterEvidence.isNotEmpty)
-                    '反例 ${memory.counterEvidence.length} 条',
+                    '反例 ${memory.counterEvidence.length}',
                   if (memory.userDecision == 'confirmed') '已确认',
-                  '用过 ${memory.recallCount} 次',
                 ].join(' · '),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
+                style: theme.textTheme.bodySmall,
               ),
             ],
           ),
@@ -738,7 +649,6 @@ class _MemoryCard extends StatelessWidget {
   void _showDetail(BuildContext context) => showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    showDragHandle: true,
     builder: (context) {
       final theme = Theme.of(context);
       void decide(String decision) {

@@ -4,6 +4,7 @@ import '../brain/shallow_brain.dart';
 import '../chat/chat_view.dart';
 import 'deepseek.dart';
 import 'deepseek_chat.dart';
+import '../ui/ui.dart';
 import 'key_dialog.dart';
 
 /// Chat with 小蛛 through DeepSeek. The API key is entered here once and
@@ -45,9 +46,7 @@ class _DeepSeekChatPageState extends State<DeepSeekChatPage> {
     final error = _chat.error;
     if (error != null) {
       _chat.clearError();
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(error)));
+      showToast(context, error);
     }
     setState(() {});
   }
@@ -71,17 +70,13 @@ class _DeepSeekChatPageState extends State<DeepSeekChatPage> {
     if (saved == null) return;
     await _chat.saveKey(saved);
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(saved.isEmpty ? '已删除 API Key' : 'API Key 已保存')),
-      );
+    showToast(context, saved.isEmpty ? '已删除 API Key' : 'API Key 已保存');
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('DeepSeek 对话'),
+      title: const Text('和小蛛聊天'),
       actions: [
         IconButton(
           tooltip: '清空对话',
@@ -99,13 +94,9 @@ class _DeepSeekChatPageState extends State<DeepSeekChatPage> {
               _StatusPanel(chat: _chat, onEditKey: _editKey),
               Expanded(
                 child: _chat.messages.isEmpty
-                    ? ChatEmptyState(
+                    ? const ChatEmptyState(
                         icon: Icons.cloud_outlined,
                         title: '和小蛛聊聊',
-                        body: widget.brain == null
-                            ? '通过 DeepSeek 在云端回答，需要联网。'
-                            : '通过 DeepSeek 在云端回答，需要联网。小蛛此刻的心情和最近的念头会带进对话，'
-                                  '你说的话也会被它记在“最近发生的事”里。',
                       )
                     : ListView.separated(
                         controller: _scroll,
@@ -142,49 +133,39 @@ class _StatusPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final muted = theme.textTheme.bodySmall?.copyWith(
-      color: colors.onSurfaceVariant,
-    );
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+      padding: const EdgeInsets.fromLTRB(
+        Spacing.lg,
+        Spacing.xs,
+        Spacing.sm,
+        Spacing.xs,
+      ),
       decoration: BoxDecoration(
         color: colors.surfaceContainer,
         border: Border(bottom: BorderSide(color: colors.outlineVariant)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(DeepSeekConfig.displayName, style: theme.textTheme.titleSmall),
-          const SizedBox(height: 6),
-          if (!chat.hasKey)
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '需要 DeepSeek API Key（也可在「设置」页填写），只保存在本机安全存储中。',
-                    style: muted,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                FilledButton(onPressed: onEditKey, child: const Text('设置')),
-              ],
-            )
-          else
-            Row(
-              children: [
-                Expanded(child: Text('云端 · 按用量计费', style: muted)),
-                Text('思考', style: theme.textTheme.bodySmall),
-                Transform.scale(
-                  scale: 0.75,
-                  child: Switch(
-                    value: chat.thinking,
-                    onChanged: chat.generating ? null : chat.setThinking,
-                  ),
-                ),
-              ],
+      child: SizedBox(
+        height: 40,
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                DeepSeekConfig.displayName,
+                style: theme.textTheme.bodySmall,
+              ),
             ),
-        ],
+            if (!chat.hasKey)
+              TextButton(onPressed: onEditKey, child: const Text('设置 API Key'))
+            else ...[
+              Text('思考', style: theme.textTheme.bodySmall),
+              Switch(
+                value: chat.thinking,
+                onChanged: chat.generating ? null : chat.setThinking,
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

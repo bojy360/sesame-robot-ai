@@ -15,6 +15,7 @@ import 'robot_model_view.dart';
 import 'robot_pose.dart';
 import 'vision/robot_eyes.dart';
 import 'servo_self_test.dart';
+import 'ui/ui.dart';
 import 'vision/vision_world_page.dart';
 
 /// The app's only page: the Bluetooth link, an interactive 3D model of the
@@ -149,11 +150,7 @@ class _HomePageState extends State<HomePage> {
     if (angles != null && mounted) setState(() => _modelAngles = angles);
   }
 
-  void _toast(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
+  void _toast(String message) => showToast(context, message);
 
   static String _describe(Object error) =>
       error is StateError ? error.message : '$error';
@@ -175,7 +172,7 @@ class _HomePageState extends State<HomePage> {
         }
       }
       if (!report.driverOk) {
-        _toast('舵机驱动板 PCA9685 无响应或已复位：请检查 I2C 接线和驱动板供电');
+        _toast('舵机驱动板无响应，请检查接线和供电');
       } else if (failed.isNotEmpty) {
         _toast('舵机通道异常：${failed.join('、')}');
       }
@@ -191,7 +188,7 @@ class _HomePageState extends State<HomePage> {
     if (face == null || !mounted) return;
     if (!_ble.connected) {
       setState(() => _face = face);
-      _toast('未连接蓝牙，仅在模型上预览表情');
+      _toast('未连接，仅预览');
       return;
     }
     try {
@@ -212,7 +209,7 @@ class _HomePageState extends State<HomePage> {
   Future<void> _testServo(String joint) async {
     if (!servoJoints.contains(joint) || _activeJoint != null) return;
     if (!_ble.connected) {
-      _toast('请先点击左上角蓝牙图标连接机器人');
+      _toast(connectFirst);
       return;
     }
     if (!_motionConfirmed) {
@@ -286,7 +283,7 @@ class _HomePageState extends State<HomePage> {
             icon: Icon(
               _ble.connected ? Icons.bluetooth_connected : Icons.bluetooth,
               color: _ble.connected
-                  ? Colors.greenAccent
+                  ? theme.colorScheme.success
                   : theme.colorScheme.outline,
             ),
             onPressed: _openBle,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../ui/ui.dart';
+
 /// One message of a chat with the robot (local model or DeepSeek).
 class ChatMessage {
   ChatMessage.user(this.content) : fromUser = true;
@@ -40,50 +42,13 @@ class ChatStats {
 
 /// Placeholder before the first message.
 class ChatEmptyState extends StatelessWidget {
-  const ChatEmptyState({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.body,
-  });
+  const ChatEmptyState({super.key, required this.icon, required this.title});
 
   final IconData icon;
   final String title;
-  final String body;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Icon(icon, color: theme.colorScheme.primary),
-            ),
-            const SizedBox(height: 20),
-            Text(title, style: theme.textTheme.titleLarge),
-            const SizedBox(height: 8),
-            Text(
-              body,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => EmptyState(icon: icon, text: title);
 }
 
 /// A user bubble, or a robot reply with its reasoning (grey, above) and
@@ -126,11 +91,7 @@ class ChatMessageBubble extends StatelessWidget {
         ),
       );
     }
-    final muted = TextStyle(
-      fontSize: 12,
-      height: 1.45,
-      color: colors.onSurfaceVariant,
-    );
+    final muted = Theme.of(context).textTheme.bodySmall?.copyWith(height: 1.45);
     final stats = message.stats;
     final empty = message.content.isEmpty && message.thinking.isEmpty;
     return Column(
@@ -167,13 +128,13 @@ class ChatMessageBubble extends StatelessWidget {
             [
               if (message.cancelled) '已停止',
               '首字 ${formatSeconds(stats.firstToken)}',
-              if (stats.completionTokens > 0) ...[
+              if (stats.completionTokens > 0)
                 '${stats.tokensPerSecond.toStringAsFixed(1)} tok/s',
-                '输入 ${stats.promptTokens} · 输出 ${stats.completionTokens} tokens',
-              ],
-              '总计 ${formatSeconds(stats.total)}',
+              '共 ${formatSeconds(stats.total)}',
             ].join(' · '),
-            style: muted.copyWith(fontSize: 11),
+            style: Theme.of(
+              context,
+            ).textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant),
           ),
         ],
       ],
@@ -190,7 +151,7 @@ class ChatComposer extends StatelessWidget {
     required this.generating,
     required this.onSend,
     required this.onStop,
-    this.hint = '和小蛛说点什么…',
+    this.hint = '说点什么…',
   });
 
   final String hint;
@@ -227,13 +188,11 @@ class ChatComposer extends StatelessWidget {
               maxLines: 4,
               textInputAction: TextInputAction.send,
               onSubmitted: (_) => onSend(),
-              style: const TextStyle(fontSize: 14, height: 1.4),
+              style: const TextStyle(fontSize: 15, height: 1.4),
               decoration: InputDecoration(
                 hintText: hint,
-                isDense: true,
-                border: const OutlineInputBorder(),
                 contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 12,
+                  horizontal: Spacing.md,
                   vertical: 10,
                 ),
               ),

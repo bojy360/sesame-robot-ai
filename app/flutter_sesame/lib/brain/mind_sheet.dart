@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../cloud/deepseek_chat_page.dart';
+import '../ui/ui.dart';
 import '../vision/robot_eyes.dart';
 import 'local_chat_page.dart';
 import 'mind_state.dart';
@@ -15,7 +16,6 @@ Future<void> showMindSheet(
 }) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
-  showDragHandle: true,
   builder: (_) => DraggableScrollableSheet(
     expand: false,
     initialChildSize: 0.7,
@@ -31,24 +31,13 @@ Future<void> showMindSheet(
 /// Turns thinking on, pointing to the download when the model is missing.
 Future<void> enableBrain(BuildContext context, ShallowBrain brain) async {
   if (await brain.setEnabled(true) || !context.mounted) return;
-  final go = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('需要先下载本地模型'),
-      content: const Text('浅脑用手机上的 Qwen3-1.7B 思考（约 1.1 GB）。下载完成后回来再点亮大脑。'),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: const Text('取消'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: const Text('去下载'),
-        ),
-      ],
-    ),
+  final go = await confirmAction(
+    context,
+    title: '先下载本地模型？',
+    message: 'Qwen3-1.7B，约 1.1 GB',
+    confirm: '去下载',
   );
-  if (go == true && context.mounted) {
+  if (go && context.mounted) {
     await Navigator.push<void>(
       context,
       MaterialPageRoute(builder: (_) => const LocalChatPage()),
@@ -66,17 +55,15 @@ class _MindPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
+    final muted = theme.textTheme.bodySmall;
     final state = brain.state;
     final now = DateTime.now();
     final status = switch (brain.phase) {
-      BrainPhase.off => brain.enabled ? '模型未加载' : '已关闭，可在「设置」里开启',
-      BrainPhase.loading => '模型加载中…',
-      BrainPhase.idle => '清醒中',
-      BrainPhase.thinking => '正在思考…',
-      BrainPhase.speaking => '刚想到一件事',
+      BrainPhase.off => brain.enabled ? '模型未加载' : '已关闭',
+      BrainPhase.loading => '加载中…',
+      BrainPhase.idle => '清醒',
+      BrainPhase.thinking => '思考中…',
+      BrainPhase.speaking => '有新念头',
     };
     return ListView(
       controller: scroll,
@@ -110,8 +97,7 @@ class _MindPanel extends StatelessWidget {
         const SizedBox(height: 16),
         Text(
           '情绪：${moodFaces[state.mood]?.label ?? state.mood} · '
-          '想做：${state.desire}（${span(now.difference(state.desireSince))}）\n'
-          '性格、状态和记忆在底部「记忆」页',
+          '想做：${state.desire}',
           style: theme.textTheme.bodyMedium,
         ),
         const SizedBox(height: 20),
@@ -125,7 +111,7 @@ class _MindPanel extends StatelessWidget {
             ),
           ],
         ),
-        if (brain.thoughts.isEmpty) Text('还没有念头', style: muted),
+        if (brain.thoughts.isEmpty) Text('暂无', style: muted),
         for (final thought in brain.thoughts.reversed.take(20))
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
@@ -139,9 +125,6 @@ class _MindPanel extends StatelessWidget {
                     ago(thought.time, now),
                     moodFaces[thought.mood]?.label ?? thought.mood,
                     thought.desire,
-                    if (thought.totalMs != null)
-                      '${(thought.totalMs! / 1000).toStringAsFixed(1)}s'
-                          ' · ${thought.tokensPerSecond.toStringAsFixed(1)} tok/s',
                   ].join(' · '),
                   style: muted,
                 ),
@@ -149,9 +132,9 @@ class _MindPanel extends StatelessWidget {
             ),
           ),
         const SizedBox(height: 12),
-        Text('最近发生的事', style: theme.textTheme.titleSmall),
+        Text('最近的事', style: theme.textTheme.titleSmall),
         const SizedBox(height: 8),
-        if (brain.events.isEmpty) Text('没有', style: muted),
+        if (brain.events.isEmpty) Text('暂无', style: muted),
         for (final event in brain.events.reversed.take(12))
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
@@ -181,8 +164,8 @@ class _MindPanel extends StatelessWidget {
               if (eyes.frame != null) const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  '${eyes.sense()}\n状态：${eyes.status}'
-                  '${eyes.lastLook == null ? '' : '\n刚才仔细看：${eyes.lastLook}'}',
+                  '${eyes.sense()}'
+                  '${eyes.lastLook == null ? '' : '\n${eyes.lastLook}'}',
                   style: muted,
                 ),
               ),
@@ -200,7 +183,7 @@ class _MindPanel extends StatelessWidget {
                         if (text == null) {
                           messenger.showSnackBar(
                             const SnackBar(
-                              content: Text('需要先在设置里填写 DeepSeek API Key'),
+                              content: Text('请先设置 DeepSeek API Key'),
                             ),
                           );
                         }
@@ -217,7 +200,7 @@ class _MindPanel extends StatelessWidget {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.visibility_outlined, size: 18),
-              label: const Text('让小蛛仔细看看（DeepSeek）'),
+              label: const Text('仔细看看'),
             ),
           ),
           const SizedBox(height: 12),
@@ -228,7 +211,7 @@ class _MindPanel extends StatelessWidget {
             MaterialPageRoute(builder: (_) => DeepSeekChatPage(brain: brain)),
           ),
           icon: const Icon(Icons.cloud_outlined),
-          label: const Text('和小蛛聊天（DeepSeek）'),
+          label: const Text('聊天'),
         ),
         const SizedBox(height: 8),
         OutlinedButton.icon(
@@ -236,8 +219,8 @@ class _MindPanel extends StatelessWidget {
             context,
             MaterialPageRoute(builder: (_) => const LocalChatPage()),
           ),
-          icon: const Icon(Icons.chat_bubble_outline),
-          label: const Text('本地模型对话测试'),
+          icon: const Icon(Icons.memory_outlined),
+          label: const Text('本地模型'),
         ),
       ],
     );

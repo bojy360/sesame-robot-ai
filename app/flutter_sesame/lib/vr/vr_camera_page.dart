@@ -74,7 +74,7 @@ class _VrCameraPageState extends State<VrCameraPage> {
       _startVideo();
     }
     if (!_ble.supportsGimbal) {
-      _gimbalError = '当前固件不支持云台，只显示画面';
+      _gimbalError = '固件不支持云台';
     } else if (_ble.connected) {
       // Start from the center so the first recentered pose matches it.
       _ble.gimbal(pan: 90, tilt: 90).catchError((_) => (pan: -1, tilt: -1));
@@ -109,7 +109,7 @@ class _VrCameraPageState extends State<VrCameraPage> {
     setState(
       () => _headError = switch (error) {
         PlatformException(:final message?) => message,
-        MissingPluginException() => '当前平台暂不支持头部追踪（仅支持 Android）',
+        MissingPluginException() => '头部追踪仅支持 Android',
         _ => '头部追踪不可用：$error',
       },
     );
@@ -196,8 +196,7 @@ class _VrCameraPageState extends State<VrCameraPage> {
     setState(
       () => _videoError = switch (error) {
         StateError(:final message) => message,
-        SocketException() ||
-        TimeoutException() => '无法连接机器人，请确认手机和机器人在同一个 Wi-Fi 网络',
+        SocketException() || TimeoutException() => '连不上，请确认手机与机器人在同一 Wi-Fi',
         _ => '$error',
       },
     );
@@ -206,10 +205,10 @@ class _VrCameraPageState extends State<VrCameraPage> {
   String get _status {
     final errors = [?_videoError, ?_headError, ?_gimbalError];
     if (errors.isNotEmpty) return errors.join('\n');
-    if (_recenteredTimer != null) return '已校准正前方';
+    if (_recenteredTimer != null) return '已校准';
     final sent = _sent;
-    final angles = sent == null ? '' : '水平 ${sent.pan}° 俯仰 ${sent.tilt}° · ';
-    return '$angles$_fps fps · 轻触屏幕校准正前方';
+    final angles = sent == null ? '' : '${sent.pan}° / ${sent.tilt}° · ';
+    return '$angles$_fps fps · 轻触校准';
   }
 
   @override
@@ -242,7 +241,7 @@ class _VrCameraPageState extends State<VrCameraPage> {
                 child: Text(
                   _status,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white, fontSize: 11),
+                  style: const TextStyle(color: Colors.white, fontSize: 12),
                 ),
               ),
             ),

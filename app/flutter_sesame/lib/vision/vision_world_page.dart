@@ -178,21 +178,14 @@ class _VisionWorldPageState extends State<VisionWorldPage>
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('标记边长'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('用尺子量打印出来的黑色方块边长（不含白边）。尺寸不准会让整个世界按比例变大或变小。'),
-            const SizedBox(height: 12),
-            TextField(
-              controller: text,
-              autofocus: true,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              decoration: const InputDecoration(suffixText: '毫米'),
-            ),
-          ],
+        content: TextField(
+          controller: text,
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: const InputDecoration(
+            suffixText: '毫米',
+            helperText: '黑色方块，不含白边',
+          ),
         ),
         actions: [
           TextButton(
@@ -220,15 +213,15 @@ class _VisionWorldPageState extends State<VisionWorldPage>
   void _showHelp() {
     showModalBottomSheet<void>(
       context: context,
-      showDragHandle: true,
       builder: (context) => const Padding(
-        padding: EdgeInsets.fromLTRB(20, 0, 20, 28),
+        padding: EdgeInsets.fromLTRB(24, 0, 24, 32),
         child: Text(
-          '1. 打印仓库里的 docs/vision/aruco-markers-a4.png（100% 比例，黑色方块 50 毫米），剪下一两个标记平放在桌上。\n'
-          '2. 手机对准标记，看到的第一个标记就是世界原点；青色框表示已用于定位。\n'
-          '3. 慢慢移动手机、稍作停顿，下方会逐渐长出桌面和物体的彩色点云；识别到的物体会以橙色方框放在桌上。\n'
-          '4. 让桌面占画面一部分，深度才能按桌面标定出真实尺寸；远离标记区域时点云会停止生长。\n'
-          '5. 多放几个标记并让它们和已定位的标记同框，地图会自动扩展。',
+          '1. 打印 docs/vision/aruco-markers-a4.png（100% 比例），平放在桌上\n'
+          '2. 对准标记，青色框表示已定位\n'
+          '3. 慢慢移动手机，点云和物体会逐渐出现\n'
+          '4. 让桌面占画面一部分\n'
+          '5. 新标记与已定位标记同框，地图会扩展',
+          style: TextStyle(height: 1.8),
         ),
       ),
     );
@@ -344,7 +337,9 @@ class _VisionWorldPageState extends State<VisionWorldPage>
                         : (result == null || result.markers.isEmpty
                               ? '找标记'
                               : '标记太远'),
-                    color: tracking ? Colors.cyanAccent : Colors.redAccent,
+                    color: tracking
+                        ? Colors.cyanAccent
+                        : theme.colorScheme.error,
                   ),
                   chip(Icons.qr_code_2, '标记 ${stats?.mapped ?? 0}'),
                   chip(Icons.grain, '点 ${stats?.points ?? 0}'),
@@ -393,8 +388,8 @@ class _VisionWorldPageState extends State<VisionWorldPage>
               top: 10,
               child: IgnorePointer(
                 child: Text(
-                  '把 ArUco 标记平放在桌上，对准它开始建图',
-                  style: TextStyle(color: Colors.white70, fontSize: 12),
+                  '对准桌上的 ArUco 标记',
+                  style: TextStyle(color: Colors.white70, fontSize: 13),
                 ),
               ),
             ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../chat/chat_view.dart';
+import '../ui/ui.dart';
 import 'local_chat.dart';
 
 /// Chat with the on-device model, to try whether it runs on this phone and
@@ -44,9 +45,7 @@ class _LocalChatPageState extends State<LocalChatPage> {
     final error = _llm.error;
     if (error != null && _llm.status != LlmStatus.failed) {
       _llm.clearError();
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(error)));
+      showToast(context, error);
     }
     setState(() {});
   }
@@ -68,7 +67,7 @@ class _LocalChatPageState extends State<LocalChatPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('本地小模型'),
+      title: const Text('本地模型'),
       actions: [
         IconButton(
           tooltip: '清空对话',
@@ -85,13 +84,7 @@ class _LocalChatPageState extends State<LocalChatPage> {
         _ModelPanel(llm: _llm, downloaded: _downloaded, onLoad: _llm.load),
         Expanded(
           child: _llm.messages.isEmpty
-              ? const ChatEmptyState(
-                  icon: Icons.pets,
-                  title: '和小蛛聊聊',
-                  body:
-                      '模型完全在手机上运行，不联网。每条回复下方会显示首字耗时和生成速度。'
-                      '可以切换 GPU 和思考模式对比。',
-                )
+              ? const ChatEmptyState(icon: Icons.memory_outlined, title: '离线聊天')
               : ListView.separated(
                   controller: _scroll,
                   reverse: true,
@@ -139,9 +132,7 @@ class _ModelPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final muted = theme.textTheme.bodySmall?.copyWith(
-      color: colors.onSurfaceVariant,
-    );
+    final muted = theme.textTheme.bodySmall;
     final Widget body = switch (llm.status) {
       LlmStatus.idle || LlmStatus.failed => Row(
         children: [
@@ -150,8 +141,8 @@ class _ModelPanel extends StatelessWidget {
               llm.status == LlmStatus.failed
                   ? '加载失败：${llm.model.error ?? '未知错误'}'
                   : downloaded == false
-                  ? '首次使用需下载模型，约 ${_mb(modelSizeBytes)} MB，建议连接 Wi-Fi'
-                  : '正在检查模型…',
+                  ? '未下载 · ${_mb(modelSizeBytes)} MB'
+                  : '检查中…',
               style: muted,
             ),
           ),
@@ -177,8 +168,8 @@ class _ModelPanel extends StatelessWidget {
               Expanded(
                 child: Text(
                   llm.model.downloadedBytes == 0
-                      ? '准备模型…'
-                      : '下载中 ${_mb(llm.model.downloadedBytes)} / '
+                      ? '准备中…'
+                      : '${_mb(llm.model.downloadedBytes)} / '
                             '${_mb(modelSizeBytes)} MB',
                   style: muted,
                 ),
@@ -200,14 +191,14 @@ class _ModelPanel extends StatelessWidget {
             child: CircularProgressIndicator(strokeWidth: 2),
           ),
           const SizedBox(width: 10),
-          Text('正在加载到${llm.model.useGpu ? ' GPU' : ' CPU'}…', style: muted),
+          Text('加载中…', style: muted),
         ],
       ),
       LlmStatus.ready || LlmStatus.generating => Row(
         children: [
           Expanded(
             child: Text(
-              '已加载 · 用时 ${formatSeconds(llm.model.loadTime)}',
+              '已加载 · ${formatSeconds(llm.model.loadTime)}',
               style: muted,
             ),
           ),
@@ -229,7 +220,12 @@ class _ModelPanel extends StatelessWidget {
     };
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+      padding: const EdgeInsets.fromLTRB(
+        Spacing.lg,
+        Spacing.sm,
+        Spacing.lg,
+        Spacing.sm,
+      ),
       decoration: BoxDecoration(
         color: colors.surfaceContainer,
         border: Border(bottom: BorderSide(color: colors.outlineVariant)),
@@ -238,7 +234,7 @@ class _ModelPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(modelDisplayName, style: theme.textTheme.titleSmall),
-          const SizedBox(height: 6),
+          const SizedBox(height: Spacing.xs),
           body,
         ],
       ),
@@ -258,10 +254,7 @@ class _Toggle extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       Text(label, style: Theme.of(context).textTheme.bodySmall),
-      Transform.scale(
-        scale: 0.75,
-        child: Switch(value: value, onChanged: onChanged),
-      ),
+      Switch(value: value, onChanged: onChanged),
     ],
   );
 }

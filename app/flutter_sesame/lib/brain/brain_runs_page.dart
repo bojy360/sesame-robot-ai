@@ -2,6 +2,7 @@ import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 
 import '../data/app_database.dart';
+import '../ui/ui.dart';
 import 'mind_state.dart';
 
 /// Every run of the brain, newest first: local thoughts and DeepSeek
@@ -54,7 +55,7 @@ class _BrainRunsPageState extends State<BrainRunsPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('浅脑执行记录')),
+    appBar: AppBar(title: const Text('执行记录')),
     body: _loading
         ? const Center(child: CircularProgressIndicator())
         : EasyRefresh(
@@ -73,7 +74,7 @@ class _BrainRunsPageState extends State<BrainRunsPage> {
               readyText: '正在加载…',
               processingText: '正在加载…',
               processedText: '加载完成',
-              noMoreText: '没有更早的记录了',
+              noMoreText: '没有更多了',
               failedText: '加载失败',
               showMessage: false,
             ),
@@ -82,9 +83,9 @@ class _BrainRunsPageState extends State<BrainRunsPage> {
             child: _runs.isEmpty
                 ? ListView(
                     children: const [
-                      Padding(
-                        padding: EdgeInsets.symmetric(vertical: 80),
-                        child: Center(child: Text('还没有执行记录')),
+                      SizedBox(
+                        height: 320,
+                        child: EmptyState(icon: Icons.history, text: '暂无记录'),
                       ),
                     ],
                   )
@@ -109,9 +110,7 @@ class BrainRunTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final muted = theme.textTheme.bodySmall?.copyWith(
-      color: colors.onSurfaceVariant,
-    );
+    final muted = theme.textTheme.bodySmall;
     final failed = run.status == 'failed' || run.status == 'blocked';
     final seconds = run.durationMs == null
         ? null

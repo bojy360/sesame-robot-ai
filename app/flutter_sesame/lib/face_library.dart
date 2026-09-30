@@ -123,7 +123,6 @@ class _FacePainter extends CustomPainter {
 Future<String?> showFacePicker(BuildContext context, {String? current}) =>
     showModalBottomSheet<String>(
       context: context,
-      showDragHandle: true,
       isScrollControlled: true,
       builder: (context) =>
           _FacePicker(current: current == null ? null : canonicalFace(current)),
@@ -143,11 +142,8 @@ class _FacePicker extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-            child: Text(
-              '切换表情',
-              style: theme.textTheme.titleLarge?.copyWith(fontSize: 15),
-            ),
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+            child: Text('表情', style: theme.textTheme.titleMedium),
           ),
           Expanded(
             child: FutureBuilder<FaceLibrary>(

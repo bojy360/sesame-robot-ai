@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'ble/ble_robot_controller.dart';
+import 'ui/ui.dart';
 
 /// Direction pad for the camera gimbal: hold an arrow to keep turning
 /// smoothly, tap the middle to center it. Left/right turn the base (pan), up/down
@@ -35,11 +36,11 @@ class _GimbalPadState extends State<GimbalPad> {
 
   bool _ready() {
     if (!_ble.connected) {
-      widget.onMessage('请先点击左上角蓝牙图标连接机器人');
+      widget.onMessage(connectFirst);
       return false;
     }
     if (!_ble.supportsGimbal) {
-      widget.onMessage('当前固件不支持云台，请更新固件');
+      widget.onMessage('固件不支持云台');
       return false;
     }
     return true;

@@ -9,6 +9,7 @@ import 'notice/wechat_notice.dart';
 import 'memory/mind_store.dart';
 import 'settings/backup_service.dart';
 import 'settings/settings_page.dart';
+import 'ui/ui.dart';
 import 'vision/robot_eyes.dart';
 
 void main() => runApp(const SesameApp());
@@ -23,29 +24,9 @@ class SesameApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     title: '小蛛机器人',
     debugShowCheckedModeBanner: false,
-    theme: _theme(),
+    theme: AppTheme.dark(),
     home: AppShell(showModel: showModel),
   );
-
-  /// Every page's navigation bar: centred title, 15 pt.
-  static ThemeData _theme() {
-    final base = ThemeData(
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xfff28c28),
-        brightness: Brightness.dark,
-      ),
-      useMaterial3: true,
-    );
-    return base.copyWith(
-      appBarTheme: AppBarTheme(
-        centerTitle: true,
-        titleTextStyle: base.textTheme.titleLarge?.copyWith(
-          fontSize: 15,
-          color: base.colorScheme.onSurface,
-        ),
-      ),
-    );
-  }
 }
 
 /// Bottom-tab shell (首页 / 记忆 / 设置). Owns the BLE link and the shallow

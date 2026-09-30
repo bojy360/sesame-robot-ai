@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../ui/ui.dart';
 import 'ble_robot_controller.dart';
 import 'wifi_provision_page.dart';
 
@@ -123,16 +124,14 @@ class _BleConnectPageState extends State<BleConnectPage> {
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
           if (connected) ...[
-            _SectionTitle('已连接'),
+            const SectionHeader('已连接'),
             ListTile(
-              leading: const Icon(
+              leading: Icon(
                 Icons.bluetooth_connected,
-                color: Colors.greenAccent,
+                color: theme.colorScheme.success,
               ),
               title: Text(_ble.deviceName),
-              subtitle: Text(
-                '固件 ${_ble.info['fw'] ?? '—'} · ${_ble.device!.remoteId.str}',
-              ),
+              subtitle: Text('固件 ${_ble.info['fw'] ?? '—'}'),
               trailing: OutlinedButton(
                 onPressed: _ble.disconnect,
                 child: const Text('断开'),
@@ -141,7 +140,7 @@ class _BleConnectPageState extends State<BleConnectPage> {
             ListTile(
               leading: const Icon(Icons.wifi),
               title: const Text('Wi-Fi 配网'),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: chevron,
               enabled: _ble.supportsWifi,
               onTap: () => Navigator.push(
                 context,
@@ -152,33 +151,32 @@ class _BleConnectPageState extends State<BleConnectPage> {
             ),
           ],
           if (_error != null)
-            Card(
-              margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              color: theme.colorScheme.errorContainer,
-              child: ListTile(
-                leading: Icon(
-                  Icons.error_outline,
-                  color: theme.colorScheme.onErrorContainer,
-                ),
-                title: Text(
-                  _error!,
-                  style: TextStyle(color: theme.colorScheme.onErrorContainer),
-                ),
-                trailing: _error!.contains('系统设置')
-                    ? TextButton(
-                        onPressed: openAppSettings,
-                        child: const Text('去设置'),
-                      )
-                    : null,
+            ErrorBanner(
+              _error!,
+              actionLabel: _error!.contains('系统设置') ? '去设置' : null,
+              onAction: openAppSettings,
+            ),
+          if (results.isNotEmpty) const SectionHeader('附近的机器人'),
+          if (results.isEmpty && !connected)
+            SizedBox(
+              height: 320,
+              child: EmptyState(
+                icon: Icons.bluetooth_searching,
+                text: _scanning ? '搜索中…' : '未找到机器人',
+                busy: _scanning,
+                action: _scanning
+                    ? null
+                    : FilledButton.tonal(
+                        onPressed: _scan,
+                        child: const Text('重新搜索'),
+                      ),
               ),
             ),
           for (final result in results)
             ListTile(
               leading: const Icon(Icons.smart_toy_outlined),
               title: Text(BleRobotController.displayName(result.device)),
-              subtitle: Text(
-                '${result.device.remoteId.str} · 信号 ${result.rssi} dBm',
-              ),
+              subtitle: Text('${result.rssi} dBm'),
               trailing: _connectingId == result.device.remoteId.str
                   ? const SizedBox.square(
                       dimension: 24,
@@ -196,21 +194,4 @@ class _BleConnectPageState extends State<BleConnectPage> {
       ),
     );
   }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-    child: Text(
-      text,
-      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-        color: Theme.of(context).colorScheme.primary,
-      ),
-    ),
-  );
 }

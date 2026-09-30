@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'ble/ble_robot_controller.dart';
 import 'gimbal_pad.dart';
 import 'robot_pose.dart';
+import 'ui/ui.dart';
 
 /// Motions in the drawer's scrollable row; walking, stand, rest and stop
 /// have their own buttons above it.
@@ -45,7 +46,7 @@ class _ActionDrawerState extends State<ActionDrawer> {
 
   Future<void> _send(String command) async {
     if (!widget.ble.connected) {
-      widget.onMessage('请先点击左上角蓝牙图标连接机器人');
+      widget.onMessage(connectFirst);
       return;
     }
     setState(() => _sending = command);

@@ -105,8 +105,11 @@ class _CameraPopoverState extends State<CameraPopover> {
                     child: Row(
                       children: [
                         const SizedBox(width: 12),
-                        const Expanded(
-                          child: Text('摄像头', style: TextStyle(fontSize: 13)),
+                        Expanded(
+                          child: Text(
+                            '摄像头',
+                            style: theme.textTheme.labelMedium,
+                          ),
                         ),
                         IconButton(
                           tooltip: '全屏',

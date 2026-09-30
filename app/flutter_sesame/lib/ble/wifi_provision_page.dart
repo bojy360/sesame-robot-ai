@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../ui/ui.dart';
 import 'ble_robot_controller.dart';
 import 'sesame_ble_protocol.dart';
 
@@ -56,7 +57,7 @@ class _WifiProvisionPageState extends State<WifiProvisionPage> {
       if (mounted) {
         setState(() {
           _unlocking = false;
-          _error = '无法建立加密连接：${_describe(error)}';
+          _error = '加密连接失败：${_describe(error)}';
         });
       }
     }
@@ -88,7 +89,7 @@ class _WifiProvisionPageState extends State<WifiProvisionPage> {
       final status = await _ble.wifiConnect(ssid, password);
       if (!mounted) return;
       if (status.state == WifiState.connected) {
-        _toast('已连接 $ssid，机器人地址 ${status.ip}');
+        _toast('已连接 $ssid');
       } else {
         setState(() => _error = status.label);
       }
@@ -109,7 +110,7 @@ class _WifiProvisionPageState extends State<WifiProvisionPage> {
           content: TextField(
             controller: field,
             autofocus: true,
-            decoration: const InputDecoration(labelText: '网络名称（SSID）'),
+            decoration: const InputDecoration(labelText: '网络名称'),
           ),
           actions: [
             TextButton(
@@ -136,15 +137,13 @@ class _WifiProvisionPageState extends State<WifiProvisionPage> {
   Future<void> _forget() async {
     try {
       await _ble.wifiForget();
-      _toast('已清除机器人保存的 Wi-Fi');
+      _toast('已忘记');
     } catch (error) {
       if (mounted) setState(() => _error = '操作失败：${_describe(error)}');
     }
   }
 
-  void _toast(String message) => ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+  void _toast(String message) => showToast(context, message);
 
   static IconData _signalIcon(int rssi) => rssi >= -60
       ? Icons.network_wifi
@@ -186,13 +185,13 @@ class _WifiProvisionPageState extends State<WifiProvisionPage> {
                           ? Icons.wifi
                           : Icons.wifi_off,
                       color: status?.state == WifiState.connected
-                          ? Colors.greenAccent
+                          ? theme.colorScheme.success
                           : theme.colorScheme.outline,
                     ),
                     title: Text(status?.label ?? '读取中…'),
                     subtitle: status?.state == WifiState.connected
-                        ? Text('机器人地址 ${status!.ip} · 信号 ${status.rssi} dBm')
-                        : const Text('机器人仅支持 2.4 GHz 网络'),
+                        ? Text(status!.ip)
+                        : null,
                     trailing:
                         status == null || status.state == WifiState.unconfigured
                         ? null
@@ -203,45 +202,19 @@ class _WifiProvisionPageState extends State<WifiProvisionPage> {
                   ),
                 ),
                 if (_error != null)
-                  Card(
-                    margin: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                    color: theme.colorScheme.errorContainer,
-                    child: ListTile(
-                      leading: Icon(
-                        Icons.error_outline,
-                        color: theme.colorScheme.onErrorContainer,
-                      ),
-                      title: Text(
-                        _error!,
-                        style: TextStyle(
-                          color: theme.colorScheme.onErrorContainer,
-                        ),
-                      ),
-                      trailing: _ble.supportsWifi && !_ble.wifiUnlocked
-                          ? TextButton(
-                              onPressed: _unlock,
-                              child: const Text('重试'),
-                            )
-                          : null,
-                    ),
+                  ErrorBanner(
+                    _error!,
+                    actionLabel: _ble.supportsWifi && !_ble.wifiUnlocked
+                        ? '重试'
+                        : null,
+                    onAction: _unlock,
                   ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                  child: Text(
-                    _scanning ? '正在扫描附近的网络…' : '选择要连接的网络',
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: theme.colorScheme.primary,
-                    ),
-                  ),
-                ),
+                // Only 2.4 GHz networks reach the ESP32, so only they show.
+                const SectionHeader('2.4 GHz 网络'),
                 for (final network in _networks)
                   ListTile(
                     leading: Icon(_signalIcon(network.rssi)),
                     title: Text(network.ssid),
-                    subtitle: Text('信号 ${network.rssi} dBm'),
                     trailing: _connecting == network.ssid
                         ? const SizedBox.square(
                             dimension: 24,
@@ -253,7 +226,7 @@ class _WifiProvisionPageState extends State<WifiProvisionPage> {
                   ),
                 ListTile(
                   leading: const Icon(Icons.add),
-                  title: const Text('其他网络…'),
+                  title: const Text('其他网络'),
                   enabled: _connecting == null,
                   onTap: _connectOther,
                 ),
@@ -267,19 +240,10 @@ class _PairingHint extends StatelessWidget {
   const _PairingHint();
 
   @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.all(32),
-    child: Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        CircularProgressIndicator(),
-        SizedBox(height: 24),
-        Text(
-          '正在建立加密连接…\n\n首次配网时，手机会弹出蓝牙配对窗口，请输入机器人屏幕上显示的 6 位数字。',
-          textAlign: TextAlign.center,
-        ),
-      ],
-    ),
+  Widget build(BuildContext context) => const EmptyState(
+    icon: Icons.lock_outline,
+    text: '正在加密连接…\n$pairingHint',
+    busy: true,
   );
 }
 
@@ -313,8 +277,7 @@ class _PasswordDialogState extends State<_PasswordDialog> {
       obscureText: _obscure,
       onChanged: (_) => setState(() {}),
       decoration: InputDecoration(
-        labelText: 'Wi-Fi 密码',
-        helperText: '8–63 位',
+        labelText: '密码',
         suffixIcon: IconButton(
           icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
           onPressed: () => setState(() => _obscure = !_obscure),
