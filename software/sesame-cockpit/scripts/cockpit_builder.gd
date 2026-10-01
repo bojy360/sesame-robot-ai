@@ -28,9 +28,17 @@ const LEVER_Y := 0.66
 const LEVER_Z := -0.3
 
 const SHADERS := "res://shaders/"
+## Distance from the eyes to the camera screen while it follows the head
+## (the same as its home position in front of the seat).
+const SCREEN_DISTANCE := 1.72
 
 # Built nodes the cockpit logic needs.
 var screen_material: StandardMaterial3D
+## The camera screen with its frame and labels, and where it rests.
+var screen: Node3D
+var screen_home: Transform3D
+var _screen_frame: StandardMaterial3D
+var _screen_glow: StandardMaterial3D
 var screen_label: Label3D
 var status_label: Label3D
 var hint_label: Label3D
@@ -583,9 +591,15 @@ func _side_panels(root: Node3D) -> void:
 func _screen(root: Node3D) -> void:
 	var mount := Node3D.new()
 	mount.name = "CameraScreen"
-	mount.position = Vector3(0, 1.26, -1.72)
+	mount.position = Vector3(0, 1.26, -SCREEN_DISTANCE)
 	mount.rotation_degrees = Vector3(4, 0, 0)
 	root.add_child(mount)
+	screen = mount
+	screen_home = mount.transform
+	# Own copies, so drawing the screen on top (set_screen_on_top) leaves
+	# the rest of the cockpit alone.
+	_screen_frame = _dark.duplicate() as StandardMaterial3D
+	_screen_glow = _cyan_glow.duplicate() as StandardMaterial3D
 
 	screen_material = StandardMaterial3D.new()
 	screen_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -595,13 +609,41 @@ func _screen(root: Node3D) -> void:
 	quad.size = Vector2(1.6, 1.2)
 	_add(mount, quad, Vector3.ZERO, screen_material, Vector3.ZERO, "Picture")
 	# Thin frame behind the picture, and HUD corner brackets outside it.
-	_box(mount, Vector3(1.66, 1.26, 0.02), Vector3(0, 0, -0.015), _dark)
+	_box(mount, Vector3(1.66, 1.26, 0.02), Vector3(0, 0, -0.015), _screen_frame)
 	for corner in [Vector2(-1, 1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, -1)]:
 		var at := Vector3(corner.x * 0.86, corner.y * 0.66, 0.0)
-		_box(mount, Vector3(0.14, 0.012, 0.01), at + Vector3(-corner.x * 0.06, 0, 0), _cyan_glow)
-		_box(mount, Vector3(0.012, 0.12, 0.01), at + Vector3(0, -corner.y * 0.05, 0), _cyan_glow)
+		_box(mount, Vector3(0.14, 0.012, 0.01), at + Vector3(-corner.x * 0.06, 0, 0), _screen_glow)
+		_box(mount, Vector3(0.012, 0.12, 0.01), at + Vector3(0, -corner.y * 0.05, 0), _screen_glow)
 	_label(mount, "CAM-01  LIVE", Vector3(-0.66, 0.7, 0.0), 26, Vector3.ZERO, Color(1, 0.35, 0.3))
 	_label(mount, "SESAME · 小蛛驾驶舱", Vector3(0.52, 0.7, 0.0), 26)
 
 	screen_label = _label(mount, "NO SIGNAL", Vector3(0, 0, 0.01), 60)
 	hint_label = _label(mount, "", Vector3(0, -0.72, 0.0), 22, Vector3.ZERO, Color(0.6, 0.78, 0.85))
+
+
+## Where the camera screen floats for a head pose: SCREEN_DISTANCE straight
+## ahead, facing the eyes, kept level (head roll does not tilt it).
+static func floating_screen(head: Transform3D) -> Transform3D:
+	var forward := -head.basis.z.normalized()
+	# Looking almost straight up or down has no level orientation.
+	var basis := Basis.looking_at(forward, Vector3.UP) if absf(forward.y) < 0.98 \
+		else head.basis.orthonormalized()
+	return Transform3D(basis, head.origin + forward * SCREEN_DISTANCE)
+
+
+## Draws the screen over everything else, for when it floats in front of the
+## pilot's eyes and would otherwise sink into the console or the dome. Only
+## the transparent pass draws after every opaque mesh, so the screen joins it
+## (fully opaque alpha) without depth testing, above the glass dome
+## (priority 0): frame first, then the picture, then the labels.
+func set_screen_on_top(on: bool) -> void:
+	var layers := [[_screen_frame, 10], [screen_material, 11], [_screen_glow, 11]]
+	for layer in layers:
+		var material: BaseMaterial3D = layer[0]
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if on \
+			else BaseMaterial3D.TRANSPARENCY_DISABLED
+		material.no_depth_test = on
+		material.render_priority = layer[1] if on else 0
+	for label in screen.find_children("*", "Label3D", true, false):
+		label.no_depth_test = on
+		label.render_priority = 12 if on else 0

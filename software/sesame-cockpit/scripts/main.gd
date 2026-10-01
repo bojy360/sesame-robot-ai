@@ -4,7 +4,8 @@ extends Node3D
 ## Left hand: grab the throttle lever (grip) or push the left thumbstick to
 ## walk forward/backward. Right hand: grab the turn stick or push the right
 ## thumbstick to turn. A toggles head-look (the camera gimbal follows your
-## head), X re-centers the view, B/Y or poking the red button stops the
+## head and the camera screen floats in front of your eyes; off, both go
+## back to their home positions), X re-centers the view, B/Y or poking the red button stops the
 ## robot. Releasing the controls always stops it: the levers spring back.
 ##
 ## Without a headset (OpenXR not available) it runs on the desktop for
@@ -19,6 +20,9 @@ const ESTOP_REACH := 0.08
 const ESTOP_REARM := 0.16
 const STATUS_PERIOD := 0.2
 const MOUSE_SENSITIVITY := 0.15
+## How fast the camera screen catches up with the head (1/s): quick enough to
+## feel attached, smooth enough to hide tracking jitter.
+const SCREEN_FOLLOW_RATE := 18.0
 
 const XR_HINT := "左手：握推杆或左摇杆 前进/后退　右手：握操纵杆或右摇杆 转向\nA 头控云台　X 视角回正　B/Y 或拍红色按钮 急停"
 const DESKTOP_HINT := "W/S 前进/后退　A/D 转向　右键拖动 看四周\nH 头控云台　空格 急停（未检测到 VR 头显，桌面测试模式）"
@@ -38,6 +42,8 @@ var _estop_armed := true
 var _status_timer := 0.0
 var _flash_text := ""
 var _flash_until_ms := 0
+## The camera screen is drawn over the cockpit (while it floats or returns).
+var _screen_on_top := false
 var _mouse_look := Vector2.ZERO
 
 
@@ -132,6 +138,7 @@ func _process(delta: float) -> void:
 	link.set_drive(DriveLogic.move_for(cockpit.throttle.value, cockpit.stick.value))
 	if head_look:
 		link.aim_gimbal(DriveLogic.gimbal_for_head(_head.global_transform.basis.orthonormalized()))
+	_move_screen(delta)
 	_update_screen()
 	_status_timer -= delta
 	if _status_timer <= 0.0:
@@ -203,7 +210,12 @@ func _on_button(button: String, hand: XRController3D) -> void:
 
 func _toggle_head_look() -> void:
 	head_look = not head_look
-	if not head_look:
+	if head_look:
+		# Floating in front of the eyes it would sink into the console and
+		# the dome, so it is drawn over them until it is back home.
+		cockpit.set_screen_on_top(true)
+		_screen_on_top = true
+	else:
 		link.center_gimbal()
 	_flash("头控云台：开" if head_look else "头控云台：关，云台回中")
 
@@ -223,6 +235,22 @@ func _flash(text: String) -> void:
 	_flash_text = text
 	_flash_until_ms = Time.get_ticks_msec() + 1500
 	_status_timer = 0.0
+
+
+## Head-look on: the camera screen floats in front of the eyes. Off: it
+## glides back to its place above the console.
+func _move_screen(delta: float) -> void:
+	if not head_look and not _screen_on_top:
+		return
+	var screen := cockpit.screen
+	var home := (screen.get_parent() as Node3D).global_transform * cockpit.screen_home
+	var target := CockpitBuilder.floating_screen(_head.global_transform) if head_look else home
+	var weight := 1.0 - exp(-SCREEN_FOLLOW_RATE * delta)
+	screen.global_transform = screen.global_transform.interpolate_with(target, weight)
+	if not head_look and screen.global_position.distance_to(home.origin) < 0.005:
+		screen.global_transform = home
+		cockpit.set_screen_on_top(false)
+		_screen_on_top = false
 
 
 func _update_screen() -> void:

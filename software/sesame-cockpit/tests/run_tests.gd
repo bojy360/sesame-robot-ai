@@ -18,6 +18,7 @@ func _run() -> void:
 	await _test_levers()
 	await _test_robot_rig()
 	await _test_main_scene()
+	await _test_floating_screen()
 	await _test_screen_unobstructed()
 	print("%d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -275,3 +276,42 @@ func _test_camera_host() -> void:
 	var offline := {"currentCommand": "stop", "camera": false, "camIp": ""}
 	check(RobotLink.camera_host_for(offline, "192.168.1.23") == "",
 		"offline module never falls back to the robot")
+
+
+## Head-look on: the camera screen floats straight ahead of the eyes, level
+## and facing them. Off: it glides back home and stops drawing on top.
+func _test_floating_screen() -> void:
+	var eye := Vector3(0, CockpitBuilder.EYE_HEIGHT, 0)
+	var ahead := CockpitBuilder.floating_screen(Transform3D(Basis(), eye))
+	check(ahead.origin.is_equal_approx(eye + Vector3(0, 0, -CockpitBuilder.SCREEN_DISTANCE)),
+		"floating screen: straight ahead, got %s" % ahead.origin)
+	# Turned 90 degrees left, looking 30 degrees up, head rolled 20 degrees.
+	var head := Basis.from_euler(Vector3(deg_to_rad(30), deg_to_rad(90), deg_to_rad(20)))
+	var floating := CockpitBuilder.floating_screen(Transform3D(head, eye))
+	var forward := -head.z
+	check(floating.origin.is_equal_approx(eye + forward * CockpitBuilder.SCREEN_DISTANCE),
+		"floating screen: follows yaw and pitch, got %s" % floating.origin)
+	near((-floating.basis.z).dot(forward), 1.0, "floating screen: faces the eyes")
+	near(floating.basis.x.y, 0.0, "floating screen: stays level when the head rolls")
+
+	var main: Node3D = load("res://main.tscn").instantiate()
+	root.add_child(main)
+	await process_frame
+	var screen: Node3D = main.cockpit.screen
+	var home := screen.global_transform
+	var head_node: Camera3D = main._head
+	head_node.rotation_degrees = Vector3(20, 60, 0)
+	main._toggle_head_look()
+	for i in 60:
+		await process_frame
+	var target := CockpitBuilder.floating_screen(head_node.global_transform)
+	check(screen.global_position.distance_to(target.origin) < 0.02,
+		"floating screen: reaches the eyes' view, %s vs %s" % [screen.global_position, target.origin])
+	check(main.cockpit.screen_material.no_depth_test, "floating screen: drawn on top while floating")
+	main._toggle_head_look()
+	for i in 120:
+		await process_frame
+	check(screen.global_transform.is_equal_approx(home), "floating screen: back home after head-look off")
+	check(not main.cockpit.screen_material.no_depth_test, "floating screen: depth test restored at home")
+	main.queue_free()
+	await process_frame
