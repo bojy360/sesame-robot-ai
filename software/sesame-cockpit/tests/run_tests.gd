@@ -20,6 +20,7 @@ func _run() -> void:
 	await _test_main_scene()
 	await _test_floating_screen()
 	_test_hand_fist()
+	_test_glove_plate()
 	await _test_hand_grab()
 	await _test_button_press()
 	await _test_screen_unobstructed()
@@ -398,3 +399,37 @@ func _test_button_press() -> void:
 		near(material.emission_energy_multiplier, glow, "%s: glow settles" % button.name)
 	main.queue_free()
 	await process_frame
+
+
+## Each finger bone gets an armour plate as long as the bone, lying along it
+## and lifted towards the back of the hand.
+func _test_glove_plate() -> void:
+	var from := Vector3(0.1, 1.0, -0.3)
+	var to := from + Vector3(0, 0, -0.04)
+	var plate := HandInput.bone_plate(from, to, 0.02, Vector3.UP)
+	var mid := (from + to) / 2.0 + Vector3.UP * HandInput.PLATE_LIFT
+	check(plate.origin.is_equal_approx(mid), "glove: plate centred on the bone, %s" % plate.origin)
+	near(plate.basis.z.length(), 0.04 * 0.92, "glove: plate as long as the bone")
+	near(plate.basis.x.length(), 0.02, "glove: plate as wide as the finger")
+	near(plate.basis.z.normalized().dot(Vector3.BACK), 1.0, "glove: plate lies along the bone")
+	near(plate.basis.y.normalized().dot(Vector3.UP), 1.0, "glove: plate faces the back of the hand")
+	var straight_up := HandInput.bone_plate(from, from + Vector3(0, 0.03, 0), 0.02, Vector3.UP)
+	check(straight_up.basis.determinant() > 0.0, "glove: bone along the hand's up still has a plate")
+
+	# Hand orientation comes from joint positions only, so it cannot twist.
+	var points: Array[Vector3] = []
+	points.resize(XRHandTracker.HAND_JOINT_MAX)
+	points.fill(Vector3.ZERO)
+	points[XRHandTracker.HAND_JOINT_WRIST] = Vector3(0, 0, 0.05)
+	points[XRHandTracker.HAND_JOINT_MIDDLE_FINGER_PHALANX_PROXIMAL] = Vector3(0, 0, -0.04)
+	# Right hand palm down: index towards -X, little finger towards +X.
+	points[XRHandTracker.HAND_JOINT_INDEX_FINGER_PHALANX_PROXIMAL] = Vector3(-0.02, 0, -0.035)
+	points[XRHandTracker.HAND_JOINT_PINKY_FINGER_PHALANX_PROXIMAL] = Vector3(0.035, 0, -0.03)
+	var right := HandInput.hand_frame(points, false)
+	near(right.basis.y.dot(Vector3.UP), 1.0, "glove: right hand back faces up")
+	near(right.basis.z.dot(Vector3.BACK), 1.0, "glove: +Z runs back to the wrist")
+	# The mirror image is a left hand, also palm down.
+	for joint in points.size():
+		points[joint].x = -points[joint].x
+	near(HandInput.hand_frame(points, true).basis.y.dot(Vector3.UP), 1.0,
+		"glove: left hand back faces up")
