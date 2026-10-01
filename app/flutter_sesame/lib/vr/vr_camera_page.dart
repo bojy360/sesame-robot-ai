@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../ble/ble_robot_controller.dart';
 import '../camera/camera_stream_page.dart';
+import '../camera/jpeg_frame_view.dart';
 import '../camera/mjpeg_parser.dart';
 import 'head_tracking.dart';
 
@@ -40,7 +41,8 @@ class _VrCameraPageState extends State<VrCameraPage> {
 
   HttpClient? _client;
   StreamSubscription<List<int>>? _video;
-  Uint8List? _frame;
+  final _frames = JpegFrameDecoder();
+  bool _hasFrame = false;
   String? _videoError;
   int _framesThisSecond = 0;
   int _fps = 0;
@@ -90,6 +92,7 @@ class _VrCameraPageState extends State<VrCameraPage> {
     _fpsTimer?.cancel();
     _recenteredTimer?.cancel();
     _stopVideo();
+    _frames.dispose();
     if (_canAim) {
       _ble.gimbal(pan: 90, tilt: 90).catchError((_) => (pan: -1, tilt: -1));
     }
@@ -179,7 +182,8 @@ class _VrCameraPageState extends State<VrCameraPage> {
           final frames = parser.add(chunk);
           if (frames.isEmpty || !mounted) return;
           _framesThisSecond += frames.length;
-          setState(() => _frame = frames.last);
+          _frames.add(frames.last);
+          if (!_hasFrame) setState(() => _hasFrame = true);
         },
         onError: (Object error) => _videoFailed(error),
         onDone: () => _videoFailed(StateError('视频流已断开')),
@@ -213,20 +217,14 @@ class _VrCameraPageState extends State<VrCameraPage> {
 
   @override
   Widget build(BuildContext context) {
-    final frame = _frame;
     Widget eye() => Padding(
       padding: const EdgeInsets.symmetric(horizontal: 6),
       child: Stack(
         fit: StackFit.expand,
         children: [
-          if (frame != null)
-            Center(
-              child: Image.memory(
-                frame,
-                gaplessPlayback: true,
-                fit: BoxFit.contain,
-              ),
-            )
+          // Both eyes show the same decoded picture.
+          if (_hasFrame)
+            Center(child: JpegFrameView(decoder: _frames))
           else if (_videoError == null)
             const Center(child: CircularProgressIndicator()),
           Align(

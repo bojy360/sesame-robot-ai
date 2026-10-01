@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
@@ -9,6 +8,7 @@ import '../ble/ble_robot_controller.dart';
 import '../ble/wifi_provision_page.dart';
 import '../ui/ui.dart';
 import '../vr/vr_camera_page.dart';
+import 'jpeg_frame_view.dart';
 import 'mjpeg_parser.dart';
 import 'wave_responder.dart';
 
@@ -85,7 +85,8 @@ class CameraStreamView extends StatefulWidget {
 class _CameraStreamViewState extends State<CameraStreamView> {
   HttpClient? _client;
   StreamSubscription<List<int>>? _subscription;
-  Uint8List? _frame;
+  final _frames = JpegFrameDecoder();
+  bool _hasFrame = false;
   String? _ip;
   String? _error;
   bool _wasConnected = false;
@@ -131,6 +132,7 @@ class _CameraStreamViewState extends State<CameraStreamView> {
     _ble.removeListener(_onBleChanged);
     _fpsTimer?.cancel();
     _stop();
+    _frames.dispose();
     _wave?.close();
     super.dispose();
   }
@@ -154,7 +156,7 @@ class _CameraStreamViewState extends State<CameraStreamView> {
     _stop();
     setState(() {
       _error = null;
-      _frame = null;
+      _hasFrame = false;
     });
     try {
       final ip = await robotCameraIp(_ble);
@@ -175,7 +177,8 @@ class _CameraStreamViewState extends State<CameraStreamView> {
           final frames = parser.add(chunk);
           if (frames.isEmpty || !mounted) return;
           _framesThisSecond += frames.length;
-          setState(() => _frame = frames.last);
+          _frames.add(frames.last);
+          if (!_hasFrame) setState(() => _hasFrame = true);
           if (_waveEnabled) _waveResponder().addFrame(frames.last);
         },
         onError: (Object error) => _fail(error),
@@ -267,7 +270,7 @@ class _CameraStreamViewState extends State<CameraStreamView> {
         ),
       );
     }
-    if (_frame == null) {
+    if (!_hasFrame) {
       return _Message(
         compact: compact,
         icon: Icons.videocam,
@@ -280,13 +283,7 @@ class _CameraStreamViewState extends State<CameraStreamView> {
         Positioned.fill(
           child: InteractiveViewer(
             maxScale: 4,
-            child: Center(
-              child: Image.memory(
-                _frame!,
-                gaplessPlayback: true,
-                fit: BoxFit.contain,
-              ),
-            ),
+            child: Center(child: JpegFrameView(decoder: _frames)),
           ),
         ),
         Positioned(
