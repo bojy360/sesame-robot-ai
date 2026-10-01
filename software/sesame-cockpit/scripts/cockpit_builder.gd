@@ -21,7 +21,7 @@ const POD_RADIUS := 2.1
 const GIANT_SCALE := 60.0
 const MODEL_TOP := 0.091988
 const MODEL_CENTER_X := -0.002383
-const HOLOGRAM_SCALE := 1.3
+const HOLOGRAM_SCALE := 1.7
 ## Hand positions: the grips sit at the front of the armrests.
 const LEVER_X := 0.3
 const LEVER_Y := 0.66
@@ -567,16 +567,18 @@ func _front_console(root: Node3D) -> void:
 	desk.name = "CentreDesk"
 	_box(desk, Vector3(0.86, 0.03, 0.03), Vector3(0, 0.0, 0.17), _white)
 	_box(desk, Vector3(0.84, 0.01, 0.01), Vector3(0, 0.02, 0.185), _cyan_glow)
-	_box(desk, Vector3(0.64, 0.006, 0.27), Vector3(0, 0.028, 0), _dark)
+	# Status screen on the left half, hologram projector on the right.
+	_box(desk, Vector3(0.48, 0.006, 0.27), Vector3(-0.15, 0.028, 0), _dark)
 	# A wrapped Label3D starts its lines at its position, so this sits at
 	# the panel's left edge and the width keeps them on the panel.
-	status_label = _label(desk, "", Vector3(-0.3, 0.033, 0.0), 17, Vector3(-90, 0, 0))
+	status_label = _label(desk, "", Vector3(-0.37, 0.033, 0.0), 17, Vector3(-90, 0, 0))
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	status_label.width = 540
+	status_label.width = 400
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hologram_projector(desk)
 
 
-	# Wings: button banks on the left, hologram projector on the right.
+	# Wings with button banks.
 	for side in [-1.0, 1.0]:
 		var wing := _box(root, Vector3(0.36, 0.05, 0.3), Vector3(0.56 * side, 0.64, -0.58),
 			_gunmetal, Vector3(24, -32.0 * side, 0))
@@ -584,23 +586,32 @@ func _front_console(root: Node3D) -> void:
 		_box(wing, Vector3(0.36, 0.01, 0.01), Vector3(0, 0.02, 0.165), _cyan_glow)
 		_box(root, Vector3(0.24, 0.52, 0.18), Vector3(0.56 * side, 0.34, -0.62), _gunmetal,
 			Vector3(0, -32.0 * side, 0))
-		if side < 0:
-			_buttons(wing, Vector3(-0.02, 0.03, 0.0), Vector3.ZERO, 9, 5, 0.03, 11)
-			_label(wing, "SYSTEM", Vector3(-0.04, 0.03, -0.1), 18, Vector3(-90, 0, 0))
+		_buttons(wing, Vector3(-0.02, 0.03, 0.0), Vector3.ZERO, 9, 5, 0.03,
+			11 if side < 0 else 12)
+		_label(wing, "SYSTEM" if side < 0 else "MOTION", Vector3(-0.04, 0.03, -0.1), 18,
+			Vector3(-90, 0, 0))
 
+
+## Hologram of the robot on the right half of the console desk, its joints
+## mirroring the real servos. The base lies on the sloping desk; the beam and
+## the robot stand upright.
+func _hologram_projector(desk: Node3D) -> void:
 	var projector := Node3D.new()
 	projector.name = "HologramProjector"
-	projector.position = Vector3(0.58, 0.7, -0.62)
-	root.add_child(projector)
-	_cylinder(projector, 0.12, 0.03, Vector3.ZERO, _gunmetal)
-	_ring(projector, 0.105, 0.012, Vector3(0, 0.017, 0), _cyan_glow)
+	projector.position = Vector3(0.26, 0.04, 0.0)
+	desk.add_child(projector)
+	_cylinder(projector, 0.11, 0.03, Vector3.ZERO, _gunmetal)
+	_ring(projector, 0.095, 0.012, Vector3(0, 0.017, 0), _cyan_glow)
+	var upright := Node3D.new()
+	upright.rotation_degrees = -desk.rotation_degrees
+	projector.add_child(upright)
 	var cone_material := StandardMaterial3D.new()
 	cone_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	cone_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	cone_material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	cone_material.albedo_color = Color(0.2, 0.7, 1.0, 0.12)
 	cone_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var cone := _cylinder(projector, 0.1, 0.22, Vector3(0, 0.125, 0), cone_material, Vector3.ZERO,
+	var cone := _cylinder(upright, 0.09, 0.22, Vector3(0, 0.125, 0), cone_material, Vector3.ZERO,
 		0.16)
 	cone.set_meta("see_through", true)
 	var holo_material := StandardMaterial3D.new()
@@ -614,7 +625,7 @@ func _front_console(root: Node3D) -> void:
 	hologram.scale = Vector3.ONE * HOLOGRAM_SCALE
 	hologram.position = Vector3(-MODEL_CENTER_X * HOLOGRAM_SCALE, 0.03, 0)
 	hologram.rotation_degrees = Vector3(0, 30, 0)
-	projector.add_child(hologram)
+	upright.add_child(hologram)
 
 
 func _side_panels(root: Node3D) -> void:
