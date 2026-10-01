@@ -26,6 +26,11 @@ const HOLOGRAM_SCALE := 1.3
 const LEVER_X := 0.3
 const LEVER_Y := 0.66
 const LEVER_Z := -0.3
+## Button pods beside the pilot at shoulder height, an easy reach sideways
+## (the console desk is too far for a poke): e-stop right, head-look left.
+const POD_X := 0.42
+const POD_Y := 0.98
+const POD_Z := -0.32
 
 const SHADERS := "res://shaders/"
 ## Distance from the eyes to the camera screen while it follows the head
@@ -78,6 +83,7 @@ func build(root: Node3D) -> void:
 	_monitor_sphere(root)
 	_linear_seat(root)
 	_controls(root)
+	_button_pods(root)
 	_front_console(root)
 	_side_panels(root)
 	_screen(root)
@@ -492,6 +498,64 @@ func _controls(root: Node3D) -> void:
 
 # --- Consoles -------------------------------------------------------------
 
+func _button_pods(root: Node3D) -> void:
+	for side in [-1.0, 1.0]:
+		var at := Vector3(POD_X * side, POD_Y, POD_Z)
+		var pod := Node3D.new()
+		pod.name = "ButtonPod" + ("Right" if side > 0 else "Left")
+		pod.transform = _facing_pilot(at)
+		root.add_child(pod)
+		# Plate in a white rim, on a strut down to the floor plate.
+		_box(pod, Vector3(0.2, 0.025, 0.24), Vector3(0, -0.012, 0), _gunmetal)
+		_box(pod, Vector3(0.21, 0.02, 0.012), Vector3(0, -0.005, 0.12), _white)
+		_box(pod, Vector3(0.21, 0.02, 0.012), Vector3(0, -0.005, -0.12), _white)
+		_box(pod, Vector3(0.2, 0.006, 0.006), Vector3(0, 0.003, 0.127), _cyan_glow)
+		_beam(root, at + Vector3(0, -0.04, 0), Vector3(at.x, 0.05, at.z + 0.05), 0.035, _gunmetal)
+		if side > 0:
+			_estop(pod)
+		else:
+			_head_look_button(pod)
+
+
+## Plate transform at [param at] whose +Y faces the pilot's eyes and +Z runs
+## down the plate towards the pilot, so labels lying on it read upright.
+func _facing_pilot(at: Vector3) -> Transform3D:
+	var up := (Vector3(0, EYE_HEIGHT, 0) - at).normalized()
+	var down := (Vector3.DOWN - up * Vector3.DOWN.dot(up)).normalized()
+	return Transform3D(Basis(up.cross(down), up, down), at)
+
+
+func _estop(pod: Node3D) -> void:
+	estop = Node3D.new()
+	estop.name = "EmergencyStop"
+	estop.position = Vector3(0, 0, -0.03)
+	pod.add_child(estop)
+	_cylinder(estop, 0.075, 0.02, Vector3(0, 0.01, 0), _hazard)
+	_cylinder(estop, 0.022, 0.035, Vector3(0, 0.035, 0), _dark)
+	var cap := SphereMesh.new()
+	cap.radius = 0.052
+	cap.height = 0.055
+	_add(estop, cap, Vector3(0, 0.068, 0),
+		mat(Color(0.85, 0.07, 0.05), 0.1, 0.3, Color(0.9, 0.1, 0.05), 0.35))
+	_label(pod, "急停 E-STOP", Vector3(0, 0.002, 0.085), 18, Vector3(-90, 0, 0), Color(1, 0.8, 0.3))
+
+
+func _head_look_button(pod: Node3D) -> void:
+	head_look_button = Node3D.new()
+	head_look_button.name = "HeadLookButton"
+	head_look_button.position = Vector3(0, 0, -0.03)
+	pod.add_child(head_look_button)
+	_cylinder(head_look_button, 0.06, 0.02, Vector3(0, 0.01, 0), _dark)
+	_ring(head_look_button, 0.058, 0.008, Vector3(0, 0.021, 0), _cyan_glow)
+	var cap := SphereMesh.new()
+	cap.radius = 0.045
+	cap.height = 0.048
+	_head_look_cap = mat(Color(0.1, 0.35, 0.6), 0.1, 0.3)
+	_add(head_look_button, cap, Vector3(0, 0.035, 0), _head_look_cap)
+	_label(pod, "头控 A", Vector3(0, 0.002, 0.085), 18, Vector3(-90, 0, 0))
+	set_head_look_lit(false)
+
+
 func _front_console(root: Node3D) -> void:
 	# Pedestal from the foot plate.
 	_box(root, Vector3(0.36, 0.5, 0.2), Vector3(0, 0.33, -0.78), _gunmetal)
@@ -503,40 +567,14 @@ func _front_console(root: Node3D) -> void:
 	desk.name = "CentreDesk"
 	_box(desk, Vector3(0.86, 0.03, 0.03), Vector3(0, 0.0, 0.17), _white)
 	_box(desk, Vector3(0.84, 0.01, 0.01), Vector3(0, 0.02, 0.185), _cyan_glow)
-	_box(desk, Vector3(0.4, 0.006, 0.27), Vector3(-0.09, 0.028, 0), _dark)
+	_box(desk, Vector3(0.64, 0.006, 0.27), Vector3(0, 0.028, 0), _dark)
 	# A wrapped Label3D starts its lines at its position, so this sits at
 	# the panel's left edge and the width keeps them on the panel.
-	status_label = _label(desk, "", Vector3(-0.27, 0.033, 0.0), 17, Vector3(-90, 0, 0))
+	status_label = _label(desk, "", Vector3(-0.3, 0.033, 0.0), 17, Vector3(-90, 0, 0))
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	status_label.width = 340
+	status_label.width = 540
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
-	estop = Node3D.new()
-	estop.name = "EmergencyStop"
-	estop.position = Vector3(0.27, 0.025, 0.02)
-	desk.add_child(estop)
-	_cylinder(estop, 0.075, 0.02, Vector3(0, 0.01, 0), _hazard)
-	_cylinder(estop, 0.022, 0.035, Vector3(0, 0.035, 0), _dark)
-	var cap := SphereMesh.new()
-	cap.radius = 0.052
-	cap.height = 0.055
-	_add(estop, cap, Vector3(0, 0.068, 0),
-		mat(Color(0.85, 0.07, 0.05), 0.1, 0.3, Color(0.9, 0.1, 0.05), 0.35))
-	_label(desk, "急停 E-STOP", Vector3(0.27, 0.03, 0.13), 18, Vector3(-90, 0, 0), Color(1, 0.8, 0.3))
-
-	head_look_button = Node3D.new()
-	head_look_button.name = "HeadLookButton"
-	head_look_button.position = Vector3(-0.35, 0.025, 0.02)
-	desk.add_child(head_look_button)
-	_cylinder(head_look_button, 0.05, 0.02, Vector3(0, 0.01, 0), _gunmetal)
-	_ring(head_look_button, 0.049, 0.006, Vector3(0, 0.021, 0), _cyan_glow)
-	var head_cap := SphereMesh.new()
-	head_cap.radius = 0.034
-	head_cap.height = 0.036
-	_head_look_cap = mat(Color(0.1, 0.35, 0.6), 0.1, 0.3)
-	_add(head_look_button, head_cap, Vector3(0, 0.035, 0), _head_look_cap)
-	_label(desk, "头控 A", Vector3(-0.35, 0.03, 0.13), 18, Vector3(-90, 0, 0))
-	set_head_look_lit(false)
 
 	# Wings: button banks on the left, hologram projector on the right.
 	for side in [-1.0, 1.0]:
