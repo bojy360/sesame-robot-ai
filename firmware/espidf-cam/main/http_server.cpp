@@ -6,6 +6,7 @@
 extern "C" {
 #include "esp_check.h"
 #include "esp_log.h"
+#include "esp_system.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -33,6 +34,22 @@ bool QueryValue(httpd_req_t* request, const char* key, char* output, size_t outp
 }
 
 }  // namespace
+
+const char* ResetReasonName(esp_reset_reason_t reason) {
+    switch (reason) {
+        case ESP_RST_POWERON: return "poweron";
+        case ESP_RST_EXT: return "external";
+        case ESP_RST_SW: return "software";
+        case ESP_RST_PANIC: return "panic";
+        case ESP_RST_INT_WDT:
+        case ESP_RST_TASK_WDT:
+        case ESP_RST_WDT: return "watchdog";
+        case ESP_RST_DEEPSLEEP: return "deepsleep";
+        // The 5V supply dipped, typically when servos on the same supply start.
+        case ESP_RST_BROWNOUT: return "brownout";
+        default: return "unknown";
+    }
+}
 
 HttpServer* HttpServer::Self(httpd_req_t* request) {
     return static_cast<HttpServer*>(request->user_ctx);
@@ -98,10 +115,15 @@ esp_err_t HttpServer::CaptureHandler(httpd_req_t* request) {
 esp_err_t HttpServer::StatusHandler(httpd_req_t* request) {
     HttpServer* self = Self(request);
     const CameraWifiStatus wifi = self->wifi_.status();
-    char json[160];
-    snprintf(json, sizeof(json), "{\"camera\":%s,\"wifi\":\"%s\",\"ip\":\"%s\",\"rssi\":%d}",
+    // `uptime` (s) and `reset` tell a reboot apart from a network stall:
+    // "brownout" means the module's supply dipped.
+    char json[224];
+    snprintf(json, sizeof(json),
+             "{\"camera\":%s,\"wifi\":\"%s\",\"ip\":\"%s\",\"rssi\":%d,"
+             "\"uptime\":%lld,\"reset\":\"%s\"}",
              self->camera_.ready() ? "true" : "false",
-             camlink::CameraWifiStateName(wifi.state), wifi.ip, wifi.rssi);
+             camlink::CameraWifiStateName(wifi.state), wifi.ip, wifi.rssi,
+             esp_timer_get_time() / 1000000, ResetReasonName(esp_reset_reason()));
     return SendJson(request, json);
 }
 

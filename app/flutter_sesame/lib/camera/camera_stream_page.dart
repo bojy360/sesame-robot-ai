@@ -17,6 +17,45 @@ import 'wave_responder.dart';
 const cameraStreamPort = 81;
 const cameraStreamPath = '/stream';
 
+/// Notices a live stream that stopped delivering frames and decides whether
+/// to reconnect. A camera that reboots (an ESP32-CAM whose supply dips when
+/// the servos start) leaves the old connection silently open, so without
+/// this the picture just froze.
+class StreamRecovery {
+  /// No frame for this long counts as a dead stream.
+  static const stallTimeout = Duration(seconds: 3);
+  static const retryDelay = Duration(seconds: 2);
+
+  /// Enough for a module to reboot and rejoin Wi-Fi.
+  static const maxRetries = 10;
+
+  DateTime? _lastFrame;
+  bool _streamed = false;
+  int _retries = 0;
+
+  /// A new connection attempt: no stall until its first frame.
+  void connecting() => _lastFrame = null;
+
+  void onFrame(DateTime now) {
+    _lastFrame = now;
+    _streamed = true;
+    _retries = 0;
+  }
+
+  bool isStalled(DateTime now) {
+    final last = _lastFrame;
+    return last != null && now.difference(last) > stallTimeout;
+  }
+
+  /// After a failure: retry only a stream that worked before, and not
+  /// forever. Counts the attempt.
+  bool shouldRetry() {
+    if (!_streamed || _retries >= maxRetries) return false;
+    _retries++;
+    return true;
+  }
+}
+
 Uri cameraStreamUri(String ip) => Uri(
   scheme: 'http',
   host: ip,
@@ -91,6 +130,9 @@ class _CameraStreamViewState extends State<CameraStreamView> {
   String? _ip;
   String? _error;
   bool _wasConnected = false;
+  final _recovery = StreamRecovery();
+  bool _reconnecting = false;
+  Timer? _retryTimer;
 
   /// "Wave back" switch, remembered for the app session.
   static bool _waveEnabled = true;
@@ -124,6 +166,9 @@ class _CameraStreamViewState extends State<CameraStreamView> {
         _fps = _framesThisSecond;
         _framesThisSecond = 0;
       });
+      if (_subscription != null && _recovery.isStalled(DateTime.now())) {
+        _fail(StateError('画面中断'));
+      }
     });
     if (_ble.connected) _start();
   }
@@ -132,6 +177,7 @@ class _CameraStreamViewState extends State<CameraStreamView> {
   void dispose() {
     _ble.removeListener(_onBleChanged);
     _fpsTimer?.cancel();
+    _retryTimer?.cancel();
     _stop();
     _frames.dispose();
     _wave?.close();
@@ -155,7 +201,9 @@ class _CameraStreamViewState extends State<CameraStreamView> {
   }
 
   Future<void> _start() async {
+    _retryTimer?.cancel();
     _stop();
+    _recovery.connecting();
     setState(() {
       _error = null;
       _hasFrame = false;
@@ -180,8 +228,14 @@ class _CameraStreamViewState extends State<CameraStreamView> {
           if (frames.isEmpty || !mounted) return;
           _framesThisSecond += frames.length;
           _frames.add(frames.last);
+          _recovery.onFrame(DateTime.now());
           CameraActivity.shared.report(this, true);
-          if (!_hasFrame) setState(() => _hasFrame = true);
+          if (!_hasFrame || _reconnecting) {
+            setState(() {
+              _hasFrame = true;
+              _reconnecting = false;
+            });
+          }
           if (_waveEnabled) _waveResponder().addFrame(frames.last);
         },
         onError: (Object error) => _fail(error),
@@ -196,12 +250,26 @@ class _CameraStreamViewState extends State<CameraStreamView> {
   void _fail(Object error) {
     _stop();
     if (!mounted) return;
-    setState(() => _error = _describe(error));
+    if (_recovery.shouldRetry()) {
+      setState(() {
+        _hasFrame = false;
+        _reconnecting = true;
+      });
+      _retryTimer = Timer(StreamRecovery.retryDelay, () {
+        if (mounted) _start();
+      });
+      return;
+    }
+    setState(() {
+      _reconnecting = false;
+      _error = _describe(error);
+    });
   }
 
   /// Head-mounted view with the gimbal following the phone. The robot
   /// serves one video viewer at a time, so this view pauses meanwhile.
   Future<void> _openVr() async {
+    _retryTimer?.cancel();
     _stop();
     await Navigator.push<void>(
       context,
@@ -277,7 +345,7 @@ class _CameraStreamViewState extends State<CameraStreamView> {
       return _Message(
         compact: compact,
         icon: Icons.videocam,
-        text: '连接中…',
+        text: _reconnecting ? '画面中断，正在重连…' : '连接中…',
         busy: true,
       );
     }

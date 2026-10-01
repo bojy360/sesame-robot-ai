@@ -6,9 +6,13 @@
 extern "C" {
 #include "esp_err.h"
 #include "esp_http_server.h"
+#include "esp_system.h"
 }
 
 namespace sesame {
+
+// Short name of the last reset cause ("brownout", "poweron", ...).
+const char* ResetReasonName(esp_reset_reason_t reason);
 
 // Same endpoints as the robot firmware's local camera, so clients only swap
 // the host: GET /capture[?flash=1] on port 80, MJPEG on :81/stream.

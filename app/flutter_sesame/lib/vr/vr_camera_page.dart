@@ -44,6 +44,8 @@ class _VrCameraPageState extends State<VrCameraPage> {
   StreamSubscription<List<int>>? _video;
   final _frames = JpegFrameDecoder();
   bool _hasFrame = false;
+  final _recovery = StreamRecovery();
+  Timer? _retryTimer;
   String? _videoError;
   int _framesThisSecond = 0;
   int _fps = 0;
@@ -70,6 +72,9 @@ class _VrCameraPageState extends State<VrCameraPage> {
         _fps = _framesThisSecond;
         _framesThisSecond = 0;
       });
+      if (_video != null && _recovery.isStalled(DateTime.now())) {
+        _videoFailed(StateError('画面中断'));
+      }
     });
     if (!_ble.connected) {
       _videoError = '请先连接蓝牙';
@@ -92,6 +97,7 @@ class _VrCameraPageState extends State<VrCameraPage> {
     _sendTimer?.cancel();
     _fpsTimer?.cancel();
     _recenteredTimer?.cancel();
+    _retryTimer?.cancel();
     _stopVideo();
     _frames.dispose();
     if (_canAim) {
@@ -164,8 +170,9 @@ class _VrCameraPageState extends State<VrCameraPage> {
   }
 
   Future<void> _startVideo() async {
+    _retryTimer?.cancel();
     _stopVideo();
-    setState(() => _videoError = null);
+    _recovery.connecting();
     try {
       final ip = await robotCameraIp(_ble);
       if (!mounted) return;
@@ -185,8 +192,14 @@ class _VrCameraPageState extends State<VrCameraPage> {
           if (frames.isEmpty || !mounted) return;
           _framesThisSecond += frames.length;
           _frames.add(frames.last);
+          _recovery.onFrame(DateTime.now());
           CameraActivity.shared.report(this, true);
-          if (!_hasFrame) setState(() => _hasFrame = true);
+          if (!_hasFrame || _videoError != null) {
+            setState(() {
+              _hasFrame = true;
+              _videoError = null;
+            });
+          }
         },
         onError: (Object error) => _videoFailed(error),
         onDone: () => _videoFailed(StateError('视频流已断开')),
@@ -200,6 +213,14 @@ class _VrCameraPageState extends State<VrCameraPage> {
   void _videoFailed(Object error) {
     _stopVideo();
     if (!mounted) return;
+    if (_recovery.shouldRetry()) {
+      // Keeps showing the last picture meanwhile.
+      setState(() => _videoError = '画面中断，正在重连…');
+      _retryTimer = Timer(StreamRecovery.retryDelay, () {
+        if (mounted) _startVideo();
+      });
+      return;
+    }
     setState(
       () => _videoError = switch (error) {
         StateError(:final message) => message,

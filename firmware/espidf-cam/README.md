@@ -105,7 +105,7 @@ idf.py -p PORT flash monitor
 | --- | --- |
 | `http://<模块IP>/capture` | 拍一张 JPEG；加 `?flash=1` 时点亮闪光灯拍照 |
 | `http://<模块IP>:81/stream` | MJPEG 视频流，同一时间只服务一个观看者 |
-| `http://<模块IP>/status` | 模块的摄像头和 Wi-Fi 状态（JSON） |
+| `http://<模块IP>/status` | 模块的摄像头和 Wi-Fi 状态（JSON），含 `uptime`（开机秒数）和 `reset`（上次重启原因，`brownout` 表示供电跌落） |
 | `http://<机器人IP>/capture` | 机器人返回 307 重定向到模块，兼容旧客户端 |
 
 ## 验证步骤
@@ -130,6 +130,7 @@ idf.py -p PORT flash monitor
 | 模块 `connecting` 后变为 `failed` | 路由器只有 5 GHz（ESP32 只支持 2.4 GHz）或信号太弱 |
 | 模块已连上 Wi-Fi，但机器人显示"摄像头模块未上线" | 两块板连到了 Mesh 路由器的不同节点，处在不同信道上，ESP-NOW 收不到；让两者连接同一个 AP，或固定路由器的 2.4 GHz 信道 |
 | 画面卡顿、模块反复重启 | 供电不足：检查独立降压模块、电容和导线；查看日志中有没有 `Brownout` |
+| 机器人一走路，画面先出条纹再卡住 | 模块和舵机共用 5V：舵机启动时电压被拉低，OV2640 数据出错（条纹），接着模块欠压重启。访问 `/status`，`uptime` 很小且 `reset` 为 `brownout` 即可确认。改用独立的 5V 降压模块并加电容（见上文"供电接线"）。App 会在画面中断 3 秒后自动重连，但只要共用电源，每次走路都会中断 |
 | 拍照或视频提示"摄像头不可用" | 摄像头排线没有插紧，或镜头模组损坏（日志：`OV2640 unavailable`） |
 
 ## 安全说明

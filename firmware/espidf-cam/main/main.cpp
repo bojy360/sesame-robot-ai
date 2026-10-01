@@ -23,6 +23,13 @@ sesame::HttpServer http_server(camera, wifi);
 }  // namespace
 
 extern "C" void app_main(void) {
+    const esp_reset_reason_t reset = esp_reset_reason();
+    if (reset == ESP_RST_BROWNOUT) {
+        ESP_LOGE(kLogTag, "restarted after a brownout: give the module its own 5V supply, "
+                          "not the servos'");
+    } else {
+        ESP_LOGI(kLogTag, "reset reason: %s", sesame::ResetReasonName(reset));
+    }
     // Without the sensor the link still runs, so the robot can report that
     // the module is online and the log explains what failed.
     const esp_err_t camera_error = camera.Initialize();
