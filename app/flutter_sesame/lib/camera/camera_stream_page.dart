@@ -8,6 +8,7 @@ import '../ble/ble_robot_controller.dart';
 import '../ble/wifi_provision_page.dart';
 import '../ui/ui.dart';
 import '../vr/vr_camera_page.dart';
+import 'camera_activity.dart';
 import 'jpeg_frame_view.dart';
 import 'mjpeg_parser.dart';
 import 'wave_responder.dart';
@@ -146,6 +147,7 @@ class _CameraStreamViewState extends State<CameraStreamView> {
   }
 
   void _stop() {
+    CameraActivity.shared.report(this, false);
     _subscription?.cancel();
     _subscription = null;
     _client?.close(force: true);
@@ -178,6 +180,7 @@ class _CameraStreamViewState extends State<CameraStreamView> {
           if (frames.isEmpty || !mounted) return;
           _framesThisSecond += frames.length;
           _frames.add(frames.last);
+          CameraActivity.shared.report(this, true);
           if (!_hasFrame) setState(() => _hasFrame = true);
           if (_waveEnabled) _waveResponder().addFrame(frames.last);
         },

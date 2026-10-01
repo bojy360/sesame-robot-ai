@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../ble/ble_robot_controller.dart';
+import '../camera/camera_activity.dart';
 import '../brain/persona.dart';
 import '../brain/shallow_brain.dart';
 import '../cloud/deepseek.dart';
@@ -137,6 +138,7 @@ class RobotEyes extends ChangeNotifier with WidgetsBindingObserver {
           await _openModels();
           final ip = _ip ??= await _resolveIp();
           final jpeg = await _capture(ip);
+          CameraActivity.shared.report(this, true);
           final result = await _channel.invokeMapMethod<Object?, Object?>(
             'analyze',
             {'bytes': jpeg},
@@ -152,6 +154,7 @@ class RobotEyes extends ChangeNotifier with WidgetsBindingObserver {
           _setStatus('在看');
           notifyListeners();
         } catch (e) {
+          CameraActivity.shared.report(this, false);
           failures++;
           _setStatus(_describe(e));
           // After repeated failures the robot's address may have changed.
@@ -167,6 +170,7 @@ class RobotEyes extends ChangeNotifier with WidgetsBindingObserver {
         if (wait > Duration.zero) await Future<void>.delayed(wait);
       }
     } finally {
+      CameraActivity.shared.report(this, false);
       _running = false;
       if (enabled) _setStatus(_pausedReason());
     }

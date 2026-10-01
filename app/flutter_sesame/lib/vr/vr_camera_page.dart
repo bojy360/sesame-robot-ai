@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../ble/ble_robot_controller.dart';
 import '../camera/camera_stream_page.dart';
+import '../camera/camera_activity.dart';
 import '../camera/jpeg_frame_view.dart';
 import '../camera/mjpeg_parser.dart';
 import 'head_tracking.dart';
@@ -155,6 +156,7 @@ class _VrCameraPageState extends State<VrCameraPage> {
   }
 
   void _stopVideo() {
+    CameraActivity.shared.report(this, false);
     _video?.cancel();
     _video = null;
     _client?.close(force: true);
@@ -183,6 +185,7 @@ class _VrCameraPageState extends State<VrCameraPage> {
           if (frames.isEmpty || !mounted) return;
           _framesThisSecond += frames.length;
           _frames.add(frames.last);
+          CameraActivity.shared.report(this, true);
           if (!_hasFrame) setState(() => _hasFrame = true);
         },
         onError: (Object error) => _videoFailed(error),

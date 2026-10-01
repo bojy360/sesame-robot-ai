@@ -7,6 +7,7 @@ import 'brain/mind_state.dart';
 import 'brain/shallow_brain.dart';
 import 'memory/memory_models.dart';
 import 'ble/ble_robot_controller.dart';
+import 'camera/camera_activity.dart';
 import 'camera/camera_popover.dart';
 import 'face_library.dart';
 import 'pose_preview_page.dart';
@@ -295,7 +296,7 @@ class _HomePageState extends State<HomePage> {
           IconButton(
             key: _cameraIconKey,
             tooltip: '摄像头',
-            icon: const Icon(Icons.videocam_outlined),
+            icon: const CameraLiveIcon(),
             onPressed: _openCamera,
           ),
           IconButton(
