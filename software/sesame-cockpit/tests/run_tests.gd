@@ -21,6 +21,7 @@ func _run() -> void:
 	await _test_floating_screen()
 	_test_hand_fist()
 	_test_glove_plate()
+	await _test_glove_no_coplanar_faces()
 	await _test_hand_grab()
 	await _test_button_press()
 	await _test_screen_unobstructed()
@@ -433,3 +434,37 @@ func _test_glove_plate() -> void:
 		points[joint].x = -points[joint].x
 	near(HandInput.hand_frame(points, true).basis.y.dot(Vector3.UP), 1.0,
 		"glove: left hand back faces up")
+
+
+## Overlapping glove parts must not share a face plane: coplanar faces
+## z-fight, which flickered on the back of the hand in the headset.
+func _test_glove_no_coplanar_faces() -> void:
+	var glove := HandInput.new(&"/user/hand_tracker/right")
+	root.add_child(glove)
+	await process_frame
+	for group: Node3D in [glove._back, glove._cuff]:
+		var boxes: Array[AABB] = []
+		for node in group.get_children():
+			var mesh := (node as MeshInstance3D).mesh as BoxMesh
+			boxes.append(AABB(node.position - mesh.size / 2.0, mesh.size))
+		for i in boxes.size():
+			for j in range(i + 1, boxes.size()):
+				_check_not_coplanar(boxes[i], boxes[j], "glove part %d/%d" % [i, j])
+	glove.queue_free()
+	await process_frame
+
+
+func _check_not_coplanar(a: AABB, b: AABB, what: String) -> void:
+	for axis in 3:
+		# The faces can only meet if the boxes overlap on the other two axes.
+		var overlap := true
+		for other in 3:
+			if other != axis:
+				overlap = overlap and a.position[other] < b.end[other] - 1e-4 \
+					and b.position[other] < a.end[other] - 1e-4
+		if not overlap:
+			continue
+		for plane_a in [a.position[axis], a.end[axis]]:
+			for plane_b in [b.position[axis], b.end[axis]]:
+				check(absf(plane_a - plane_b) > 5e-4,
+					"%s: coplanar faces on axis %d at %.4f" % [what, axis, plane_a])

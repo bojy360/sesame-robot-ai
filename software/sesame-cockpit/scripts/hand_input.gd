@@ -90,7 +90,9 @@ func _ready() -> void:
 	_box(_back, Vector3(0.062, 0.008, 0.06), Vector3(0, 0.017, -0.004), blue)
 	for x in [-0.02, 0.0, 0.02]:
 		_box(_back, Vector3(0.012, 0.004, 0.022), Vector3(x, 0.022, 0.012), yellow)
-	_box(_back, Vector3(0.07, 0.02, 0.012), Vector3(0, 0.004, -0.044), dark)
+	# Knuckle guard, standing 2 mm proud of the shell: coplanar faces of two
+	# overlapping boxes z-fight and flicker.
+	_box(_back, Vector3(0.07, 0.018, 0.012), Vector3(0, 0.007, -0.044), dark)
 
 	# Wrist cuff: blue band with a red stripe and a dark inner ring.
 	_cuff = Node3D.new()
