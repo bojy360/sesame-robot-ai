@@ -28,9 +28,9 @@ const LEVER_Y := 0.66
 const LEVER_Z := -0.3
 ## Button pods beside the pilot at shoulder height, an easy reach sideways
 ## (the console desk is too far for a poke): e-stop right, head-look left.
-const POD_X := 0.42
-const POD_Y := 0.98
-const POD_Z := -0.32
+const POD_X := 0.52
+const POD_Y := 1.0
+const POD_Z := -0.18
 
 const SHADERS := "res://shaders/"
 ## Distance from the eyes to the camera screen while it follows the head
