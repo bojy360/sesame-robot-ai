@@ -93,6 +93,7 @@ SG90 没有反馈信号，点击测试时的人工确认是判断舵机是否接
 - 目前仅支持 Android；iOS 上会提示不支持头部追踪。
 
 - App 先通过蓝牙读取机器人的 IP（同「机器人信息」，首次需要蓝牙配对），然后通过 **局域网 HTTP** 拉取固件在 `http://<机器人IP>:81/stream` 提供的 MJPEG 视频流。视频不走蓝牙，手机必须和机器人连接同一个 Wi-Fi。
+- 如果机器人用的是 ESP32-CAM 摄像头模块（见 [`firmware/espidf-cam`](../../firmware/espidf-cam/README.md)），`wifi.status` 会带上 `camIp`，App 改从 `http://<camIp>:81/stream` 和 `http://<camIp>/capture` 取画面（选择逻辑在 `WifiStatus.cameraHost`）；模块未上线时提示「摄像头模块未上线」。「机器人信息」页会多出「ESP32-CAM 摄像头」一组：「主从连接」（机器人是否收到模块的加密状态报告）、「模块 Wi-Fi」（模块自己是否连上路由器及信号）、「模块 IP」（点按复制），以及「App 访问」（手机直接请求模块的 `http://<camIp>/status`，3 秒内响应即可以访问；每次状态刷新都会重新检测，也可点按重试）。
 - 需要烧录带摄像头支持的 ESP-IDF 固件并接好摄像头；固件同一时间只服务一个观看者，第二台手机要等第一台退出后才能看到画面。
 - MJPEG 解析在 `lib/camera/mjpeg_parser.dart`，按 JPEG 起止标记切帧。Android 依赖已有的 `INTERNET` 权限和明文流量配置；iOS 在 `Info.plist` 中声明了 `NSLocalNetworkUsageDescription` 和 `NSAllowsLocalNetworking`，首次打开时系统会询问是否允许访问本地网络，需选择允许。
 

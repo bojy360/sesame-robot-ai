@@ -1,0 +1,165 @@
+#include "camera_wifi.hpp"
+
+#include <cstring>
+
+extern "C" {
+#include "esp_check.h"
+#include "esp_log.h"
+#include "esp_netif.h"
+#include "esp_wifi.h"
+#include "nvs_flash.h"
+}
+
+namespace sesame {
+namespace {
+
+using camlink::CameraWifiState;
+
+constexpr char kLogTag[] = "sesame_cam_wifi";
+// Same policy as the robot: a new network fails after this many attempts, a
+// network that worked before is retried forever.
+constexpr uint8_t kMaxNewNetworkAttempts = 3;
+constexpr uint64_t kRetryDelayUs = 5 * 1000 * 1000;
+
+}  // namespace
+
+esp_err_t CameraWifi::Start() {
+    esp_err_t error = nvs_flash_init();
+    if (error == ESP_ERR_NVS_NO_FREE_PAGES || error == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        ESP_RETURN_ON_ERROR(nvs_flash_erase(), kLogTag, "erase incompatible NVS");
+        error = nvs_flash_init();
+    }
+    ESP_RETURN_ON_ERROR(error, kLogTag, "initialize NVS");
+    ESP_RETURN_ON_ERROR(esp_netif_init(), kLogTag, "initialize network interface");
+    ESP_RETURN_ON_ERROR(esp_event_loop_create_default(), kLogTag, "create event loop");
+    esp_netif_t* netif = esp_netif_create_default_wifi_sta();
+    if (netif == nullptr) return ESP_FAIL;
+    esp_netif_set_hostname(netif, "sesame-cam");
+
+    wifi_init_config_t init_config = WIFI_INIT_CONFIG_DEFAULT();
+    ESP_RETURN_ON_ERROR(esp_wifi_init(&init_config), kLogTag, "initialize Wi-Fi");
+    ESP_RETURN_ON_ERROR(esp_wifi_set_storage(WIFI_STORAGE_FLASH), kLogTag, "set storage");
+    ESP_RETURN_ON_ERROR(esp_event_handler_instance_register(WIFI_EVENT, ESP_EVENT_ANY_ID,
+                                                            OnEvent, this, nullptr),
+                        kLogTag, "register Wi-Fi events");
+    ESP_RETURN_ON_ERROR(esp_event_handler_instance_register(IP_EVENT, IP_EVENT_STA_GOT_IP,
+                                                            OnEvent, this, nullptr),
+                        kLogTag, "register IP events");
+    const esp_timer_create_args_t timer_args = {
+        .callback = OnRetryTimer,
+        .arg = this,
+        .dispatch_method = ESP_TIMER_TASK,
+        .name = "wifi_retry",
+        .skip_unhandled_events = true,
+    };
+    ESP_RETURN_ON_ERROR(esp_timer_create(&timer_args, &retry_timer_), kLogTag, "retry timer");
+
+    wifi_config_t stored = {};
+    esp_wifi_get_config(WIFI_IF_STA, &stored);
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        strlcpy(status_.ssid, reinterpret_cast<const char*>(stored.sta.ssid),
+                sizeof(status_.ssid));
+        status_.state =
+            status_.ssid[0] ? CameraWifiState::Connecting : CameraWifiState::Unconfigured;
+        ever_connected_ = status_.ssid[0] != '\0';
+    }
+    ESP_RETURN_ON_ERROR(esp_wifi_set_mode(WIFI_MODE_STA), kLogTag, "set station mode");
+    ESP_RETURN_ON_ERROR(esp_wifi_start(), kLogTag, "start Wi-Fi");
+    // No BLE here, so the radio can stay awake: steadier video and no lost
+    // ESP-NOW frames.
+    esp_wifi_set_ps(WIFI_PS_NONE);
+    ESP_LOGI(kLogTag, "Wi-Fi station started (%s)",
+             status_.ssid[0] ? status_.ssid : "waiting for the robot");
+    return ESP_OK;
+}
+
+esp_err_t CameraWifi::Connect(const char* ssid, const char* password) {
+    const size_t ssid_length = strlen(ssid);
+    const size_t password_length = strlen(password);
+    if (ssid_length == 0 || ssid_length > 32 || password_length > 64) return ESP_ERR_INVALID_ARG;
+    wifi_config_t config = {};
+    memcpy(config.sta.ssid, ssid, ssid_length);
+    memcpy(config.sta.password, password, password_length);
+    config.sta.threshold.authmode = password_length ? WIFI_AUTH_WPA_PSK : WIFI_AUTH_OPEN;
+    config.sta.pmf_cfg.capable = true;
+
+    esp_timer_stop(retry_timer_);
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        strlcpy(status_.ssid, ssid, sizeof(status_.ssid));
+        status_.state = CameraWifiState::Connecting;
+        status_.ip[0] = '\0';
+        status_.rssi = 0;
+        attempts_ = 0;
+        ever_connected_ = false;
+    }
+    esp_wifi_disconnect();
+    const esp_err_t error = esp_wifi_set_config(WIFI_IF_STA, &config);
+    memset(&config, 0, sizeof(config));
+    ESP_RETURN_ON_ERROR(error, kLogTag, "store network");
+    ESP_LOGI(kLogTag, "connecting to '%s'", ssid);
+    return esp_wifi_connect();
+}
+
+esp_err_t CameraWifi::Forget() {
+    esp_timer_stop(retry_timer_);
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        status_ = {};
+        ever_connected_ = false;
+    }
+    esp_wifi_disconnect();
+    wifi_config_t empty = {};
+    ESP_RETURN_ON_ERROR(esp_wifi_set_config(WIFI_IF_STA, &empty), kLogTag, "clear network");
+    ESP_LOGI(kLogTag, "stored network forgotten");
+    return ESP_OK;
+}
+
+CameraWifiStatus CameraWifi::status() const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return status_;
+}
+
+void CameraWifi::OnEvent(void* context, esp_event_base_t base, int32_t id, void* data) {
+    static_cast<CameraWifi*>(context)->HandleEvent(base, id, data);
+}
+
+void CameraWifi::OnRetryTimer(void*) { esp_wifi_connect(); }
+
+void CameraWifi::HandleEvent(esp_event_base_t base, int32_t id, void* data) {
+    if (base == WIFI_EVENT && id == WIFI_EVENT_STA_START) {
+        if (status().ssid[0] != '\0') esp_wifi_connect();
+    } else if (base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) {
+        const auto* event = static_cast<const wifi_event_sta_disconnected_t*>(data);
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (status_.ssid[0] == '\0') return;  // Forget() disconnected on purpose
+        status_.ip[0] = '\0';
+        status_.rssi = 0;
+        ++attempts_;
+        ESP_LOGW(kLogTag, "disconnected (reason %u, attempt %u)", event->reason, attempts_);
+        if (ever_connected_) {
+            status_.state = CameraWifiState::Connecting;
+            esp_timer_start_once(retry_timer_, kRetryDelayUs);
+        } else if (attempts_ >= kMaxNewNetworkAttempts) {
+            // Wait for the robot to push working credentials.
+            status_.state = CameraWifiState::Failed;
+        } else {
+            status_.state = CameraWifiState::Connecting;
+            esp_wifi_connect();
+        }
+    } else if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) {
+        const auto* event = static_cast<const ip_event_got_ip_t*>(data);
+        wifi_ap_record_t ap = {};
+        const bool have_ap = esp_wifi_sta_get_ap_info(&ap) == ESP_OK;
+        std::lock_guard<std::mutex> lock(mutex_);
+        snprintf(status_.ip, sizeof(status_.ip), IPSTR, IP2STR(&event->ip_info.ip));
+        status_.rssi = have_ap ? ap.rssi : 0;
+        status_.state = CameraWifiState::Connected;
+        attempts_ = 0;
+        ever_connected_ = true;
+        ESP_LOGI(kLogTag, "connected, IP %s", status_.ip);
+    }
+}
+
+}  // namespace sesame

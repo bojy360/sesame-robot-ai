@@ -1,0 +1,34 @@
+#pragma once
+
+#include "camera.hpp"
+#include "camera_wifi.hpp"
+
+extern "C" {
+#include "esp_err.h"
+#include "esp_http_server.h"
+}
+
+namespace sesame {
+
+// Same endpoints as the robot firmware's local camera, so clients only swap
+// the host: GET /capture[?flash=1] on port 80, MJPEG on :81/stream.
+class HttpServer {
+public:
+    HttpServer(Camera& camera, CameraWifi& wifi) : camera_(camera), wifi_(wifi) {}
+    esp_err_t Start();
+
+private:
+    static HttpServer* Self(httpd_req_t* request);
+    static esp_err_t CaptureHandler(httpd_req_t* request);
+    static esp_err_t StatusHandler(httpd_req_t* request);
+    static esp_err_t StreamHandler(httpd_req_t* request);
+
+    Camera& camera_;
+    CameraWifi& wifi_;
+    httpd_handle_t server_ = nullptr;
+    // MJPEG runs on its own server so a long-lived stream never blocks
+    // /capture on port 80.
+    httpd_handle_t stream_server_ = nullptr;
+};
+
+}  // namespace sesame

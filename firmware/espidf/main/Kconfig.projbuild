@@ -32,6 +32,26 @@ menu "Sesame robot"
         default 2929 if SESAME_SERVO_LEGACY
         default 2500
 
+    choice SESAME_CAMERA_SOURCE
+        prompt "Camera"
+        default SESAME_CAMERA_LOCAL
+        help
+            Where the robot's camera is attached. Both serve the same
+            /capture and :81/stream endpoints to the App.
+
+        config SESAME_CAMERA_LOCAL
+            bool "OV2640 wired to the ESP32-S3 (parallel DVP bus)"
+
+        config SESAME_CAMERA_REMOTE
+            bool "ESP32-CAM camera module (power only, linked over ESP-NOW)"
+            help
+                The camera runs its own firmware (firmware/espidf-cam) and
+                joins the robot's Wi-Fi with credentials pushed over an
+                encrypted ESP-NOW link; only 5V and GND go to the gimbal.
+                Set the same pairing key in both firmwares under
+                Sesame camera link.
+    endchoice
+
     config SESAME_CAMERA_VFLIP
         bool "Flip camera image vertically"
         default y

@@ -1,0 +1,33 @@
+menu "Sesame camera module"
+
+    choice SESAME_CAM_FRAME_SIZE
+        prompt "Stream resolution"
+        default SESAME_CAM_FRAME_VGA
+        help
+            The OV2640 tops out around 25 fps at 640x480; 320x240 reaches
+            about 30 fps with lower latency. /capture uses the same size.
+
+        config SESAME_CAM_FRAME_VGA
+            bool "640x480 (VGA)"
+
+        config SESAME_CAM_FRAME_QVGA
+            bool "320x240 (QVGA)"
+    endchoice
+
+    config SESAME_CAM_JPEG_QUALITY
+        int "JPEG quality (lower is better and larger)"
+        range 4 63
+        default 12
+
+    config SESAME_CAM_VFLIP
+        bool "Flip image vertically"
+        default n
+        help
+            With SESAME_CAM_HMIRROR also enabled this rotates the image by
+            180 degrees, for a module mounted upside down.
+
+    config SESAME_CAM_HMIRROR
+        bool "Mirror image horizontally"
+        default n
+
+endmenu

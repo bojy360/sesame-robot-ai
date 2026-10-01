@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../ble/ble_robot_controller.dart';
-import '../ble/sesame_ble_protocol.dart';
 import '../brain/persona.dart';
 import '../brain/shallow_brain.dart';
 import '../cloud/deepseek.dart';
@@ -203,10 +202,8 @@ class RobotEyes extends ChangeNotifier with WidgetsBindingObserver {
     _setStatus('读取机器人地址…');
     if (!ble.supportsWifi) throw StateError('固件不支持读取网络状态');
     final status = await ble.refreshWifiStatus();
-    if (status.state != WifiState.connected || status.ip.isEmpty) {
-      throw StateError('机器人未连 Wi-Fi（${status.label}）');
-    }
-    return status.ip;
+    return status.cameraHost ??
+        (throw StateError(status.cameraUnavailableReason));
   }
 
   Future<Uint8List> _capture(String ip) async {

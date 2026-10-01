@@ -393,6 +393,15 @@ esp_err_t BleController::Start() {
     ble_hs_cfg.store_status_cb = ble_store_util_status_rr;
     ble_store_config_init();
     wifi_.SetListener(this);
+    if (camera_link_ != nullptr) {
+        // The camera's address is part of wifi.status; resend it on change.
+        camera_link_->SetListener(
+            [](void* context) {
+                auto* self = static_cast<BleController*>(context);
+                self->OnWifiStatus(self->wifi_.status());
+            },
+            this);
+    }
     ble_svc_gap_init();
     ble_svc_gatt_init();
     BuildGattTable();
@@ -607,14 +616,24 @@ void BleController::HandleGimbal(const char* request, bool has_id, uint32_t id,
 
 namespace {
 
-// Appends ,"state":..,"ssid":..,"ip":..,"rssi":..,"reason":.. to `output`.
-void AppendWifiFields(const WifiStatus& status, char* output, size_t output_size) {
+// Appends ,"state":..,"ssid":..,"ip":..,"rssi":..,"reason":.. to `output`,
+// plus the ESP32-CAM module's ,"camIp":..,"camLink":..,"camWifi":..,"camRssi":..
+// when the camera is a separate module.
+void AppendWifiFields(const WifiStatus& status, const CameraLink* camera_link, char* output,
+                      size_t output_size) {
     char ssid[200];
     if (!EscapeJsonString(status.ssid, ssid, sizeof(ssid))) ssid[0] = '\0';
-    const size_t used = strlen(output);
+    size_t used = strlen(output);
     snprintf(output + used, output_size - used,
              ",\"state\":\"%s\",\"ssid\":\"%s\",\"ip\":\"%s\",\"rssi\":%d,\"reason\":%u",
              WifiStateName(status.state), ssid, status.ip, status.rssi, status.reason);
+    if (camera_link == nullptr) return;
+    const CameraLinkStatus camera = camera_link->status();
+    used = strlen(output);
+    snprintf(output + used, output_size - used,
+             ",\"camIp\":\"%s\",\"camLink\":%s,\"camWifi\":\"%s\",\"camRssi\":%d",
+             camera.ip, camera.online ? "true" : "false",
+             camlink::CameraWifiStateName(camera.state), camera.rssi);
 }
 
 }  // namespace
@@ -629,7 +648,7 @@ void BleController::HandleWifiRequest(const char* request, char* response, size_
     }
     if (strcmp(op, "wifi.status") == 0) {
         char extra[kMaxWifiMessageLength] = "";
-        AppendWifiFields(wifi_.status(), extra, sizeof(extra));
+        AppendWifiFields(wifi_.status(), camera_link_, extra, sizeof(extra));
         WriteResponse(response, response_size, has_id, id, true, nullptr, extra);
     } else if (strcmp(op, "wifi.scan") == 0) {
         // Results follow as wifi.ap events and a final wifi.scan event.
@@ -660,7 +679,7 @@ void BleController::HandleWifiRequest(const char* request, char* response, size_
 
 void BleController::BuildWifiStatusEvent(char* output, size_t output_size) const {
     snprintf(output, output_size, "{\"v\":%u,\"event\":\"wifi.status\"", kProtocolVersion);
-    AppendWifiFields(wifi_.status(), output, output_size);
+    AppendWifiFields(wifi_.status(), camera_link_, output, output_size);
     const size_t used = strlen(output);
     snprintf(output + used, output_size - used, "}");
 }

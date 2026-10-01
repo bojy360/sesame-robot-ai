@@ -149,7 +149,14 @@ class WifiStatus {
       ssid = data['ssid'] as String? ?? '',
       ip = data['ip'] as String? ?? '',
       rssi = data['rssi'] as int? ?? 0,
-      reason = data['reason'] as int? ?? 0;
+      reason = data['reason'] as int? ?? 0,
+      cameraIp = data['camIp'] as String?,
+      cameraLink = data['camLink'] as bool? ?? false,
+      cameraWifi = WifiState.values.firstWhere(
+        (s) => s.name == data['camWifi'],
+        orElse: () => WifiState.unknown,
+      ),
+      cameraRssi = data['camRssi'] as int? ?? 0;
 
   final WifiState state;
   final String ssid;
@@ -158,6 +165,28 @@ class WifiStatus {
 
   /// Last ESP-IDF `wifi_err_reason_t`, 0 if none.
   final int reason;
+
+  /// Address of the separate ESP32-CAM camera module; null when the camera
+  /// is wired to the robot itself, empty while the module is offline.
+  final String? cameraIp;
+
+  /// Whether the robot hears the ESP32-CAM module over its ESP-NOW link.
+  final bool cameraLink;
+
+  /// The module's own Wi-Fi state, as last reported over the link.
+  final WifiState cameraWifi;
+  final int cameraRssi;
+
+  /// Host serving `/capture` and `:81/stream`, or null when unreachable.
+  String? get cameraHost {
+    final camera = cameraIp;
+    if (camera != null) return camera.isEmpty ? null : camera;
+    return state == WifiState.connected && ip.isNotEmpty ? ip : null;
+  }
+
+  /// Why [cameraHost] is null.
+  String get cameraUnavailableReason =>
+      cameraIp != null ? '摄像头模块未上线' : '机器人未联网，请先配网';
 
   String get label => switch (state) {
     WifiState.unconfigured => '未配网',

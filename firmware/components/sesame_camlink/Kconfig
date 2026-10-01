@@ -1,0 +1,14 @@
+menu "Sesame camera link (ESP32-CAM slave)"
+
+    config SESAME_CAMLINK_KEY
+        string "Pairing key (32 hex characters)"
+        default ""
+        help
+            Shared secret between the ESP32-S3 robot and its ESP32-CAM camera
+            module. Both firmwares must use the same value. It encrypts the
+            ESP-NOW link (Wi-Fi credentials are sent over it) and
+            authenticates every message. Generate one with
+            `openssl rand -hex 16`; never reuse the example from a README.
+            The link stays off while this is empty or malformed.
+
+endmenu

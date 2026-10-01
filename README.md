@@ -11,6 +11,7 @@
 | PCA9685 16 路 PWM 舵机驱动板（Servo LLC 接口） | 1 | I²C 地址默认 `0x40` |
 | 0.96 英寸 128×64 SSD1306 OLED（7 针、4SPI 模式） | 1 | 表情显示 |
 | OV2640 并口摄像头模块（BYDZ，18 针排针，板载晶振和补光灯） | 1 | 拍照；无 `XCLK` 引脚 |
+| AI-Thinker ESP32-CAM + 5V 降压模块（可选） | 1 | 替代上一行：摄像头作为从设备装在云台上，只走 5V/GND 两根线，见 [`firmware/espidf-cam`](firmware/espidf-cam/README.md) |
 | MG90S 舵机 | 1 | 单舵机测试；整机共 8 个 |
 | 稳压 5V 舵机电源 | 1 | 单舵机测试建议至少 1A；8 个舵机整机至少 3A |
 
@@ -107,3 +108,10 @@
 - 摄像头在机器人里是倒装的，固件默认把照片旋转 180°（垂直翻转 + 水平镜像）；如需调整，在 `idf.py menuconfig` → *Sesame robot* 中修改两个翻转选项。
 
 不同 ESP32-S3 开发板的引脚引出可能不同，焊接前请确认 GPIO 1、2、4～18、21、39～42、47 在所用开发板上可用且未连接其他外设。更完整的构建、烧录和测试说明见 [`firmware/espidf/README.md`](firmware/espidf/README.md)。
+
+### 可选：ESP32-CAM 摄像头模块（只接电源）
+
+不想让十几根并口线穿过云台时，可以改用一块 AI-Thinker ESP32-CAM 作为从设备：它装在云台上，**只接 5V 和 GND**，烧录 [`firmware/espidf-cam`](firmware/espidf-cam/README.md) 固件后，由 ESP32-S3 通过加密的 ESP-NOW 下发 Wi-Fi 凭据，App 会自动改连模块的地址。S3 端在 `idf.py menuconfig` → *Sesame robot* → *Camera* 中切换，两块板要填同一个配对密钥。此时上表的 OV2640 接线全部不需要，两种方案二选一。
+
+> [!IMPORTANT]
+> ESP32-CAM 要用**独立的 5V 降压模块**供电（不要和舵机共用），从 `5V` 引脚接入，并在模块旁边并联 470 µF + 0.1 µF 电容；所有 GND 必须共地。完整接线、配对和验证步骤见 [`firmware/espidf-cam/README.md`](firmware/espidf-cam/README.md)。该方案尚未在实际硬件上验证。

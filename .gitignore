@@ -8,3 +8,7 @@ firmware/espidf/managed_components/
 firmware/espidf/sdkconfig
 firmware/espidf/sdkconfig.old
 firmware/espidf/.vscode/
+firmware/espidf-cam/build/
+firmware/espidf-cam/managed_components/
+firmware/espidf-cam/sdkconfig
+firmware/espidf-cam/sdkconfig.old

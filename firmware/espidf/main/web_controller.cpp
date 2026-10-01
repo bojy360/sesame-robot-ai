@@ -231,14 +231,24 @@ esp_err_t WebController::SetSettingsHandler(httpd_req_t* request) {
 esp_err_t WebController::StatusHandler(httpd_req_t* request) {
     WebController* self = Self(request);
     const WifiStatus wifi = self->wifi_.status();
-    char json[320];
+    // With an ESP32-CAM module, `camera` means it is online and `camIp` is
+    // where it serves /capture and :81/stream.
+    CameraLinkStatus camera_link;
+    if (self->camera_link_ != nullptr) camera_link = self->camera_link_->status();
+    char cam_ip[32] = "";
+    if (self->camera_link_ != nullptr) {
+        snprintf(cam_ip, sizeof(cam_ip), "\"camIp\":\"%s\",", camera_link.ip);
+    }
+    const bool camera_ready =
+        self->camera_link_ != nullptr ? camera_link.ip[0] != '\0' : self->camera_.ready();
+    char json[384];
     int length = snprintf(json, sizeof(json),
                           "{\"currentCommand\":\"%s\",\"currentFace\":\"%s\","
-                          "\"networkConnected\":%s,\"ip\":\"%s\",\"camera\":%s,"
+                          "\"networkConnected\":%s,\"ip\":\"%s\",\"camera\":%s,%s"
                           "\"pan\":%d,\"tilt\":%d,\"joints\":[",
                           self->motion_.CurrentCommandName(), self->faces_.CurrentFaceName(),
                           wifi.state == WifiState::Connected ? "true" : "false", wifi.ip,
-                          self->camera_.ready() ? "true" : "false",
+                          camera_ready ? "true" : "false", cam_ip,
                           self->gimbal_.Angle(GimbalAxis::Pan),
                           self->gimbal_.Angle(GimbalAxis::Tilt));
     // Same order and meaning as the BLE `joints` event (-1: output off).
@@ -351,7 +361,25 @@ esp_err_t WebController::GimbalHandler(httpd_req_t* request) {
 }
 
 // One JPEG snapshot from the OV2640; `?flash=1` lights the fill LEDs for it.
+// With an ESP32-CAM module the request is redirected to the module.
 esp_err_t WebController::CaptureHandler(httpd_req_t* request) {
+    if (CameraLink* link = Self(request)->camera_link_; link != nullptr) {
+        const CameraLinkStatus camera = link->status();
+        if (camera.ip[0] == '\0') {
+            return SendJson(request, "{\"error\":\"摄像头模块未上线\"}",
+                            "503 Service Unavailable");
+        }
+        char flash[4];
+        const bool use_flash =
+            QueryValue(request, "flash", flash, sizeof(flash)) && strcmp(flash, "1") == 0;
+        char location[64];
+        snprintf(location, sizeof(location), "http://%s/capture%s", camera.ip,
+                 use_flash ? "?flash=1" : "");
+        httpd_resp_set_status(request, "307 Temporary Redirect");
+        httpd_resp_set_hdr(request, "Location", location);
+        httpd_resp_set_hdr(request, "Cache-Control", "no-store");
+        return httpd_resp_send(request, nullptr, 0);
+    }
     CameraController& camera = Self(request)->camera_;
     if (!camera.ready()) {
         return SendJson(request, "{\"error\":\"摄像头不可用\"}", "503 Service Unavailable");

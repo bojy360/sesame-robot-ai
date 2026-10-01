@@ -164,6 +164,12 @@ class _RobotInfoPageState extends State<RobotInfoPage>
               builder: (context, status, _) =>
                   _WifiDetails(status: status, onCopyIp: _copyIp),
             ),
+            ValueListenableBuilder<WifiStatus?>(
+              valueListenable: _ble.wifiStatus,
+              builder: (context, status, _) => status?.cameraIp == null
+                  ? const SizedBox.shrink()
+                  : _CameraModuleDetails(status: status!, onCopyIp: _copyIp),
+            ),
             if (_loading && _ble.wifiStatus.value == null)
               const ListTile(
                 leading: Icon(Icons.pin_outlined),
@@ -234,6 +240,125 @@ class _WifiDetails extends StatelessWidget {
             title: const Text('信号'),
             trailing: Text('${status.rssi} dBm'),
           ),
+      ],
+    );
+  }
+}
+
+/// ESP32-CAM camera module (firmware with `camIp`): whether the robot hears
+/// it, whether it joined Wi-Fi, and whether this phone can reach it.
+class _CameraModuleDetails extends StatefulWidget {
+  const _CameraModuleDetails({required this.status, required this.onCopyIp});
+
+  final WifiStatus status;
+  final ValueChanged<String> onCopyIp;
+
+  @override
+  State<_CameraModuleDetails> createState() => _CameraModuleDetailsState();
+}
+
+enum _Reach { unknown, checking, ok, failed }
+
+class _CameraModuleDetailsState extends State<_CameraModuleDetails> {
+  _Reach _reach = _Reach.unknown;
+  int _probe = 0;
+
+  String get _ip => widget.status.cameraIp ?? '';
+
+  @override
+  void initState() {
+    super.initState();
+    _check();
+  }
+
+  @override
+  void didUpdateWidget(_CameraModuleDetails oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Every status refresh re-checks, so the refresh button covers it too.
+    if (oldWidget.status != widget.status) _check();
+  }
+
+  Future<void> _check() async {
+    final ip = _ip;
+    final probe = ++_probe;
+    if (ip.isEmpty) {
+      setState(() => _reach = _Reach.unknown);
+      return;
+    }
+    setState(() => _reach = _Reach.checking);
+    final ok = await probeCameraModule(ip);
+    if (mounted && probe == _probe) {
+      setState(() => _reach = ok ? _Reach.ok : _Reach.failed);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final status = widget.status;
+    final link = status.cameraLink;
+    final wifi = link ? status.cameraWifi : WifiState.unknown;
+    final wifiOk = wifi == WifiState.connected;
+    Icon icon(IconData data, bool ok) =>
+        Icon(data, color: ok ? colors.success : colors.outline);
+
+    return Column(
+      children: [
+        const SectionHeader('ESP32-CAM 摄像头'),
+        ListTile(
+          leading: icon(link ? Icons.link : Icons.link_off, link),
+          title: const Text('主从连接'),
+          subtitle: link ? null : const Text('检查模块供电和两边的配对密钥'),
+          trailing: Text(link ? '已建立' : '未建立'),
+        ),
+        ListTile(
+          leading: icon(wifiOk ? Icons.wifi : Icons.wifi_off, wifiOk),
+          title: const Text('模块 Wi-Fi'),
+          subtitle: switch (wifi) {
+            WifiState.unconfigured => const Text('机器人联网后会自动下发'),
+            WifiState.failed => const Text('需 2.4 GHz 网络且信号足够'),
+            _ => null,
+          },
+          trailing: Text(switch (wifi) {
+            WifiState.connected => '已连接 · ${status.cameraRssi} dBm',
+            WifiState.connecting || WifiState.disconnected => '正在连接…',
+            WifiState.failed => '连接失败',
+            WifiState.unconfigured => '等待配网',
+            WifiState.unknown => '—',
+          }),
+        ),
+        ListTile(
+          leading: const Icon(Icons.lan_outlined),
+          title: const Text('模块 IP'),
+          trailing: _ip.isNotEmpty
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(_ip),
+                    const SizedBox(width: Spacing.sm),
+                    const Icon(Icons.copy, size: 18),
+                  ],
+                )
+              : const Text('—'),
+          onTap: _ip.isNotEmpty ? () => widget.onCopyIp(_ip) : null,
+        ),
+        ListTile(
+          leading: icon(Icons.smartphone, _reach == _Reach.ok),
+          title: const Text('App 访问'),
+          subtitle: _reach == _Reach.failed
+              ? const Text('手机需和模块连同一个 Wi-Fi，点按重试')
+              : null,
+          trailing: switch (_reach) {
+            _Reach.checking => const SizedBox.square(
+              dimension: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            _Reach.ok => const Text('可以访问'),
+            _Reach.failed => const Text('无法访问'),
+            _Reach.unknown => const Text('—'),
+          },
+          onTap: _ip.isNotEmpty && _reach != _Reach.checking ? _check : null,
+        ),
       ],
     );
   }

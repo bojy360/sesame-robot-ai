@@ -160,6 +160,11 @@ SG90 舵机没有反馈信号，`selftest` **无法判断舵机是否插好或�
 
 - `state`：`unconfigured`（未配网）、`connecting`、`connected`、`disconnected`（曾连上后断开，每 10 秒自动重连）、`failed`（新网络连续 3 次失败，等待新凭据）。
 - `reason`：最近一次 ESP-IDF `wifi_err_reason_t`，例如 `15`/`202`/`204` 多为密码错误，`201` 找不到网络，`210`/`211` 加密方式不兼容。
+- `camIp`：仅当固件配置为 ESP32-CAM 摄像头模块（`CONFIG_SESAME_CAMERA_REMOTE`）时出现，是摄像头模块的局域网地址，模块未上线时为空字符串；地址、模块 Wi-Fi 状态变化或模块上下线时固件会主动推送一次 `wifi.status`。同时出现的还有：`camLink`（机器人最近 10 秒内收到过模块经认证的状态报告，即主从链路已建立）、`camWifi`（模块自己的 Wi-Fi 状态，取值 `unconfigured`/`connecting`/`connected`/`failed`，仅在 `camLink` 为 `true` 时有意义）、`camRssi`（模块的信号强度，dBm）。没有该字段时摄像头接在机器人主板上，`/capture` 和 `:81/stream` 由 `ip` 提供；有该字段时由 `camIp` 提供（端点相同），客户端不要再回退到 `ip`。
+
+  ```json
+  {"v":1,"event":"wifi.status","state":"connected","ssid":"Home","ip":"192.168.1.23","rssi":-52,"reason":0,"camIp":"192.168.1.40","camLink":true,"camWifi":"connected","camRssi":-61}
+  ```
 
 扫描事件：
 

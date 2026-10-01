@@ -2,6 +2,7 @@
 #include <cstring>
 
 #include "camera_controller.hpp"
+#include "camera_link.hpp"
 #include "face_controller.hpp"
 #include "gimbal_controller.hpp"
 #include "ble_controller.hpp"
@@ -29,10 +30,19 @@ sesame::FaceController face_controller(oled_display);
 sesame::MotionController motion_controller(servo_controller, face_controller);
 sesame::WifiManager wifi_manager;
 sesame::CameraController camera_controller;
+#ifdef CONFIG_SESAME_CAMERA_REMOTE
+constexpr bool kRemoteCamera = true;
+sesame::CameraLink camera_link(wifi_manager);
+sesame::CameraLink* const kCameraLink = &camera_link;
+#else
+constexpr bool kRemoteCamera = false;  // OV2640 wired to this board
+sesame::CameraLink* const kCameraLink = nullptr;
+#endif
 sesame::WebController web_controller(motion_controller, face_controller, servo_controller,
-                                     gimbal_controller, wifi_manager, camera_controller);
+                                     gimbal_controller, wifi_manager, camera_controller,
+                                     kCameraLink);
 sesame::BleController ble_controller(motion_controller, face_controller, servo_controller,
-                                     gimbal_controller, wifi_manager);
+                                     gimbal_controller, wifi_manager, kCameraLink);
 
 void PrintHelp() {
     std::puts(
@@ -51,9 +61,19 @@ void PrintHelp() {
         "  gimbal off                Disable the gimbal servos\n"
         "  status                     Show controller state and calibration\n"
         "  selftest                   Check PCA9685 link and channel registers\n"
-        "  camera                     Capture one JPEG frame and print its size\n"
+        "  camera                     Capture one JPEG frame (or show the ESP32-CAM link)\n"
         "  flash <0|1>                Switch the camera fill light\n"
         "  help");
+}
+
+void PrintCameraLink() {
+    if constexpr (kRemoteCamera) {
+        const sesame::CameraLinkStatus camera = kCameraLink->status();
+        std::printf("camera module: %s, wifi=%s ssid='%s' ip=%s rssi=%d\n",
+                    camera.online ? "online" : "offline",
+                    sesame::camlink::CameraWifiStateName(camera.state), camera.ssid,
+                    camera.ip[0] ? camera.ip : "-", camera.rssi);
+    }
 }
 
 void PrintStatus() {
@@ -61,7 +81,9 @@ void PrintStatus() {
                 motion_controller.CurrentCommandName(), face_controller.CurrentFaceName(),
                 servo_controller.ready() ? "ready" : "not-ready",
                 face_controller.ready() ? "ready" : "not-ready",
-                camera_controller.ready() ? "ready" : "not-ready");
+                kRemoteCamera ? "esp32-cam"
+                : camera_controller.ready() ? "ready" : "not-ready");
+    if (kRemoteCamera) PrintCameraLink();
     for (size_t i = 0; i < sesame::kJointCount; ++i) {
         const auto joint = static_cast<sesame::Joint>(i);
         const sesame::ServoCalibration calibration = servo_controller.GetCalibration(joint);
@@ -105,6 +127,10 @@ void HandleConsoleLine(char* line) {
                         sesame::JointName(static_cast<sesame::Joint>(i)),
                         (result.channel_ok_mask >> i) & 1 ? "ok" : "FAIL");
         }
+        return;
+    }
+    if (strcasecmp(line, "camera") == 0 && kRemoteCamera) {
+        PrintCameraLink();
         return;
     }
     if (strcasecmp(line, "camera") == 0) {
@@ -228,7 +254,9 @@ extern "C" void app_main(void) {
                  esp_err_to_name(face_error));
     }
     // The camera is optional: a missing or miswired OV2640 only disables photos.
-    const esp_err_t camera_error = camera_controller.Initialize();
+    // An ESP32-CAM module needs no local camera; it is linked after Wi-Fi starts.
+    const esp_err_t camera_error =
+        kRemoteCamera ? ESP_OK : camera_controller.Initialize();
     if (camera_error != ESP_OK) {
         ESP_LOGW(kLogTag, "OV2640 camera unavailable; robot control continues: %s",
                  esp_err_to_name(camera_error));
@@ -238,6 +266,13 @@ extern "C" void app_main(void) {
     // controllable over BLE and serial if it is unavailable.
     const esp_err_t wifi_error = wifi_manager.Start();
     if (wifi_error == ESP_OK) {
+        if constexpr (kRemoteCamera) {
+            const esp_err_t link_error = kCameraLink->Start();
+            if (link_error != ESP_OK) {
+                ESP_LOGW(kLogTag, "ESP32-CAM link unavailable; robot control continues: %s",
+                         esp_err_to_name(link_error));
+            }
+        }
         ESP_ERROR_CHECK_WITHOUT_ABORT(web_controller.Start());
     } else {
         ESP_LOGW(kLogTag, "Wi-Fi unavailable; H5 control disabled: %s",

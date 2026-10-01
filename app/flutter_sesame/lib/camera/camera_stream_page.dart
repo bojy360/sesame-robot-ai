@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 
 import '../ble/ble_connect_page.dart';
 import '../ble/ble_robot_controller.dart';
-import '../ble/sesame_ble_protocol.dart';
 import '../ble/wifi_provision_page.dart';
 import '../ui/ui.dart';
 import '../vr/vr_camera_page.dart';
@@ -24,16 +23,32 @@ Uri cameraStreamUri(String ip) => Uri(
   path: cameraStreamPath,
 );
 
-/// Reads the robot's IP over the encrypted BLE Wi-Fi service.
+/// Whether the phone reaches the ESP32-CAM module's HTTP server at [host].
+Future<bool> probeCameraModule(String host) async {
+  final client = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+  try {
+    final request = await client.getUrl(
+      Uri(scheme: 'http', host: host, path: '/status'),
+    );
+    final response = await request.close().timeout(const Duration(seconds: 3));
+    await response.drain<void>();
+    return response.statusCode == HttpStatus.ok;
+  } on Exception {
+    return false;
+  } finally {
+    client.close(force: true);
+  }
+}
+
+/// Reads the camera's address (the robot, or its ESP32-CAM module) over the
+/// encrypted BLE Wi-Fi service.
 Future<String> robotCameraIp(BleRobotController ble) async {
   if (!ble.supportsWifi) {
     throw StateError('固件不支持，请更新');
   }
   final status = await ble.refreshWifiStatus();
-  if (status.state != WifiState.connected || status.ip.isEmpty) {
-    throw StateError('机器人未联网，请先配网');
-  }
-  return status.ip;
+  return status.cameraHost ??
+      (throw StateError(status.cameraUnavailableReason));
 }
 
 /// Full-screen camera page.

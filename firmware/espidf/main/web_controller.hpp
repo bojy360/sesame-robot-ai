@@ -1,8 +1,9 @@
 #pragma once
 
-#include "camera_controller.hpp"
 #include <atomic>
 
+#include "camera_controller.hpp"
+#include "camera_link.hpp"
 #include "face_controller.hpp"
 #include "gimbal_controller.hpp"
 #include "motion_controller.hpp"
@@ -24,9 +25,10 @@ public:
     static constexpr uint32_t kDriveTimeoutMs = 600;
 
     WebController(MotionController& motion, FaceController& faces, ServoController& servos,
-                  GimbalController& gimbal, WifiManager& wifi, CameraController& camera)
+                  GimbalController& gimbal, WifiManager& wifi, CameraController& camera,
+                  CameraLink* camera_link = nullptr)
         : motion_(motion), faces_(faces), servos_(servos), gimbal_(gimbal), wifi_(wifi),
-          camera_(camera) {}
+          camera_(camera), camera_link_(camera_link) {}
     // Starts the H5/HTTP server; Wi-Fi itself is owned by WifiManager.
     esp_err_t Start();
 
@@ -57,6 +59,8 @@ private:
     GimbalController& gimbal_;
     WifiManager& wifi_;
     CameraController& camera_;
+    // ESP32-CAM camera module; null when the OV2640 is wired to this board.
+    CameraLink* camera_link_;
     httpd_handle_t server_ = nullptr;
     // MJPEG runs on its own server so a long-lived stream never blocks the
     // H5 page and API on port 80.

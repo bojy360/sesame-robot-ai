@@ -1,0 +1,148 @@
+# Sesame 摄像头模块（ESP32-CAM 从设备）
+
+把摄像头从 ESP32-S3 主板上拆出来，换成一块 **AI-Thinker ESP32-CAM**（板载 OV2640）装到云台上。云台上只需要走 **5V 和 GND 两根线**，原来的 15～18 根 DVP 并口线全部取消。
+
+- **ESP32-S3（主设备）**：继续负责舵机、云台、OLED、蓝牙和配网；通过加密的 ESP-NOW 把 Wi-Fi 凭据下发给摄像头模块，并把模块的 IP 报告给 App。
+- **ESP32-CAM（从设备，本固件）**：连接同一个路由器，自己提供 `/capture` 和 `:81/stream`，视频直接从模块发到手机，不经过 S3 转发。
+
+原来的"OV2640 直接接 S3"方案保留不变，仍然是 S3 固件的默认选项；两种方案二选一。
+
+> [!WARNING]
+> 本方案已在 ESP-IDF 6.1 上编译通过，**尚未在实际硬件上验证**。首次使用时请按下文的"验证步骤"逐项检查。
+
+## 硬件
+
+| 组件 | 说明 |
+| --- | --- |
+| AI-Thinker ESP32-CAM（OV2640，4 MB PSRAM） | 其他厂家的 ESP32-CAM 引脚可能不同，固件按 AI-Thinker 引脚编写 |
+| ESP32-CAM-MB 烧录底板或 USB-TTL（3.3V 电平） | ESP32-CAM 没有 USB 口，烧录必须用它 |
+| 5V 降压模块（如 MP1584，≥2A，可调） | 摄像头专用，从电池开关后取电 |
+| 470 µF 电解电容（耐压 ≥10V）+ 0.1 µF 瓷片电容 | 焊在 ESP32-CAM 的 5V/GND 旁边 |
+| 24～26 AWG 硅胶线 | 穿过云台的 5V、GND |
+
+### 供电接线
+
+```text
+2S 电池 ─ 开关 ─┬─ 原 5V 降压（≥5A）──→ PCA9685 V+（舵机），V+ 端并 1000 µF
+                └─ 新 5V 降压（≥2A）──→ ESP32-CAM 5V 引脚（云台上，仅 2 根线）
+                                         └ 就近并 470 µF + 0.1 µF
+所有 GND（电池负极、两个降压模块、PCA9685、ESP32-S3、ESP32-CAM）必须共地
+```
+
+> [!IMPORTANT]
+> - **先调电压再接板子**：可调降压模块的出厂电压不一定是 5V。先只接电池，用万用表把输出调到 5.0～5.1V，再接 ESP32-CAM。
+> - 接 ESP32-CAM 的 **`5V` 引脚**，不要接它的 `3.3V` 引脚：板载 LDO 需要 5V 输入，直接喂 3.3V 容易欠压重启。
+> - **不要和舵机共用一个 5V 降压**：舵机启停时的电压跌落会让 ESP32-CAM 欠压复位（串口日志出现 `Brownout detector was triggered`）。
+> - 电解电容有极性：有色带的一侧是负极，接 GND。
+> - 接线前关掉开关并拔掉电池。ESP32-CAM 放在烧录底板上用 USB 供电时，不要同时接外部 5V。
+> - Wi-Fi 发射加摄像头的峰值电流约 500 mA 以上；GPIO 4 的白色闪光灯还要再加上百 mA，只在拍照时短暂点亮。
+
+## 配对密钥
+
+S3 和摄像头模块共用一把 128 位配对密钥。它既用来加密 ESP-NOW 链路（Wi-Fi 密码通过这条链路下发），也用来认证每一条消息。**两边的密钥不一致时，链路不会建立。**
+
+1. 生成一把新密钥（每台机器人一把，不要使用任何文档里的示例值）：
+
+   ```bash
+   openssl rand -hex 16
+   ```
+
+2. 在**两个**工程中分别执行 `idf.py menuconfig`，进入 *Sesame camera link (ESP32-CAM slave)* → *Pairing key*，填入同一个 32 位十六进制字符串。
+3. 密钥保存在各自的 `sdkconfig` 中；`sdkconfig` 已被 `.gitignore` 忽略，**不要把它提交到仓库或发给别人**。换密钥后两块板都要重新烧录。
+
+密钥为空或格式不对时，固件照常启动，但日志会提示 `CONFIG_SESAME_CAMLINK_KEY must be 32 hex characters`，并且不建立链路。
+
+## S3 主设备设置
+
+在 `firmware/espidf` 中：
+
+```bash
+idf.py menuconfig
+```
+
+- *Sesame robot* → *Camera* 选择 **ESP32-CAM camera module (power only, linked over ESP-NOW)**；
+- *Sesame camera link (ESP32-CAM slave)* → *Pairing key* 填入配对密钥。
+
+然后照常构建和烧录（见 [`../espidf/README.md`](../espidf/README.md)）。这个模式下 S3 不再初始化本地摄像头，原来的 DVP 引脚全部空出来；云台舵机仍然由 S3 的 PCA9685 控制（CH11/CH15），不受影响。
+
+## 构建与烧录摄像头模块
+
+需要 ESP-IDF 6.1 或更高版本。在本目录执行：
+
+```bash
+idf.py set-target esp32
+```
+
+```bash
+idf.py menuconfig
+```
+
+```bash
+idf.py build
+```
+
+```bash
+idf.py -p PORT flash monitor
+```
+
+- 使用 ESP32-CAM-MB 底板时，大多数情况下可以自动进入下载模式；如果提示 `Failed to connect`，按住底板上的 `IO0` 键，再按一下 `RST`，然后松开 `IO0`。
+- 使用 USB-TTL 时：`U0R`↔TX、`U0T`↔RX、GND 共地，烧录前把 **`IO0` 接 GND** 再上电；烧完后断开 `IO0`，然后重新上电运行。
+- *Sesame camera module* 菜单可以设置分辨率（VGA 640×480 约 15～25 fps；QVGA 320×240 约 30 fps、延迟更低）、JPEG 质量和画面翻转（模块倒装时把两个翻转选项都打开，相当于旋转 180°）。
+
+## 工作流程
+
+1. 照常用 App 通过蓝牙给**机器人**配网，摄像头模块不需要单独配网。
+2. 摄像头模块上电后广播寻找机器人（还没有 Wi-Fi 时会在 1～13 信道之间轮询）；机器人用配对密钥验证后回应，双方建立加密链路。
+3. **机器人连上 Wi-Fi 以后**，把同一组凭据加密下发给模块；模块保存凭据并连接路由器，之后重启也会自动重连。机器人只下发它自己成功连上过的网络。
+4. 模块每 2 秒向机器人报告一次自己的 IP。App 通过蓝牙读取 `wifi.status` 时会多一个 `camIp` 字段（见 [`docs/ble-protocol.md`](../../docs/ble-protocol.md)），摄像头画面、VR 和"让浅脑用眼睛"都会自动改用这个地址。
+5. 在 App 里"忘记网络"时，机器人也会通知模块删除保存的网络。
+
+模块背面的**红色 LED 常亮**，表示已经和机器人建立链路并连上了 Wi-Fi。App 的「机器人信息」页有「ESP32-CAM 摄像头」一组，分别显示主从连接、模块 Wi-Fi、模块 IP，以及手机能否直接访问模块。
+
+### 端点
+
+| 地址 | 说明 |
+| --- | --- |
+| `http://<模块IP>/capture` | 拍一张 JPEG；加 `?flash=1` 时点亮闪光灯拍照 |
+| `http://<模块IP>:81/stream` | MJPEG 视频流，同一时间只服务一个观看者 |
+| `http://<模块IP>/status` | 模块的摄像头和 Wi-Fi 状态（JSON） |
+| `http://<机器人IP>/capture` | 机器人返回 307 重定向到模块，兼容旧客户端 |
+
+## 验证步骤
+
+1. **只接模块**（用烧录底板供电），打开 `monitor`，应能看到 `camera ready: PID 0x26` 和 `looking for the robot (xx:xx:...)`。
+2. **启动机器人**（已配好网），S3 的串口日志应依次出现：
+   - `camera module xx:xx:... paired`
+   - `sent Wi-Fi '<SSID>' to the camera module`
+   - `camera module connected, IP 192.168.x.x`
+
+   在 S3 串口输入 `camera`，会显示模块的在线状态和 IP。
+3. 在浏览器打开 `http://<模块IP>/capture`，应该能看到照片。
+4. 打开 App 的「机器人信息」，「ESP32-CAM 摄像头」一组应显示：主从连接「已建立」、模块 Wi-Fi「已连接」、App 访问「可以访问」。再打开摄像头画面，左下角显示的应是模块的 IP。
+5. 最后改用独立的 5V 降压模块供电，让机器人走几步、转动云台，确认模块**不会重启**（日志中没有 `Brownout`），画面也不会断。
+
+## 排查
+
+| 现象 | 可能原因 |
+| --- | --- |
+| 两边都没有 `paired` 日志 | 配对密钥不一致或为空；两块板距离太远 |
+| `paired` 后一直没有 `sent Wi-Fi` | 机器人自己还没连上 Wi-Fi（只下发已经成功连上的网络） |
+| 模块 `connecting` 后变为 `failed` | 路由器只有 5 GHz（ESP32 只支持 2.4 GHz）或信号太弱 |
+| 模块已连上 Wi-Fi，但机器人显示"摄像头模块未上线" | 两块板连到了 Mesh 路由器的不同节点，处在不同信道上，ESP-NOW 收不到；让两者连接同一个 AP，或固定路由器的 2.4 GHz 信道 |
+| 画面卡顿、模块反复重启 | 供电不足：检查独立降压模块、电容和导线；查看日志中有没有 `Brownout` |
+| 拍照或视频提示"摄像头不可用" | 摄像头排线没有插紧，或镜头模组损坏（日志：`OV2640 unavailable`） |
+
+## 安全说明
+
+- Wi-Fi 凭据只在加密的 ESP-NOW 单播中传输（CCMP，密钥为配对密钥），每条消息还带 HMAC-SHA256 认证标签。凭据和"忘记网络"命令都必须回显模块当前的随机挑战值，模块接受一次后就更换挑战值，因此录下来的旧命令无法重放。
+- 凭据只来自机器人，而机器人的凭据只能经由要求配对码认证的蓝牙配网服务获得，和 [`docs/ble-protocol.md`](../../docs/ble-protocol.md) 的约定一致。
+- 与机器人一样，Wi-Fi 密码以明文保存在模块的 NVS 中；对外发布的设备应启用 flash 与 NVS 加密。
+- 视频和拍照端点与机器人原来的一样，没有鉴权，局域网内任何设备都能访问。
+
+## 代码结构
+
+- `main/camera.cpp`：OV2640 初始化（AI-Thinker 引脚）和闪光灯。
+- `main/camera_wifi.cpp`：Wi-Fi 站点模式，凭据保存在 NVS，重连策略与机器人一致。
+- `main/master_link.cpp`：ESP-NOW 从机，负责寻找机器人、上报状态、接收凭据。
+- `main/http_server.cpp`：`/capture`、`/status`、`:81/stream`。
+- 链路协议与 S3 主机共用 [`../components/sesame_camlink`](../components/sesame_camlink)，S3 端实现在 [`../espidf/main/camera_link.cpp`](../espidf/main/camera_link.cpp)。

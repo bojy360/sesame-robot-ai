@@ -71,6 +71,38 @@ void main() {
     expect(network.secure, isFalse);
   });
 
+  test('locates the camera on the robot or on an ESP32-CAM module', () {
+    WifiStatus parse(String json) =>
+        WifiStatus.fromJson(SesameBle.decode(utf8.encode(json)));
+    const robot =
+        '"state":"connected","ssid":"Lab","ip":"192.168.1.23","rssi":-50,'
+        '"reason":0';
+    final local = parse('{"v":1,"event":"wifi.status",$robot}');
+    expect(local.cameraIp, isNull);
+    expect(local.cameraHost, '192.168.1.23');
+
+    final module = parse(
+      '{"v":1,"event":"wifi.status",$robot,"camIp":"192.168.1.40",'
+      '"camLink":true,"camWifi":"connected","camRssi":-61}',
+    );
+    expect(module.cameraHost, '192.168.1.40');
+    expect(module.cameraLink, isTrue);
+    expect(module.cameraWifi, WifiState.connected);
+    expect(module.cameraRssi, -61);
+    expect(local.cameraLink, isFalse);
+
+    final offline = parse('{"v":1,"event":"wifi.status",$robot,"camIp":""}');
+    expect(offline.cameraHost, isNull);
+    expect(offline.cameraUnavailableReason, '摄像头模块未上线');
+
+    final unprovisioned = parse(
+      '{"v":1,"event":"wifi.status","state":"unconfigured","ssid":"",'
+      '"ip":"","rssi":0,"reason":0}',
+    );
+    expect(unprovisioned.cameraHost, isNull);
+    expect(unprovisioned.cameraUnavailableReason, contains('请先配网'));
+  });
+
   test('encodes Wi-Fi credentials with JSON escapes', () {
     final bytes = SesameBle.encodeRequest(3, 'wifi.connect', {
       'ssid': 'Home',
