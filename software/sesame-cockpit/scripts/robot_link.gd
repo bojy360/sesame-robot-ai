@@ -9,11 +9,15 @@ extends Node
 ##   stops by itself 600 ms after the last one, so a crash or Wi-Fi drop
 ##   here cannot leave it walking.
 ## - Aims the camera gimbal with POST /api/gimbal.
+## - Tells where the camera video is: the robot itself, or its ESP32-CAM
+##   camera module when /api/status reports `camIp`.
 ##
 ## Requests go over two keep-alive connections (control and gimbal) so the
 ## 20 Hz gimbal stream never delays a stop.
 
 signal robot_found(ip: String)
+## The camera's host changed; empty while the ESP32-CAM module is offline.
+signal camera_changed(host: String)
 
 enum State { SEARCHING, CONNECTED, LOST }
 
@@ -39,6 +43,10 @@ var status := {}
 var move := "stop"
 ## Short state for the cockpit display.
 var search_text := ""
+## Host serving :81/stream (see [method camera_host_for]).
+var camera_host := ""
+## Whether the robot reports a separate ESP32-CAM camera module.
+var camera_module := false
 
 var _control: HttpLane
 var _gimbal: HttpLane
@@ -119,6 +127,20 @@ func joints() -> Array:
 	return status.get("joints", [])
 
 
+## The camera is on the robot unless the firmware reports an ESP32-CAM
+## module with `camIp` (empty while the module is offline).
+static func camera_host_for(data: Dictionary, robot_ip: String) -> String:
+	return String(data["camIp"]) if data.has("camIp") else robot_ip
+
+
+func _update_camera() -> void:
+	camera_module = status.has("camIp")
+	var host := camera_host_for(status, ip)
+	if host != camera_host:
+		camera_host = host
+		camera_changed.emit(host)
+
+
 func _link_tick(now: int) -> void:
 	if now >= _next_status_ms:
 		_next_status_ms = now + STATUS_PERIOD_MS
@@ -151,6 +173,7 @@ func _on_status(code: int, body: String) -> void:
 		status = data
 		_last_status_ok_ms = Time.get_ticks_msec()
 		state = State.CONNECTED
+		_update_camera()
 
 
 # --- Discovery -------------------------------------------------------------
@@ -222,6 +245,7 @@ func _on_probe(result: int, code: int, _headers: PackedStringArray, body: Packed
 	config.set_value("robot", "ip", ip)
 	config.save(CONFIG_PATH)
 	robot_found.emit(ip)
+	_update_camera()
 
 
 static func _is_private_ipv4(address: String) -> bool:

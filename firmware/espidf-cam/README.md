@@ -94,7 +94,7 @@ idf.py -p PORT flash monitor
 1. 照常用 App 通过蓝牙给**机器人**配网，摄像头模块不需要单独配网。
 2. 摄像头模块上电后广播寻找机器人（还没有 Wi-Fi 时会在 1～13 信道之间轮询）；机器人用配对密钥验证后回应，双方建立加密链路。
 3. **机器人连上 Wi-Fi 以后**，把同一组凭据加密下发给模块；模块保存凭据并连接路由器，之后重启也会自动重连。机器人只下发它自己成功连上过的网络。
-4. 模块每 2 秒向机器人报告一次自己的 IP。App 通过蓝牙读取 `wifi.status` 时会多一个 `camIp` 字段（见 [`docs/ble-protocol.md`](../../docs/ble-protocol.md)），摄像头画面、VR 和"让浅脑用眼睛"都会自动改用这个地址。
+4. 模块每 2 秒向机器人报告一次自己的 IP。App 通过蓝牙读取 `wifi.status` 时会多一个 `camIp` 字段（见 [`docs/ble-protocol.md`](../../docs/ble-protocol.md)），摄像头画面、VR 和"让浅脑用眼睛"都会自动改用这个地址；Quest 3 VR 驾驶舱（[`software/sesame-cockpit`](../../software/sesame-cockpit/README.md)）从 `/api/status` 读到同一个 `camIp`，大屏画面也会自动改连模块。
 5. 在 App 里"忘记网络"时，机器人也会通知模块删除保存的网络。
 
 模块背面的**红色 LED 常亮**，表示已经和机器人建立链路并连上了 Wi-Fi。App 的「机器人信息」页有「ESP32-CAM 摄像头」一组，分别显示主从连接、模块 Wi-Fi、模块 IP，以及手机能否直接访问模块。

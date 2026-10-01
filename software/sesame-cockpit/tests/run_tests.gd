@@ -14,6 +14,7 @@ func _run() -> void:
 	_test_mjpeg_parser()
 	_test_drive_logic()
 	_test_gimbal_for_head()
+	_test_camera_host()
 	await _test_levers()
 	await _test_robot_rig()
 	await _test_main_scene()
@@ -262,3 +263,15 @@ func _test_screen_unobstructed() -> void:
 	check(blocked.is_empty(), "screen: view blocked by %s" % [blocked])
 	main.queue_free()
 	await process_frame
+
+
+func _test_camera_host() -> void:
+	var robot := {"currentCommand": "stop", "camera": true}
+	check(RobotLink.camera_host_for(robot, "192.168.1.23") == "192.168.1.23",
+		"camera on the robot streams from the robot")
+	var module := {"currentCommand": "stop", "camera": true, "camIp": "192.168.1.40"}
+	check(RobotLink.camera_host_for(module, "192.168.1.23") == "192.168.1.40",
+		"ESP32-CAM module streams from its own address")
+	var offline := {"currentCommand": "stop", "camera": false, "camIp": ""}
+	check(RobotLink.camera_host_for(offline, "192.168.1.23") == "",
+		"offline module never falls back to the robot")

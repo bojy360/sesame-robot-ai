@@ -48,6 +48,7 @@ func _ready() -> void:
 	video.name = "Video"
 	add_child(video)
 	link.robot_found.connect(_on_robot_found)
+	link.camera_changed.connect(_on_camera_changed)
 
 	_origin = XROrigin3D.new()
 	add_child(_origin)
@@ -111,8 +112,16 @@ func _recenter() -> void:
 
 
 func _on_robot_found(ip: String) -> void:
-	video.start(ip)
 	_flash("已连接机器人 %s" % ip)
+
+
+## The video follows the robot, or its ESP32-CAM module when it has one.
+func _on_camera_changed(host: String) -> void:
+	if host.is_empty():
+		video.stop()
+		video.state_text = "摄像头模块未上线"
+	else:
+		video.start(host)
 
 
 func _process(delta: float) -> void:
@@ -242,6 +251,9 @@ func _update_status() -> void:
 		RobotLink.State.LOST:
 			lines.append("○ 连接中断，正在重连 %s" % link.ip)
 	lines.append("画面　%s · %d fps" % [video.state_text, video.fps])
+	if link.camera_module:
+		var host := link.camera_host if not link.camera_host.is_empty() else "未上线"
+		lines.append("摄像头　ESP32-CAM %s" % host)
 	lines.append("驾驶　%s" % DriveLogic.label(link.move))
 	if not status.is_empty():
 		lines.append("机器人　%s" % DriveLogic.label(String(status.get("currentCommand", "-"))))
