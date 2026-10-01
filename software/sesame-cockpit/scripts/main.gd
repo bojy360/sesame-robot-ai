@@ -192,20 +192,25 @@ func _xr_input() -> void:
 
 	var cap := cockpit.estop.global_transform * Vector3(0, 0.075, 0)
 	var nearest := _nearest(pokers, cap)
+	# A poked button stays down until the finger moves away.
 	if _estop_armed and nearest < ESTOP_REACH:
 		_estop_armed = false
+		cockpit.press_button(cockpit.estop, true)
 		_emergency_stop()
 		for hand: XRController3D in [_left, _right]:
 			hand.trigger_haptic_pulse(&"haptic", 0.0, 1.0, 0.2, 0.0)
-	elif nearest > ESTOP_REARM:
+	elif not _estop_armed and nearest > ESTOP_REARM:
 		_estop_armed = true
+		cockpit.press_button(cockpit.estop, false)
 
 	nearest = _nearest(pokers, cockpit.head_look_cap())
 	if _head_button_armed and nearest < HEAD_BUTTON_REACH:
 		_head_button_armed = false
 		_toggle_head_look()
-	elif nearest > HEAD_BUTTON_REARM:
+		cockpit.press_button(cockpit.head_look_button, true)
+	elif not _head_button_armed and nearest > HEAD_BUTTON_REARM:
 		_head_button_armed = true
+		cockpit.press_button(cockpit.head_look_button, false)
 
 
 ## Grabs a lever when [param hand] (a bare hand or a controller) closes near
@@ -247,8 +252,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		match event.keycode:
 			KEY_SPACE:
 				_emergency_stop()
+				_click(cockpit.estop)
 			KEY_H:
 				_toggle_head_look()
+				_click(cockpit.head_look_button)
 
 
 func _on_button(button: String, hand: XRController3D) -> void:
@@ -256,11 +263,23 @@ func _on_button(button: String, hand: XRController3D) -> void:
 		"ax_button":
 			if hand == _right:
 				_toggle_head_look()
+				_click(cockpit.head_look_button)
 			else:
 				_recenter()
 				_flash("视角已回正")
 		"by_button":
 			_emergency_stop()
+			_click(cockpit.estop)
+
+
+## A console button triggered from a key or controller button still
+## clicks: down, then back up.
+func _click(button: Node3D) -> void:
+	cockpit.press_button(button, true)
+	await get_tree().create_timer(0.15).timeout
+	# Unless a finger is holding it down meanwhile.
+	if (_estop_armed if button == cockpit.estop else _head_button_armed):
+		cockpit.press_button(button, false)
 
 
 func _toggle_head_look() -> void:

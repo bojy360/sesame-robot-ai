@@ -53,6 +53,9 @@ var estop: Node3D
 ## Poke button that toggles head-look (bare hands have no A button).
 var head_look_button: Node3D
 var _head_look_cap: StandardMaterial3D
+var _head_look_on := false
+var _estop_cap: StandardMaterial3D
+var _button_tweens := {}
 var giant: RobotRig
 var hologram: RobotRig
 
@@ -535,8 +538,8 @@ func _estop(pod: Node3D) -> void:
 	var cap := SphereMesh.new()
 	cap.radius = 0.052
 	cap.height = 0.055
-	_add(estop, cap, Vector3(0, 0.068, 0),
-		mat(Color(0.85, 0.07, 0.05), 0.1, 0.3, Color(0.9, 0.1, 0.05), 0.35))
+	_estop_cap = mat(Color(0.85, 0.07, 0.05), 0.1, 0.3, Color(0.9, 0.1, 0.05), 0.35)
+	_add(estop, cap, Vector3(0, 0.068, 0), _estop_cap, Vector3.ZERO, "Cap")
 	_label(pod, "急停 E-STOP", Vector3(0, 0.002, 0.085), 18, Vector3(-90, 0, 0), Color(1, 0.8, 0.3))
 
 
@@ -551,7 +554,7 @@ func _head_look_button(pod: Node3D) -> void:
 	cap.radius = 0.045
 	cap.height = 0.048
 	_head_look_cap = mat(Color(0.1, 0.35, 0.6), 0.1, 0.3)
-	_add(head_look_button, cap, Vector3(0, 0.035, 0), _head_look_cap)
+	_add(head_look_button, cap, Vector3(0, 0.035, 0), _head_look_cap, Vector3.ZERO, "Cap")
 	_label(pod, "头控 A", Vector3(0, 0.002, 0.085), 18, Vector3(-90, 0, 0))
 	set_head_look_lit(false)
 
@@ -724,6 +727,36 @@ func head_look_cap() -> Vector3:
 
 ## The head-look button glows while head-look is on.
 func set_head_look_lit(on: bool) -> void:
+	_head_look_on = on
 	_head_look_cap.emission_enabled = true
 	_head_look_cap.emission = Color(0.2, 0.75, 1.0)
 	_head_look_cap.emission_energy_multiplier = 1.6 if on else 0.15
+
+
+## Press feedback for [member estop] or [member head_look_button]: the cap
+## sinks and flashes when pressed and springs back (with a little overshoot)
+## when released.
+func press_button(button: Node3D, pressed: bool) -> void:
+	var cap := button.get_node("Cap") as MeshInstance3D
+	if not cap.has_meta("rest_y"):
+		cap.set_meta("rest_y", cap.position.y)
+	var rest: float = cap.get_meta("rest_y")
+	var estop_button := button == estop
+	var material := _estop_cap if estop_button else _head_look_cap
+	var travel := 0.022 if estop_button else 0.018
+	var glow: float
+	if pressed:
+		glow = 2.5 if estop_button else 3.0
+	else:
+		glow = 0.35 if estop_button else (1.6 if _head_look_on else 0.15)
+	if _button_tweens.has(cap):
+		(_button_tweens[cap] as Tween).kill()
+	var tween := cap.create_tween().set_parallel()
+	_button_tweens[cap] = tween
+	if pressed:
+		tween.tween_property(cap, "position:y", rest - travel, 0.05)
+		tween.tween_property(material, "emission_energy_multiplier", glow, 0.05)
+	else:
+		tween.tween_property(cap, "position:y", rest, 0.25) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tween.tween_property(material, "emission_energy_multiplier", glow, 0.3)
