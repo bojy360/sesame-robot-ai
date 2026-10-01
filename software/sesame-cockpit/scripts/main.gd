@@ -1,6 +1,10 @@
 extends Node3D
 ## Sesame VR cockpit (Meta Quest 3, OpenXR).
 ##
+## Bare hands (hand tracking): make a fist on the throttle lever to walk
+## forward/backward and on the turn stick to turn; open the hand to let go.
+## Poke the blue "头控" button to toggle head-look and the red button to stop.
+## Controllers work the same way as before:
 ## Left hand: grab the throttle lever (grip) or push the left thumbstick to
 ## walk forward/backward. Right hand: grab the turn stick or push the right
 ## thumbstick to turn. A toggles head-look (the camera gimbal follows your
@@ -18,13 +22,17 @@ const STICK_DEADZONE := 0.2
 ## Hand distance to the e-stop cap that presses it, and to re-arm it.
 const ESTOP_REACH := 0.08
 const ESTOP_REARM := 0.16
+## Fingertip distance to the head-look button cap that toggles it, and to
+## re-arm it (so one poke toggles once).
+const HEAD_BUTTON_REACH := 0.045
+const HEAD_BUTTON_REARM := 0.1
 const STATUS_PERIOD := 0.2
 const MOUSE_SENSITIVITY := 0.15
 ## How fast the camera screen catches up with the head (1/s): quick enough to
 ## feel attached, smooth enough to hide tracking jitter.
 const SCREEN_FOLLOW_RATE := 18.0
 
-const XR_HINT := "左手：握推杆或左摇杆 前进/后退　右手：握操纵杆或右摇杆 转向\nA 头控云台　X 视角回正　B/Y 或拍红色按钮 急停"
+const XR_HINT := "握拳抓推杆 前进/后退　握拳抓操纵杆 转向　松开手即停\n手指按蓝色「头控」开关头控云台　拍红色按钮急停（手柄：A 头控 X 回正 B/Y 急停）"
 const DESKTOP_HINT := "W/S 前进/后退　A/D 转向　右键拖动 看四周\nH 头控云台　空格 急停（未检测到 VR 头显，桌面测试模式）"
 
 var cockpit := CockpitBuilder.new()
@@ -37,8 +45,11 @@ var _origin: XROrigin3D
 var _head: Camera3D
 var _left: XRController3D
 var _right: XRController3D
+var _left_hand: HandInput
+var _right_hand: HandInput
 var _gripping := {}
 var _estop_armed := true
+var _head_button_armed := true
 var _status_timer := 0.0
 var _flash_text := ""
 var _flash_until_ms := 0
@@ -67,6 +78,8 @@ func _ready() -> void:
 		_origin.add_child(_head)
 		_left = _add_controller(&"left_hand")
 		_right = _add_controller(&"right_hand")
+		_left_hand = _add_hand(&"/user/hand_tracker/left")
+		_right_hand = _add_hand(&"/user/hand_tracker/right")
 	else:
 		_head = Camera3D.new()
 		_head.position = Vector3(0, CockpitBuilder.EYE_HEIGHT, 0)
@@ -93,6 +106,8 @@ func _start_xr() -> bool:
 func _add_controller(tracker: StringName) -> XRController3D:
 	var controller := XRController3D.new()
 	controller.tracker = tracker
+	# Put down for hand tracking, it would otherwise hang where it was last seen.
+	controller.show_when_tracked = true
 	_origin.add_child(controller)
 	var body := BoxMesh.new()
 	body.size = Vector3(0.035, 0.03, 0.11)
@@ -111,6 +126,13 @@ func _add_controller(tracker: StringName) -> XRController3D:
 	controller.button_pressed.connect(_on_button.bind(controller))
 	_gripping[controller] = false
 	return controller
+
+
+func _add_hand(tracker: StringName) -> HandInput:
+	var hand := HandInput.new(tracker)
+	add_child(hand)
+	_gripping[hand] = false
+	return hand
 
 
 func _recenter() -> void:
@@ -147,24 +169,29 @@ func _process(delta: float) -> void:
 
 
 func _xr_input() -> void:
-	for hand: XRController3D in [_left, _right]:
-		var grip := hand.get_float(&"grip")
-		if not _gripping[hand] and grip > GRIP_ON:
-			_gripping[hand] = true
-			if cockpit.throttle.try_grab(hand) or cockpit.stick.try_grab(hand):
-				hand.trigger_haptic_pulse(&"haptic", 0.0, 0.4, 0.08, 0.0)
-		elif _gripping[hand] and grip < GRIP_OFF:
-			_gripping[hand] = false
-			cockpit.throttle.release(hand)
-			cockpit.stick.release(hand)
+	# Fingertips (or controllers) that can press the console buttons.
+	var pokers: Array[Vector3] = []
+	for side in [[_left, _left_hand], [_right, _right_hand]]:
+		var controller: XRController3D = side[0]
+		var hand: HandInput = side[1]
+		hand.update(_origin.global_transform)
+		# A tracked bare hand wins; a controller counts only while tracked.
+		var controller_on := not hand.tracked and controller.get_has_tracking_data()
+		var grip := controller.get_float(&"grip")
+		_set_grip(hand, hand.tracked and hand.fist)
+		_set_grip(controller,
+			controller_on and grip > (GRIP_OFF if _gripping[controller] else GRIP_ON))
+		if hand.tracked:
+			pokers.append(hand.index_tip)
+		elif controller_on:
+			pokers.append(controller.global_position)
 	var left_stick := _left.get_vector2(&"primary")
 	var right_stick := _right.get_vector2(&"primary")
 	cockpit.throttle.drive_external(left_stick.y, absf(left_stick.y) > STICK_DEADZONE)
 	cockpit.stick.drive_external(right_stick.x, absf(right_stick.x) > STICK_DEADZONE)
 
 	var cap := cockpit.estop.global_transform * Vector3(0, 0.075, 0)
-	var nearest := minf(_left.global_position.distance_to(cap),
-		_right.global_position.distance_to(cap))
+	var nearest := _nearest(pokers, cap)
 	if _estop_armed and nearest < ESTOP_REACH:
 		_estop_armed = false
 		_emergency_stop()
@@ -172,6 +199,34 @@ func _xr_input() -> void:
 			hand.trigger_haptic_pulse(&"haptic", 0.0, 1.0, 0.2, 0.0)
 	elif nearest > ESTOP_REARM:
 		_estop_armed = true
+
+	nearest = _nearest(pokers, cockpit.head_look_cap())
+	if _head_button_armed and nearest < HEAD_BUTTON_REACH:
+		_head_button_armed = false
+		_toggle_head_look()
+	elif nearest > HEAD_BUTTON_REARM:
+		_head_button_armed = true
+
+
+## Grabs a lever when [param hand] (a bare hand or a controller) closes near
+## its handle, and lets go when it opens.
+func _set_grip(hand: Node3D, closed: bool) -> void:
+	if closed and not _gripping[hand]:
+		_gripping[hand] = true
+		var grabbed := cockpit.throttle.try_grab(hand) or cockpit.stick.try_grab(hand)
+		if grabbed and hand is XRController3D:
+			(hand as XRController3D).trigger_haptic_pulse(&"haptic", 0.0, 0.4, 0.08, 0.0)
+	elif not closed and _gripping[hand]:
+		_gripping[hand] = false
+		cockpit.throttle.release(hand)
+		cockpit.stick.release(hand)
+
+
+static func _nearest(points: Array[Vector3], target: Vector3) -> float:
+	var nearest := INF
+	for point in points:
+		nearest = minf(nearest, point.distance_to(target))
+	return nearest
 
 
 func _desktop_input() -> void:
@@ -210,6 +265,7 @@ func _on_button(button: String, hand: XRController3D) -> void:
 
 func _toggle_head_look() -> void:
 	head_look = not head_look
+	cockpit.set_head_look_lit(head_look)
 	if head_look:
 		# Floating in front of the eyes it would sink into the console and
 		# the dome, so it is drawn over them until it is back home.

@@ -45,6 +45,9 @@ var hint_label: Label3D
 var throttle: GrabLever
 var stick: GrabLever
 var estop: Node3D
+## Poke button that toggles head-look (bare hands have no A button).
+var head_look_button: Node3D
+var _head_look_cap: StandardMaterial3D
 var giant: RobotRig
 var hologram: RobotRig
 
@@ -500,10 +503,12 @@ func _front_console(root: Node3D) -> void:
 	desk.name = "CentreDesk"
 	_box(desk, Vector3(0.86, 0.03, 0.03), Vector3(0, 0.0, 0.17), _white)
 	_box(desk, Vector3(0.84, 0.01, 0.01), Vector3(0, 0.02, 0.185), _cyan_glow)
-	_box(desk, Vector3(0.5, 0.006, 0.27), Vector3(-0.14, 0.028, 0), _dark)
-	status_label = _label(desk, "", Vector3(-0.14, 0.033, 0.0), 17, Vector3(-90, 0, 0))
+	_box(desk, Vector3(0.4, 0.006, 0.27), Vector3(-0.09, 0.028, 0), _dark)
+	# A wrapped Label3D starts its lines at its position, so this sits at
+	# the panel's left edge and the width keeps them on the panel.
+	status_label = _label(desk, "", Vector3(-0.27, 0.033, 0.0), 17, Vector3(-90, 0, 0))
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	status_label.width = 420
+	status_label.width = 340
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 	estop = Node3D.new()
@@ -518,6 +523,20 @@ func _front_console(root: Node3D) -> void:
 	_add(estop, cap, Vector3(0, 0.068, 0),
 		mat(Color(0.85, 0.07, 0.05), 0.1, 0.3, Color(0.9, 0.1, 0.05), 0.35))
 	_label(desk, "急停 E-STOP", Vector3(0.27, 0.03, 0.13), 18, Vector3(-90, 0, 0), Color(1, 0.8, 0.3))
+
+	head_look_button = Node3D.new()
+	head_look_button.name = "HeadLookButton"
+	head_look_button.position = Vector3(-0.35, 0.025, 0.02)
+	desk.add_child(head_look_button)
+	_cylinder(head_look_button, 0.05, 0.02, Vector3(0, 0.01, 0), _gunmetal)
+	_ring(head_look_button, 0.049, 0.006, Vector3(0, 0.021, 0), _cyan_glow)
+	var head_cap := SphereMesh.new()
+	head_cap.radius = 0.034
+	head_cap.height = 0.036
+	_head_look_cap = mat(Color(0.1, 0.35, 0.6), 0.1, 0.3)
+	_add(head_look_button, head_cap, Vector3(0, 0.035, 0), _head_look_cap)
+	_label(desk, "头控 A", Vector3(-0.35, 0.03, 0.13), 18, Vector3(-90, 0, 0))
+	set_head_look_lit(false)
 
 	# Wings: button banks on the left, hologram projector on the right.
 	for side in [-1.0, 1.0]:
@@ -647,3 +666,15 @@ func set_screen_on_top(on: bool) -> void:
 	for label in screen.find_children("*", "Label3D", true, false):
 		label.no_depth_test = on
 		label.render_priority = 12 if on else 0
+
+
+## Head-look button cap position, for poking.
+func head_look_cap() -> Vector3:
+	return head_look_button.global_transform * Vector3(0, 0.035, 0)
+
+
+## The head-look button glows while head-look is on.
+func set_head_look_lit(on: bool) -> void:
+	_head_look_cap.emission_enabled = true
+	_head_look_cap.emission = Color(0.2, 0.75, 1.0)
+	_head_look_cap.emission_energy_multiplier = 1.6 if on else 0.15

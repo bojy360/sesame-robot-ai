@@ -19,6 +19,8 @@ func _run() -> void:
 	await _test_robot_rig()
 	await _test_main_scene()
 	await _test_floating_screen()
+	_test_hand_fist()
+	await _test_hand_grab()
 	await _test_screen_unobstructed()
 	print("%d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -313,5 +315,63 @@ func _test_floating_screen() -> void:
 		await process_frame
 	check(screen.global_transform.is_equal_approx(home), "floating screen: back home after head-look off")
 	check(not main.cockpit.screen_material.no_depth_test, "floating screen: depth test restored at home")
+	main.queue_free()
+	await process_frame
+
+
+func _hand_with_tips(distance: float) -> Array[Vector3]:
+	var joints: Array[Vector3] = []
+	joints.resize(XRHandTracker.HAND_JOINT_MAX)
+	joints.fill(Vector3.ZERO)
+	for tip in HandInput.CURL_TIPS:
+		joints[tip] = Vector3(0, 0, -distance)
+	return joints
+
+
+## A fist closes below CLOSED and only opens again above OPEN.
+func _test_hand_fist() -> void:
+	near(HandInput.curl(_hand_with_tips(0.09)), 0.09, "hand: curl is the mean tip distance")
+	check(not HandInput.is_fist(0.09, false), "hand: open hand is not a fist")
+	check(HandInput.is_fist(0.04, false), "hand: closed hand is a fist")
+	check(not HandInput.is_fist(0.07, false), "hand: half-closed does not grab yet")
+	check(HandInput.is_fist(0.07, true), "hand: half-open keeps holding")
+	check(not HandInput.is_fist(0.09, true), "hand: opening releases")
+
+
+## A bare hand grabs the throttle like a controller (main._set_grip), and
+## the head-look button lights while head-look is on.
+func _test_hand_grab() -> void:
+	var main: Node3D = load("res://main.tscn").instantiate()
+	root.add_child(main)
+	await process_frame
+	var hand := Node3D.new()
+	root.add_child(hand)
+	main._gripping[hand] = false
+	var throttle: GrabLever = main.cockpit.throttle
+	hand.global_position = throttle.handle_position()
+	main._set_grip(hand, true)
+	check(throttle.holder == hand, "hand grab: fist on the handle takes the throttle")
+	hand.global_position = throttle.global_position + Vector3(0, 0.15, -0.15)
+	for i in 5:
+		await process_frame
+	check(main.link.move == "forward", "hand grab: pushing walks, got %s" % main.link.move)
+	main._set_grip(hand, false)
+	check(throttle.holder == null, "hand grab: opening the hand lets go")
+	var far := Node3D.new()
+	root.add_child(far)
+	main._gripping[far] = false
+	far.global_position = throttle.handle_position() + Vector3(0, 0.5, 0)
+	main._set_grip(far, true)
+	check(throttle.holder == null and main.cockpit.stick.holder == null,
+		"hand grab: a fist away from the levers grabs nothing")
+
+	var cap: StandardMaterial3D = main.cockpit._head_look_cap
+	var dim := cap.emission_energy_multiplier
+	main._toggle_head_look()
+	check(cap.emission_energy_multiplier > dim, "head-look button lights when on")
+	main._toggle_head_look()
+	near(cap.emission_energy_multiplier, dim, "head-look button dims when off")
+	hand.queue_free()
+	far.queue_free()
 	main.queue_free()
 	await process_frame
