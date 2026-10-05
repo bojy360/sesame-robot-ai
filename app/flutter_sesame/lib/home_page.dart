@@ -256,6 +256,18 @@ class _HomePageState extends State<HomePage> {
     setState(() => _cameraAnchor = box.localToGlobal(Offset.zero) & box.size);
   }
 
+  /// The robot serves one video viewer at a time and the vision world
+  /// watches it, so the camera bubble closes meanwhile and comes back after.
+  Future<void> _openVisionWorld() async {
+    final hadCamera = _cameraAnchor != null;
+    if (hadCamera) setState(() => _cameraAnchor = null);
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(builder: (_) => VisionWorldPage(ble: _ble)),
+    );
+    if (hadCamera && mounted) _openCamera();
+  }
+
   @override
   Widget build(BuildContext context) {
     final cameraAnchor = _cameraAnchor;
@@ -302,10 +314,7 @@ class _HomePageState extends State<HomePage> {
           IconButton(
             tooltip: '视觉世界',
             icon: const Icon(Icons.view_in_ar),
-            onPressed: () => Navigator.push<void>(
-              context,
-              MaterialPageRoute(builder: (_) => const VisionWorldPage()),
-            ),
+            onPressed: _openVisionWorld,
           ),
           // Rock-paper-scissors (lib/rps/) is hidden for now; its entry
           // used this slot.
