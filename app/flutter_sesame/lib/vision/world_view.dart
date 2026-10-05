@@ -51,6 +51,7 @@ class VisionWorldController {
     _send({
       'type': 'state',
       'pose': result.pose,
+      'body': result.body,
       'intrinsics': result.intrinsics,
       'size': [result.imageSize.width, result.imageSize.height],
       'markerSize': markerSize,

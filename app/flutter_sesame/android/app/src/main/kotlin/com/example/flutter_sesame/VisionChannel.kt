@@ -14,6 +14,7 @@ import com.example.flutter_sesame.vision.MarkerMap
 import com.example.flutter_sesame.vision.MarkerSighting
 import com.example.flutter_sesame.vision.ObjectTracker
 import com.example.flutter_sesame.vision.Rigid
+import com.example.flutter_sesame.vision.RobotRig
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -48,6 +49,14 @@ import org.opencv.objdetect.Objdetect
  * rotated upright first, so every result is in the upright frame. Tracking
  * runs on one thread and replies per frame; depth runs on a second thread on
  * selected key frames, and its points come back with later frames.
+ *
+ * Each frame has a role. A `camera` frame finds its own pose from the
+ * markers in view. With a [RobotRig] set, an overhead phone sends `tracker`
+ * frames that only locate the robot by the marker on its back, and the
+ * robot's camera sends `robot` frames that take their pose from that and the
+ * gimbal angles, so depth and objects come from the robot's own view.
+ * A fixed rig skips the overhead phone: the robot stands still at the world
+ * origin on the table and only its gimbal turns.
  */
 class VisionChannel(private val context: Context, messenger: BinaryMessenger) :
     MethodChannel.MethodCallHandler {
@@ -72,6 +81,23 @@ class VisionChannel(private val context: Context, messenger: BinaryMessenger) :
     private var boxes: List<DetectedBox> = emptyList()
     private var sentMapVersion = -1
 
+    private var rig: RobotRig? = null
+
+    /** Role of the last frame that found its own pose ([previousPose]'s camera). */
+    private var lastRole = ""
+    private var body: DoubleArray? = null
+    private var bodyTime = 0L
+    private var bodySteady = false
+
+    /** The robot stands still at the origin ([RobotRig] without a marker). */
+    private var fixedBody = false
+    private var pan = 90.0
+    private var tilt = 90.0
+    private var gimbalChangedTime = 0L
+
+    /** Intrinsics of the robot's latest frame, for `tracker` results. */
+    private var robotK: Intrinsics? = null
+
     // Reused frame buffers; lazy because OpenCV's native library only loads in open().
     private val yuv by lazy { Mat() }
     private val gray by lazy { Mat() }
@@ -94,6 +120,10 @@ class VisionChannel(private val context: Context, messenger: BinaryMessenger) :
             "process" -> run(result) { process(call) }
             "reset" -> run(result) {
                 reset(call.argument<Double>("markerSize") ?: markers.markerSize)
+                null
+            }
+            "rig" -> run(result) {
+                setRig(call)
                 null
             }
             "close" -> run(result) { close(); null }
@@ -175,6 +205,43 @@ class VisionChannel(private val context: Context, messenger: BinaryMessenger) :
         keyframePose = null
         boxes = emptyList()
         sentMapVersion = -1
+        body = if (fixedBody) Rigid.identity() else null
+    }
+
+    /**
+     * Sets the robot rig from the call's arguments: tracked by its back marker
+     * (`markerId`), standing still at the origin (`fixed`, where `height` is
+     * the camera's height above the table), or none.
+     */
+    private fun setRig(call: MethodCall) {
+        val fixed = call.argument<Boolean>("fixed") == true
+        val id = call.argument<Int>("markerId")
+        val forward = call.argument<Double>("forward") ?: 0.0
+        val height = call.argument<Double>("height") ?: 0.0
+        rig = when {
+            fixed -> RobotRig(NO_MARKER, 0.0, forward, height)
+            id != null -> RobotRig(
+                id,
+                call.argument<Double>("markerSize") ?: throw IllegalArgumentException("markerSize missing"),
+                forward,
+                height,
+            )
+            else -> null
+        }
+        fixedBody = fixed
+        markers.excluded = if (!fixed && id != null) setOf(id) else emptySet()
+        body = if (fixed) Rigid.identity() else null
+        bodySteady = fixed
+    }
+
+    private fun bodyFresh(now: Long) = fixedBody || now - bodyTime <= BODY_STALE_MS
+
+    /** The robot camera's pose from the latest body pose, while it is fresh. */
+    private fun robotCameraPose(now: Long): DoubleArray? {
+        val rig = rig ?: return null
+        val body = body ?: return null
+        if (!bodyFresh(now)) return null
+        return rig.cameraPose(body, pan, tilt)
     }
 
     private fun process(call: MethodCall): Map<String, Any?> {
@@ -182,6 +249,21 @@ class VisionChannel(private val context: Context, messenger: BinaryMessenger) :
         val detector = detector ?: throw IllegalStateException("vision not initialized")
         val bytes = call.argument<ByteArray>("bytes") ?: throw IllegalArgumentException("frame missing")
         val rotation = call.argument<Int>("rotation") ?: 0
+        val role = call.argument<String>("role") ?: ROLE_CAMERA
+        if (role != ROLE_ROBOT && role != lastRole) {
+            // The previous pose belonged to the other camera.
+            lastRole = role
+            previousPose = null
+            rejectedJumps = 0
+        }
+        call.argument<List<Int>>("gimbal")?.let { (newPan, newTilt) ->
+            // -1: the axis is off and rests near its centre.
+            val p = if (newPan < 0) 90.0 else newPan.toDouble()
+            val t = if (newTilt < 0) 90.0 else newTilt.toDouble()
+            if (p != pan || t != tilt) gimbalChangedTime = SystemClock.elapsedRealtime()
+            pan = p
+            tilt = t
+        }
         val k = when (call.argument<String>("format")) {
             "nv21" -> decodeNv21(call, bytes, rotation)
             "jpeg" -> decodeJpeg(call, bytes, rotation)
@@ -196,30 +278,37 @@ class VisionChannel(private val context: Context, messenger: BinaryMessenger) :
             return rgb
         }
 
-        // Markers and camera pose.
-        val corners = ArrayList<Mat>()
-        val ids = Mat()
-        detector.detectMarkers(gray, corners, ids)
-        val sightings = corners.indices.map { i ->
-            val values = FloatArray(8)
-            corners[i].get(0, 0, values)
-            MarkerSighting(ids.get(i, 0)[0].toInt(), values)
-        }
+        // Markers and camera pose. The robot's frames take theirs from the rig.
+        val sightings = if (role == ROLE_ROBOT) emptyList() else detect(detector)
         val now = SystemClock.elapsedRealtime()
-        val pose = plausible(markers.track(sightings, k, previousPose), now)
-        val steady = pose != null && previousPose?.let { previous ->
-            val seconds = max(1L, now - previousPoseTime) / 1000.0
-            Rigid.distance(pose, previous) / seconds < MAX_KEYFRAME_SPEED_M_S &&
-                Rigid.angle(pose, previous) / seconds < MAX_KEYFRAME_TURN_RAD_S
-        } == true
-        if (pose != null) {
-            previousPose = pose
-            previousPoseTime = now
+        val pose: DoubleArray?
+        val steady: Boolean
+        when (role) {
+            ROLE_ROBOT -> {
+                robotK = k
+                pose = robotCameraPose(now)
+                steady = pose != null && bodySteady && now - gimbalChangedTime > GIMBAL_SETTLE_MS
+            }
+            else -> {
+                val own = plausible(markers.track(sightings, k, previousPose), now)
+                steady = own != null && isSteady(own, previousPose, now - previousPoseTime)
+                if (own != null) {
+                    previousPose = own
+                    previousPoseTime = now
+                }
+                if (role == ROLE_TRACKER) {
+                    if (own != null) locateRobot(sightings, k, own, now)
+                    pose = robotCameraPose(now)
+                } else {
+                    pose = own
+                }
+            }
         }
 
-        // Objects, a few times a second.
+        // Objects, a few times a second; the overhead view only tracks.
         val objectTracker = objects
-        if (objectTracker != null && now - detectTime >= DETECT_INTERVAL_MS) {
+        val looks = role != ROLE_TRACKER
+        if (looks && objectTracker != null && now - detectTime >= DETECT_INTERVAL_MS) {
             detectTime = now
             boxes = objectTracker.detect(detectionBitmap(uprightRgb()))
             if (pose != null) objectTracker.update(boxes, k, pose)
@@ -227,7 +316,7 @@ class VisionChannel(private val context: Context, messenger: BinaryMessenger) :
 
         // Depth on key frames: steady, and moved since the last one.
         val depthModel = depth
-        if (depthModel != null && pose != null && steady && isKeyframe(pose, now) &&
+        if (looks && depthModel != null && pose != null && steady && isKeyframe(pose, now) &&
             depthBusy.compareAndSet(false, true)
         ) {
             keyframePose = pose
@@ -251,15 +340,23 @@ class VisionChannel(private val context: Context, messenger: BinaryMessenger) :
             }
         }
 
+        // A tracker result describes the robot's camera, like a robot one.
+        val viewK = if (role == ROLE_TRACKER) {
+            robotK ?: fromFov(ROBOT_FRAME_WIDTH, ROBOT_FRAME_HEIGHT, DEFAULT_HFOV_DEG)
+        } else {
+            k
+        }
         val result = HashMap<String, Any?>()
-        result["width"] = k.width
-        result["height"] = k.height
-        result["intrinsics"] = k.toList()
+        result["width"] = viewK.width
+        result["height"] = viewK.height
+        result["intrinsics"] = viewK.toList()
         result["pose"] = pose?.toList()
+        result["body"] = if (rig != null && bodyFresh(now)) body?.toList() else null
         result["markers"] = sightings.map { sighting ->
             mapOf(
                 "id" to sighting.id,
                 "mapped" to (sighting.id in markers.poses),
+                "robot" to (sighting.id == rig?.markerId),
                 "corners" to sighting.corners.mapIndexed { i, value ->
                     value / (if (i % 2 == 0) k.width else k.height).toDouble()
                 },
@@ -301,6 +398,38 @@ class VisionChannel(private val context: Context, messenger: BinaryMessenger) :
             "mapped" to markers.poses.size,
         )
         return result
+    }
+
+    private fun detect(detector: ArucoDetector): List<MarkerSighting> {
+        val corners = ArrayList<Mat>()
+        val ids = Mat()
+        detector.detectMarkers(gray, corners, ids)
+        return corners.indices.map { i ->
+            val values = FloatArray(8)
+            corners[i].get(0, 0, values)
+            MarkerSighting(ids.get(i, 0)[0].toInt(), values)
+        }
+    }
+
+    /** Whether the camera moved slowly enough since [previous] for a sharp key frame. */
+    private fun isSteady(pose: DoubleArray, previous: DoubleArray?, elapsedMs: Long): Boolean {
+        previous ?: return false
+        val seconds = max(1L, elapsedMs) / 1000.0
+        return Rigid.distance(pose, previous) / seconds < MAX_KEYFRAME_SPEED_M_S &&
+            Rigid.angle(pose, previous) / seconds < MAX_KEYFRAME_TURN_RAD_S
+    }
+
+    /** Updates the robot's body pose from its marker in an overhead frame. */
+    private fun locateRobot(sightings: List<MarkerSighting>, k: Intrinsics, worldFromCamera: DoubleArray, now: Long) {
+        val rig = rig ?: return
+        if (fixedBody) return
+        val sighting = sightings.firstOrNull { it.id == rig.markerId } ?: return
+        val located = rig.locate(sighting, k.cameraMatrix(), worldFromCamera, markers) ?: return
+        val previous = body
+        bodySteady = previous != null && now - bodyTime <= BODY_STALE_MS &&
+            isSteady(located, previous, now - bodyTime)
+        body = located
+        bodyTime = now
     }
 
     /**
@@ -467,6 +596,18 @@ class VisionChannel(private val context: Context, messenger: BinaryMessenger) :
     }
 
     private companion object {
+        const val ROLE_CAMERA = "camera"
+        const val ROLE_TRACKER = "tracker"
+        const val ROLE_ROBOT = "robot"
+        const val NO_MARKER = -1
+
+        /** A body pose older than this is no longer where the robot is. */
+        const val BODY_STALE_MS = 500L
+
+        /** Time for the gimbal to come to rest after its angles change. */
+        const val GIMBAL_SETTLE_MS = 400L
+        const val ROBOT_FRAME_WIDTH = 640
+        const val ROBOT_FRAME_HEIGHT = 480
         const val DEFAULT_MARKER_SIZE_M = 0.05
         const val DEFAULT_HFOV_DEG = 62.0
         const val DETECT_INTERVAL_MS = 250L

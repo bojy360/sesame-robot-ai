@@ -1,7 +1,9 @@
 // Robot-vision world viewer embedded in the Flutter App (VisionWorldView).
 //
 // The App streams over ws://<host>/ws:
-//   text   {type: 'state', pose, intrinsics, size, markerSize, map?, objects}
+//   text   {type: 'state', pose, intrinsics, size, markerSize, map?, objects, body?}
+//          (body: world-from-robot-body when an overhead camera tracks the
+//          robot's back marker; body +Y is the robot's front)
 //          {type: 'reset'} | {type: 'view', mode: 'orbit' | 'firstPerson'}
 //   binary first byte 1: new point-cloud points, 16 bytes each: float32 x, y, z, then r, g, b, 255
 //          first byte 2: key-frame surface: uint32 header length, JSON header
@@ -389,6 +391,21 @@ const targetPosition = new Vector3();
 const targetQuaternion = new Quaternion();
 let hasPose = false;
 let tracking = false;
+// Tracked robot body: position on the table and heading, when known.
+const bodyTarget = { x: 0, y: 0, yaw: 0 };
+let hasBody = false;
+
+function setBody(body) {
+  if (!body) return;
+  bodyTarget.x = body[3];
+  bodyTarget.y = body[7];
+  bodyTarget.yaw = Math.atan2(body[5], body[1]) - Math.PI / 2;
+  if (!hasBody) {
+    robotBase.position.set(bodyTarget.x, bodyTarget.y, 0);
+    robotBase.rotation.z = bodyTarget.yaw;
+    hasBody = true;
+  }
+}
 
 function setPose(pose) {
   tracking = Boolean(pose);
@@ -412,11 +429,20 @@ function updateRobot() {
   ring.visible = hasPose;
   frustum.visible = hasPose && mode === 'orbit';
   if (!hasPose) return;
-  // Stand under the camera, facing where it looks (projected on the table).
-  const forward = new Vector3(0, 0, 1).applyQuaternion(rig.quaternion);
-  robotBase.position.set(rig.position.x, rig.position.y, 0);
-  if (Math.hypot(forward.x, forward.y) > 1e-3) {
-    robotBase.rotation.z = Math.atan2(forward.y, forward.x) - Math.PI / 2;
+  if (hasBody) {
+    // Where the overhead camera sees it.
+    robotBase.position.x += (bodyTarget.x - robotBase.position.x) * 0.35;
+    robotBase.position.y += (bodyTarget.y - robotBase.position.y) * 0.35;
+    let turn = bodyTarget.yaw - robotBase.rotation.z;
+    turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+    robotBase.rotation.z += turn * 0.35;
+  } else {
+    // Stand under the camera, facing where it looks (projected on the table).
+    const forward = new Vector3(0, 0, 1).applyQuaternion(rig.quaternion);
+    robotBase.position.set(rig.position.x, rig.position.y, 0);
+    if (Math.hypot(forward.x, forward.y) > 1e-3) {
+      robotBase.rotation.z = Math.atan2(forward.y, forward.x) - Math.PI / 2;
+    }
   }
   ring.position.x = rig.position.x;
   ring.position.y = rig.position.y;
@@ -444,6 +470,7 @@ function reset() {
   trailGeometry.setDrawRange(0, 0);
   lastTrail.set(Infinity, 0, 0);
   hasPose = false;
+  hasBody = false;
   surfaceToken++;
   clearSurface();
   setMap([]);
@@ -477,6 +504,7 @@ function onMessage(data) {
       if (message.map) setMap(message.map);
       applyIntrinsics(message.intrinsics, message.size);
       setPose(message.pose);
+      setBody(message.body);
       setObjects(message.objects || []);
       break;
     default:

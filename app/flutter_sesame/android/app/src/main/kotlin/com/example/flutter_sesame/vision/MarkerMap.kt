@@ -47,6 +47,14 @@ internal class MarkerMap(markerSize: Double) {
     var version = 0
         private set
 
+    /** Markers that never join the map, e.g. the one on the robot's back. */
+    var excluded: Set<Int> = emptySet()
+        set(value) {
+            field = value
+            if (poses.keys.removeAll(value)) version++
+            candidates.keys.removeAll(value)
+        }
+
     private val candidates = HashMap<Int, ArrayDeque<DoubleArray>>()
     // Lazy: OpenCV's native library loads in VisionChannel.open(), after construction.
     private val distortion by lazy { MatOfDouble() }
@@ -63,7 +71,7 @@ internal class MarkerMap(markerSize: Double) {
      * mapped marker is seen well enough. Grows the map as a side effect.
      */
     fun track(sightings: List<MarkerSighting>, k: Intrinsics, previous: DoubleArray?): DoubleArray? {
-        val usable = sightings.filter { it.side >= MIN_SIDE_PX }
+        val usable = sightings.filter { it.side >= MIN_SIDE_PX && it.id !in excluded }
         if (poses.isEmpty()) {
             val origin = usable.minByOrNull { it.id } ?: return null
             poses[origin.id] = Rigid.identity()
@@ -150,9 +158,16 @@ internal class MarkerMap(markerSize: Double) {
         version++
     }
 
-    /** IPPE solutions (camera-from-marker, reprojection error), best first. */
-    private fun cameraFromMarker(sighting: MarkerSighting, cameraMatrix: Mat): List<Pair<DoubleArray, Double>> {
-        val objects = MatOfPoint3f(*markerCorners().map { Point3(it.x, it.y, 0.0) }.toTypedArray())
+    /**
+     * IPPE solutions (camera-from-marker, reprojection error) for a marker of
+     * side [size], best first.
+     */
+    fun cameraFromMarker(
+        sighting: MarkerSighting,
+        cameraMatrix: Mat,
+        size: Double = markerSize,
+    ): List<Pair<DoubleArray, Double>> {
+        val objects = MatOfPoint3f(*markerCorners(size).map { Point3(it.x, it.y, 0.0) }.toTypedArray())
         val images = MatOfPoint2f(
             *(0 until 4).map {
                 Point(sighting.corners[it * 2].toDouble(), sighting.corners[it * 2 + 1].toDouble())
@@ -172,8 +187,8 @@ internal class MarkerMap(markerSize: Double) {
     }
 
     /** Corners in marker coordinates, in ArUco's order: TL, TR, BR, BL. */
-    private fun markerCorners(): List<Point> {
-        val h = markerSize / 2
+    private fun markerCorners(size: Double = markerSize): List<Point> {
+        val h = size / 2
         return listOf(Point(-h, h), Point(h, h), Point(h, -h), Point(-h, -h))
     }
 

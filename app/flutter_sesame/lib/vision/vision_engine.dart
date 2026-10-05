@@ -56,17 +56,68 @@ class JpegFrame extends VisionFrame {
   };
 }
 
+/// What a frame is for. A [camera] frame finds its own pose from the
+/// markers in view. With a [RobotRig] set, [tracker] frames come from an
+/// overhead phone and only locate the robot by the marker on its back, and
+/// [robot] frames come from the robot's camera and take their pose from that
+/// and the gimbal angles.
+enum VisionRole { camera, tracker, robot }
+
+/// The robot's back marker and where its camera sits relative to it, all in
+/// metres: [forward] ahead of the marker's centre and [height] above it
+/// (negative when below), with the gimbal centred. The marker's top edge
+/// points to the robot's front.
+class RobotRig {
+  const RobotRig({
+    this.markerSize = defaultMarkerSize,
+    this.forward = 0.03,
+    this.height = 0.0,
+  });
+
+  /// `DICT_4X4_50` id of the printed robot marker
+  /// (`docs/vision/aruco-robot-marker-a4.png`).
+  static const markerId = 10;
+  static const defaultMarkerSize = 0.04;
+
+  final double markerSize;
+  final double forward;
+  final double height;
+
+  Map<String, Object?> toMap() => {
+    'markerId': markerId,
+    'markerSize': markerSize,
+    'forward': forward,
+    'height': height,
+  };
+
+  static RobotRig? fromMap(Map<String, Object?> map) {
+    final size = map['markerSize'];
+    final forward = map['forward'];
+    final height = map['height'];
+    if (size is! num || forward is! num || height is! num) return null;
+    return RobotRig(
+      markerSize: size.toDouble(),
+      forward: forward.toDouble(),
+      height: height.toDouble(),
+    );
+  }
+}
+
 /// An ArUco marker in the frame; [corners] are 0..1 of the frame size.
 class MarkerSighting {
   MarkerSighting.fromMap(Map<Object?, Object?> map)
     : id = map['id']! as int,
       mapped = map['mapped']! as bool,
+      robot = map['robot'] == true,
       corners = _offsets(map['corners']! as List<Object?>);
 
   final int id;
 
   /// Whether the marker is part of the world map (usable for the pose).
   final bool mapped;
+
+  /// Whether this is the marker on the robot's back ([RobotRig]).
+  final bool robot;
   final List<Offset> corners;
 
   static List<Offset> _offsets(List<Object?> values) => [
@@ -189,6 +240,7 @@ class VisionResult {
       ),
       intrinsics = _doubles(map['intrinsics']),
       pose = map['pose'] == null ? null : _doubles(map['pose']),
+      body = map['body'] == null ? null : _doubles(map['body']),
       markers = [
         for (final m in map['markers']! as List<Object?>)
           MarkerSighting.fromMap(m! as Map<Object?, Object?>),
@@ -222,6 +274,10 @@ class VisionResult {
   /// World-from-camera transform, row-major 4x4, OpenCV camera axes (+X
   /// right, +Y down, +Z forward in the upright frame); `null` when lost.
   final List<double>? pose;
+
+  /// World-from-body of the robot (+Y its front), while an overhead camera
+  /// sees its back marker ([RobotRig]).
+  final List<double>? body;
   final List<MarkerSighting> markers;
 
   /// The whole marker map, only when it changed since the previous frame.
@@ -288,13 +344,36 @@ class VisionEngine {
     );
   }
 
-  Future<VisionResult> process(VisionFrame frame) async {
+  /// Processes [frame] in [role]; [gimbal] are the robot's current gimbal
+  /// angles (degrees, 90 = centred, -1 = off), used with a [RobotRig].
+  Future<VisionResult> process(
+    VisionFrame frame, {
+    VisionRole role = VisionRole.camera,
+    ({int pan, int tilt})? gimbal,
+  }) async {
     final result = await _channel.invokeMethod<Map<Object?, Object?>>(
       'process',
-      frame.arguments,
+      {
+        ...frame.arguments,
+        'role': role.name,
+        if (gimbal != null) 'gimbal': [gimbal.pan, gimbal.tilt],
+      },
     );
     return VisionResult.fromMap(result!);
   }
+
+  /// Tracks the robot by its back marker ([VisionRole.tracker] and
+  /// [VisionRole.robot] frames), or stops with null. The robot marker never
+  /// joins the world map meanwhile.
+  Future<void> setRig(RobotRig? rig) =>
+      _channel.invokeMethod<void>('rig', rig?.toMap() ?? const {});
+
+  /// The robot stands still at the world origin on the table and only its
+  /// gimbal turns: [VisionRole.robot] frames take their pose from the gimbal
+  /// angles and the camera's [height] above the table (metres, gimbal
+  /// centred). Cleared by [setRig].
+  Future<void> setFixedRobot({required double height}) =>
+      _channel.invokeMethod<void>('rig', {'fixed': true, 'height': height});
 
   /// Clears the world map, point cloud and objects; optionally changes the
   /// marker size.

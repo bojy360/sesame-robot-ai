@@ -1,5 +1,4 @@
-import 'dart:typed_data';
-
+import 'package:flutter/services.dart';
 import 'package:flutter_sesame/vision/object_labels.dart';
 import 'package:flutter_sesame/vision/vision_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -80,6 +79,88 @@ void main() {
       'bytes': bytes,
       'rotation': 0,
       'hfov': 60,
+    });
+  });
+
+  test('the robot marker and body pose are parsed from overhead frames', () {
+    final body = List<double>.generate(16, (i) => i % 5 == 0 ? 1 : 0);
+    final map = reply()
+      ..['body'] = body
+      ..['markers'] = [
+        {
+          'id': RobotRig.markerId,
+          'mapped': false,
+          'robot': true,
+          'corners': [0.1, 0.2, 0.3, 0.2, 0.3, 0.4, 0.1, 0.4],
+        },
+      ];
+    final result = VisionResult.fromMap(map);
+    expect(result.body, body);
+    expect(result.markers.single.robot, isTrue);
+    expect(VisionResult.fromMap(reply()).markers.single.robot, isFalse);
+  });
+
+  test('robot rig settings round-trip and reject bad values', () {
+    const rig = RobotRig(markerSize: 0.035, forward: 0.05, height: -0.01);
+    final restored = RobotRig.fromMap(rig.toMap())!;
+    expect(restored.markerSize, 0.035);
+    expect(restored.forward, 0.05);
+    expect(restored.height, -0.01);
+    expect(rig.toMap()['markerId'], RobotRig.markerId);
+    expect(RobotRig.fromMap({'markerSize': 0.04}), isNull);
+  });
+
+  group('channel', () {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    const channel = MethodChannel('sesame/vision');
+    final calls = <MethodCall>[];
+
+    setUp(() {
+      calls.clear();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+            calls.add(call);
+            return call.method == 'process' ? reply() : null;
+          });
+    });
+
+    tearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+    });
+
+    test('frames carry their role and the gimbal angles', () async {
+      final engine = VisionEngine();
+      await engine.process(
+        JpegFrame(Uint8List(4)),
+        role: VisionRole.robot,
+        gimbal: (pan: 120, tilt: -1),
+      );
+      await engine.process(JpegFrame(Uint8List(4)));
+      final robot = calls[0].arguments as Map<Object?, Object?>;
+      expect(robot['role'], 'robot');
+      expect(robot['gimbal'], [120, -1]);
+      final camera = calls[1].arguments as Map<Object?, Object?>;
+      expect(camera['role'], 'camera');
+      expect(camera.containsKey('gimbal'), isFalse);
+    });
+
+    test('setting and clearing the rig', () async {
+      final engine = VisionEngine();
+      await engine.setRig(const RobotRig());
+      await engine.setRig(null);
+      expect(calls.map((c) => c.method), ['rig', 'rig']);
+      expect(
+        (calls[0].arguments as Map<Object?, Object?>)['markerId'],
+        RobotRig.markerId,
+      );
+      expect(calls[1].arguments, isEmpty);
+    });
+
+    test('a standing robot sends only its camera height', () async {
+      await VisionEngine().setFixedRobot(height: 0.13);
+      expect(calls.single.method, 'rig');
+      expect(calls.single.arguments, {'fixed': true, 'height': 0.13});
     });
   });
 

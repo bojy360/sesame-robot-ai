@@ -21,7 +21,9 @@ import org.opencv.core.Mat
  * change from frame to frame. The markers lie on the table, so every pixel
  * whose ray hits the plane z = 0 has a known depth *if* it shows the table; a
  * RANSAC line fit of 1/depth against disparity over those pixels ignores the
- * ones showing objects instead and yields the frame's scale and shift.
+ * ones showing objects instead and yields the frame's scale and shift. A
+ * frame with too little table in view (e.g. a camera looking up) is fitted
+ * the same way against the points already in the map that it sees again.
  *
  * [fuse] runs on its own thread; [drain] and [reset] may be called from
  * another one.
@@ -116,6 +118,7 @@ internal class DepthFusion(model: ByteArray) : Closeable {
         lastInferenceMs = SystemClock.elapsedRealtime() - started
 
         val fit = fitTable(disparity, width, height, k, worldFromCamera)
+            ?: fitMap(disparity, width, height, k, worldFromCamera)
         if (fit == null) {
             lastStatus = "no_table"
             return
@@ -217,6 +220,62 @@ internal class DepthFusion(model: ByteArray) : Closeable {
                 ys.add(1 / t)
             }
         }
+        return fitLine(xs, ys)
+    }
+
+    /**
+     * Scale and shift from the mapped points in view: each one projected into
+     * the frame (the nearest per fit cell, so hidden ones drop out) gives a
+     * known depth for its pixel. Null when the frame sees too little of the map.
+     */
+    private fun fitMap(
+        disparity: FloatArray,
+        width: Int,
+        height: Int,
+        k: Intrinsics,
+        worldFromCamera: DoubleArray,
+    ): Pair<Double, Double>? {
+        val cameraFromWorld = Rigid.inverse(worldFromCamera)
+        val columns = (width + FIT_STEP - 1) / FIT_STEP
+        val rows = (height + FIT_STEP - 1) / FIT_STEP
+        val nearest = FloatArray(columns * rows) { Float.MAX_VALUE }
+        val keys = synchronized(lock) { voxels.keys.toLongArray() }
+        for (key in keys) {
+            val x = centre((key shr 42) and MASK)
+            val y = centre((key shr 21) and MASK)
+            val z = centre(key and MASK)
+            val p = Rigid.point(cameraFromWorld, x, y, z)
+            if (p[2] < MIN_DEPTH_M || p[2] > MAX_DEPTH_M) continue
+            val u = k.fx * p[0] / p[2] + k.cx
+            val v = k.fy * p[1] / p[2] + k.cy
+            if (u < 0 || v < 0 || u >= width || v >= height) continue
+            val cell = (v.toInt() / FIT_STEP) * columns + u.toInt() / FIT_STEP
+            if (p[2] < nearest[cell]) nearest[cell] = p[2].toFloat()
+        }
+        val xs = ArrayList<Double>()
+        val ys = ArrayList<Double>()
+        for (row in 0 until rows) {
+            for (column in 0 until columns) {
+                val z = nearest[row * columns + column]
+                if (z == Float.MAX_VALUE) continue
+                val u = minOf(column * FIT_STEP + FIT_STEP / 2, width - 1)
+                val v = minOf(row * FIT_STEP + FIT_STEP / 2, height - 1)
+                xs.add(disparity[v * width + u].toDouble())
+                ys.add(1.0 / z)
+            }
+        }
+        return fitLine(xs, ys)
+    }
+
+    /** Centre of voxel index [index] along one axis, in metres. */
+    private fun centre(index: Long) = ((index - OFFSET) + 0.5) * VOXEL_M
+
+    /**
+     * RANSAC line 1/depth = a * disparity + b over the samples, refined by
+     * least squares on its inliers; null when too few agree or they span too
+     * little depth.
+     */
+    private fun fitLine(xs: List<Double>, ys: List<Double>): Pair<Double, Double>? {
         if (xs.size < MIN_FIT_SAMPLES) return null
         var bestA = 0.0
         var bestB = 0.0
@@ -324,8 +383,12 @@ internal class DepthFusion(model: ByteArray) : Closeable {
         private const val STEP = 2
         private const val FIT_STEP = 4
         private const val MIN_DEPTH_M = 0.08
-        private const val MAX_DEPTH_M = 1.5
-        private const val MAX_FIT_DEPTH_M = 3.0
+        // Beyond the fitted range the scale is extrapolated, so far points
+        // are rougher; looking up from the table, little is nearer than this.
+        private const val MAX_DEPTH_M = 2.5
+        // Only nearby table: a low camera looking ahead (the robot's) sees the
+        // plane z = 0 run to the horizon, but the real table ends long before.
+        private const val MAX_FIT_DEPTH_M = 1.2
         private const val MIN_FIT_SAMPLES = 150
         private const val MIN_INLIER_SHARE = 0.25
         private const val MIN_DEPTH_SPAN = 1.25
