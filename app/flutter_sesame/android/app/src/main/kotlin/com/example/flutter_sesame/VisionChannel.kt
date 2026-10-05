@@ -308,7 +308,10 @@ class VisionChannel(private val context: Context, messenger: BinaryMessenger) :
         // Objects, a few times a second; the overhead view only tracks.
         val objectTracker = objects
         val looks = role != ROLE_TRACKER
-        if (looks && objectTracker != null && now - detectTime >= DETECT_INTERVAL_MS) {
+        // A standing robot sweeping its gimbal mostly sees past the table,
+        // where objects assumed to stand on it land in the wrong place.
+        val detects = looks && !(role == ROLE_ROBOT && fixedBody)
+        if (detects && objectTracker != null && now - detectTime >= DETECT_INTERVAL_MS) {
             detectTime = now
             boxes = objectTracker.detect(detectionBitmap(uprightRgb()))
             if (pose != null) objectTracker.update(boxes, k, pose)

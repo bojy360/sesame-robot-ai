@@ -25,7 +25,7 @@ import {
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
-const MAX_POINTS = 800000;
+const MAX_POINTS = 1500000;
 const MAX_TRAIL = 4000;
 const ACCENT = 0xf28c28;
 const EYE = 0x5ad8ff;
@@ -204,14 +204,12 @@ function addPoints(buffer) {
   pointGeometry.setDrawRange(0, pointCount);
 }
 
-// --- Key-frame surface -------------------------------------------------------
-// The newest key frame's depth as a mesh textured with the camera image, so
-// what the camera saw stays recognisable; the point cloud keeps the history.
-const surfaceGroup = new Group();
-surfaceGroup.matrixAutoUpdate = false;
-world.add(surfaceGroup);
-let surfaceMesh = null;
-let surfaceToken = 0;
+// --- Key-frame surfaces ------------------------------------------------------
+// Each key frame's depth as a mesh textured with the camera image, so what
+// the camera saw stays recognisable; the newest MAX_SURFACES are kept.
+const MAX_SURFACES = 40;
+const surfaces = []; // Groups placed at their key frame's pose, oldest first.
+let surfaceToken = 0; // Bumped by reset, so surfaces decoding meanwhile are dropped.
 // Neighbouring grid depths further apart than this ratio are not connected.
 const TEAR_RATIO = 1.08;
 
@@ -222,9 +220,9 @@ async function setSurface(buffer) {
   const depthStart = 5 + headerLength;
   const depth = new Float32Array(buffer.slice(depthStart, depthStart + header.depthBytes));
   const jpeg = new Blob([new Uint8Array(buffer, depthStart + header.depthBytes)], { type: 'image/jpeg' });
-  const token = ++surfaceToken;
+  const token = surfaceToken;
   const image = await createImageBitmap(jpeg, { imageOrientation: 'flipY' });
-  if (token !== surfaceToken) return; // A newer surface or a reset arrived meanwhile.
+  if (token !== surfaceToken) return; // A reset arrived meanwhile.
 
   const { columns, rows, step, width, height } = header;
   const [fx, fy, cx, cy] = header.intrinsics;
@@ -268,20 +266,28 @@ async function setSurface(buffer) {
   texture.colorSpace = SRGBColorSpace;
   texture.needsUpdate = true;
   const material = new MeshBasicMaterial({ map: texture, side: DoubleSide });
-  clearSurface();
-  surfaceMesh = new Mesh(geometry, material);
-  surfaceMesh.frustumCulled = false;
-  surfaceGroup.matrix.set(...header.pose);
-  surfaceGroup.add(surfaceMesh);
+  const mesh = new Mesh(geometry, material);
+  mesh.frustumCulled = false;
+  const group = new Group();
+  group.matrixAutoUpdate = false;
+  group.matrix.set(...header.pose);
+  group.add(mesh);
+  world.add(group);
+  surfaces.push(group);
+  while (surfaces.length > MAX_SURFACES) disposeSurface(surfaces.shift());
 }
 
-function clearSurface() {
-  if (!surfaceMesh) return;
-  surfaceGroup.remove(surfaceMesh);
-  surfaceMesh.geometry.dispose();
-  surfaceMesh.material.map.dispose();
-  surfaceMesh.material.dispose();
-  surfaceMesh = null;
+function disposeSurface(group) {
+  world.remove(group);
+  const mesh = group.children[0];
+  mesh.geometry.dispose();
+  mesh.material.map.dispose();
+  mesh.material.dispose();
+}
+
+function clearSurfaces() {
+  for (const group of surfaces) disposeSurface(group);
+  surfaces.length = 0;
 }
 
 // --- Markers ---------------------------------------------------------------
@@ -472,7 +478,7 @@ function reset() {
   hasPose = false;
   hasBody = false;
   surfaceToken++;
-  clearSurface();
+  clearSurfaces();
   setMap([]);
   setObjects([]);
 }

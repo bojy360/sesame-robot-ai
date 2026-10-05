@@ -124,13 +124,16 @@ internal class DepthFusion(model: ByteArray) : Closeable {
             return
         }
         val (a, b) = fit
+        // Far beyond the fitted depths the scale is a guess; there the model
+        // squeezed a distant room into a fake wall a metre or two away.
+        val maxDepth = minOf(MAX_DEPTH_M, fit.farthest * EXTRAPOLATION)
         val depth = FloatArray(width * height) {
             val inverse = a * disparity[it] + b
-            if (inverse > 1 / MAX_DEPTH_M) (1 / inverse).toFloat() else 0f
+            if (inverse > 1 / maxDepth) (1 / inverse).toFloat() else 0f
         }
         val points = ArrayList<FloatArray>()
-        for (v in STEP until height - STEP step STEP) {
-            for (u in STEP until width - STEP step STEP) {
+        for (v in EDGE_SPAN until height - EDGE_SPAN step STEP) {
+            for (u in EDGE_SPAN until width - EDGE_SPAN step STEP) {
                 val z = depth[v * width + u]
                 if (z < MIN_DEPTH_M || !smooth(depth, width, u, v, z)) continue
                 val ray = k.ray(u.toDouble(), v.toDouble())
@@ -206,7 +209,7 @@ internal class DepthFusion(model: ByteArray) : Closeable {
         height: Int,
         k: Intrinsics,
         worldFromCamera: DoubleArray,
-    ): Pair<Double, Double>? {
+    ): Fit? {
         val origin = Rigid.translation(worldFromCamera)
         val xs = ArrayList<Double>()
         val ys = ArrayList<Double>()
@@ -234,7 +237,7 @@ internal class DepthFusion(model: ByteArray) : Closeable {
         height: Int,
         k: Intrinsics,
         worldFromCamera: DoubleArray,
-    ): Pair<Double, Double>? {
+    ): Fit? {
         val cameraFromWorld = Rigid.inverse(worldFromCamera)
         val columns = (width + FIT_STEP - 1) / FIT_STEP
         val rows = (height + FIT_STEP - 1) / FIT_STEP
@@ -275,7 +278,7 @@ internal class DepthFusion(model: ByteArray) : Closeable {
      * least squares on its inliers; null when too few agree or they span too
      * little depth.
      */
-    private fun fitLine(xs: List<Double>, ys: List<Double>): Pair<Double, Double>? {
+    private fun fitLine(xs: List<Double>, ys: List<Double>): Fit? {
         if (xs.size < MIN_FIT_SAMPLES) return null
         var bestA = 0.0
         var bestB = 0.0
@@ -316,15 +319,20 @@ internal class DepthFusion(model: ByteArray) : Closeable {
         }
         if (nearest / farthest < MIN_DEPTH_SPAN) return null
         val denominator = n * sxx - sx * sx
-        if (abs(denominator) < 1e-12) return bestA to bestB
+        val far = 1 / farthest
+        if (abs(denominator) < 1e-12) return Fit(bestA, bestB, far)
         val a = (n * sxy - sx * sy) / denominator
-        return if (a > 0) a to (sy - a * sx) / n else bestA to bestB
+        return if (a > 0) Fit(a, (sy - a * sx) / n, far) else Fit(bestA, bestB, far)
     }
+
+    /** 1/depth = [a] * disparity + [b], fitted on samples up to [farthest] metres. */
+    private data class Fit(val a: Double, val b: Double, val farthest: Double)
 
     /** False at depth edges, where pixels smear between foreground and background. */
     private fun smooth(depth: FloatArray, width: Int, u: Int, v: Int, z: Float): Boolean {
         for (neighbour in intArrayOf(
-            v * width + u - STEP, v * width + u + STEP, (v - STEP) * width + u, (v + STEP) * width + u,
+            v * width + u - EDGE_SPAN, v * width + u + EDGE_SPAN,
+            (v - EDGE_SPAN) * width + u, (v + EDGE_SPAN) * width + u,
         )) {
             val ratio = depth[neighbour] / z
             if (ratio < 1 - EDGE_RATIO || ratio > 1 + EDGE_RATIO) return false
@@ -369,18 +377,27 @@ internal class DepthFusion(model: ByteArray) : Closeable {
     }
 
     companion object {
-        /** Model input width; the height follows the frame's aspect ratio. */
-        const val INPUT_WIDTH = 252
+        /**
+         * Model input's longer side: the model's native 518, which bounds the
+         * tokens (and time) for landscape robot frames and portrait phone
+         * frames alike.
+         */
+        const val INPUT_SIDE = 518
 
         /** Model input size for a [width] x [height] frame, both multiples of 14. */
         fun inputSize(width: Int, height: Int): Pair<Int, Int> {
-            val h = maxOf(14, Math.round(INPUT_WIDTH * height.toDouble() / width / 14).toInt() * 14)
-            return INPUT_WIDTH to h
+            val scale = INPUT_SIDE.toDouble() / maxOf(width, height)
+            fun side(length: Int) = maxOf(14, Math.round(length * scale / 14).toInt() * 14)
+            return side(width) to side(height)
         }
 
         private val MEAN = floatArrayOf(0.485f, 0.456f, 0.406f)
         private val STD = floatArrayOf(0.229f, 0.224f, 0.225f)
-        private const val STEP = 2
+        /** Every depth pixel becomes a point (the voxels merge duplicates). */
+        private const val STEP = 1
+
+        /** Distance to the neighbours compared when looking for depth edges. */
+        private const val EDGE_SPAN = 2
         private const val FIT_STEP = 4
         private const val MIN_DEPTH_M = 0.08
         // Beyond the fitted range the scale is extrapolated, so far points
@@ -388,17 +405,28 @@ internal class DepthFusion(model: ByteArray) : Closeable {
         private const val MAX_DEPTH_M = 2.5
         // Only nearby table: a low camera looking ahead (the robot's) sees the
         // plane z = 0 run to the horizon, but the real table ends long before.
-        private const val MAX_FIT_DEPTH_M = 1.2
+        private const val MAX_FIT_DEPTH_M = 1.0
         private const val MIN_FIT_SAMPLES = 150
-        private const val MIN_INLIER_SHARE = 0.25
+
+        /**
+         * Share of the samples that must agree. Off a table's edge the plane
+         * z = 0 continues where the camera really sees the floor or the room;
+         * a frame mostly like that is skipped rather than mis-scaled.
+         */
+        private const val MIN_INLIER_SHARE = 0.4
+
+        /** Points may reach this many times the farthest fitted depth. */
+        private const val EXTRAPOLATION = 1.4
         private const val MIN_DEPTH_SPAN = 1.25
         private const val INLIER_RATIO = 0.06
         private const val RANSAC_ITERATIONS = 150
         private const val EDGE_RATIO = 0.06f
         private const val VOXEL_M = 0.005
         private const val EMIT_AFTER = 1
-        private const val MAX_POINTS = 800_000
-        private const val SURFACE_STEP = 2
+        private const val MAX_POINTS = 1_500_000
+
+        /** About 130 x 100 vertices per surface, so many surfaces stay light. */
+        private const val SURFACE_STEP = 4
         private const val OFFSET = 1L shl 20
         private const val MASK = (1L shl 21) - 1
     }

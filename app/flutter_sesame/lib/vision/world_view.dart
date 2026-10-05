@@ -29,7 +29,11 @@ class VisionWorldController {
   double _markerSize = VisionEngine.defaultMarkerSize;
   WorldViewMode _mode = WorldViewMode.orbit;
   String? _lastState;
-  Uint8List? _lastSurface;
+
+  /// Key-frame surfaces for a reconnecting viewer, newest last; the viewer
+  /// keeps as many (`MAX_SURFACES` in `world.js`).
+  final _surfaces = <Uint8List>[];
+  static const _maxSurfaces = 40;
 
   // Binary message types (first byte).
   static const _pointsType = 1;
@@ -45,8 +49,10 @@ class VisionWorldController {
     }
     final surface = result.surface;
     if (surface != null) {
-      _lastSurface = _surfaceMessage(surface);
-      _socket?.add(_lastSurface);
+      final message = _surfaceMessage(surface);
+      _surfaces.add(message);
+      if (_surfaces.length > _maxSurfaces) _surfaces.removeAt(0);
+      _socket?.add(message);
     }
     _send({
       'type': 'state',
@@ -70,7 +76,7 @@ class VisionWorldController {
 
   void reset() {
     _points.clear();
-    _lastSurface = null;
+    _surfaces.clear();
     _map = const [];
     _lastState = null;
     _send({'type': 'reset'});
@@ -138,8 +144,7 @@ class VisionWorldController {
     );
     final points = _points.toBytes();
     if (points.isNotEmpty) socket.add(_typed(_pointsType, points));
-    final surface = _lastSurface;
-    if (surface != null) socket.add(surface);
+    _surfaces.forEach(socket.add);
     final last = _lastState;
     if (last != null) socket.add(last);
   }

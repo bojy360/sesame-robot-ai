@@ -67,7 +67,9 @@ class _VisionWorldPageState extends State<VisionWorldPage>
 
   /// Time at each stop, and how long after the move its frames are skipped
   /// (the move itself plus Wi-Fi delay).
-  static const _sweepHold = Duration(milliseconds: 1600);
+  /// Long enough for one key frame's depth (about 0.8 s at full input size)
+  /// after the gimbal settles.
+  static const _sweepHold = Duration(milliseconds: 2000);
   static const _sweepMoving = Duration(milliseconds: 600);
 
   /// How often the gimbal angles are read while tracking from above.
