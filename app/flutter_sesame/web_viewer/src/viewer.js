@@ -323,6 +323,7 @@ new GLTFLoader().load('sesame_robot.glb', (gltf) => {
   });
   if (oled) addScreen(oled);
   scene.add(model);
+  robot = model;
 
   // Frame the robot from the front-right, slightly above. Blender +Y (the
   // robot's front) is glTF -Z; the right side is +X.
@@ -357,9 +358,14 @@ new GLTFLoader().load('sesame_robot.glb', (gltf) => {
 
 // A short, still press (not an orbit drag) selects the screen or a servo.
 // Nearby points are sampled too because the hip servos are partly hidden by
-// the femurs.
+// the femurs. Only the robot is hit-tested: the brain's points and lines
+// (raycast threshold of a whole world unit) would otherwise catch every ray.
 const raycaster = new Raycaster();
+let robot = null;
 let press = null;
+function robotHit() {
+  return robot ? raycaster.intersectObject(robot, true)[0] : undefined;
+}
 function pointer(clientX, clientY) {
   const rect = renderer.domElement.getBoundingClientRect();
   return new Vector2(((clientX - rect.left) / rect.width) * 2 - 1,
@@ -367,7 +373,7 @@ function pointer(clientX, clientY) {
 }
 function screenAt(clientX, clientY) {
   raycaster.setFromCamera(pointer(clientX, clientY), camera);
-  const hit = raycaster.intersectObjects(scene.children, true)[0];
+  const hit = robotHit();
   return Boolean(hit && hit.object.userData.screen);
 }
 function servoAt(clientX, clientY) {
@@ -377,7 +383,7 @@ function servoAt(clientX, clientY) {
       const angle = (i * 2 * Math.PI) / steps;
       raycaster.setFromCamera(pointer(
         clientX + radius * Math.cos(angle), clientY + radius * Math.sin(angle)), camera);
-      const hit = raycaster.intersectObjects(scene.children, true)[0];
+      const hit = robotHit();
       if (hit && hit.object.userData.servo) return hit.object.userData.servo;
     }
   }
