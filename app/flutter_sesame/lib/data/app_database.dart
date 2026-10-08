@@ -32,7 +32,8 @@ class BrainRun {
 
   static const statuses = <String, String>{
     'ok': '完成',
-    'repeat': '重复已丢弃',
+    'repeat': '重复',
+    'empty': '无内容',
     'failed': '失败',
     'blocked': '预算拦截',
     'cancelled': '已停止',

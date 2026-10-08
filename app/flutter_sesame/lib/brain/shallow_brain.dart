@@ -288,32 +288,31 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
     var resultText = '';
     ({Map<String, dynamic> json, LlmStats stats})? last;
     try {
-      // One focus per thought, avoiding what was thought about lately; a
-      // thought too close to a recent one is dropped and retried once with
-      // a different focus.
-      final tried = <String>{};
-      final banned = [...bannedOpenings, ..._openings(_recentThoughts(6))];
-      for (var attempt = 0; attempt < 2; attempt++) {
-        final focus = _pickFocus(now, exclude: tried);
-        tried.add(focus.key);
-        _attended[focus.key] = now;
-        trigger = '$urgeText｜焦点：${focus.task}';
-        final result = last = await _generate(
-          _prompt(now, focus, banned),
-          temperature: attempt == 0 ? 0.9 : 1.1,
-        );
-        final text = (result.json['thought'] as String? ?? '').trim();
-        if (text.isEmpty || _isRepeat(text)) {
-          status = 'repeat';
-          resultText = text;
-          if (_opening(text) case final opening?) banned.add(opening);
-          continue;
-        }
-        next = thinkRhythms.containsKey(result.json['next'])
+      // One focus per thought, avoiding what was thought about lately. A
+      // thought close to a recent one is still kept and shown, only marked
+      // as a repeat in the log, and the robot rests a while after it.
+      final focus = _pickFocus(now);
+      _attended[focus.key] = now;
+      trigger = '$urgeText｜焦点：${focus.task}';
+      final result = last = await _generate(
+        _prompt(now, focus, [
+          ...bannedOpenings,
+          ..._openings(_recentThoughts(6)),
+        ]),
+        temperature: 0.9,
+      );
+      final text = (result.json['thought'] as String? ?? '').trim();
+      resultText = text;
+      if (text.isEmpty) {
+        status = 'empty';
+      } else {
+        final repeat = _isRepeat(text);
+        status = repeat ? 'repeat' : 'ok';
+        next = repeat
+            ? '先不想了'
+            : thinkRhythms.containsKey(result.json['next'])
             ? result.json['next'] as String
             : null;
-        status = 'ok';
-        resultText = text;
         final mood = moodFaces.containsKey(result.json['mood'])
             ? result.json['mood'] as String
             : 'idle';
@@ -343,11 +342,8 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
         _speaking = true;
         bubbleSerial++;
         onFace?.call(mood == 'idle' ? 'idle' : 'talk_$mood');
-        break;
       }
-      // Still repeating: nothing new to think about; rest a while.
-      if (status == 'repeat') next = '先不想了';
-      if (status != 'ok') onFace?.call(state.mood);
+      if (status == 'empty') onFace?.call(state.mood);
     } catch (e) {
       status = 'failed';
       resultText = '$e';
@@ -360,6 +356,7 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
       if (!_disposed) notifyListeners();
     }
     final stats = last?.stats;
+    final landed = status == 'ok' || status == 'repeat';
     await AppDatabase.shared.insertRun(
       BrainRun(
         time: now,
@@ -367,8 +364,8 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
         status: status,
         trigger: trigger,
         result: resultText,
-        mood: status == 'ok' ? state.mood : null,
-        desire: status == 'ok' ? state.desire : null,
+        mood: landed ? state.mood : null,
+        desire: landed ? state.desire : null,
         next: next,
         durationMs: DateTime.now().difference(now).inMilliseconds,
         promptTokens: stats?.promptTokens ?? 0,
@@ -623,10 +620,9 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Picks a focus by weight, damping what was attended to lately
   /// (attention gets bored of the same thing, like the urge does).
-  _Focus _pickFocus(DateTime now, {Set<String> exclude = const {}}) {
+  _Focus _pickFocus(DateTime now) {
     final weighted = <(_Focus, double)>[];
     for (final focus in _candidates(now)) {
-      if (exclude.contains(focus.key)) continue;
       final last = _attended[focus.key];
       final age = last == null ? null : now.difference(last);
       final fatigue = age == null
