@@ -1,0 +1,12 @@
+{
+  "name": "sesame-desk-pet",
+  "private": true,
+  "description": "three.js scene of the Sesame desktop pet, loaded by the macOS app's WKWebView",
+  "scripts": {
+    "build": "esbuild src/desk.js --bundle --minify --format=iife --target=safari15 --outfile=../SesamePet/Web/desk.js && cp src/index.html ../SesamePet/Web/index.html"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.186.1"
+  }
+}

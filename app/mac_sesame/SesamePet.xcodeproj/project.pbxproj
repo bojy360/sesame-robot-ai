@@ -1,0 +1,356 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1AFF892592AD35E78D7CAF0D /* PetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5094C6CF64C91F7A9A5D473D /* PetView.swift */; };
+		1D2C8A9DCC0A2EE625C6EA1C /* sesame_robot.glb in Resources */ = {isa = PBXBuildFile; fileRef = E75E5D12E17967315E1FAC7C /* sesame_robot.glb */; };
+		2D142CAB973FF586B2DA2E05 /* index.html in Resources */ = {isa = PBXBuildFile; fileRef = EC3050D83D8D0A2F528AE59F /* index.html */; };
+		2FF4BB8E510237EA15C9FDB4 /* BundleSchemeHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AD0E5103B056F2CA3914ECF /* BundleSchemeHandler.swift */; };
+		465617CFF5D80C804E591B14 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89D47C43CA0A74F2C7B9F261 /* AppDelegate.swift */; };
+		7CF3B52E90C8934A1F90860F /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEA216CC13A2FF2236791BDC /* main.swift */; };
+		A6D2C91DD914A6F0CE4999B6 /* faces.json in Resources */ = {isa = PBXBuildFile; fileRef = 7EE87827E97A1082840A2415 /* faces.json */; };
+		E1168EC516D66F3859C7D621 /* motions.json in Resources */ = {isa = PBXBuildFile; fileRef = 1E37D7FA9DC49444384E8172 /* motions.json */; };
+		F63E2EBAB8F2F8C3329F5E36 /* PetWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03928684B7318D311F080941 /* PetWindow.swift */; };
+		F78FB7007815D180A12EC471 /* desk.js in Resources */ = {isa = PBXBuildFile; fileRef = BCF965F5F86FF52169093ADC /* desk.js */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		03928684B7318D311F080941 /* PetWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PetWindow.swift; sourceTree = "<group>"; };
+		0AD0E5103B056F2CA3914ECF /* BundleSchemeHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BundleSchemeHandler.swift; sourceTree = "<group>"; };
+		1E37D7FA9DC49444384E8172 /* motions.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = motions.json; path = ../flutter_sesame/assets/motions/motions.json; sourceTree = "<group>"; };
+		2D09DF7ECE822A3D5C4BA409 /* SesamePet.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SesamePet.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5094C6CF64C91F7A9A5D473D /* PetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PetView.swift; sourceTree = "<group>"; };
+		6FA498A915F6E3573BB1E565 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		7EE87827E97A1082840A2415 /* faces.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = faces.json; path = ../flutter_sesame/assets/viewer/faces.json; sourceTree = "<group>"; };
+		89D47C43CA0A74F2C7B9F261 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		BCF965F5F86FF52169093ADC /* desk.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = desk.js; sourceTree = "<group>"; };
+		CEA216CC13A2FF2236791BDC /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		E75E5D12E17967315E1FAC7C /* sesame_robot.glb */ = {isa = PBXFileReference; name = sesame_robot.glb; path = ../flutter_sesame/assets/models/sesame_robot.glb; sourceTree = "<group>"; };
+		EC3050D83D8D0A2F528AE59F /* index.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = index.html; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		1DACDF721E39416DFAE949F3 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				2D09DF7ECE822A3D5C4BA409 /* SesamePet.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		20507294C3A650787F7DFA4F /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				7EE87827E97A1082840A2415 /* faces.json */,
+				1E37D7FA9DC49444384E8172 /* motions.json */,
+				E75E5D12E17967315E1FAC7C /* sesame_robot.glb */,
+			);
+			name = Shared;
+			sourceTree = "<group>";
+		};
+		850CDC19ABC1733AEC530297 /* SesamePet */ = {
+			isa = PBXGroup;
+			children = (
+				89D47C43CA0A74F2C7B9F261 /* AppDelegate.swift */,
+				0AD0E5103B056F2CA3914ECF /* BundleSchemeHandler.swift */,
+				6FA498A915F6E3573BB1E565 /* Info.plist */,
+				CEA216CC13A2FF2236791BDC /* main.swift */,
+				5094C6CF64C91F7A9A5D473D /* PetView.swift */,
+				03928684B7318D311F080941 /* PetWindow.swift */,
+				9E6782936BD861134EEC7194 /* Web */,
+			);
+			path = SesamePet;
+			sourceTree = "<group>";
+		};
+		9E6782936BD861134EEC7194 /* Web */ = {
+			isa = PBXGroup;
+			children = (
+				BCF965F5F86FF52169093ADC /* desk.js */,
+				EC3050D83D8D0A2F528AE59F /* index.html */,
+			);
+			path = Web;
+			sourceTree = "<group>";
+		};
+		D56D9A749BC21260B8E601C0 = {
+			isa = PBXGroup;
+			children = (
+				850CDC19ABC1733AEC530297 /* SesamePet */,
+				20507294C3A650787F7DFA4F /* Shared */,
+				1DACDF721E39416DFAE949F3 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		CA0074501B0AFCDC18D8E421 /* SesamePet */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E96C873A226E9C708D01D1B3 /* Build configuration list for PBXNativeTarget "SesamePet" */;
+			buildPhases = (
+				04D12262FBCE2CEBBFA9DBAF /* Sources */,
+				E5EC6ED3AB4395A174834AE0 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SesamePet;
+			packageProductDependencies = (
+			);
+			productName = SesamePet;
+			productReference = 2D09DF7ECE822A3D5C4BA409 /* SesamePet.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		93C70349C8DFB8FD3F4C5DBE /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					CA0074501B0AFCDC18D8E421 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = B0BC99F1DA8A6C43431B8103 /* Build configuration list for PBXProject "SesamePet" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = D56D9A749BC21260B8E601C0;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 1DACDF721E39416DFAE949F3 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				CA0074501B0AFCDC18D8E421 /* SesamePet */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		E5EC6ED3AB4395A174834AE0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F78FB7007815D180A12EC471 /* desk.js in Resources */,
+				A6D2C91DD914A6F0CE4999B6 /* faces.json in Resources */,
+				2D142CAB973FF586B2DA2E05 /* index.html in Resources */,
+				E1168EC516D66F3859C7D621 /* motions.json in Resources */,
+				1D2C8A9DCC0A2EE625C6EA1C /* sesame_robot.glb in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		04D12262FBCE2CEBBFA9DBAF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				465617CFF5D80C804E591B14 /* AppDelegate.swift in Sources */,
+				2FF4BB8E510237EA15C9FDB4 /* BundleSchemeHandler.swift in Sources */,
+				1AFF892592AD35E78D7CAF0D /* PetView.swift in Sources */,
+				F63E2EBAB8F2F8C3329F5E36 /* PetWindow.swift in Sources */,
+				7CF3B52E90C8934A1F90860F /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		05108DC81ED33603C3546253 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SesamePet/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.sesame.pet;
+				PRODUCT_NAME = SesamePet;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		5E49A4B61DFFA5C074ACD4D4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SesamePet/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.sesame.pet;
+				PRODUCT_NAME = SesamePet;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		6B3F36811D595E87CFA4F56F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		7E1BF7FEBE84333AD4393F80 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		B0BC99F1DA8A6C43431B8103 /* Build configuration list for PBXProject "SesamePet" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E1BF7FEBE84333AD4393F80 /* Debug */,
+				6B3F36811D595E87CFA4F56F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E96C873A226E9C708D01D1B3 /* Build configuration list for PBXNativeTarget "SesamePet" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				05108DC81ED33603C3546253 /* Debug */,
+				5E49A4B61DFFA5C074ACD4D4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 93C70349C8DFB8FD3F4C5DBE /* Project object */;
+}

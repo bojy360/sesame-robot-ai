@@ -9,6 +9,7 @@
 - `docs/sesame-robot-reference.md`：原始 Sesame Robot 项目说明的参考归档；用于了解历史设计和资料位置，当前硬件配置仍以根目录 `README.md` 为准。
 - `software/sesame-studio/`：基于 Python/Tkinter 的动画编辑工具。
 - `app/flutter_sesame/`：用于控制机器人的 Flutter 移动端 App；通过 ESP-IDF 固件的 BLE 服务控制，并通过 BLE 为机器人配网。
+- `app/mac_sesame/`：原生 Swift 的 macOS 桌面宠物，用 three.js 在透明置顶窗口中渲染机器人模型；模型、表情和动作数据直接引用 `app/flutter_sesame/assets/`。
 
 ## 工作约定
 

@@ -1,0 +1,44 @@
+# XcodeGen spec for SesamePet.xcodeproj. After editing, regenerate with
+# `xcodegen generate` in this directory and commit both files.
+name: SesamePet
+options:
+  bundleIdPrefix: com.sesame
+  deploymentTarget:
+    macOS: "13.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MACOSX_DEPLOYMENT_TARGET: "13.0"
+targets:
+  SesamePet:
+    type: application
+    platform: macOS
+    sources:
+      - path: SesamePet
+        excludes:
+          - Web
+      # Bundled flat into Resources and served by BundleSchemeHandler.
+      - path: SesamePet/Web
+        buildPhase: resources
+        type: group
+      # The Flutter App's assets, shared rather than copied.
+      - path: ../flutter_sesame/assets/models/sesame_robot.glb
+        buildPhase: resources
+        group: Shared
+      - path: ../flutter_sesame/assets/viewer/faces.json
+        buildPhase: resources
+        group: Shared
+      - path: ../flutter_sesame/assets/motions/motions.json
+        buildPhase: resources
+        group: Shared
+    settings:
+      base:
+        PRODUCT_NAME: SesamePet
+        PRODUCT_BUNDLE_IDENTIFIER: com.sesame.pet
+        INFOPLIST_FILE: SesamePet/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: "-"
+        ENABLE_HARDENED_RUNTIME: YES
+        COMBINE_HIDPI_IMAGES: YES
