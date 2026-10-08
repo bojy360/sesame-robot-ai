@@ -27,11 +27,16 @@ public:
     esp_err_t Start();
     esp_err_t Connect(const char* ssid, const char* password);
     esp_err_t Forget();
+    // Drops the stored network until the robot sends credentials again, so
+    // the camera link can hop channels to find a robot that moved to another
+    // network. Reports Failed, which makes the robot push its network.
+    esp_err_t Suspend();
     CameraWifiStatus status() const;
 
 private:
     static void OnEvent(void* context, esp_event_base_t base, int32_t id, void* data);
     static void OnRetryTimer(void* context);
+    void Retry();
     void HandleEvent(esp_event_base_t base, int32_t id, void* data);
 
     mutable std::mutex mutex_;
@@ -39,6 +44,7 @@ private:
     esp_timer_handle_t retry_timer_ = nullptr;
     uint8_t attempts_ = 0;
     bool ever_connected_ = false;  // with the current credentials
+    bool suspended_ = false;
 };
 
 }  // namespace sesame

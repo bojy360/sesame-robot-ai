@@ -1,5 +1,5 @@
 {
     "idf.currentSetup": "/Users/boyu/.espressif/v6.1/esp-idf",
-    "idf.port": "/dev/tty.usbserial-2140",
+    "idf.port": "/dev/tty.usbserial-120",
     "idf.flashType": "UART"
 }

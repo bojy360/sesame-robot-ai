@@ -89,6 +89,12 @@ void MasterLink::Run() {
         }
         const int64_t now = esp_timer_get_time();
         const bool linked = have_master_ && now - last_ack_us_ < kLinkTimeoutUs;
+        if (!linked && now >= kLinkTimeoutUs) {
+            // The robot was reprovisioned onto another network (and channel),
+            // or our network keeps the radio off its channel: leave it so the
+            // search below can hop until the robot answers and pushes its own.
+            wifi_.Suspend();
+        }
         const bool wifi_connected = wifi_.status().state == CameraWifiState::Connected;
         SetLed(linked && wifi_connected);
         if (linked && now >= next_status_us) {

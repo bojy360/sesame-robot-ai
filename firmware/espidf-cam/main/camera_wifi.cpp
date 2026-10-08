@@ -93,6 +93,7 @@ esp_err_t CameraWifi::Connect(const char* ssid, const char* password) {
         status_.rssi = 0;
         attempts_ = 0;
         ever_connected_ = false;
+        suspended_ = false;
     }
     esp_wifi_disconnect();
     const esp_err_t error = esp_wifi_set_config(WIFI_IF_STA, &config);
@@ -108,12 +109,27 @@ esp_err_t CameraWifi::Forget() {
         std::lock_guard<std::mutex> lock(mutex_);
         status_ = {};
         ever_connected_ = false;
+        suspended_ = false;
     }
     esp_wifi_disconnect();
     wifi_config_t empty = {};
     ESP_RETURN_ON_ERROR(esp_wifi_set_config(WIFI_IF_STA, &empty), kLogTag, "clear network");
     ESP_LOGI(kLogTag, "stored network forgotten");
     return ESP_OK;
+}
+
+esp_err_t CameraWifi::Suspend() {
+    esp_timer_stop(retry_timer_);
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (suspended_ || status_.ssid[0] == '\0') return ESP_OK;
+        suspended_ = true;
+        status_.state = CameraWifiState::Failed;
+        status_.ip[0] = '\0';
+        status_.rssi = 0;
+        ESP_LOGW(kLogTag, "robot not reachable; leaving '%s' to look for it", status_.ssid);
+    }
+    return esp_wifi_disconnect();
 }
 
 CameraWifiStatus CameraWifi::status() const {
@@ -125,7 +141,15 @@ void CameraWifi::OnEvent(void* context, esp_event_base_t base, int32_t id, void*
     static_cast<CameraWifi*>(context)->HandleEvent(base, id, data);
 }
 
-void CameraWifi::OnRetryTimer(void*) { esp_wifi_connect(); }
+void CameraWifi::OnRetryTimer(void* context) { static_cast<CameraWifi*>(context)->Retry(); }
+
+void CameraWifi::Retry() {
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (suspended_) return;
+    }
+    esp_wifi_connect();
+}
 
 void CameraWifi::HandleEvent(esp_event_base_t base, int32_t id, void* data) {
     if (base == WIFI_EVENT && id == WIFI_EVENT_STA_START) {
@@ -133,7 +157,8 @@ void CameraWifi::HandleEvent(esp_event_base_t base, int32_t id, void* data) {
     } else if (base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) {
         const auto* event = static_cast<const wifi_event_sta_disconnected_t*>(data);
         std::lock_guard<std::mutex> lock(mutex_);
-        if (status_.ssid[0] == '\0') return;  // Forget() disconnected on purpose
+        // Forget() or Suspend() disconnected on purpose.
+        if (status_.ssid[0] == '\0' || suspended_) return;
         status_.ip[0] = '\0';
         status_.rssi = 0;
         ++attempts_;
@@ -153,6 +178,7 @@ void CameraWifi::HandleEvent(esp_event_base_t base, int32_t id, void* data) {
         wifi_ap_record_t ap = {};
         const bool have_ap = esp_wifi_sta_get_ap_info(&ap) == ESP_OK;
         std::lock_guard<std::mutex> lock(mutex_);
+        if (suspended_) return;  // joined just before Suspend() disconnected
         snprintf(status_.ip, sizeof(status_.ip), IPSTR, IP2STR(&event->ip_info.ip));
         status_.rssi = have_ap ? ap.rssi : 0;
         status_.state = CameraWifiState::Connected;
