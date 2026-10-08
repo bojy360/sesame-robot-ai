@@ -7,6 +7,14 @@ import WebKit
 final class PetView: NSView, WKScriptMessageHandler {
     /// Called when a drag has moved the window.
     var onMoved: (() -> Void)?
+    /// Called once the page has loaded the robot.
+    var onReady: (() -> Void)?
+    /// Called with the walk velocity the page wants, in points per second
+    /// (y up); zero stops.
+    var onWalk: ((CGVector) -> Void)?
+
+    /// A mouse button is down on the robot; the window holds still.
+    fileprivate(set) var isHeld = false
     /// Shown on a right click.
     var contextMenu: NSMenu?
 
@@ -71,6 +79,25 @@ final class PetView: NSView, WKScriptMessageHandler {
         call("showNotice", [title, text, bitmap, wave])
     }
 
+    /// Lets the robot walk about and do tricks on its own.
+    func setRoaming(_ on: Bool) {
+        call("setRoaming", [on])
+    }
+
+    /// The visible screen area in this view's coordinates.
+    func setScreen(_ rect: NSRect) {
+        call("setScreen", [rect.minX, rect.minY, rect.maxX, rect.maxY])
+    }
+
+    /// A walk ran into this screen edge (`left`, `right`, `top`, `bottom`).
+    func walkBlocked(at edge: String) {
+        call("blocked", [edge])
+    }
+
+    fileprivate func setDragging(_ on: Bool) {
+        call("setDragging", [on])
+    }
+
     /// The phone went away: no bubble, idle face.
     func clearBrain() {
         call("clearBrain", [])
@@ -93,6 +120,11 @@ final class PetView: NSView, WKScriptMessageHandler {
         case "bounds":
             let value = { (key: String) in (body[key] as? NSNumber)?.doubleValue ?? 0 }
             hitRect = NSRect(x: value("x"), y: value("y"), width: value("width"), height: value("height"))
+        case "ready":
+            onReady?()
+        case "walk":
+            let value = { (key: String) in (body[key] as? NSNumber)?.doubleValue ?? 0 }
+            onWalk?(CGVector(dx: value("vx"), dy: value("vy")))
         case "error":
             NSLog("Sesame pet page error: %@", body["message"] as? String ?? "")
         default:
@@ -117,6 +149,7 @@ private final class MouseLayer: NSView {
         guard let window else { return }
         dragStart = (NSEvent.mouseLocation, window.frame.origin)
         dragged = false
+        owner?.isHeld = true
     }
 
     override func mouseDragged(with event: NSEvent) {
@@ -124,14 +157,19 @@ private final class MouseLayer: NSView {
         let mouse = NSEvent.mouseLocation
         let dx = mouse.x - start.mouse.x
         let dy = mouse.y - start.mouse.y
-        if !dragged && hypot(dx, dy) < 3 { return }
-        dragged = true
+        if !dragged {
+            if hypot(dx, dy) < 3 { return }
+            dragged = true
+            owner?.setDragging(true)
+        }
         window.setFrameOrigin(NSPoint(x: start.origin.x + dx, y: start.origin.y + dy))
     }
 
     override func mouseUp(with event: NSEvent) {
         dragStart = nil
+        owner?.isHeld = false
         if dragged {
+            owner?.setDragging(false)
             owner?.onMoved?()
         } else {
             owner?.poke()

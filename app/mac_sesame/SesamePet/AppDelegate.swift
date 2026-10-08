@@ -4,12 +4,20 @@ import AppKit
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private static let originKey = "petOrigin"
+    private static let roamingKey = "petRoaming"
 
     private let window = PetWindow()
     private let link = DeskLinkServer()
     private var statusItem: NSStatusItem?
     private let toggleItem = NSMenuItem(title: "隐藏小蛛", action: #selector(toggleVisible), keyEquivalent: "")
     private let phoneItem = NSMenuItem(title: "手机未连接", action: nil, keyEquivalent: "")
+    private let roamItem = NSMenuItem(title: "自由活动", action: #selector(toggleRoaming), keyEquivalent: "")
+
+    /// Whether the robot walks about and does tricks on its own (default on).
+    private var roaming: Bool {
+        get { UserDefaults.standard.object(forKey: Self.roamingKey) as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: Self.roamingKey) }
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let menu = makeMenu()
@@ -19,7 +27,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem = item
 
         window.petView.contextMenu = menu
-        window.petView.onMoved = { [weak self] in self?.saveOrigin() }
+        window.petView.onMoved = { [weak self] in self?.moved() }
+        window.petView.onReady = { [weak self] in
+            guard let self else { return }
+            self.sendScreen()
+            self.window.petView.setRoaming(self.roaming)
+        }
+        window.petView.onWalk = { [weak self] velocity in self?.window.walk(velocity) }
+        window.onWalkEnded = { [weak self] in self?.moved() }
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(screensChanged),
+            name: NSApplication.didChangeScreenParametersNotification, object: nil)
         NotificationCenter.default.addObserver(
             self, selector: #selector(occlusionChanged),
             name: NSWindow.didChangeOcclusionStateNotification, object: window)
@@ -62,6 +80,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         phoneItem.isEnabled = false
         menu.addItem(phoneItem)
         menu.addItem(.separator())
+        roamItem.target = self
+        roamItem.state = roaming ? .on : .off
+        menu.addItem(roamItem)
         toggleItem.target = self
         menu.addItem(toggleItem)
         let homeItem = NSMenuItem(title: "回到右下角", action: #selector(goHome), keyEquivalent: "")
@@ -82,9 +103,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    @objc private func toggleRoaming() {
+        roaming.toggle()
+        roamItem.state = roaming ? .on : .off
+        window.petView.setRoaming(roaming)
+    }
+
+    /// After a drag or a walk: remember the place and tell the page the room.
+    private func moved() {
+        saveOrigin()
+        sendScreen()
+    }
+
+    private func sendScreen() {
+        if let rect = window.screenInView { window.petView.setScreen(rect) }
+    }
+
+    @objc private func screensChanged() {
+        sendScreen()
+    }
+
     @objc private func goHome() {
         window.setFrameOrigin(defaultOrigin())
-        saveOrigin()
+        moved()
         if !window.isVisible { toggleVisible() }
     }
 

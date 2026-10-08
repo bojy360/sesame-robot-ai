@@ -8,6 +8,7 @@
 - 只有机器人本身接收鼠标，窗口其余透明区域的点击会穿透到下面的应用。
 - 拖动机器人可移动位置（下次启动时恢复）；单击会随机做一个动作（挥手、卖萌、跳舞等）；右键或菜单栏图标打开菜单（隐藏/显示、回到右下角、退出）。
 - OLED 显示与固件相同的表情，待机时会眨眼。
+- **自由活动**（菜单里可关闭，默认开启）：启动几秒后开始在整块屏幕上到处走：每次在屏幕可见范围内随机挑一个地方（通常离当前位置 250 点以上，偏向屏幕下半部分），先用固件的 `left`/`right` 原地转向步态转过去，再用 `forward` 步态一路走到那里，窗口平滑加速、减速移动；到了歇几秒，多半接着去下一个地方，有时转过来面向你做个小动作（卖萌、耸肩、鞠躬、挥手、跳舞、摇摆、指向、游泳、俯卧撑、横行）。桌面被当成地面：机器人朝向和它在屏幕上的移动方向一致，往屏幕上方走就是背对你走远，上下走比横着走慢一些（约 25–45 点/秒）。步态按 1.7 倍速播放，地面速度同比例加快，脚步和移动大致匹配（`desk.js` 的 `GAIT_RATE`）。目的地离屏幕边缘留有余量，撞到边缘时会停下。情绪是「困」时只会趴下休息。单击、拖动、收到微信或气泡显示中都会打断或推迟活动。
 - **手机浅脑同步**：用 Bonjour 广播 `_sesame-pet._tcp` 服务，同一 Wi-Fi 下的手机 App 会自动连上来（手机端开关在「设置 → 桌面小蛛」）。手机思考时，桌宠头顶的气泡显示等待动画，屏幕显示思考表情；念头产生后在气泡里逐字显示，同时换成对应情绪的说话表情，气泡收起后保持该情绪的表情。手机收到微信消息时（Android，手机端「同步微信」开启），桌宠屏幕显示和机器人相同的消息位图 10 秒，气泡显示「发送人：内容」，每段聊天的第一条挥手。菜单第一行显示手机是否已连接。协议见 [`docs/desk-pet-protocol.md`](../../docs/desk-pet-protocol.md)。首次启动时 macOS 可能询问是否允许查找本地网络设备、是否允许接收传入连接，都需要允许。
 - 不显示 Dock 图标；窗口被完全遮挡或隐藏时暂停渲染，待机时以 30 fps 渲染。
 
@@ -27,12 +28,12 @@ open build/Build/Products/Debug/SesamePet.app
 
 | 路径 | 内容 |
 |---|---|
-| `SesamePet/PetWindow.swift` | 透明置顶面板，轮询鼠标位置决定是否穿透 |
+| `SesamePet/PetWindow.swift` | 透明置顶面板，轮询鼠标位置决定是否穿透；按页面给的速度移动窗口（自由活动时行走）并在屏幕边缘停下 |
 | `SesamePet/PetView.swift` | WKWebView 与其上的鼠标层（拖动、单击、右键菜单），接收页面消息 |
 | `SesamePet/BundleSchemeHandler.swift` | 以 `sesame-pet://app/` 提供 app 包内的页面和资源 |
 | `SesamePet/AppDelegate.swift` | 菜单栏图标、菜单、位置保存，把手机消息转给页面 |
 | `SesamePet/DeskLinkServer.swift` | Bonjour 广播与 WebSocket 服务，接收手机消息 |
-| `web/src/desk.js` | 桌宠的 three.js 场景，打包输出到 `SesamePet/Web/`（已提交，构建 App 不需要 Node） |
+| `web/src/desk.js` | 桌宠的 three.js 场景和自由活动的决策，打包输出到 `SesamePet/Web/`（已提交，构建 App 不需要 Node） |
 
 模型 `sesame_robot.glb`、表情 `faces.json` 和动作 `motions.json` 直接引用 Flutter App 的 `../flutter_sesame/assets/`，不复制。固件表情或动作更新后，先按 Flutter App 的说明重新生成这些文件，再重新构建本 App。
 

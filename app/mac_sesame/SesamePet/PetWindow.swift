@@ -35,6 +35,101 @@ final class PetWindow: NSPanel {
         }
     }
 
+    /// Called when a walk ends (or reaches an edge), to remember where the
+    /// robot stopped and tell the page about the room around it.
+    var onWalkEnded: (() -> Void)?
+
+    /// Speed the page asked for, the eased current speed (both in points
+    /// per second, y up) and the precise window position. Window origins
+    /// snap to whole points, so a step of under a point must not be read
+    /// back from the frame.
+    private var walkTarget = CGVector.zero
+    private var walkVelocity = CGVector.zero
+    private var walkPosition = NSPoint.zero
+    private var walkTimer: Timer?
+    private var lastWalkStep: CFTimeInterval = 0
+    private static let walkAcceleration: CGFloat = 90
+
+    /// Moves the window at [velocity] points per second (y up), easing in
+    /// and out, until told to stop with zero; keeps the robot on its screen
+    /// and tells the page when it reaches an edge.
+    func walk(_ velocity: CGVector) {
+        walkTarget = velocity
+        guard walkTimer == nil, velocity != .zero else { return }
+        walkPosition = frame.origin
+        lastWalkStep = CACurrentMediaTime()
+        walkTimer = Timer.scheduledTimer(withTimeInterval: 1.0 / 60, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.stepWalk() }
+        }
+    }
+
+    private func endWalk() {
+        walkTimer?.invalidate()
+        walkTimer = nil
+        walkTarget = .zero
+        walkVelocity = .zero
+        onWalkEnded?()
+    }
+
+    private func stepWalk() {
+        let now = CACurrentMediaTime()
+        let dt = CGFloat(min(now - lastWalkStep, 0.1))
+        lastWalkStep = now
+        // Moved by hand (a drag, "back home"): carry on from there.
+        if petView.isHeld || hypot(frame.origin.x - walkPosition.x, frame.origin.y - walkPosition.y) > 1.5 {
+            walkPosition = frame.origin
+            if petView.isHeld { return }
+        }
+        let dvx = walkTarget.dx - walkVelocity.dx
+        let dvy = walkTarget.dy - walkVelocity.dy
+        let change = hypot(dvx, dvy)
+        let maxChange = Self.walkAcceleration * dt
+        if change <= maxChange {
+            walkVelocity = walkTarget
+        } else {
+            walkVelocity.dx += dvx / change * maxChange
+            walkVelocity.dy += dvy / change * maxChange
+        }
+        if walkVelocity == .zero && walkTarget == .zero {
+            endWalk()
+            return
+        }
+        let robot = petView.hitRect
+        guard robot.width > 0, let area = (screen ?? NSScreen.main)?.visibleFrame else { return }
+        // The robot's rectangle is in the flipped view; keep it inside the
+        // screen's visible area (the bubble space may stick out). Past an
+        // edge the robot stops there; one already beyond it (dragged partly
+        // off screen) stays where it is rather than jumping back.
+        let height = frame.height
+        let minX = area.minX - robot.minX
+        let maxX = area.maxX - robot.maxX
+        let minY = area.minY - (height - robot.maxY)
+        let maxY = area.maxY - (height - robot.minY)
+        let old = walkPosition
+        var next = NSPoint(x: old.x + walkVelocity.dx * dt, y: old.y + walkVelocity.dy * dt)
+        var edge: String?
+        if next.x < minX { next.x = min(minX, old.x); edge = "left" }
+        if next.x > maxX { next.x = max(maxX, old.x); edge = "right" }
+        if next.y < minY { next.y = min(minY, old.y); edge = "bottom" }
+        if next.y > maxY { next.y = max(maxY, old.y); edge = "top" }
+        setFrameOrigin(NSPoint(x: next.x.rounded(), y: next.y.rounded()))
+        walkPosition = next
+        if let edge {
+            endWalk()
+            petView.walkBlocked(at: edge)
+        }
+    }
+
+    /// The visible area of the window's screen in the view's flipped
+    /// coordinates, for the page to plan walks that fit.
+    var screenInView: NSRect? {
+        guard let area = (screen ?? NSScreen.main)?.visibleFrame else { return nil }
+        let origin = frame.origin
+        return NSRect(
+            x: area.minX - origin.x, y: origin.y + frame.height - area.maxY,
+            width: area.width, height: area.height)
+    }
+
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
 

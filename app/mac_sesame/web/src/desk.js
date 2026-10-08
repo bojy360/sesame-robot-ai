@@ -8,9 +8,14 @@
 //               window.desk.showThought(text, mood)
 //               window.desk.showNotice(title, text, bitmapBase64, wave)  // WeChat
 //               window.desk.clearBrain()    // the phone disconnected
+//               window.desk.setRoaming(bool)  // walk about and do tricks alone
+//               window.desk.setDragging(bool) // the user is dragging the window
+//               window.desk.setScreen(left, top, right, bottom)  // visible screen, window px
+//               window.desk.blocked(edge)     // a walk reached a screen edge
 // JS -> Swift:  webkit.messageHandlers.desk.postMessage(
 //                 {type: 'ready'} | {type: 'error', message} |
-//                 {type: 'bounds', x, y, width, height})  // robot rect, CSS px
+//                 {type: 'bounds', x, y, width, height} |  // robot rect, CSS px
+//                 {type: 'walk', vx, vy})  // move the window, pt/s, y up; 0 stops
 //
 // The model, joint and OLED handling follow the Flutter App's viewer
 // (app/flutter_sesame/web_viewer/src/viewer.js); the model, faces.json and
@@ -20,7 +25,7 @@
 import {
   ACESFilmicToneMapping, Box3, CanvasTexture, Color, DirectionalLight,
   HemisphereLight, LinearMipmapLinearFilter, Matrix4, Mesh, MeshBasicMaterial,
-  NearestFilter, PMREMGenerator, PerspectiveCamera, PlaneGeometry, Quaternion,
+  Group, NearestFilter, PMREMGenerator, PerspectiveCamera, PlaneGeometry, Quaternion,
   Scene, SRGBColorSpace, Vector3, WebGLRenderer,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -79,8 +84,12 @@ scene.add(sun);
 
 const camera = new PerspectiveCamera(30, 1, 0.005, 5);
 let framing = null; // {center, radius} once the model is loaded
+// The model inside a pivot at its centre, so it can turn to face where it
+// walks; the shadow turns with it.
 let robot = null;
-const headAnchor = new Vector3(); // top of the head, above the OLED
+let robotModel = null; // the model alone, for its on-screen rectangle
+const headLocal = new Vector3(); // top of the head (above the OLED), in robot space
+const headAnchor = new Vector3();
 
 function frame() {
   if (!framing) return;
@@ -89,6 +98,8 @@ function frame() {
   const distance = framing.radius / Math.sin(Math.min(vertical, horizontal) / 2);
   camera.position.copy(framing.center).addScaledVector(VIEW_DIRECTION, distance);
   camera.lookAt(framing.center);
+  // Projections (hit area, walk planning) may run before the next render.
+  camera.updateMatrixWorld();
 }
 
 function resize() {
@@ -252,29 +263,29 @@ function addShadow(box) {
     new PlaneGeometry(size.x * 1.25, size.z * 1.25),
     new MeshBasicMaterial({ map: new CanvasTexture(canvas), transparent: true, depthWrite: false }));
   shadow.rotation.x = -Math.PI / 2;
-  const center = box.getCenter(new Vector3());
-  shadow.position.set(center.x, box.min.y + 0.0005, center.z);
+  shadow.position.set(0, box.min.y + 0.0005, 0);
   shadow.renderOrder = -1;
-  scene.add(shadow);
+  return shadow;
 }
 
 // --- Motions ---------------------------------------------------------------
 // Firmware motion timelines (motions.json): servo events [ms, joint index,
 // angle or -1 when disabled] and face events [ms, face].
 let motions = null; // {joints: [names], motions: {name: {durationMs, servo, face}}}
-let playing = null; // {motion, start, servo, face}
+let playing = null; // {name, motion, start, servo, face, loop, rate}
 
-function play(name) {
+// `rate` plays the timeline faster (the servos keep up proportionally).
+function play(name, loop = false, rate = 1) {
   const motion = motions && motions.motions[name];
   if (!motion) return false;
-  playing = { motion, start: performance.now(), servo: 0, face: 0 };
+  playing = { name, motion, start: performance.now(), servo: 0, face: 0, loop, rate };
   return true;
 }
 
 function stepMotion(now) {
   if (!playing) return;
   const { motion } = playing;
-  const elapsed = now - playing.start;
+  const elapsed = (now - playing.start) * playing.rate;
   while (playing.servo < motion.servo.length && motion.servo[playing.servo][0] <= elapsed) {
     const [, index, angle] = motion.servo[playing.servo++];
     const joint = joints[motions.joints[index]];
@@ -288,14 +299,259 @@ function stepMotion(now) {
     else setFace(face);
   }
   if (elapsed >= motion.durationMs) {
+    if (playing.loop) {
+      Object.assign(playing, { start: now, servo: 0, face: 0 });
+      return;
+    }
     playing = null;
     if (!noticeShowing()) setFace(brainFace());
   }
 }
 
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+
 function poke() {
-  if (playing) return;
-  play(POKE_MOTIONS[Math.floor(Math.random() * POKE_MOTIONS.length)]);
+  if (roam.state !== 'idle') stopRoaming();
+  else if (playing) return;
+  play(pick(POKE_MOTIONS));
+  scheduleRoam(performance.now(), 8000, 15000);
+}
+
+// --- Roaming ---------------------------------------------------------------
+// Left alone, the robot roams the whole screen: it picks a spot anywhere on
+// the visible screen, turns in place towards it with the firmware's turning
+// gait and walks there with its forward gait while the window moves; then it
+// pauses, often sets off again, and now and then turns to face the viewer
+// for a trick. The desktop is the floor: the robot faces the way its ground
+// motion, seen through the camera, moves on screen (walking up the screen is
+// walking away), and goes a little slower up and down than sideways. Swift
+// reports the visible screen area; it also stops a walk at an edge as a
+// safeguard.
+// The pet runs its gaits faster than the real robot so it can get across
+// the screen; the floor speed scales with the gait so the feet do not slide.
+const GAIT_RATE = 1.7;
+const WALK_SPEED = 0.03 * GAIT_RATE; // m/s on the floor (real robot: ~0.03)
+const TURN_SPEED = ((30 * Math.PI) / 180) * GAIT_RATE; // rad/s while turning
+const MIN_TRIP = 250; // pt: trips go somewhere noticeably different
+const TRICKS = ['cute', 'shrug', 'bow', 'wave', 'dance', 'shake', 'point', 'swim', 'pushup', 'crab'];
+const EDGE_MARGIN = 40; // pt kept from the screen edge (turning widens the robot)
+const roam = {
+  enabled: false,
+  dragging: false,
+  state: 'idle', // idle | turning | walking
+  yaw: 0,
+  turn: null, // {target, then}
+  walk: null, // {vx, vy, until}
+  nextAt: 0,
+  bout: 0, // walks in a row
+  screen: null, // visible screen in window coordinates {left, top, right, bottom}
+};
+
+function scheduleRoam(now, min, max) {
+  roam.nextAt = now + min + Math.random() * (max - min);
+}
+
+const normalizeAngle = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
+
+// Yaw at which the robot's front (-Z) faces the camera.
+function faceViewerYaw() {
+  return Math.atan2(-VIEW_DIRECTION.x, -VIEW_DIRECTION.z);
+}
+
+// Window velocity (pt/s, y up) for walking forward at `yaw`: the robot's
+// ground motion projected through the camera at the robot's position.
+const groundStart = new Vector3();
+const groundEnd = new Vector3();
+function screenVelocity(yaw) {
+  const { clientWidth: width, clientHeight: height } = renderer.domElement;
+  const step = 0.01; // m
+  groundStart.copy(framing.center).project(camera);
+  groundEnd.set(-Math.sin(yaw), 0, -Math.cos(yaw)).multiplyScalar(step).add(framing.center).project(camera);
+  const scale = WALK_SPEED / step;
+  return {
+    vx: ((groundEnd.x - groundStart.x) / 2) * width * scale,
+    vy: ((groundEnd.y - groundStart.y) / 2) * height * scale,
+  };
+}
+
+// The yaw whose walk moves the window most nearly along (dx, dy) (y up).
+function yawToward(dx, dy) {
+  const length = Math.hypot(dx, dy);
+  let best = null;
+  for (let i = 0; i < 120; i++) {
+    const yaw = (i / 120) * Math.PI * 2 - Math.PI;
+    const { vx, vy } = screenVelocity(yaw);
+    const match = (vx * dx + vy * dy) / (Math.hypot(vx, vy) * length);
+    if (!best || match > best.match) best = { yaw, speed: Math.hypot(vx, vy), match };
+  }
+  return best;
+}
+
+// A trip to a random spot on the visible screen, at least MIN_TRIP away
+// when there is room for that. Without the screen yet, a short stroll.
+function planWalk() {
+  const screen = roam.screen;
+  let dx;
+  let dy;
+  if (screen && lastBounds) {
+    // How far the window may move (pt, y up) with the robot staying on screen.
+    const minX = screen.left + EDGE_MARGIN - lastBounds.x;
+    const maxX = screen.right - EDGE_MARGIN - (lastBounds.x + lastBounds.width);
+    const minY = -(screen.bottom - EDGE_MARGIN - (lastBounds.y + lastBounds.height));
+    const maxY = lastBounds.y - (screen.top + EDGE_MARGIN);
+    if (maxX < minX || maxY < minY) return null;
+    let best = null;
+    for (let i = 0; i < 12; i++) {
+      const x = minX + Math.random() * (maxX - minX);
+      // Mostly near the bottom half, where windows leave the desk free.
+      const y = minY + Math.pow(Math.random(), 1.6) * (maxY - minY);
+      const length = Math.hypot(x, y);
+      if (!best || (best.length < MIN_TRIP && length > best.length)) best = { x, y, length };
+      if (length >= MIN_TRIP) break;
+    }
+    if (best.length < 40) return null;
+    ({ x: dx, y: dy } = best);
+  } else {
+    const angle = Math.random() < 0.5 ? 0 : Math.PI;
+    dx = Math.cos(angle) * 120;
+    dy = 0;
+  }
+  const { yaw, speed } = yawToward(dx, dy);
+  const length = Math.hypot(dx, dy);
+  // Go exactly towards the spot at the speed the facing direction gives.
+  return { yaw, vx: (dx / length) * speed, vy: (dy / length) * speed, seconds: length / speed };
+}
+
+// Turns in place (with the turning gait) to `yaw`, then `then()`.
+function turnTo(yaw, then) {
+  const delta = normalizeAngle(yaw - roam.yaw);
+  if (Math.abs(delta) < 0.15) {
+    roam.yaw = yaw;
+    then();
+    return;
+  }
+  roam.state = 'turning';
+  roam.turn = { target: yaw, direction: Math.sign(delta), then };
+  // Turning left is counter-clockwise from above, a positive yaw.
+  play(delta > 0 ? 'left' : 'right', true, GAIT_RATE);
+}
+
+function startWalk(now, plan) {
+  roam.state = 'walking';
+  roam.walk = { vx: plan.vx, vy: plan.vy, until: now + plan.seconds * 1000 };
+  play('forward', true, GAIT_RATE);
+  post({ type: 'walk', vx: plan.vx, vy: plan.vy });
+}
+
+function endWalk() {
+  if (!roam.walk) return;
+  roam.walk = null;
+  post({ type: 'walk', vx: 0, vy: 0 });
+}
+
+// Back to standing still, wherever it was in a turn or walk.
+function stopRoaming() {
+  endWalk();
+  roam.turn = null;
+  if (roam.state !== 'idle') play('stand');
+  roam.state = 'idle';
+  roam.bout = 0;
+}
+
+function decide(now) {
+  const sleepy = brain.mood === 'sleepy';
+  const chance = Math.random();
+  // Mostly on the move: after a trip, often set off again after a pause.
+  if (!sleepy && (roam.bout > 0 ? chance < 0.6 : chance < 0.75)) {
+    const plan = planWalk();
+    if (plan) {
+      roam.bout++;
+      turnTo(plan.yaw, () => startWalk(performance.now(), plan));
+      return;
+    }
+  }
+  roam.bout = 0;
+  if (sleepy) {
+    if (chance < 0.3) play('rest');
+  } else if (chance < 0.85) {
+    turnTo(faceViewerYaw(), () => {
+      roam.state = 'idle';
+      play(pick(TRICKS));
+    });
+  } else {
+    turnTo(faceViewerYaw(), () => {
+      roam.state = 'idle';
+      play('stand');
+    });
+  }
+  scheduleRoam(now, 4000, 10000);
+}
+
+function stepRoam(now, dt) {
+  if (!robot || !motions || !framing) return;
+  if (roam.state !== 'idle' && (!roam.enabled || roam.dragging)) {
+    stopRoaming();
+    scheduleRoam(now, 6000, 12000);
+    return;
+  }
+  if (roam.state === 'turning') {
+    const { target, direction, then } = roam.turn;
+    const left = normalizeAngle(target - roam.yaw) * direction;
+    const step = TURN_SPEED * dt;
+    if (left <= step) {
+      roam.yaw = target;
+      roam.turn = null;
+      then();
+    } else {
+      roam.yaw = normalizeAngle(roam.yaw + direction * step);
+    }
+    robot.rotation.y = roam.yaw;
+    return;
+  }
+  if (roam.state === 'walking') {
+    if (now >= roam.walk.until) {
+      endWalk();
+      play('stand');
+      roam.state = 'idle';
+      // A breather at the destination.
+      scheduleRoam(now, 1500, 5000);
+    }
+    return;
+  }
+  if (!roam.enabled || roam.dragging) return;
+  // Busy (a motion, a message or a thought on show): look again later.
+  if (playing || noticeShowing() || brain.speaking) {
+    roam.nextAt = Math.max(roam.nextAt, now + 2000);
+    return;
+  }
+  if (now >= roam.nextAt) decide(now);
+}
+
+function setRoaming(on) {
+  roam.enabled = Boolean(on);
+  if (roam.enabled) scheduleRoam(performance.now(), 2000, 4000);
+  else stopRoaming();
+}
+
+function setDragging(on) {
+  roam.dragging = Boolean(on);
+  if (roam.dragging) stopRoaming();
+  else scheduleRoam(performance.now(), 6000, 12000);
+}
+
+// The visible screen area in window coordinates (y down), from Swift after
+// the window moved.
+function setScreen(left, top, right, bottom) {
+  roam.screen = { left, top, right, bottom };
+}
+
+function blocked() {
+  if (roam.state !== 'walking') return;
+  roam.walk = null; // Swift already stopped the window
+  play('stand');
+  roam.state = 'idle';
+  roam.bout = 0;
+  scheduleRoam(performance.now(), 1500, 4000);
 }
 
 // --- Hit area --------------------------------------------------------------
@@ -309,7 +565,7 @@ let nextBoundsCheck = 0;
 function updateBounds(now) {
   if (!robot || now < nextBoundsCheck) return;
   nextBoundsCheck = now + 200;
-  robotBox.setFromObject(robot);
+  robotBox.setFromObject(robotModel);
   const canvas = renderer.domElement.getBoundingClientRect();
   const { width, height } = canvas;
   let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
@@ -377,7 +633,10 @@ function showNotice(title, text, bitmap, wave) {
     screenTexture.needsUpdate = true;
     noticeUntil = performance.now() + NOTICE_MS;
   }
-  if (wave && !playing) play('wave');
+  if (wave) {
+    stopRoaming();
+    if (!playing || playing.name === 'stand') play('wave');
+  }
   const message = title ? `${title}：${text}` : text;
   if (message) {
     brain.speaking = false;
@@ -397,6 +656,7 @@ const projected = new Vector3();
 function updateBubble(now) {
   if (!robot) return;
   const canvas = renderer.domElement.getBoundingClientRect();
+  robot.localToWorld(headAnchor.copy(headLocal));
   projected.copy(headAnchor).project(camera);
   const head = {
     x: canvas.left + ((projected.x + 1) / 2) * canvas.width,
@@ -414,8 +674,9 @@ function renderFrame(now) {
   if (now - lastFrame < 1000 / fps - 2) return;
   const dt = Math.min((now - lastFrame) / 1000, 0.1);
   lastFrame = now;
+  stepRoam(now, dt);
   stepMotion(now);
-  stepJoints(dt);
+  stepJoints(dt * (playing ? playing.rate : 1));
   stepFace(now);
   updateBounds(now);
   updateBubble(now);
@@ -423,11 +684,16 @@ function renderFrame(now) {
 }
 
 function setActive(active) {
+  // Paused, the robot could not stop a walk the window is still doing.
+  if (!active) stopRoaming();
   renderer.setAnimationLoop(active ? renderFrame : null);
   if (active) lastFrame = performance.now();
 }
 
-window.desk = { poke, play, setActive, setBrain, showThought, showNotice, clearBrain };
+window.desk = {
+  poke, play, setActive, setBrain, showThought, showNotice, clearBrain,
+  setRoaming, setDragging, setScreen, blocked,
+};
 
 // --- Loading ---------------------------------------------------------------
 const facesLoaded = fetch('faces.json')
@@ -459,14 +725,19 @@ const modelLoaded = new GLTFLoader().loadAsync('sesame_robot.glb').then((gltf) =
   if (oled) addScreen(oled);
   // Joints start at their stand angles, so the box is the standing pose.
   for (const joint of Object.values(joints)) applyJoint(joint);
-  scene.add(model);
-  robot = model;
   const box = new Box3().setFromObject(model);
-  addShadow(box);
-  const top = oled ? oled.getWorldPosition(new Vector3()) : box.getCenter(new Vector3());
-  headAnchor.set(top.x, box.max.y, top.z);
+  const center = box.getCenter(new Vector3());
+  robot = new Group();
+  robot.position.set(center.x, 0, center.z);
+  model.position.set(-center.x, 0, -center.z);
+  robot.add(model, addShadow(box));
+  robotModel = model;
+  roam.yaw = robot.rotation.y = faceViewerYaw();
+  scene.add(robot);
+  const top = oled ? oled.getWorldPosition(new Vector3()) : center;
+  headLocal.set(top.x - center.x, box.max.y, top.z - center.z);
   // Motions sweep the legs further out than the standing pose; keep room.
-  framing = { center: box.getCenter(new Vector3()), radius: box.getSize(new Vector3()).length() * 0.6 };
+  framing = { center, radius: box.getSize(new Vector3()).length() * 0.6 };
   resize();
 });
 
