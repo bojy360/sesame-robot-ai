@@ -6,8 +6,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private static let originKey = "petOrigin"
 
     private let window = PetWindow()
+    private let link = DeskLinkServer()
     private var statusItem: NSStatusItem?
     private let toggleItem = NSMenuItem(title: "隐藏小蛛", action: #selector(toggleVisible), keyEquivalent: "")
+    private let phoneItem = NSMenuItem(title: "手机未连接", action: nil, keyEquivalent: "")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let menu = makeMenu()
@@ -24,10 +26,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         window.setFrameOrigin(savedOrigin() ?? defaultOrigin())
         window.orderFrontRegardless()
+
+        link.onMessage = { [weak self] message in self?.handle(message) }
+        link.onConnectedChange = { [weak self] connected in
+            guard let self else { return }
+            self.phoneItem.title = connected ? "手机已连接" : "手机未连接"
+            if !connected { self.window.petView.clearBrain() }
+        }
+        link.start()
+    }
+
+    /// A message from the phone (`docs/desk-pet-protocol.md`).
+    private func handle(_ message: [String: Any]) {
+        let mood = message["mood"] as? String ?? "idle"
+        switch message["type"] as? String {
+        case "brain":
+            window.petView.setBrain(phase: message["phase"] as? String ?? "off", mood: mood)
+        case "thought":
+            guard let text = message["text"] as? String, !text.isEmpty else { return }
+            window.petView.showThought(text, mood: mood)
+        default:
+            break
+        }
     }
 
     private func makeMenu() -> NSMenu {
         let menu = NSMenu()
+        phoneItem.isEnabled = false
+        menu.addItem(phoneItem)
+        menu.addItem(.separator())
         toggleItem.target = self
         menu.addItem(toggleItem)
         let homeItem = NSMenuItem(title: "回到右下角", action: #selector(goHome), keyEquivalent: "")

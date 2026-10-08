@@ -1,6 +1,6 @@
 # 小蛛桌面宠物（macOS）
 
-原生 Swift（AppKit + WKWebView）桌面宠物：Sesame 机器人的 3D 模型站在桌面上，用 three.js 渲染。目前只有桌宠本体，还不连接实体机器人。
+原生 Swift（AppKit + WKWebView）桌面宠物：Sesame 机器人的 3D 模型站在桌面上，用 three.js 渲染。能接收手机 App 浅脑的念头，目前还不连接实体机器人。
 
 ## 功能
 
@@ -8,6 +8,7 @@
 - 只有机器人本身接收鼠标，窗口其余透明区域的点击会穿透到下面的应用。
 - 拖动机器人可移动位置（下次启动时恢复）；单击会随机做一个动作（挥手、卖萌、跳舞等）；右键或菜单栏图标打开菜单（隐藏/显示、回到右下角、退出）。
 - OLED 显示与固件相同的表情，待机时会眨眼。
+- **手机浅脑同步**：用 Bonjour 广播 `_sesame-pet._tcp` 服务，同一 Wi-Fi 下的手机 App 会自动连上来（手机端开关在「设置 → 桌面小蛛」）。手机思考时，桌宠头顶的气泡显示等待动画，屏幕显示思考表情；念头产生后在气泡里逐字显示，同时换成对应情绪的说话表情，气泡收起后保持该情绪的表情。菜单第一行显示手机是否已连接。协议见 [`docs/desk-pet-protocol.md`](../../docs/desk-pet-protocol.md)。首次启动时 macOS 可能询问是否允许查找本地网络设备、是否允许接收传入连接，都需要允许。
 - 不显示 Dock 图标；窗口被完全遮挡或隐藏时暂停渲染，待机时以 30 fps 渲染。
 
 ## 构建
@@ -29,12 +30,13 @@ open build/Build/Products/Debug/SesamePet.app
 | `SesamePet/PetWindow.swift` | 透明置顶面板，轮询鼠标位置决定是否穿透 |
 | `SesamePet/PetView.swift` | WKWebView 与其上的鼠标层（拖动、单击、右键菜单），接收页面消息 |
 | `SesamePet/BundleSchemeHandler.swift` | 以 `sesame-pet://app/` 提供 app 包内的页面和资源 |
-| `SesamePet/AppDelegate.swift` | 菜单栏图标、菜单、位置保存 |
+| `SesamePet/AppDelegate.swift` | 菜单栏图标、菜单、位置保存，把手机消息转给页面 |
+| `SesamePet/DeskLinkServer.swift` | Bonjour 广播与 WebSocket 服务，接收手机消息 |
 | `web/src/desk.js` | 桌宠的 three.js 场景，打包输出到 `SesamePet/Web/`（已提交，构建 App 不需要 Node） |
 
 模型 `sesame_robot.glb`、表情 `faces.json` 和动作 `motions.json` 直接引用 Flutter App 的 `../flutter_sesame/assets/`，不复制。固件表情或动作更新后，先按 Flutter App 的说明重新生成这些文件，再重新构建本 App。
 
-`desk.js` 中的关节、OLED 和表情处理沿用 Flutter App 查看器 `../flutter_sesame/web_viewer/src/viewer.js`，修改其中一边时注意同步另一边。
+思考气泡直接引用 Flutter App 的 `../flutter_sesame/web_viewer/src/bubble.js`，在打包时一起打进 `desk.js`。`desk.js` 中的关节、OLED 和表情处理沿用 Flutter App 查看器 `../flutter_sesame/web_viewer/src/viewer.js`，修改其中一边时注意同步另一边。
 
 修改 `web/src/` 后重新打包：
 

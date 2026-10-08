@@ -3,7 +3,9 @@ import AppKit
 /// Borderless, transparent window that floats above other windows on every
 /// Space and never takes focus from the app the user is working in.
 final class PetWindow: NSPanel {
-    static let size = NSSize(width: 220, height: 220)
+    /// The robot stands in the bottom 220 × 220 pt; the rest is room for
+    /// the thought bubble.
+    static let size = NSSize(width: 300, height: 330)
 
     let petView: PetView
     private var mouseTimer: Timer?

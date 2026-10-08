@@ -9,6 +9,7 @@ import '../cloud/deepseek_budget.dart';
 import '../cloud/deepseek_chat_page.dart';
 import '../cloud/deepseek_usage_bar.dart';
 import '../cloud/key_dialog.dart';
+import '../desk/desk_pet_link.dart';
 import '../vision/robot_eyes.dart';
 import '../ui/ui.dart';
 import 'backup_service.dart';
@@ -16,12 +17,15 @@ import 'backup_service.dart';
 /// App settings: the shallow brain, the DeepSeek key and budget, memory
 /// backups (manual, automatic, Baidu Netdisk) and the on-device model.
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key, required this.brain, this.eyes});
+  const SettingsPage({super.key, required this.brain, this.eyes, this.desk});
 
   final ShallowBrain brain;
 
   /// The robot's camera for the brain; its switches live here.
   final RobotEyes? eyes;
+
+  /// The link to the macOS desktop pet; its switch lives here.
+  final DeskPetLink? desk;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -263,6 +267,31 @@ class _SettingsPageState extends State<SettingsPage> {
                           : null,
                     ),
                   ],
+                ),
+              ),
+            ],
+            if (widget.desk case final desk?) ...[
+              const SectionHeader(
+                '桌面小蛛',
+                trailing: InfoButton(
+                  title: '桌面小蛛',
+                  text: '在同一 Wi-Fi 下，把浅脑的念头和情绪同步到 Mac 上的桌面小蛛。不加密，只发送念头文字。',
+                ),
+              ),
+              ListenableBuilder(
+                listenable: desk,
+                builder: (context, _) => SwitchListTile(
+                  secondary: Icon(
+                    desk.connected
+                        ? Icons.desktop_mac
+                        : Icons.desktop_mac_outlined,
+                  ),
+                  title: const Text('同步念头'),
+                  subtitle: desk.enabled
+                      ? Text(desk.connectedTo ?? '查找中…')
+                      : null,
+                  value: desk.enabled,
+                  onChanged: desk.setEnabled,
                 ),
               ),
             ],

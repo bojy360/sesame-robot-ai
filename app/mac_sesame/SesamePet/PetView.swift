@@ -54,8 +54,31 @@ final class PetView: NSView, WKScriptMessageHandler {
         webView.evaluateJavaScript("window.desk && window.desk.setActive(\(active))")
     }
 
+    /// The phone's shallow brain: its phase (thinking shows waiting dots)
+    /// and mood (the resting face).
+    func setBrain(phase: String, mood: String) {
+        call("setBrain", [phase, mood])
+    }
+
+    /// A thought from the phone, typed out in the bubble.
+    func showThought(_ text: String, mood: String) {
+        call("showThought", [text, mood])
+    }
+
+    /// The phone went away: no bubble, idle face.
+    func clearBrain() {
+        call("clearBrain", [])
+    }
+
     fileprivate func poke() {
-        webView.evaluateJavaScript("window.desk && window.desk.poke()")
+        call("poke", [])
+    }
+
+    /// Calls `window.desk.<name>(...)` with JSON-encoded arguments.
+    private func call(_ name: String, _ arguments: [String]) {
+        guard let data = try? JSONSerialization.data(withJSONObject: arguments),
+              let list = String(data: data, encoding: .utf8) else { return }
+        webView.evaluateJavaScript("window.desk && window.desk.\(name)(...\(list))")
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {

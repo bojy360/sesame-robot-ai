@@ -4,13 +4,18 @@
 // Swift -> JS:  window.desk.poke()          // the user clicked the robot
 //               window.desk.play('wave')    // play a firmware motion
 //               window.desk.setActive(bool) // pause rendering while hidden
+//               window.desk.setBrain(phase, mood)  // the phone's shallow brain
+//               window.desk.showThought(text, mood)
+//               window.desk.clearBrain()    // the phone disconnected
 // JS -> Swift:  webkit.messageHandlers.desk.postMessage(
 //                 {type: 'ready'} | {type: 'error', message} |
 //                 {type: 'bounds', x, y, width, height})  // robot rect, CSS px
 //
 // The model, joint and OLED handling follow the Flutter App's viewer
 // (app/flutter_sesame/web_viewer/src/viewer.js); the model, faces.json and
-// motions.json are the App's own assets, bundled by the Xcode project.
+// motions.json are the App's own assets, bundled by the Xcode project, and
+// the thought bubble is the App's bubble.js. Brain messages follow
+// docs/desk-pet-protocol.md.
 import {
   ACESFilmicToneMapping, Box3, CanvasTexture, Color, DirectionalLight,
   HemisphereLight, LinearMipmapLinearFilter, Matrix4, Mesh, MeshBasicMaterial,
@@ -19,6 +24,7 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { createBubble } from '../../../flutter_sesame/web_viewer/src/bubble.js';
 
 // SG90 no-load speed is about 0.1 s / 60 degrees.
 const SERVO_DEGREES_PER_SECOND = 600;
@@ -41,6 +47,8 @@ const SCREEN = {
   size: [21.74, 10.86],
 };
 const OLED_COLOR = '#9fe8ff';
+// Face looped while the phone's brain is thinking (as on the real robot).
+const THINKING_FACE = 'brainstorm';
 
 function post(message) {
   const handler = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.desk;
@@ -69,6 +77,7 @@ scene.add(sun);
 const camera = new PerspectiveCamera(30, 1, 0.005, 5);
 let framing = null; // {center, radius} once the model is loaded
 let robot = null;
+const headAnchor = new Vector3(); // top of the head, above the OLED
 
 function frame() {
   if (!framing) return;
@@ -80,7 +89,7 @@ function frame() {
 }
 
 function resize() {
-  const { clientWidth: width, clientHeight: height } = document.body;
+  const { clientWidth: width, clientHeight: height } = renderer.domElement;
   renderer.setSize(width, height, false);
   camera.aspect = width / Math.max(height, 1);
   camera.updateProjectionMatrix();
@@ -259,7 +268,7 @@ function stepMotion(now) {
   }
   if (elapsed >= motion.durationMs) {
     playing = null;
-    setFace('idle');
+    setFace(brainFace());
   }
 }
 
@@ -280,7 +289,8 @@ function updateBounds(now) {
   if (!robot || now < nextBoundsCheck) return;
   nextBoundsCheck = now + 200;
   robotBox.setFromObject(robot);
-  const { clientWidth: width, clientHeight: height } = document.body;
+  const canvas = renderer.domElement.getBoundingClientRect();
+  const { width, height } = canvas;
   let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
   for (let i = 0; i < 8; i++) {
     corner.set(
@@ -293,14 +303,69 @@ function updateBounds(now) {
     top = Math.min(top, y); bottom = Math.max(bottom, y);
   }
   const bounds = {
-    x: Math.max(0, Math.round(left)),
-    y: Math.max(0, Math.round(top)),
+    x: Math.round(canvas.left + Math.max(0, left)),
+    y: Math.round(canvas.top + Math.max(0, top)),
     width: Math.round(Math.min(width, right) - Math.max(0, left)),
     height: Math.round(Math.min(height, bottom) - Math.max(0, top)),
   };
   if (lastBounds && ['x', 'y', 'width', 'height'].every((key) => lastBounds[key] === bounds[key])) return;
   lastBounds = bounds;
   post({ type: 'bounds', ...bounds });
+}
+
+// --- Phone's shallow brain -------------------------------------------------
+// The face follows the brain like the real robot's: the thinking animation
+// while a thought is generated, the mood's talking face while the bubble
+// types it out, then the mood. A motion's own faces win while it plays.
+const brain = { phase: 'off', mood: 'idle', speaking: false };
+const bubble = createBubble(document.body, () => {
+  brain.speaking = false;
+  showBrainFace();
+});
+
+function brainFace() {
+  if (brain.speaking) return brain.mood === 'idle' ? 'idle' : `talk_${brain.mood}`;
+  if (brain.phase === 'thinking') return THINKING_FACE;
+  return brain.mood;
+}
+
+function showBrainFace() {
+  if (!playing) setFace(brainFace());
+}
+
+function setBrain(phase, mood) {
+  brain.phase = phase || 'off';
+  brain.mood = mood || 'idle';
+  bubble.setThinking(brain.phase === 'thinking');
+  showBrainFace();
+}
+
+function showThought(text, mood) {
+  brain.mood = mood || brain.mood;
+  brain.speaking = true;
+  bubble.show(text, null);
+  showBrainFace();
+}
+
+function clearBrain() {
+  brain.phase = 'off';
+  brain.mood = 'idle';
+  brain.speaking = false;
+  bubble.hide();
+  showBrainFace();
+}
+
+const projected = new Vector3();
+function updateBubble(now) {
+  if (!robot) return;
+  const canvas = renderer.domElement.getBoundingClientRect();
+  projected.copy(headAnchor).project(camera);
+  const head = {
+    x: canvas.left + ((projected.x + 1) / 2) * canvas.width,
+    y: canvas.top + ((1 - projected.y) / 2) * canvas.height,
+  };
+  // No brain beside the head here, so the bubble leans right of it.
+  bubble.update(head, head.x, document.body.clientWidth, now);
 }
 
 // --- Loop ------------------------------------------------------------------
@@ -315,6 +380,7 @@ function renderFrame(now) {
   stepJoints(dt);
   stepFace(now);
   updateBounds(now);
+  updateBubble(now);
   renderer.render(scene, camera);
 }
 
@@ -323,7 +389,7 @@ function setActive(active) {
   if (active) lastFrame = performance.now();
 }
 
-window.desk = { poke, play, setActive };
+window.desk = { poke, play, setActive, setBrain, showThought, clearBrain };
 
 // --- Loading ---------------------------------------------------------------
 const facesLoaded = fetch('faces.json')
@@ -359,6 +425,8 @@ const modelLoaded = new GLTFLoader().loadAsync('sesame_robot.glb').then((gltf) =
   robot = model;
   const box = new Box3().setFromObject(model);
   addShadow(box);
+  const top = oled ? oled.getWorldPosition(new Vector3()) : box.getCenter(new Vector3());
+  headAnchor.set(top.x, box.max.y, top.z);
   // Motions sweep the legs further out than the standing pose; keep room.
   framing = { center: box.getCenter(new Vector3()), radius: box.getSize(new Vector3()).length() * 0.6 };
   resize();

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'ble/ble_robot_controller.dart';
 import 'brain/shallow_brain.dart';
+import 'desk/desk_pet_link.dart';
 import 'home_page.dart';
 import 'memory/memory_page.dart';
 import 'notice/notice_forwarder.dart';
@@ -45,6 +46,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   final _ble = BleRobotController();
   final _brain = ShallowBrain();
   late final _eyes = RobotEyes(ble: _ble, brain: _brain);
+  late final _desk = DeskPetLink(brain: _brain);
   NoticeForwarder? _notices;
   int _tab = 0;
 
@@ -54,7 +56,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _brain
       ..sight = _eyes.sense
-      ..init().then((_) => BackupService.shared.maybeAutoBackup());
+      ..init().then((_) {
+        BackupService.shared.maybeAutoBackup();
+        if (mounted) _desk.init();
+      });
     _eyes.init();
     // The stream only carries messages once notification access is granted.
     if (WechatNoticeSource.supported) {
@@ -69,6 +74,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _notices?.dispose();
+    _desk.dispose();
     _eyes.dispose();
     _brain.dispose();
     _ble.dispose();
@@ -99,7 +105,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           visible: _tab == 0,
         ),
         MemoryPage(brain: _brain),
-        SettingsPage(brain: _brain, eyes: _eyes),
+        SettingsPage(brain: _brain, eyes: _eyes, desk: _desk),
       ],
     ),
     bottomNavigationBar: NavigationBar(
