@@ -65,6 +65,12 @@ final class PetView: NSView, WKScriptMessageHandler {
         call("showThought", [text, mood])
     }
 
+    /// A WeChat message: its OLED bitmap (base64) on the screen for 10 s,
+    /// the text in the bubble, and a wave for the first of a burst.
+    func showNotice(title: String, text: String, bitmap: String, wave: Bool) {
+        call("showNotice", [title, text, bitmap, wave])
+    }
+
     /// The phone went away: no bubble, idle face.
     func clearBrain() {
         call("clearBrain", [])
@@ -75,7 +81,7 @@ final class PetView: NSView, WKScriptMessageHandler {
     }
 
     /// Calls `window.desk.<name>(...)` with JSON-encoded arguments.
-    private func call(_ name: String, _ arguments: [String]) {
+    private func call(_ name: String, _ arguments: [Any]) {
         guard let data = try? JSONSerialization.data(withJSONObject: arguments),
               let list = String(data: data, encoding: .utf8) else { return }
         webView.evaluateJavaScript("window.desk && window.desk.\(name)(...\(list))")

@@ -6,12 +6,13 @@ import 'package:flutter/foundation.dart';
 
 import '../brain/shallow_brain.dart';
 import '../data/app_database.dart';
+import '../notice/wechat_notice.dart';
 import 'desk_pet_protocol.dart';
 
 /// Mirrors the shallow brain onto the macOS desktop pet over the local
 /// network: finds the pet with Bonjour, connects with a WebSocket and sends
-/// the brain's phase, mood and each new thought
-/// (`docs/desk-pet-protocol.md`).
+/// the brain's phase, mood and each new thought, and WeChat messages when
+/// [syncNotices] is on (`docs/desk-pet-protocol.md`).
 class DeskPetLink extends ChangeNotifier {
   DeskPetLink({required this.brain});
 
@@ -19,6 +20,9 @@ class DeskPetLink extends ChangeNotifier {
   final _db = AppDatabase.shared;
 
   bool enabled = true;
+
+  /// Also forward WeChat messages (Android).
+  bool syncNotices = true;
 
   /// Bonjour name of the connected Mac, or null.
   String? connectedTo;
@@ -37,6 +41,7 @@ class DeskPetLink extends ChangeNotifier {
 
   Future<void> init() async {
     enabled = await _db.setting('desk_pet_enabled') != '0';
+    syncNotices = await _db.setting('desk_pet_notices') != '0';
     _sentSerial = brain.bubbleSerial;
     brain.addListener(_onBrain);
     _update();
@@ -48,6 +53,29 @@ class DeskPetLink extends ChangeNotifier {
     await _db.setSetting('desk_pet_enabled', value ? '1' : '0');
     _update();
     notifyListeners();
+  }
+
+  Future<void> setSyncNotices(bool value) async {
+    syncNotices = value;
+    await _db.setSetting('desk_pet_notices', value ? '1' : '0');
+    notifyListeners();
+  }
+
+  /// Whether a WeChat message would reach the pet now.
+  bool get canSendNotice => enabled && syncNotices && connected;
+
+  /// Shows a WeChat message on the pet, waving when [command] is given
+  /// (the pet only knows the wave).
+  Future<void> sendNotice(WechatNotice notice, {String? command}) async {
+    final sent = _send(
+      DeskPetProtocol.notice(
+        title: notice.title,
+        text: notice.text,
+        bitmap: notice.bitmap,
+        wave: command != null,
+      ),
+    );
+    if (!sent) throw StateError('desk pet not connected');
   }
 
   void _update() {

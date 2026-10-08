@@ -20,8 +20,8 @@ void main() {
 
   NoticeForwarder forwarder() => NoticeForwarder(
     canSend: () => connected,
-    send: (bitmap, {command}) async {
-      sent.add((bitmap[0], command));
+    send: (notice, {command}) async {
+      sent.add((notice.bitmap[0], command));
       await gate?.future;
     },
     clock: () => now,

@@ -45,6 +45,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case "thought":
             guard let text = message["text"] as? String, !text.isEmpty else { return }
             window.petView.showThought(text, mood: mood)
+        case "notice":
+            guard let bitmap = message["bitmap"] as? String else { return }
+            window.petView.showNotice(
+                title: message["title"] as? String ?? "",
+                text: message["text"] as? String ?? "",
+                bitmap: bitmap,
+                wave: message["wave"] as? Bool ?? false)
         default:
             break
         }

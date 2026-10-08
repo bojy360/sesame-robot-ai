@@ -48,6 +48,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   late final _eyes = RobotEyes(ble: _ble, brain: _brain);
   late final _desk = DeskPetLink(brain: _brain);
   NoticeForwarder? _notices;
+  NoticeForwarder? _deskNotices;
   int _tab = 0;
 
   @override
@@ -63,10 +64,18 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     _eyes.init();
     // The stream only carries messages once notification access is granted.
     if (WechatNoticeSource.supported) {
+      // One platform stream (a broadcast stream), two independent targets:
+      // the robot over BLE and the desktop pet over Wi-Fi.
+      final notices = WechatNoticeSource.notices();
       _notices = NoticeForwarder(
         canSend: () => _ble.connected && _ble.supportsNotice,
-        send: (bitmap, {command}) => _ble.showNotice(bitmap, command: command),
-      )..listen(WechatNoticeSource.notices());
+        send: (notice, {command}) =>
+            _ble.showNotice(notice.bitmap, command: command),
+      )..listen(notices);
+      _deskNotices = NoticeForwarder(
+        canSend: () => _desk.canSendNotice,
+        send: _desk.sendNotice,
+      )..listen(notices);
     }
   }
 
@@ -74,6 +83,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _notices?.dispose();
+    _deskNotices?.dispose();
     _desk.dispose();
     _eyes.dispose();
     _brain.dispose();

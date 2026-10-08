@@ -4,11 +4,12 @@ import 'package:flutter/foundation.dart';
 
 import 'wechat_notice.dart';
 
-/// Shows a notice bitmap on the robot, optionally with a motion.
+/// Shows a notice (its bitmap on the robot), optionally with a motion.
 typedef NoticeSender =
-    Future<void> Function(Uint8List bitmap, {String? command});
+    Future<void> Function(WechatNotice notice, {String? command});
 
-/// Sends WeChat messages to the robot's screen, waving for the first one.
+/// Sends WeChat messages to the robot's screen (or the desktop pet),
+/// waving for the first one.
 ///
 /// Every message updates the screen, but the robot only waves when a
 /// message follows [quietPeriod] without messages, so a busy chat waves
@@ -79,13 +80,11 @@ class NoticeForwarder {
         _pending = null;
         _pendingMove = false;
         if (!canSend()) {
-          debugPrint(
-            'WeChat notice skipped: robot not connected or lacks notice',
-          );
+          debugPrint('WeChat notice skipped: target not available');
           continue;
         }
         try {
-          await send(notice.bitmap, command: move ? motion : null);
+          await send(notice, command: move ? motion : null);
         } catch (error) {
           debugPrint('WeChat notice not shown: $error');
         }

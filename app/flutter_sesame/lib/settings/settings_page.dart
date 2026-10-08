@@ -10,6 +10,7 @@ import '../cloud/deepseek_chat_page.dart';
 import '../cloud/deepseek_usage_bar.dart';
 import '../cloud/key_dialog.dart';
 import '../desk/desk_pet_link.dart';
+import '../notice/wechat_notice.dart';
 import '../vision/robot_eyes.dart';
 import '../ui/ui.dart';
 import 'backup_service.dart';
@@ -275,23 +276,37 @@ class _SettingsPageState extends State<SettingsPage> {
                 '桌面小蛛',
                 trailing: InfoButton(
                   title: '桌面小蛛',
-                  text: '在同一 Wi-Fi 下，把浅脑的念头和情绪同步到 Mac 上的桌面小蛛。不加密，只发送念头文字。',
+                  text:
+                      '在同一 Wi-Fi 下，把浅脑的念头和情绪同步到 Mac 上的桌面小蛛。\n\n'
+                      '「同步微信」把微信消息提醒也发给桌面小蛛，需先在「机器人信息」开启微信消息提醒。\n\n'
+                      '局域网内不加密，同一网络里的其他设备可能收到这些内容。',
                 ),
               ),
               ListenableBuilder(
                 listenable: desk,
-                builder: (context, _) => SwitchListTile(
-                  secondary: Icon(
-                    desk.connected
-                        ? Icons.desktop_mac
-                        : Icons.desktop_mac_outlined,
-                  ),
-                  title: const Text('同步念头'),
-                  subtitle: desk.enabled
-                      ? Text(desk.connectedTo ?? '查找中…')
-                      : null,
-                  value: desk.enabled,
-                  onChanged: desk.setEnabled,
+                builder: (context, _) => Column(
+                  children: [
+                    SwitchListTile(
+                      secondary: Icon(
+                        desk.connected
+                            ? Icons.desktop_mac
+                            : Icons.desktop_mac_outlined,
+                      ),
+                      title: const Text('同步念头'),
+                      subtitle: desk.enabled
+                          ? Text(desk.connectedTo ?? '查找中…')
+                          : null,
+                      value: desk.enabled,
+                      onChanged: desk.setEnabled,
+                    ),
+                    if (WechatNoticeSource.supported)
+                      SwitchListTile(
+                        secondary: const Icon(Icons.chat_outlined),
+                        title: const Text('同步微信'),
+                        value: desk.syncNotices && desk.enabled,
+                        onChanged: desk.enabled ? desk.setSyncNotices : null,
+                      ),
+                  ],
                 ),
               ),
             ],

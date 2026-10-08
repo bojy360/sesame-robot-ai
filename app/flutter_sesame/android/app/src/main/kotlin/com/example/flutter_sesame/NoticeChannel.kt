@@ -3,6 +3,7 @@ package com.example.flutter_sesame
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -32,6 +33,25 @@ class NoticeChannel(private val context: Context, messenger: BinaryMessenger) :
     MethodChannel.MethodCallHandler, EventChannel.StreamHandler {
     private val methods = MethodChannel(messenger, "sesame/notice")
     private val events = EventChannel(messenger, "sesame/notice/events")
+
+    /** Declared before `init`, which may schedule it. */
+    private val checkBound = Runnable {
+        if (WechatNotificationListener.connected || !isAccessGranted()) return@Runnable
+        Log.w(TAG, "notification listener still unbound, re-enabling its component")
+        try {
+            val packages = context.packageManager
+            val component = listenerComponent()
+            packages.setComponentEnabledSetting(
+                component, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP
+            )
+            packages.setComponentEnabledSetting(
+                component, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP
+            )
+        } catch (error: Exception) {
+            Log.w(TAG, "notification listener re-enable failed", error)
+        }
+        requestRebind()
+    }
 
     init {
         methods.setMethodCallHandler(this)
@@ -63,6 +83,7 @@ class NoticeChannel(private val context: Context, messenger: BinaryMessenger) :
     }
 
     fun dispose() {
+        main.removeCallbacks(checkBound)
         methods.setMethodCallHandler(null)
         events.setStreamHandler(null)
         sink = null
@@ -81,10 +102,19 @@ class NoticeChannel(private val context: Context, messenger: BinaryMessenger) :
     /**
      * After the App is reinstalled or updated, Android keeps notification
      * access granted but often does not bind the listener again, so no
-     * notifications arrive. Ask the system to rebind it.
+     * notifications arrive. Ask the system to rebind it; some ROMs (seen on
+     * vivo) ignore that, so if the listener is still unbound a few seconds
+     * later, disable and re-enable its component, which makes the system
+     * bind it again while keeping the access grant.
      */
     private fun rebindListener() {
-        if (!isAccessGranted()) return
+        if (WechatNotificationListener.connected || !isAccessGranted()) return
+        requestRebind()
+        main.removeCallbacks(checkBound)
+        main.postDelayed(checkBound, BIND_CHECK_DELAY_MS)
+    }
+
+    private fun requestRebind() {
         try {
             NotificationListenerService.requestRebind(listenerComponent())
         } catch (error: Exception) {
@@ -119,6 +149,7 @@ class NoticeChannel(private val context: Context, messenger: BinaryMessenger) :
         private const val HEADER_HEIGHT = 14
         private const val MARGIN = 2
         private const val TAG = "SesameNotice"
+        private const val BIND_CHECK_DELAY_MS = 3000L
 
         private val main = Handler(Looper.getMainLooper())
 

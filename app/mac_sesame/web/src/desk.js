@@ -6,6 +6,7 @@
 //               window.desk.setActive(bool) // pause rendering while hidden
 //               window.desk.setBrain(phase, mood)  // the phone's shallow brain
 //               window.desk.showThought(text, mood)
+//               window.desk.showNotice(title, text, bitmapBase64, wave)  // WeChat
 //               window.desk.clearBrain()    // the phone disconnected
 // JS -> Swift:  webkit.messageHandlers.desk.postMessage(
 //                 {type: 'ready'} | {type: 'error', message} |
@@ -49,6 +50,8 @@ const SCREEN = {
 const OLED_COLOR = '#9fe8ff';
 // Face looped while the phone's brain is thinking (as on the real robot).
 const THINKING_FACE = 'brainstorm';
+// How long a WeChat message stays on the OLED (firmware notice.show default).
+const NOTICE_MS = 10000;
 
 function post(message) {
   const handler = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.desk;
@@ -134,28 +137,32 @@ screenTexture.anisotropy = 4;
 let faceBitmaps = null; // name -> {fps, frames: [ImageData]}
 const faceState = { requested: 'idle', face: null, frame: 0, nextFrame: 0, nextBlink: 0, blinking: false };
 
+// image2cpp layout (row-major, MSB first, 1 = lit), base64-encoded.
+function decodeBitmap(encoded, width, height) {
+  const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
+  if (bytes.length < (width / 8) * height) return null;
+  const color = new Color(OLED_COLOR);
+  const on = [color.r * 255, color.g * 255, color.b * 255];
+  const image = screenContext.createImageData(width, height);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const lit = bytes[y * (width / 8) + (x >> 3)] & (0x80 >> (x & 7));
+      const i = (y * width + x) * 4;
+      if (lit) [image.data[i], image.data[i + 1], image.data[i + 2]] = on;
+      image.data[i + 3] = 255;
+    }
+  }
+  return image;
+}
+
 function decodeFaces(data) {
   screenCanvas.width = data.width;
   screenCanvas.height = data.height;
-  const color = new Color(OLED_COLOR);
-  const on = [color.r * 255, color.g * 255, color.b * 255];
   const faces = {};
   for (const [name, face] of Object.entries(data.faces)) {
     faces[name] = {
       fps: Math.max(1, face.fps),
-      frames: face.frames.map((encoded) => {
-        const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
-        const image = screenContext.createImageData(data.width, data.height);
-        for (let y = 0; y < data.height; y++) {
-          for (let x = 0; x < data.width; x++) {
-            const lit = bytes[y * (data.width / 8) + (x >> 3)] & (0x80 >> (x & 7));
-            const i = (y * data.width + x) * 4;
-            if (lit) [image.data[i], image.data[i + 1], image.data[i + 2]] = on;
-            image.data[i + 3] = 255;
-          }
-        }
-        return image;
-      }),
+      frames: face.frames.map((encoded) => decodeBitmap(encoded, data.width, data.height)),
     };
   }
   return faces;
@@ -174,7 +181,13 @@ function showFace(name, now) {
   screenTexture.needsUpdate = true;
 }
 
+// A WeChat message on the screen until this time (performance.now()).
+let noticeUntil = 0;
+const noticeShowing = () => noticeUntil > performance.now();
+
+// Like the firmware, a face request replaces a notice on the screen.
 function setFace(name) {
+  noticeUntil = 0;
   faceState.requested = name || 'idle';
   if (!faceBitmaps) return;
   const now = performance.now();
@@ -184,6 +197,10 @@ function setFace(name) {
 }
 
 function stepFace(now) {
+  if (noticeUntil) {
+    if (now < noticeUntil) return;
+    setFace(playing ? faceState.requested : brainFace());
+  }
   if (!faceBitmaps || !faceState.face) return;
   if (faceState.face === 'idle' && !faceState.blinking &&
       faceBitmaps.idle_blink && now >= faceState.nextBlink) {
@@ -263,12 +280,16 @@ function stepMotion(now) {
     const joint = joints[motions.joints[index]];
     if (joint && angle >= 0) joint.target = Math.max(0, Math.min(180, angle));
   }
+  // A motion started with a notice leaves the notice on the screen, like
+  // the firmware's notice.show with a command.
   while (playing.face < motion.face.length && motion.face[playing.face][0] <= elapsed) {
-    setFace(motion.face[playing.face++][1]);
+    const face = motion.face[playing.face++][1];
+    if (noticeShowing()) faceState.requested = face;
+    else setFace(face);
   }
   if (elapsed >= motion.durationMs) {
     playing = null;
-    setFace(brainFace());
+    if (!noticeShowing()) setFace(brainFace());
   }
 }
 
@@ -320,7 +341,7 @@ function updateBounds(now) {
 const brain = { phase: 'off', mood: 'idle', speaking: false };
 const bubble = createBubble(document.body, () => {
   brain.speaking = false;
-  showBrainFace();
+  if (!noticeShowing()) showBrainFace();
 });
 
 function brainFace() {
@@ -345,6 +366,23 @@ function showThought(text, mood) {
   brain.speaking = true;
   bubble.show(text, null);
   showBrainFace();
+}
+
+// A WeChat message: its OLED rendering on the screen for NOTICE_MS, the
+// text in the bubble, and a wave unless the robot is already moving.
+function showNotice(title, text, bitmap, wave) {
+  const image = bitmap && decodeBitmap(bitmap, screenCanvas.width, screenCanvas.height);
+  if (image) {
+    screenContext.putImageData(image, 0, 0);
+    screenTexture.needsUpdate = true;
+    noticeUntil = performance.now() + NOTICE_MS;
+  }
+  if (wave && !playing) play('wave');
+  const message = title ? `${title}：${text}` : text;
+  if (message) {
+    brain.speaking = false;
+    bubble.show(message, null);
+  }
 }
 
 function clearBrain() {
@@ -389,7 +427,7 @@ function setActive(active) {
   if (active) lastFrame = performance.now();
 }
 
-window.desk = { poke, play, setActive, setBrain, showThought, clearBrain };
+window.desk = { poke, play, setActive, setBrain, showThought, showNotice, clearBrain };
 
 // --- Loading ---------------------------------------------------------------
 const facesLoaded = fetch('faces.json')

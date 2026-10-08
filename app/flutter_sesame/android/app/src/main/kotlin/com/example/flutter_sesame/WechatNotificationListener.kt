@@ -1,6 +1,7 @@
 package com.example.flutter_sesame
 
 import android.app.Notification
+import android.content.ComponentName
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
@@ -13,11 +14,18 @@ import android.util.Log
  */
 class WechatNotificationListener : NotificationListenerService() {
     override fun onListenerConnected() {
+        connected = true
         Log.i(TAG, "notification listener connected")
     }
 
     override fun onListenerDisconnected() {
+        connected = false
         Log.w(TAG, "notification listener disconnected")
+        try {
+            requestRebind(ComponentName(this, WechatNotificationListener::class.java))
+        } catch (error: Exception) {
+            Log.w(TAG, "notification listener rebind failed", error)
+        }
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
@@ -35,6 +43,11 @@ class WechatNotificationListener : NotificationListenerService() {
     }
 
     companion object {
+        /** Whether the system has bound this listener (it runs in the App's process). */
+        @Volatile
+        var connected = false
+            private set
+
         const val WECHAT_PACKAGE = "com.tencent.mm"
         private const val TAG = "SesameNotice"
     }
