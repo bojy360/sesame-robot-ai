@@ -58,8 +58,11 @@ class DoodleBubble extends StatelessWidget {
             onTap: drawing ? null : onTap,
             child: Padding(
               padding: const EdgeInsets.all(Spacing.sm),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: _picture + 16),
+              // Fixed width: the text wraps under the picture, so the
+              // bubble keeps its size while drawing, when done and when the
+              // close button shows.
+              child: SizedBox(
+                width: _picture,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,

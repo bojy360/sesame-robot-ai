@@ -7,6 +7,7 @@ import 'package:flutter_sesame/brain/doodle_artist.dart';
 import 'package:flutter_sesame/brain/mind_state.dart';
 import 'package:flutter_sesame/cloud/deepseek.dart';
 import 'package:flutter_sesame/sketch/doodle_bubble.dart';
+import 'package:flutter_sesame/sketch/pixel_preview.dart';
 import 'package:flutter_sesame/sketch/pixel_sketch.dart';
 import 'package:flutter_sesame/ui/ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -191,6 +192,16 @@ void main() {
       ),
     );
     expect(find.text('主人快回来'), findsOneWidget);
+    // The bubble is as wide as the picture plus padding, whatever the
+    // words, so it never changes size.
+    final bubble = find
+        .ancestor(of: find.text('主人快回来'), matching: find.byType(Material))
+        .first;
+    final picture = find.byType(PixelPreview);
+    expect(
+      tester.getSize(bubble).width,
+      tester.getSize(picture).width + 2 * Spacing.sm,
+    );
     expect(find.textContaining('想你'), findsOneWidget);
     await tester.tap(find.text('主人快回来'));
     expect(opened, 1);
