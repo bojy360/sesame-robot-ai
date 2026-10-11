@@ -32,6 +32,20 @@ menu "Sesame robot"
         default 2929 if SESAME_SERVO_LEGACY
         default 2500
 
+    config SESAME_SERVO_MAX_SPEED_DPS
+        int "Leg servo peak speed for pose changes (degrees/s, 0 = unlimited)"
+        range 0 600
+        default 300
+        help
+            Rest, stand (including the stand at the start and end of each
+            motion), single-joint, all-joint and joint-test commands glide
+            every moving leg joint from its current angle to the target
+            together, peaking at this speed, instead of jumping at the
+            servo's full speed. Walking, turning and gesture frames still
+            jump with the configured stagger: their timing depends on it. A
+            joint whose output is off has no known position and still jumps.
+            0 makes pose changes jump as well.
+
     choice SESAME_CAMERA_SOURCE
         prompt "Camera"
         default SESAME_CAMERA_LOCAL

@@ -9,7 +9,7 @@ void main() {
     expect(find.byTooltip('连接蓝牙'), findsOneWidget);
     // Single page: no bottom tabs.
     expect(find.byType(NavigationBar), findsOneWidget);
-    for (final tab in ['首页', '记忆', '设置']) {
+    for (final tab in ['首页', '记忆', '画板', '设置']) {
       expect(find.text(tab), findsOneWidget);
     }
     expect(find.text('挥手'), findsNothing);

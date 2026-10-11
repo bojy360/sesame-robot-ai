@@ -2,17 +2,24 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
+#include <cstdlib>
 #include <cstring>
 
 extern "C" {
 #include "esp_check.h"
 #include "esp_log.h"
+#include "sdkconfig.h"
 }
 
 namespace sesame {
 namespace {
 
 constexpr char kLogTag[] = "sesame_motion";
+// Peak joint speed for eased pose changes; 0 jumps straight to the target.
+constexpr uint32_t kServoMaxSpeedDps = CONFIG_SESAME_SERVO_MAX_SPEED_DPS;
+// One step per 20 ms servo PWM period; faster updates cannot move the servo.
+constexpr uint32_t kServoStepMs = 20;
 
 }  // namespace
 
@@ -160,14 +167,14 @@ void MotionController::Execute(const MotionRequest& request) {
         case MotionCommand::Dead: Dead(); break;
         case MotionCommand::Crab: Crab(); break;
         case MotionCommand::SetJoint:
-            ESP_ERROR_CHECK_WITHOUT_ABORT(servos_.SetAngle(request.joint, request.angle));
+            Set({{request.joint, request.angle}}, true);
             break;
         case MotionCommand::SetAll:
-            for (size_t i = 0; i < kJointCount; ++i) {
-                ESP_ERROR_CHECK_WITHOUT_ABORT(
-                    servos_.SetAngle(static_cast<Joint>(i), request.angle));
-                if (!DelayInterruptible(servo_stagger_ms_)) break;
-            }
+            Set({{Joint::R1, request.angle}, {Joint::R2, request.angle},
+                 {Joint::L1, request.angle}, {Joint::L2, request.angle},
+                 {Joint::R4, request.angle}, {Joint::R3, request.angle},
+                 {Joint::L3, request.angle}, {Joint::L4, request.angle}},
+                true);
             break;
         case MotionCommand::Disable:
             ESP_ERROR_CHECK_WITHOUT_ABORT(servos_.DisableAll());
@@ -239,20 +246,65 @@ bool MotionController::DelayInterruptible(uint32_t duration_ms) {
     return true;
 }
 
-bool MotionController::Set(std::initializer_list<JointTarget> targets) {
+bool MotionController::Set(std::initializer_list<JointTarget> targets, bool ease) {
     // A failed joint must not skip the rest of the frame, or a pose like
     // rest/stand is left half done until the user sends it again.
     std::array<const JointTarget*, kJointCount> failed{};
     size_t failed_count = 0;
-    for (const JointTarget& target : targets) {
-        const esp_err_t error = servos_.SetAngle(target.joint, target.angle);
-        if (error != ESP_OK) {
+    auto set_angle = [&](const JointTarget& target, int angle, bool final_step) {
+        const esp_err_t error = servos_.SetAngle(target.joint, angle);
+        if (error != ESP_OK && final_step) {
             ESP_LOGE(kLogTag, "set %s failed: %s", JointName(target.joint),
                      esp_err_to_name(error));
             if (failed_count < failed.size()) failed[failed_count++] = &target;
         }
+    };
+
+    // When easing, joints with a known angle glide there together; otherwise,
+    // or for a joint whose output is off (it could be anywhere), it jumps,
+    // staggered to spread the inrush.
+    struct Ramp {
+        const JointTarget* target;
+        int from;
+    };
+    std::array<Ramp, kJointCount> ramps{};
+    size_t ramp_count = 0;
+    int max_delta = 0;
+    for (const JointTarget& target : targets) {
+        const int from = servos_.LastLogicalAngle(target.joint);
+        if (ease && kServoMaxSpeedDps > 0 && from >= 0 && ramp_count < ramps.size()) {
+            if (from == target.angle) {
+                // Nothing to move; rewrite it anyway so the frame stays complete.
+                set_angle(target, target.angle, true);
+                continue;
+            }
+            ramps[ramp_count++] = {&target, from};
+            max_delta = std::max(max_delta, std::abs(target.angle - from));
+            continue;
+        }
+        set_angle(target, target.angle, true);
         if (!DelayInterruptible(servo_stagger_ms_)) return false;
     }
+
+    if (ramp_count > 0) {
+        // Smoothstep starts and ends at rest and peaks at 1.5x its average
+        // speed, so this duration caps the peak at kServoMaxSpeedDps.
+        const uint32_t duration_ms = 1500 * static_cast<uint32_t>(max_delta) /
+                                     std::max<uint32_t>(kServoMaxSpeedDps, 1);
+        const uint32_t steps = std::max<uint32_t>(1, (duration_ms + kServoStepMs - 1) / kServoStepMs);
+        for (uint32_t step = 1; step <= steps; ++step) {
+            const float t = static_cast<float>(step) / steps;
+            const float eased = t * t * (3.0f - 2.0f * t);
+            for (size_t i = 0; i < ramp_count; ++i) {
+                const Ramp& ramp = ramps[i];
+                const int angle = ramp.from + static_cast<int>(std::lround(
+                    (ramp.target->angle - ramp.from) * eased));
+                set_angle(*ramp.target, angle, step == steps);
+            }
+            if (!DelayInterruptible(kServoStepMs)) return false;
+        }
+    }
+
     // Retry once the other legs have stopped drawing inrush current.
     bool ok = true;
     for (size_t i = 0; i < failed_count; ++i) {
@@ -268,12 +320,14 @@ bool MotionController::Set(std::initializer_list<JointTarget> targets) {
 
 bool MotionController::Rest() {
     return Set({{Joint::R1, 90}, {Joint::R2, 90}, {Joint::L1, 90}, {Joint::L2, 90},
-                {Joint::R4, 90}, {Joint::R3, 90}, {Joint::L3, 90}, {Joint::L4, 90}});
+                {Joint::R4, 90}, {Joint::R3, 90}, {Joint::L3, 90}, {Joint::L4, 90}},
+               true);
 }
 
 bool MotionController::Stand() {
     return Set({{Joint::R1, 135}, {Joint::R2, 45}, {Joint::L1, 45}, {Joint::L2, 135},
-                {Joint::R4, 0}, {Joint::R3, 180}, {Joint::L3, 0}, {Joint::L4, 180}});
+                {Joint::R4, 0}, {Joint::R3, 180}, {Joint::L3, 0}, {Joint::L4, 180}},
+               true);
 }
 
 void MotionController::TestJoint(Joint joint) {
@@ -287,12 +341,10 @@ void MotionController::TestJoint(Joint joint) {
     const int low = std::max(center - kSwingDegrees, 0);
     for (int cycle = 0; cycle < 2; ++cycle) {
         for (const int angle : {center, high, center, low}) {
-            if (servos_.SetAngle(joint, angle) != ESP_OK || !DelayInterruptible(kStepMs)) {
-                return;
-            }
+            if (!Set({{joint, angle}}, true) || !DelayInterruptible(kStepMs)) return;
         }
     }
-    ESP_ERROR_CHECK_WITHOUT_ABORT(servos_.SetAngle(joint, center));
+    Set({{joint, center}}, true);
 }
 
 void MotionController::FinishLocomotion() {

@@ -10,6 +10,7 @@ import 'notice/wechat_notice.dart';
 import 'memory/mind_store.dart';
 import 'settings/backup_service.dart';
 import 'settings/settings_page.dart';
+import 'sketch/sketch_page.dart';
 import 'ui/ui.dart';
 import 'vision/robot_eyes.dart';
 
@@ -30,7 +31,7 @@ class SesameApp extends StatelessWidget {
   );
 }
 
-/// Bottom-tab shell (首页 / 记忆 / 设置). Owns the BLE link and the shallow
+/// Bottom-tab shell (首页 / 记忆 / 画板 / 设置). Owns the BLE link and the shallow
 /// brain for the app's lifetime, and on Android forwards WeChat messages to
 /// the robot while it is connected.
 class AppShell extends StatefulWidget {
@@ -115,6 +116,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           visible: _tab == 0,
         ),
         MemoryPage(brain: _brain),
+        const SketchPage(),
         SettingsPage(brain: _brain, eyes: _eyes, desk: _desk),
       ],
     ),
@@ -131,6 +133,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           icon: Icon(Icons.psychology_alt_outlined),
           selectedIcon: Icon(Icons.psychology_alt_rounded),
           label: '记忆',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.brush_outlined),
+          selectedIcon: Icon(Icons.brush_rounded),
+          label: '画板',
         ),
         NavigationDestination(
           icon: Icon(Icons.settings_outlined),

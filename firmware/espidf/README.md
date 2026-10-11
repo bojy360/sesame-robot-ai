@@ -95,6 +95,8 @@ The boot log prints the active range (`servo pulse range 500-2500 us`). The orig
 4. Tighten the screws gently. Replace printed parts whose spline has been rounded off.
 5. At stand the knees sit at 0 or 180 degrees, the ends of the servo's travel. If one stops a few degrees short and buzzes, limit it with `limit <joint> <min> <max>` or correct it with `trim` (both reset on reboot for now).
 
+Rest and stand (also the stand at the start and end of each motion), `set-joint`, `all` and the joint test glide every moving leg joint from its last angle to the target together instead of jumping at the servo's full speed, peaking at 300 degrees per second (`idf.py menuconfig` → *Sesame robot* → *Leg servo peak speed for pose changes*; 0 makes them jump too). Walking, turning and gesture frames still jump with the stagger set on the H5 page, because their coordination depends on that timing. A joint whose output is off (after boot or `off`) has no known position, so its first command still jumps, one joint at a time; send `rest` with the legs near 90 degrees first. After changing the speed, rerun `tools/motion_timeline/export.sh` with `CONFIG_SESAME_SERVO_MAX_SPEED_DPS` updated in `tools/motion_timeline/stubs/sdkconfig.h`, so the App's motion timelines match.
+
 This calibration change affects every robot flashed with this firmware; it has been build-tested only, not verified on hardware.
 
 ## H5 control

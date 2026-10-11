@@ -28,6 +28,7 @@ class BrainRun {
     'deep_memory': 'DeepSeek 整理记忆',
     'deep_inspire': 'DeepSeek 灵感',
     'deep_vision': 'DeepSeek 看图',
+    'deep_sketch': 'DeepSeek 认画',
   };
 
   static const statuses = <String, String>{

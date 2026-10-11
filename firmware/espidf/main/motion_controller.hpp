@@ -85,7 +85,9 @@ private:
     void TaskLoop();
     void Execute(const MotionRequest& request);
     uint8_t WalkCycles(const MotionRequest& request) const;
-    bool Set(std::initializer_list<JointTarget> targets);
+    // Gait and gesture frames jump (staggered) so their timing stays as
+    // designed; `ease` glides known joints there for untimed pose changes.
+    bool Set(std::initializer_list<JointTarget> targets, bool ease = false);
     bool DelayInterruptible(uint32_t duration_ms);
     bool Rest();
     bool Stand();
