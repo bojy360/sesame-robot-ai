@@ -361,7 +361,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       title: '每日上限',
                       value: _budget.dailyLimit,
                       unit: '次',
-                      values: [for (var i = 1; i <= 100; i++) i],
+                      values: [for (var i = 10; i <= 100; i += 10) i],
                       onChanged: _budget.setDailyLimit,
                     ),
                     _WheelTile(
