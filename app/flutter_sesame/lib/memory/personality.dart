@@ -224,7 +224,7 @@ class DayStats {
     int moods(Set<String> moods) =>
         dayThoughts.where((t) => moods.contains(t.mood)).length;
     final kinds = {for (final e in today) e.kind}
-      ..removeAll({EventKind.wake, EventKind.misc});
+      ..removeAll({EventKind.wake, EventKind.doodle, EventKind.misc});
     return DayStats(
       visits: count(EventKind.visit) + count(EventKind.absence),
       absences: count(EventKind.absence),

@@ -11,6 +11,7 @@ enum EventKind {
   body('身体连接'),
   sight('看见'),
   wake('醒来'),
+  doodle('画画'),
   misc('其他');
 
   const EventKind(this.label);

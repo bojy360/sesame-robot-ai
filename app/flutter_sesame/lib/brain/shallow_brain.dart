@@ -10,6 +10,10 @@ import '../memory/mind_store.dart';
 import 'local_model.dart';
 import '../memory/personality.dart';
 import '../memory/recall.dart';
+import '../cloud/deepseek.dart';
+import '../cloud/deepseek_budget.dart';
+import 'doodle.dart';
+import 'doodle_artist.dart';
 import 'inspiration.dart';
 import 'mind_state.dart';
 import 'persona.dart';
@@ -140,12 +144,29 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   bool get isThinking => _thinking;
+  bool get isDrawing => artist.busy;
+
+  /// Draws pictures for the owner with DeepSeek, pixel by pixel; the home
+  /// page's bubble watches it directly.
+  final artist = DoodleArtist();
+  DoodlePhase _artistPhase = DoodlePhase.idle;
+
+  /// The latest picture the robot drew for the owner.
+  Doodle? get doodle => store.doodle;
+
+  /// Least time between two pictures drawn on its own.
+  static const doodleGap = Duration(minutes: 30);
+
+  /// Chance of drawing after a thought once [doodleGap] has passed and a
+  /// motive is strong enough.
+  static const doodleChance = 0.35;
 
   /// Loads the shared memory and resumes thinking if it was on.
   Future<void> init() async {
     WidgetsBinding.instance.addObserver(this);
     model.addListener(_onModel);
     store.addListener(notifyListeners);
+    artist.addListener(_onArtist);
     await store.init();
     if (_disposed) return;
     _greet();
@@ -266,6 +287,14 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
   }
 
+  /// Only phase changes concern the brain's listeners; single pixels are
+  /// for the bubble.
+  void _onArtist() {
+    if (artist.phase == _artistPhase) return;
+    _artistPhase = artist.phase;
+    notifyListeners();
+  }
+
   void _onModel() {
     if (enabled) notifyListeners();
   }
@@ -373,6 +402,107 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
       ),
     );
     unawaited(_inspiration.maybeRefill());
+    if (status == 'ok') await _maybeDraw(now);
+  }
+
+  /// After a thought, sometimes draws a picture for the owner: when a
+  /// motive (missing them, hunger…) is strong and the last picture is old.
+  Future<void> _maybeDraw(DateTime now) async {
+    final last = doodle?.time;
+    if (last != null && now.difference(last) < doodleGap) return;
+    final motive = pickDoodleMotive(state, now, random: _random);
+    if (motive == null || _random.nextDouble() > doodleChance) return;
+    await draw(motive: motive, automatic: true);
+  }
+
+  /// Has DeepSeek draw a picture for the owner, stroke by stroke (the mind
+  /// panel's 画一幅, or after a thought). [motive] is only a hint; what to
+  /// draw is up to DeepSeek. [automatic] drawings respect the DeepSeek
+  /// budget. Returns why it could not draw, or null once drawn.
+  Future<String?> draw({DoodleMotive? motive, bool automatic = false}) async {
+    if (artist.busy || _disposed) return '正在画画';
+    final budget = DeepSeekBudget.shared;
+    if (!await budget.isEnabled()) return 'DeepSeek 已关闭';
+    final apiKey = await DeepSeekKeyStore().read();
+    if (apiKey == null) return '请先设置 API Key';
+    final now = DateTime.now();
+    motive ??= pickDoodleMotive(state, now, random: _random);
+    final trigger = automatic ? '自动：${motive?.label ?? '想画画'}' : '主人让我画一幅';
+    if (automatic) {
+      final blocked = await budget.blockReason();
+      if (blocked != null) {
+        await budget.record(
+          kind: 'deep_doodle',
+          status: 'blocked',
+          trigger: trigger,
+          result: blocked,
+        );
+        return blocked;
+      }
+    }
+    final clock = Stopwatch()..start();
+    try {
+      final drawn = await artist.draw(
+        apiKey: apiKey,
+        context: _doodleContext(now, motive),
+      );
+      store.setDoodle(drawn);
+      note(
+        EventKind.doodle,
+        '我给主人画了${drawn.title.isEmpty ? '一幅画' : drawn.title}'
+        '${drawn.intent.isEmpty ? '' : '（${drawn.intent}）'}：${drawn.caption}',
+        social: -0.1,
+        valence: 0.05,
+      );
+      await budget.record(
+        kind: 'deep_doodle',
+        status: 'ok',
+        trigger: trigger,
+        result: '${drawn.title}｜${drawn.caption}',
+        durationMs: clock.elapsedMilliseconds,
+      );
+      return null;
+    } catch (e) {
+      final reason = switch (e) {
+        StateError(:final message) => message,
+        FormatException(:final message) => message,
+        _ => DeepSeekService.describeError(e),
+      };
+      await budget.record(
+        kind: 'deep_doodle',
+        status: reason == '已停止' ? 'cancelled' : 'failed',
+        trigger: trigger,
+        result: reason,
+        durationMs: clock.elapsedMilliseconds,
+      );
+      return reason;
+    }
+  }
+
+  /// The robot's state for DeepSeek to decide what to draw.
+  String _doodleContext(DateTime now, DoodleMotive? motive) {
+    final memories = recallLongTerm(
+      store.longTerm,
+      use: 'thought',
+      limit: 2,
+      now: now,
+    );
+    final concern = store.activeConcern(now);
+    final last = doodle;
+    return [
+      '现在：星期${_weekdays[now.weekday - 1]}${_period(now.hour)} '
+          '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}。',
+      '我此刻：${moodFaces[state.mood]?.label ?? state.mood}，${_feeling()}，'
+          '最想${state.desire}。',
+      if (motive != null) '心里最强烈的：${motive.label}。',
+      if (concern != null) '惦记的事：$concern。',
+      if (thoughts.isNotEmpty) '最近的念头：',
+      for (final t in _recentThoughts(3)) '- ${t.text}',
+      if (memories.isNotEmpty) '关于主人和我的记忆：',
+      for (final m in memories) '- ${m.title}：${m.content}',
+      if (last != null && last.title.isNotEmpty) '上次画的是「${last.title}」，这次换个别的。',
+      '想好画什么，然后开始画。',
+    ].join('\n');
   }
 
   List<Thought> _recentThoughts(int n) =>
@@ -703,6 +833,9 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     model.removeListener(_onModel);
     store.removeListener(notifyListeners);
+    artist
+      ..removeListener(_onArtist)
+      ..dispose();
     _stop();
     unawaited(store.flush());
     super.dispose();

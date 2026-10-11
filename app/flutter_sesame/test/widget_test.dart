@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_sesame/brain/doodle.dart';
 import 'package:flutter_sesame/main.dart';
+import 'package:flutter_sesame/memory/mind_store.dart';
 
 void main() {
   testWidgets('shows the Sesame remote control', (tester) async {
@@ -111,5 +113,71 @@ void main() {
       await tester.scrollUntilVisible(find.text(item), 200);
       expect(find.text(item), findsOneWidget);
     }
+  });
+
+  testWidgets('the robot\'s picture stays on home and opens in 画板', (
+    tester,
+  ) async {
+    MindStore.shared.doodle = Doodle(
+      time: DateTime.now(),
+      title: '蛋糕',
+      intent: '想吃东西',
+      caption: '想吃蛋糕',
+      strokes: [
+        const DoodleStroke(say: '蛋糕', symbol: 'I', cells: [20, 21, 22]),
+        const DoodleStroke(say: '蜡烛', symbol: 'Y', cells: [5]),
+      ],
+    );
+    addTearDown(() {
+      MindStore.shared
+        ..doodle = null
+        ..doodleHidden = false;
+    });
+    await tester.pumpWidget(const SesameApp(showModel: false));
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.text('想吃蛋糕'), findsOneWidget);
+    // Pinned at the top right of the model area.
+    final screenWidth =
+        tester.view.physicalSize.width / tester.view.devicePixelRatio;
+    expect(
+      tester.getCenter(find.text('想吃蛋糕')).dx,
+      greaterThan(screenWidth / 2),
+    );
+    await tester.tap(find.text('想吃蛋糕'));
+    await tester.pump();
+    expect(find.text('小蛛画的蛋糕：想吃蛋糕'), findsOneWidget);
+    // Replayed stroke by stroke, with each stroke's words.
+    expect(find.text('蛋糕…'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.text('蛋糕…'), findsNothing);
+    // The canvas holds the picture, so it can be undone.
+    final undo = find.widgetWithIcon(IconButton, Icons.undo);
+    expect(tester.widget<IconButton>(undo).onPressed, isNotNull);
+  });
+
+  testWidgets('the picture bubble can be closed until the next one', (
+    tester,
+  ) async {
+    MindStore.shared.doodle = Doodle(
+      time: DateTime.now(),
+      title: '爱心',
+      intent: '想你',
+      caption: '想你啦',
+      strokes: const [
+        DoodleStroke(say: '心', symbol: 'R', cells: [40]),
+      ],
+    );
+    addTearDown(() {
+      MindStore.shared
+        ..doodle = null
+        ..doodleHidden = false;
+    });
+    await tester.pumpWidget(const SesameApp(showModel: false));
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.text('想你啦'), findsOneWidget);
+    await tester.tap(find.byTooltip('关闭'));
+    await tester.pump();
+    expect(find.text('想你啦'), findsNothing);
+    expect(MindStore.shared.doodleHidden, isTrue);
   });
 }

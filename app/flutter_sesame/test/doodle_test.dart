@@ -1,0 +1,201 @@
+import 'dart:math' as math;
+
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_sesame/brain/doodle.dart';
+import 'package:flutter_sesame/brain/doodle_artist.dart';
+import 'package:flutter_sesame/brain/mind_state.dart';
+import 'package:flutter_sesame/cloud/deepseek.dart';
+import 'package:flutter_sesame/sketch/doodle_bubble.dart';
+import 'package:flutter_sesame/sketch/pixel_sketch.dart';
+import 'package:flutter_sesame/ui/ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Replays a canned reply in arbitrary chunks.
+class _FakeDeepSeek extends DeepSeekService {
+  _FakeDeepSeek(this.chunks);
+
+  final List<DeepSeekEvent> chunks;
+
+  @override
+  Stream<DeepSeekEvent> stream({
+    required String apiKey,
+    required List<Map<String, Object>> messages,
+    bool thinking = false,
+    double? temperature,
+    CancelToken? cancelToken,
+  }) => Stream.fromIterable(chunks);
+}
+
+int cell(int x, int y) => y * 16 + x;
+
+void main() {
+  group('shapes', () {
+    test('line walks from start to end', () {
+      expect(rasterizeShape(['line', 0, 0, 3, 0]), [
+        cell(0, 0),
+        cell(1, 0),
+        cell(2, 0),
+        cell(3, 0),
+      ]);
+      expect(rasterizeShape(['line', 2, 2, 0, 0]).first, cell(2, 2));
+    });
+
+    test('rect, dots and circles clip to the canvas', () {
+      expect(rasterizeShape(['rect', 14, 14, 5, 5]), hasLength(4));
+      expect(rasterizeShape(['dot', 1, 1, 20, 20, 2, 2]), [
+        cell(1, 1),
+        cell(2, 2),
+      ]);
+      final disc = rasterizeShape(['circle', 8, 8, 3]);
+      final ring = rasterizeShape(['ring', 8, 8, 3]);
+      expect(disc, contains(cell(8, 8)));
+      expect(ring, isNot(contains(cell(8, 8))));
+      expect(ring.length, lessThan(disc.length));
+      expect(ring, contains(cell(11, 8)));
+    });
+
+    test('malformed shapes draw nothing', () {
+      expect(rasterizeShape(['line', 0, 0]), isEmpty);
+      expect(rasterizeShape(['blob', 1, 2, 3]), isEmpty);
+      expect(rasterizeShape(['dot', 'x', 1]), isEmpty);
+      expect(rasterizeShape('dot'), isEmpty);
+    });
+  });
+
+  test('reply lines parse into a header and strokes', () {
+    final symbols = {'.', 'R', 'Y'};
+    final header = DoodleLine.parse(
+      '{"title":"爱心","intent":"想你","caption":"我想你啦"}',
+      symbols,
+    );
+    expect(header, isA<DoodleHeader>());
+    expect((header! as DoodleHeader).caption, '我想你啦');
+    final stroke = DoodleLine.parse(
+      '{"say":"画左半边","color":"R","shapes":[["dot",1,1],["dot",1,1,2,1]]}',
+      symbols,
+    );
+    expect((stroke! as DoodleStrokeLine).stroke.cells, [
+      cell(1, 1),
+      cell(2, 1),
+    ]);
+    expect(DoodleLine.parse('```json', symbols), isNull);
+    expect(DoodleLine.parse('{"color":"Q","shapes":[]}', symbols), isNull);
+    expect(DoodleLine.parse('{"color":"R",', symbols), isNull);
+  });
+
+  test('doodle survives JSON and paints its strokes in order', () {
+    final doodle = Doodle(
+      time: DateTime(2026, 10, 11, 12),
+      title: '苹果',
+      intent: '想吃东西',
+      caption: '我想吃苹果',
+      strokes: [
+        DoodleStroke(say: '果子', symbol: 'R', cells: [cell(0, 0), cell(1, 0)]),
+        DoodleStroke(say: '擦掉', symbol: '.', cells: [cell(1, 0)]),
+      ],
+    );
+    final back = Doodle.fromJson(doodle.toJson())!;
+    expect(back.title, '苹果');
+    expect(back.strokes, hasLength(2));
+    expect(back.rows.first, 'R${'.' * 15}');
+    expect(Doodle.fromJson({'time': 1}), isNull);
+
+    final sketch = PixelSketch()..load(back.rows);
+    expect(sketch.toGrid(), back.rows.join('\n'));
+  });
+
+  test('artist paints streamed strokes, even split across chunks', () async {
+    final artist = DoodleArtist(
+      pace: 0,
+      service: _FakeDeepSeek(const [
+        DeepSeekReasoning('想画一颗心'),
+        DeepSeekText('{"title":"爱心","intent":"想你",'),
+        DeepSeekText('"caption":"想你啦"}\n{"say":"左边","color":"R",'),
+        DeepSeekText('"shapes":[["rect",2,2,2,2]]}\n```\n'),
+        DeepSeekText('{"say":"右边","color":"R","shapes":[["dot",9,9]]}'),
+      ]),
+    );
+    final phases = <DoodlePhase>{};
+    artist.addListener(() => phases.add(artist.phase));
+    final doodle = await artist.draw(apiKey: 'k', context: '想主人');
+    expect(doodle.title, '爱心');
+    expect(doodle.caption, '想你啦');
+    expect(doodle.strokes.map((s) => s.say), ['左边', '右边']);
+    expect(artist.rows, doodle.rows);
+    expect(doodle.rows[2], '..RR............');
+    expect(phases, containsAll(DoodlePhase.values));
+    expect(artist.busy, isFalse);
+  });
+
+  test('artist fails when nothing was drawn', () async {
+    final artist = DoodleArtist(
+      pace: 0,
+      service: _FakeDeepSeek(const [DeepSeekText('我不想画')]),
+    );
+    await expectLater(
+      artist.draw(apiKey: 'k', context: ''),
+      throwsA(isA<FormatException>()),
+    );
+    expect(artist.busy, isFalse);
+  });
+
+  test('motive follows the drives', () {
+    final calm = MindState()
+      ..social = 0.2
+      ..energy = 0.9
+      ..valence = 0;
+    expect(pickDoodleMotive(calm, DateTime(2026, 10, 11, 15)), isNull);
+    expect(
+      pickDoodleMotive(calm, DateTime(2026, 10, 11, 12)),
+      DoodleMotive.hungry,
+    );
+    final lonely = MindState()
+      ..social = 0.9
+      ..energy = 0.9
+      ..valence = 0;
+    expect(
+      pickDoodleMotive(
+        lonely,
+        DateTime(2026, 10, 11, 15),
+        random: math.Random(1),
+      ),
+      DoodleMotive.miss,
+    );
+  });
+
+  testWidgets('bubble shows the picture and its words, and opens it', (
+    tester,
+  ) async {
+    var opened = 0;
+    var closed = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark(),
+        home: Scaffold(
+          body: DoodleBubble(
+            doodle: Doodle(
+              time: DateTime.now(),
+              title: '爱心',
+              intent: '想你',
+              caption: '主人快回来',
+              strokes: [
+                DoodleStroke(say: '心', symbol: 'R', cells: [cell(3, 3)]),
+              ],
+            ),
+            artist: DoodleArtist(pace: 0),
+            onTap: () => opened++,
+            onClose: () => closed++,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('主人快回来'), findsOneWidget);
+    expect(find.textContaining('想你'), findsOneWidget);
+    await tester.tap(find.text('主人快回来'));
+    expect(opened, 1);
+    await tester.tap(find.byTooltip('关闭'));
+    expect(closed, 1);
+    expect(opened, 1);
+  });
+}

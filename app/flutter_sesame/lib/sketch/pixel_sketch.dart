@@ -57,6 +57,13 @@ class PixelSketch extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Paints cell `y * 16 + x` with a palette [symbol] (anything else
+  /// erases).
+  void paintCell(int cell, String symbol) {
+    final index = pixelPalette.indexWhere((c) => c.symbol == symbol);
+    paint(cell % size, cell ~/ size, index < 0 ? null : index);
+  }
+
   void undo() {
     if (_undo.isEmpty) return;
     _cells.setAll(0, _undo.removeLast());
@@ -67,6 +74,21 @@ class PixelSketch extends ChangeNotifier {
     if (isEmpty) return;
     beginStroke();
     _cells.fillRange(0, _cells.length, null);
+    notifyListeners();
+  }
+
+  /// Replaces the drawing with [rows] (as made by [toGrid]); unknown
+  /// symbols become empty. Undoable.
+  void load(List<String> rows) {
+    beginStroke();
+    for (var y = 0; y < size; y++) {
+      final row = y < rows.length ? rows[y] : '';
+      for (var x = 0; x < size; x++) {
+        final symbol = x < row.length ? row[x] : emptySymbol;
+        final index = pixelPalette.indexWhere((c) => c.symbol == symbol);
+        _cells[y * size + x] = index < 0 ? null : index;
+      }
+    }
     notifyListeners();
   }
 

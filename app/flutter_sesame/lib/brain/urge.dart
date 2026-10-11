@@ -50,6 +50,7 @@ class ThinkingUrge {
     EventKind.sight: 0.45,
     EventKind.visit: 0.25,
     EventKind.servo: 0.15,
+    EventKind.doodle: 0.1,
     EventKind.misc: 0.1,
   };
 

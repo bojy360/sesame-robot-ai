@@ -63,7 +63,7 @@ class _MindPanel extends StatelessWidget {
     final status = switch (brain.phase) {
       BrainPhase.off => brain.enabled ? '模型未加载' : '已关闭',
       BrainPhase.loading => '加载中…',
-      BrainPhase.idle => '清醒',
+      BrainPhase.idle => brain.isDrawing ? '画画中…' : '清醒',
       BrainPhase.thinking => '思考中…',
       BrainPhase.speaking => '有新念头',
     };
@@ -106,6 +106,18 @@ class _MindPanel extends StatelessWidget {
         Row(
           children: [
             Expanded(child: Text('念头', style: theme.textTheme.titleSmall)),
+            TextButton.icon(
+              onPressed: !brain.isDrawing
+                  ? () async {
+                      final failed = await brain.draw();
+                      if (failed != null && context.mounted) {
+                        showToast(context, failed);
+                      }
+                    }
+                  : null,
+              icon: const Icon(Icons.brush_rounded, size: 18),
+              label: Text(brain.isDrawing ? '画画中…' : '画一幅'),
+            ),
             TextButton.icon(
               onPressed: brain.enabled && !brain.isThinking ? brain.poke : null,
               icon: const Icon(Icons.bolt, size: 18),

@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'action_drawer.dart';
 import 'ble/ble_connect_page.dart';
+import 'brain/doodle.dart';
 import 'brain/mind_sheet.dart';
 import 'brain/mind_state.dart';
 import 'brain/shallow_brain.dart';
@@ -16,6 +19,7 @@ import 'robot_model_view.dart';
 import 'robot_pose.dart';
 import 'vision/robot_eyes.dart';
 import 'servo_self_test.dart';
+import 'sketch/doodle_bubble.dart';
 import 'ui/ui.dart';
 import 'vision/vision_world_page.dart';
 
@@ -30,6 +34,7 @@ class HomePage extends StatefulWidget {
     this.eyes,
     this.showModel = true,
     this.visible = true,
+    this.onOpenDoodle,
   });
 
   final BleRobotController ble;
@@ -44,6 +49,9 @@ class HomePage extends StatefulWidget {
 
   /// False while another tab is showing; the 3D view then stops rendering.
   final bool visible;
+
+  /// Opens the robot's picture in the 画板 tab.
+  final ValueChanged<Doodle>? onOpenDoodle;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -91,6 +99,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   void dispose() {
+    _brainTapTimer?.cancel();
     _ble.removeListener(_onBleChanged);
     _brain
       ..onFace = null
@@ -118,8 +127,32 @@ class _HomePageState extends State<HomePage> {
     if (_ble.connected) _ble.control(face: face).catchError((_) {});
   }
 
-  /// Tapping the brain lights it up, or makes it think right away.
+  int _brainTaps = 0;
+  Timer? _brainTapTimer;
+
+  /// Three quick taps on the brain make the robot draw a picture right
+  /// away (a shortcut for demos); one or two taps poke it once the taps
+  /// stop.
   void _onBrainTap() {
+    _brainTapTimer?.cancel();
+    if (++_brainTaps >= 3) {
+      _brainTaps = 0;
+      unawaited(_drawNow());
+      return;
+    }
+    _brainTapTimer = Timer(const Duration(milliseconds: 400), () {
+      _brainTaps = 0;
+      _pokeBrain();
+    });
+  }
+
+  Future<void> _drawNow() async {
+    final failed = await _brain.draw();
+    if (failed != null && mounted) _toast(failed);
+  }
+
+  /// Tapping the brain lights it up, or makes it think right away.
+  void _pokeBrain() {
     if (_brain.enabled) {
       _brain.poke();
     } else {
@@ -335,28 +368,57 @@ class _HomePageState extends State<HomePage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: widget.showModel
-                  ? ListenableBuilder(
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: widget.showModel
+                        ? ListenableBuilder(
+                            listenable: _brain,
+                            builder: (context, _) => LiveRobotModel(
+                              liveAngles: _ble.jointAngles,
+                              fallbackAngles: _modelAngles,
+                              servoStates: _servoColors,
+                              onServoTap: _testServo,
+                              face: _face,
+                              onScreenTap: _pickFace,
+                              brain: _brain.phase.name,
+                              urge: _brain.urge.value,
+                              thought: _brain.latest?.text,
+                              thoughtSerial: _brain.bubbleSerial,
+                              onBrainTap: _onBrainTap,
+                              onBrainLongPress: () => showMindSheet(
+                                context,
+                                _brain,
+                                eyes: widget.eyes,
+                              ),
+                              onThoughtDone: _brain.bubbleDone,
+                              active: widget.visible,
+                            ),
+                          )
+                        : const Center(child: Icon(Icons.smart_toy, size: 96)),
+                  ),
+                  // The robot's latest picture, pinned top-right; the thought
+                  // bubble floats over the model's head, so they don't meet.
+                  Positioned(
+                    top: Spacing.sm,
+                    right: Spacing.md,
+                    child: ListenableBuilder(
                       listenable: _brain,
-                      builder: (context, _) => LiveRobotModel(
-                        liveAngles: _ble.jointAngles,
-                        fallbackAngles: _modelAngles,
-                        servoStates: _servoColors,
-                        onServoTap: _testServo,
-                        face: _face,
-                        onScreenTap: _pickFace,
-                        brain: _brain.phase.name,
-                        urge: _brain.urge.value,
-                        thought: _brain.latest?.text,
-                        thoughtSerial: _brain.bubbleSerial,
-                        onBrainTap: _onBrainTap,
-                        onBrainLongPress: () =>
-                            showMindSheet(context, _brain, eyes: widget.eyes),
-                        onThoughtDone: _brain.bubbleDone,
-                        active: widget.visible,
+                      builder: (context, _) => DoodleBubble(
+                        doodle: _brain.store.doodleHidden
+                            ? null
+                            : _brain.doodle,
+                        artist: _brain.artist,
+                        onTap: () {
+                          final doodle = _brain.doodle;
+                          if (doodle != null) widget.onOpenDoodle?.call(doodle);
+                        },
+                        onClose: _brain.store.hideDoodle,
                       ),
-                    )
-                  : const Center(child: Icon(Icons.smart_toy, size: 96)),
+                    ),
+                  ),
+                ],
+              ),
             ),
             ActionDrawer(
               ble: _ble,

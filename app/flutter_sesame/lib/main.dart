@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'ble/ble_robot_controller.dart';
+import 'brain/doodle.dart';
 import 'brain/shallow_brain.dart';
 import 'desk/desk_pet_link.dart';
 import 'home_page.dart';
@@ -10,6 +11,7 @@ import 'notice/wechat_notice.dart';
 import 'memory/mind_store.dart';
 import 'settings/backup_service.dart';
 import 'settings/settings_page.dart';
+import 'sketch/pixel_sketch.dart';
 import 'sketch/sketch_page.dart';
 import 'ui/ui.dart';
 import 'vision/robot_eyes.dart';
@@ -50,7 +52,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   late final _desk = DeskPetLink(brain: _brain);
   NoticeForwarder? _notices;
   NoticeForwarder? _deskNotices;
+  final _sketch = PixelSketch();
+  final _openedDoodle = ValueNotifier<Doodle?>(null);
   int _tab = 0;
+
+  static const _sketchTab = 2;
 
   @override
   void initState() {
@@ -89,6 +95,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     _eyes.dispose();
     _brain.dispose();
     _ble.dispose();
+    _sketch.dispose();
+    _openedDoodle.dispose();
     super.dispose();
   }
 
@@ -103,6 +111,15 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     }
   }
 
+  /// The robot's picture from the home page: over to the 画板 tab, which
+  /// replays it stroke by stroke (the same picture again replays too).
+  void _openDoodle(Doodle doodle) {
+    _openedDoodle
+      ..value = null
+      ..value = doodle;
+    setState(() => _tab = _sketchTab);
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     body: IndexedStack(
@@ -114,9 +131,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           eyes: _eyes,
           showModel: widget.showModel,
           visible: _tab == 0,
+          onOpenDoodle: _openDoodle,
         ),
         MemoryPage(brain: _brain),
-        const SketchPage(),
+        SketchPage(sketch: _sketch, doodle: _openedDoodle),
         SettingsPage(brain: _brain, eyes: _eyes, desk: _desk),
       ],
     ),

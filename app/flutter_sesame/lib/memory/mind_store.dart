@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../brain/doodle.dart';
 import '../brain/mind_state.dart';
 import '../cloud/deepseek.dart';
 import '../cloud/deepseek_budget.dart';
@@ -47,6 +48,13 @@ class MindStore extends ChangeNotifier {
   /// Thought seeds written by DeepSeek for the shallow brain to draw on.
   final inspirations = <Inspiration>[];
   DateTime? lastInspirationAt;
+
+  /// The latest picture the robot drew for the owner; it stays on the home
+  /// page until the next one.
+  Doodle? doodle;
+
+  /// The owner closed [doodle]'s bubble; the next picture shows again.
+  bool doodleHidden = false;
   DateTime? lastAnalysisAt;
   String _analysisSignature = '';
   int _nextEventId = 1;
@@ -119,6 +127,8 @@ class MindStore extends ChangeNotifier {
     for (final i in json['inspirations'] as List? ?? const []) {
       if (i is Map<String, dynamic>) inspirations.add(Inspiration.fromJson(i));
     }
+    doodle = Doodle.fromJson(json['doodle']);
+    doodleHidden = json['doodleHidden'] == true;
     lastInspirationAt = json['lastInspirationAt'] is int
         ? DateTime.fromMillisecondsSinceEpoch(json['lastInspirationAt'] as int)
         : null;
@@ -141,6 +151,8 @@ class MindStore extends ChangeNotifier {
     'concernSince': concernSince?.millisecondsSinceEpoch,
     'inspirations': [for (final i in inspirations) i.toJson()],
     'lastInspirationAt': lastInspirationAt?.millisecondsSinceEpoch,
+    'doodle': doodle?.toJson(),
+    'doodleHidden': doodleHidden,
   };
 
   /// Replaces everything with a backup made by [toJson].
@@ -283,6 +295,17 @@ class MindStore extends ChangeNotifier {
 
   void markInspirationUsed(Inspiration inspiration) {
     inspiration.used = true;
+    _changed();
+  }
+
+  void setDoodle(Doodle value) {
+    doodle = value;
+    doodleHidden = false;
+    _changed();
+  }
+
+  void hideDoodle() {
+    doodleHidden = true;
     _changed();
   }
 
