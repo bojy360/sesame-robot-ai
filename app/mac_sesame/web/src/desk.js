@@ -12,21 +12,27 @@
 //               window.desk.setDragging(bool) // the user is dragging the window
 //               window.desk.setScreen(left, top, right, bottom)  // visible screen, window px
 //               window.desk.blocked(edge)     // a walk reached a screen edge
+//               window.desk.setBlasting(bool) // a browser extension is linked to shoot at
+//               window.desk.blastTarget(id, x, y)  // its target, window px; no x: none
 // JS -> Swift:  webkit.messageHandlers.desk.postMessage(
 //                 {type: 'ready'} | {type: 'error', message} |
 //                 {type: 'bounds', x, y, width, height} |  // robot rect, CSS px
-//                 {type: 'walk', vx, vy})  // move the window, pt/s, y up; 0 stops
+//                 {type: 'walk', vx, vy} |  // move the window, pt/s, y up; 0 stops
+//                 {type: 'blastAim', id} |  // ask the browser for a target
+//                 {type: 'blastFire', id, x, y, flightMs} |  // muzzle, window px
+//                 {type: 'blastCancel', id})
 //
 // The model, joint and OLED handling follow the Flutter App's viewer
 // (app/flutter_sesame/web_viewer/src/viewer.js); the model, faces.json and
 // motions.json are the App's own assets, bundled by the Xcode project, and
 // the thought bubble is the App's bubble.js. Brain messages follow
-// docs/desk-pet-protocol.md.
+// docs/desk-pet-protocol.md, browser blasting docs/browser-blast-protocol.md.
 import {
-  ACESFilmicToneMapping, Box3, CanvasTexture, Color, DirectionalLight,
-  HemisphereLight, LinearMipmapLinearFilter, Matrix4, Mesh, MeshBasicMaterial,
-  Group, NearestFilter, PMREMGenerator, PerspectiveCamera, PlaneGeometry, Quaternion,
-  Scene, SRGBColorSpace, Vector3, WebGLRenderer,
+  ACESFilmicToneMapping, AdditiveBlending, Box3, CanvasTexture, Color, CylinderGeometry,
+  DirectionalLight, HemisphereLight, LinearMipmapLinearFilter, Matrix4, Mesh,
+  MeshBasicMaterial, MeshStandardMaterial, Group, NearestFilter, Object3D, PMREMGenerator,
+  PerspectiveCamera, PlaneGeometry, Quaternion, Scene, SphereGeometry, Sprite, SpriteMaterial,
+  SRGBColorSpace, TorusGeometry, Vector3, WebGLRenderer,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -338,7 +344,7 @@ const EDGE_MARGIN = 40; // pt kept from the screen edge (turning widens the robo
 const roam = {
   enabled: false,
   dragging: false,
-  state: 'idle', // idle | turning | walking
+  state: 'idle', // idle | turning | walking | blasting
   yaw: 0,
   turn: null, // {target, then}
   walk: null, // {vx, vy, until}
@@ -451,6 +457,7 @@ function endWalk() {
 
 // Back to standing still, wherever it was in a turn or walk.
 function stopRoaming() {
+  cancelBlast();
   endWalk();
   roam.turn = null;
   if (roam.state !== 'idle') play('stand');
@@ -460,6 +467,13 @@ function stopRoaming() {
 
 function decide(now) {
   const sleepy = brain.mood === 'sleepy';
+  // Blasting stands in for roaming: shot after shot, and between tries
+  // (browser not in front) it waits where it is.
+  if (blast.enabled && cannon) {
+    if (now >= blast.nextAt) requestBlast(now);
+    else roam.nextAt = blast.nextAt;
+    return;
+  }
   const chance = Math.random();
   // Mostly on the move: after a trip, often set off again after a pause.
   if (!sleepy && (roam.bout > 0 ? chance < 0.6 : chance < 0.75)) {
@@ -489,7 +503,8 @@ function decide(now) {
 
 function stepRoam(now, dt) {
   if (!robot || !motions || !framing) return;
-  if (roam.state !== 'idle' && (!roam.enabled || roam.dragging)) {
+  const active = roam.enabled || blast.enabled;
+  if (roam.state !== 'idle' && (!active || roam.dragging)) {
     stopRoaming();
     scheduleRoam(now, 6000, 12000);
     return;
@@ -518,7 +533,11 @@ function stepRoam(now, dt) {
     }
     return;
   }
-  if (!roam.enabled || roam.dragging) return;
+  if (roam.state === 'blasting') {
+    stepBlast(now, dt);
+    return;
+  }
+  if (!active || roam.dragging) return;
   // Busy (a motion, a message or a thought on show): look again later.
   if (playing || noticeShowing() || brain.speaking) {
     roam.nextAt = Math.max(roam.nextAt, now + 2000);
@@ -530,7 +549,7 @@ function stepRoam(now, dt) {
 function setRoaming(on) {
   roam.enabled = Boolean(on);
   if (roam.enabled) scheduleRoam(performance.now(), 2000, 4000);
-  else stopRoaming();
+  else if (!blast.enabled) stopRoaming();
 }
 
 function setDragging(on) {
@@ -552,6 +571,267 @@ function blocked() {
   roam.state = 'idle';
   roam.bout = 0;
   scheduleRoam(performance.now(), 1500, 4000);
+}
+
+// --- Browser blasting ------------------------------------------------------
+// Switched on in the menu with the 小蛛炸网页 browser extension linked
+// (Swift says so), the robot stops roaming and shoots at the page the user
+// is looking at, one shot after another: it asks for a target (Swift asks
+// the focused browser), turns to face it, raises a cannon from its back,
+// charges and fires. The browser flies the ball in from the muzzle and blows
+// the element up; the robot cheers, stows the cannon and goes again. No
+// target (browser not in front, nothing to hit) and it asks again shortly.
+const BLAST_RETRY_MS = 3000; // after the browser had no target
+const BLAST_WAIT_MS = 4000; // for the browser to name a target
+const CANNON_MS = { deploy: 500, charge: 900, recoil: 300, stow: 450 };
+const CANNON_PITCH = 0.45; // rad, the barrel raised for a lob
+const CHEERS = ['dance', 'cute', 'point'];
+const blast = {
+  enabled: false,
+  nextAt: 0,
+  id: 0,
+  phase: null, // null | waiting | turning | firing
+  waitUntil: 0,
+  target: null, // {x, y}, window px
+  start: 0, // the cannon started rising
+  firedAt: 0,
+  hitAt: 0,
+  cheered: false,
+};
+let cannon = null; // {mount, pivot, barrel, muzzle, glow, flash, size, puffs}
+
+function softTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 64;
+  const context = canvas.getContext('2d');
+  const gradient = context.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gradient.addColorStop(0, 'rgba(255, 255, 255, 1)');
+  gradient.addColorStop(0.4, 'rgba(255, 255, 255, 0.6)');
+  gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 64, 64);
+  return new CanvasTexture(canvas);
+}
+
+// A small cannon on the robot's back, barrel to the front (-Z), hidden
+// until a shot. Sized by the robot.
+function addCannon(box) {
+  const dimensions = box.getSize(new Vector3());
+  const size = Math.max(dimensions.x, dimensions.z);
+  const metal = new MeshStandardMaterial({ color: 0x2b2f36, metalness: 0.8, roughness: 0.35 });
+  const brass = new MeshStandardMaterial({ color: 0xc9a24a, metalness: 0.9, roughness: 0.3 });
+  const base = new Mesh(new CylinderGeometry(size * 0.16, size * 0.2, size * 0.06, 24), metal);
+  base.position.y = size * 0.03;
+  const trunnion = new Mesh(new CylinderGeometry(size * 0.03, size * 0.03, size * 0.26, 12), brass);
+  trunnion.rotation.z = Math.PI / 2;
+  const tube = new Mesh(new CylinderGeometry(size * 0.06, size * 0.085, size * 0.7, 24), metal);
+  tube.rotation.x = -Math.PI / 2;
+  tube.position.z = -size * 0.22;
+  const lip = new Mesh(new TorusGeometry(size * 0.065, size * 0.018, 10, 24), brass);
+  lip.position.z = -size * 0.57;
+  const band = new Mesh(new TorusGeometry(size * 0.085, size * 0.014, 8, 24), brass);
+  band.position.z = size * 0.05;
+  const breech = new Mesh(new SphereGeometry(size * 0.1, 20, 14), metal);
+  breech.position.z = size * 0.13;
+  const muzzle = new Object3D();
+  muzzle.position.z = -size * 0.6;
+  const texture = softTexture();
+  const glow = new Sprite(new SpriteMaterial({
+    map: texture, color: 0xff9a30, blending: AdditiveBlending, transparent: true, depthWrite: false,
+  }));
+  const flash = new Sprite(new SpriteMaterial({
+    map: texture, color: 0xffe2a0, blending: AdditiveBlending, transparent: true, depthWrite: false,
+  }));
+  glow.visible = flash.visible = false;
+  muzzle.add(glow, flash);
+  const barrel = new Group();
+  barrel.add(tube, lip, band, breech, muzzle);
+  const pivot = new Group();
+  pivot.position.y = size * 0.12;
+  pivot.add(barrel, trunnion);
+  const mount = new Group();
+  // On top of the body, a little behind its middle (+Z is the back).
+  mount.position.set(0, box.max.y, size * 0.1);
+  mount.add(base, pivot);
+  mount.visible = false;
+  robot.add(mount);
+  cannon = { mount, pivot, barrel, muzzle, glow, flash, size, texture, puffs: [] };
+}
+
+function setCannonScale(scale) {
+  cannon.mount.visible = scale > 0.001;
+  cannon.mount.scale.setScalar(Math.max(scale, 0.001));
+}
+
+const easeOutBack = (t) => 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2);
+const smoothstep = (t) => t * t * (3 - 2 * t);
+const clamp01 = (t) => Math.min(1, Math.max(0, t));
+
+// A point in the scene in window px.
+const projectedPoint = new Vector3();
+function windowPoint(world) {
+  const canvas = renderer.domElement.getBoundingClientRect();
+  projectedPoint.copy(world).project(camera);
+  return {
+    x: canvas.left + ((projectedPoint.x + 1) / 2) * canvas.width,
+    y: canvas.top + ((1 - projectedPoint.y) / 2) * canvas.height,
+  };
+}
+
+function requestBlast(now) {
+  blast.id += 1;
+  blast.phase = 'waiting';
+  blast.waitUntil = now + BLAST_WAIT_MS;
+  blast.nextAt = now + BLAST_RETRY_MS;
+  roam.state = 'blasting';
+  post({ type: 'blastAim', id: blast.id });
+}
+
+// The browser's answer: its target in window px, or none.
+function blastTarget(id, x, y) {
+  if (id !== blast.id || blast.phase !== 'waiting') {
+    // Too late: take the crosshair off the page again.
+    if (x != null) post({ type: 'blastCancel', id });
+    return;
+  }
+  if (x == null || y == null) {
+    endBlast();
+    roam.state = 'idle';
+    scheduleRoam(performance.now(), 1500, 4000);
+    return;
+  }
+  const from = windowPoint(framing.center);
+  const dx = x - from.x;
+  const dy = from.y - y; // y up
+  blast.target = { x, y };
+  blast.phase = 'turning';
+  turnTo(Math.hypot(dx, dy) < 1 ? faceViewerYaw() : yawToward(dx, dy).yaw, () => {
+    roam.state = 'blasting';
+    blast.phase = 'firing';
+    blast.start = performance.now();
+    play('stand');
+  });
+}
+
+function fireCannon(now) {
+  blast.firedAt = now;
+  const muzzle = windowPoint(cannon.muzzle.getWorldPosition(new Vector3()));
+  const distance = Math.hypot(blast.target.x - muzzle.x, blast.target.y - muzzle.y);
+  const flightMs = Math.round(Math.min(1800, Math.max(700, 500 + distance * 0.6)));
+  blast.hitAt = now + flightMs;
+  post({ type: 'blastFire', id: blast.id, x: Math.round(muzzle.x), y: Math.round(muzzle.y), flightMs });
+  const origin = cannon.muzzle.getWorldPosition(new Vector3());
+  for (let i = 0; i < 6; i++) {
+    const puff = new Sprite(new SpriteMaterial({
+      map: cannon.texture, color: 0x9a9a9a, transparent: true, opacity: 0.7, depthWrite: false,
+    }));
+    puff.position.copy(origin);
+    puff.scale.setScalar(cannon.size * 0.12);
+    scene.add(puff);
+    cannon.puffs.push({
+      sprite: puff,
+      born: now,
+      velocity: new Vector3(Math.random() - 0.5, 0.6 + Math.random(), Math.random() - 0.5).multiplyScalar(cannon.size * 0.5),
+    });
+  }
+}
+
+function stepPuffs(now, dt) {
+  cannon.puffs = cannon.puffs.filter((puff) => {
+    const t = (now - puff.born) / 1000;
+    if (t >= 1) {
+      scene.remove(puff.sprite);
+      puff.sprite.material.dispose();
+      return false;
+    }
+    puff.sprite.position.addScaledVector(puff.velocity, dt);
+    puff.sprite.scale.setScalar(cannon.size * (0.12 + 0.35 * t));
+    puff.sprite.material.opacity = 0.7 * (1 - t);
+    return true;
+  });
+}
+
+function stepBlast(now, dt) {
+  if (blast.phase === 'waiting') {
+    if (now >= blast.waitUntil) {
+      endBlast();
+      roam.state = 'idle';
+      scheduleRoam(now, 1500, 4000);
+    }
+    return;
+  }
+  stepPuffs(now, dt);
+  const { size, pivot, barrel, glow, flash } = cannon;
+  const t = now - blast.start;
+  const face = blast.firedAt ? 'excited' : 'angry';
+  if (!playing && !noticeShowing() && faceState.requested !== face) setFace(face);
+  if (!blast.firedAt) {
+    setCannonScale(easeOutBack(clamp01(t / CANNON_MS.deploy)));
+    pivot.rotation.x = CANNON_PITCH * smoothstep(clamp01((t - CANNON_MS.deploy * 0.6) / 300));
+    const charge = clamp01((t - CANNON_MS.deploy) / CANNON_MS.charge);
+    glow.visible = charge > 0;
+    glow.scale.setScalar(size * 0.3 * charge * (0.85 + 0.15 * Math.sin(now / 35)));
+    if (charge >= 1) fireCannon(now);
+    return;
+  }
+  const since = now - blast.firedAt;
+  glow.visible = false;
+  const kick = since < 60 ? since / 60 : Math.max(0, 1 - (since - 60) / CANNON_MS.recoil);
+  barrel.position.z = size * 0.18 * kick;
+  flash.visible = since < 160;
+  flash.scale.setScalar(size * 1.1 * (1 - since / 160));
+  if (!blast.cheered && now >= blast.hitAt + 150) {
+    blast.cheered = true;
+    play(pick(CHEERS));
+  }
+  const stow = clamp01((now - blast.hitAt - 400) / CANNON_MS.stow);
+  if (stow > 0) {
+    pivot.rotation.x = CANNON_PITCH * (1 - stow);
+    setCannonScale(1 - smoothstep(stow));
+  }
+  if (stow >= 1) {
+    endBlast();
+    roam.state = 'idle';
+    if (!playing) setFace(brainFace());
+    blast.nextAt = 0;
+    scheduleRoam(now, 1000, 2500);
+  }
+}
+
+function endBlast() {
+  blast.phase = null;
+  blast.target = null;
+  blast.firedAt = 0;
+  blast.cheered = false;
+  if (!cannon) return;
+  setCannonScale(0);
+  cannon.glow.visible = cannon.flash.visible = false;
+  cannon.barrel.position.z = 0;
+  cannon.pivot.rotation.x = 0;
+  for (const puff of cannon.puffs) {
+    scene.remove(puff.sprite);
+    puff.sprite.material.dispose();
+  }
+  cannon.puffs = [];
+}
+
+// Interrupted (a click, a drag, a message): put the cannon away; a shot not
+// yet fired takes its crosshair off the page.
+function cancelBlast() {
+  if (!blast.phase) return;
+  if (!blast.firedAt) post({ type: 'blastCancel', id: blast.id });
+  endBlast();
+  if (!playing) setFace(brainFace());
+}
+
+// Starts shooting straight away; off puts the cannon away and goes back
+// to roaming (if that is on).
+function setBlasting(on) {
+  if (blast.enabled === Boolean(on)) return;
+  blast.enabled = Boolean(on);
+  stopRoaming();
+  blast.nextAt = 0;
+  scheduleRoam(performance.now(), 300, 800);
 }
 
 // --- Hit area --------------------------------------------------------------
@@ -670,7 +950,7 @@ function updateBubble(now) {
 let lastFrame = performance.now();
 
 function renderFrame(now) {
-  const fps = playing ? MOTION_FPS : IDLE_FPS;
+  const fps = playing || blast.phase ? MOTION_FPS : IDLE_FPS;
   if (now - lastFrame < 1000 / fps - 2) return;
   const dt = Math.min((now - lastFrame) / 1000, 0.1);
   lastFrame = now;
@@ -692,7 +972,7 @@ function setActive(active) {
 
 window.desk = {
   poke, play, setActive, setBrain, showThought, showNotice, clearBrain,
-  setRoaming, setDragging, setScreen, blocked,
+  setRoaming, setDragging, setScreen, blocked, setBlasting, blastTarget,
 };
 
 // --- Loading ---------------------------------------------------------------
@@ -732,6 +1012,7 @@ const modelLoaded = new GLTFLoader().loadAsync('sesame_robot.glb').then((gltf) =
   model.position.set(-center.x, 0, -center.z);
   robot.add(model, addShadow(box));
   robotModel = model;
+  addCannon(box);
   roam.yaw = robot.rotation.y = faceViewerYaw();
   scene.add(robot);
   const top = oled ? oled.getWorldPosition(new Vector3()) : center;

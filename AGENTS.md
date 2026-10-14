@@ -10,6 +10,7 @@
 - `software/sesame-studio/`：基于 Python/Tkinter 的动画编辑工具。
 - `app/flutter_sesame/`：用于控制机器人的 Flutter 移动端 App；通过 ESP-IDF 固件的 BLE 服务控制，并通过 BLE 为机器人配网。
 - `app/mac_sesame/`：原生 Swift 的 macOS 桌面宠物，用 three.js 在透明置顶窗口中渲染机器人模型；模型、表情和动作数据直接引用 `app/flutter_sesame/assets/`。
+- `app/browser_sesame/`：Chrome 扩展「小蛛炸网页」，桌宠自由活动时向它要目标并开炮，炸飞网页上的元素。
 
 ## 工作约定
 
@@ -21,6 +22,7 @@
 - App 界面遵循 `docs/app-ui-guidelines.md`：使用 `lib/ui/` 的主题和组件，不写解释性说明文字，文案尽量短。
 - 修改 ESP-IDF 固件的动作序列（`motion_controller.cpp`）或默认时序后，运行 `firmware/espidf/tools/motion_timeline/export.sh` 重新生成 App 的 `assets/motions/motions.json`。
 - 手机 App 与 macOS 桌宠之间的局域网同步协议见 `docs/desk-pet-protocol.md`；修改时须同步更新该文档、`app/flutter_sesame/lib/desk/` 与 `app/mac_sesame/`（Swift 服务端和 `web/src/desk.js`）。
+- macOS 桌宠与浏览器扩展之间的本机协议见 `docs/browser-blast-protocol.md`；修改时须同步更新该文档、`app/browser_sesame/` 与 `app/mac_sesame/`（`BrowserLinkServer.swift` 和 `web/src/desk.js`）。
 - ESP-IDF 固件不再开热点，Wi-Fi 仅作为 STA 连接经 BLE 配网的路由器，H5 页面在机器人的局域网地址提供；Arduino 固件仍使用 `Sesame-Controller` 热点。App 的 3D 查看器依赖本机 `127.0.0.1` HTTP 服务，不要移除 Android 的 `INTERNET` 权限或明文流量配置。
 
 ## 验证

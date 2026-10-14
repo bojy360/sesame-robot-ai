@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  :root { color-scheme: light dark; --dim: #8a8f99; --ok: #3fb950; }
+  body { margin: 0; padding: 14px 16px; width: 200px; font: 13px/1.4 -apple-system, "PingFang SC", sans-serif; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .status { display: flex; align-items: center; gap: 6px; color: var(--dim); }
+  .status i { width: 8px; height: 8px; border-radius: 50%; background: var(--dim); }
+  .status.on { color: inherit; }
+  .status.on i { background: var(--ok); }
+  .last { color: var(--dim); font-size: 12px; margin-top: -6px; }
+  .last:empty { display: none; }
+  button { width: 100%; padding: 6px 0; font: inherit; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="row"><span id="status" class="status"><i></i><span>小蛛未连接</span></span></div>
+  <div class="row last" id="last"></div>
+  <button id="restore">复原本页</button>
+  <script src="popup.js"></script>
+</body>
+</html>

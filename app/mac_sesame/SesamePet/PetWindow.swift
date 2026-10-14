@@ -130,6 +130,19 @@ final class PetWindow: NSPanel {
             width: area.width, height: area.height)
     }
 
+    /// A point in the view as a global point with the origin at the top left
+    /// of the main screen and y down, as browsers give window positions.
+    func globalPoint(fromView point: NSPoint) -> NSPoint {
+        let mainHeight = NSScreen.screens.first?.frame.height ?? 0
+        return NSPoint(x: frame.minX + point.x, y: mainHeight - frame.maxY + point.y)
+    }
+
+    /// The inverse of `globalPoint(fromView:)`.
+    func viewPoint(fromGlobal point: NSPoint) -> NSPoint {
+        let mainHeight = NSScreen.screens.first?.frame.height ?? 0
+        return NSPoint(x: point.x - frame.minX, y: point.y - mainHeight + frame.maxY)
+    }
+
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
 

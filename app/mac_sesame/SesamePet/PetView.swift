@@ -12,6 +12,13 @@ final class PetView: NSView, WKScriptMessageHandler {
     /// Called with the walk velocity the page wants, in points per second
     /// (y up); zero stops.
     var onWalk: ((CGVector) -> Void)?
+    /// The page wants a target in the browser for shot `id`.
+    var onBlastAim: ((Int) -> Void)?
+    /// The cannon fired shot `id` from this point in the view; the ball
+    /// lands after the given milliseconds.
+    var onBlastFire: ((Int, NSPoint, Int) -> Void)?
+    /// Shot `id` was called off.
+    var onBlastCancel: ((Int) -> Void)?
 
     /// A mouse button is down on the robot; the window holds still.
     fileprivate(set) var isHeld = false
@@ -84,6 +91,16 @@ final class PetView: NSView, WKScriptMessageHandler {
         call("setRoaming", [on])
     }
 
+    /// Whether a browser is linked to shoot at.
+    func setBlasting(_ on: Bool) {
+        call("setBlasting", [on])
+    }
+
+    /// The browser's target for shot `id` in this view's coordinates, or nil.
+    func blastTarget(id: Int, at point: NSPoint?) {
+        call("blastTarget", point.map { [id, $0.x, $0.y] } ?? [id])
+    }
+
     /// The visible screen area in this view's coordinates.
     func setScreen(_ rect: NSRect) {
         call("setScreen", [rect.minX, rect.minY, rect.maxX, rect.maxY])
@@ -125,6 +142,16 @@ final class PetView: NSView, WKScriptMessageHandler {
         case "walk":
             let value = { (key: String) in (body[key] as? NSNumber)?.doubleValue ?? 0 }
             onWalk?(CGVector(dx: value("vx"), dy: value("vy")))
+        case "blastAim":
+            guard let id = (body["id"] as? NSNumber)?.intValue else { return }
+            onBlastAim?(id)
+        case "blastFire":
+            let value = { (key: String) in (body[key] as? NSNumber)?.doubleValue ?? 0 }
+            guard let id = (body["id"] as? NSNumber)?.intValue else { return }
+            onBlastFire?(id, NSPoint(x: value("x"), y: value("y")), Int(value("flightMs")))
+        case "blastCancel":
+            guard let id = (body["id"] as? NSNumber)?.intValue else { return }
+            onBlastCancel?(id)
         case "error":
             NSLog("Sesame pet page error: %@", body["message"] as? String ?? "")
         default:

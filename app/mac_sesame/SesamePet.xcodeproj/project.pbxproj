@@ -14,6 +14,7 @@
 		465617CFF5D80C804E591B14 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89D47C43CA0A74F2C7B9F261 /* AppDelegate.swift */; };
 		5B1ABDC16ABAC82B9885FF1D /* DeskLinkServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5361D5FA3987F51C1DD829B1 /* DeskLinkServer.swift */; };
 		7CF3B52E90C8934A1F90860F /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEA216CC13A2FF2236791BDC /* main.swift */; };
+		81FF27B4F12127A01095A3BB /* BrowserLinkServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62157D0F8D0AF366CC94E458 /* BrowserLinkServer.swift */; };
 		A6D2C91DD914A6F0CE4999B6 /* faces.json in Resources */ = {isa = PBXBuildFile; fileRef = 7EE87827E97A1082840A2415 /* faces.json */; };
 		E1168EC516D66F3859C7D621 /* motions.json in Resources */ = {isa = PBXBuildFile; fileRef = 1E37D7FA9DC49444384E8172 /* motions.json */; };
 		F63E2EBAB8F2F8C3329F5E36 /* PetWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03928684B7318D311F080941 /* PetWindow.swift */; };
@@ -27,6 +28,7 @@
 		2D09DF7ECE822A3D5C4BA409 /* SesamePet.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SesamePet.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5094C6CF64C91F7A9A5D473D /* PetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PetView.swift; sourceTree = "<group>"; };
 		5361D5FA3987F51C1DD829B1 /* DeskLinkServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeskLinkServer.swift; sourceTree = "<group>"; };
+		62157D0F8D0AF366CC94E458 /* BrowserLinkServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserLinkServer.swift; sourceTree = "<group>"; };
 		6FA498A915F6E3573BB1E565 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		7EE87827E97A1082840A2415 /* faces.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = faces.json; path = ../flutter_sesame/assets/viewer/faces.json; sourceTree = "<group>"; };
 		89D47C43CA0A74F2C7B9F261 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -59,6 +61,7 @@
 			isa = PBXGroup;
 			children = (
 				89D47C43CA0A74F2C7B9F261 /* AppDelegate.swift */,
+				62157D0F8D0AF366CC94E458 /* BrowserLinkServer.swift */,
 				0AD0E5103B056F2CA3914ECF /* BundleSchemeHandler.swift */,
 				5361D5FA3987F51C1DD829B1 /* DeskLinkServer.swift */,
 				6FA498A915F6E3573BB1E565 /* Info.plist */,
@@ -163,6 +166,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				465617CFF5D80C804E591B14 /* AppDelegate.swift in Sources */,
+				81FF27B4F12127A01095A3BB /* BrowserLinkServer.swift in Sources */,
 				2FF4BB8E510237EA15C9FDB4 /* BundleSchemeHandler.swift in Sources */,
 				5B1ABDC16ABAC82B9885FF1D /* DeskLinkServer.swift in Sources */,
 				1AFF892592AD35E78D7CAF0D /* PetView.swift in Sources */,
