@@ -12,6 +12,9 @@ const RETRY_ALARM = 'reconnect';
 let socket = null;
 let pingTimer = null;
 const aims = new Map(); // aim id -> tab id
+// Where each window's viewport sits inside it (screen points from the
+// window's top left), measured by its pages from mouse events.
+const offsets = new Map(); // window id -> {left, top}
 
 function connect() {
   if (socket) return;
@@ -83,7 +86,7 @@ async function aim(id) {
     const [tab] = await chrome.tabs.query({ active: true, windowId: win.id });
     if (!tab || !/^https?:/.test(tab.url || '')) return reply({}, '不是普通网页');
     const zoom = await chrome.tabs.getZoom(tab.id);
-    const target = await toTab(tab.id, { type: 'aim', id, zoom }, true);
+    const target = await toTab(tab.id, { type: 'aim', id, zoom, offset: offsets.get(win.id) }, true);
     if (!target) return reply({}, '没找到目标');
     // Before the crosshair is drawn, so the debris shows the page as it was.
     let shot = null;
@@ -95,7 +98,7 @@ async function aim(id) {
     await toTab(tab.id, { type: 'lock', id, shot });
     for (const old of aims.keys()) if (aims.size > 8) aims.delete(old);
     aims.set(id, tab.id);
-    reply({ x: Math.round(target.x), y: Math.round(target.y) }, '开炮');
+    reply({ x: Math.round(target.x), y: Math.round(target.y) }, `开炮（定位：${target.source}）`);
   } catch (error) {
     reply({}, `出错：${error && error.message ? error.message : error}`);
   }
@@ -111,6 +114,18 @@ async function toTab(tabId, message, inject = false) {
     return chrome.tabs.sendMessage(tabId, message);
   }
 }
+
+chrome.runtime.onMessage.addListener((message, sender) => {
+  if (message.type !== 'pointer' || !sender.tab) return;
+  const { id: tabId, windowId } = sender.tab;
+  chrome.tabs.getZoom(tabId).then((zoom) => {
+    offsets.set(windowId, {
+      left: message.screenX - message.clientX * zoom - message.windowX,
+      top: message.screenY - message.clientY * zoom - message.windowY,
+    });
+  }, () => {});
+});
+chrome.windows.onRemoved.addListener((windowId) => offsets.delete(windowId));
 
 // An idle service worker is stopped, so retries are woken by an alarm.
 chrome.alarms.create(RETRY_ALARM, { periodInMinutes: 0.5 });

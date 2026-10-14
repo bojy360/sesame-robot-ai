@@ -1,6 +1,6 @@
 // 小蛛炸网页: the page side (docs/browser-blast-protocol.md). Picks an element
-// for the desk pet to shoot at, shows a crosshair on it, flies the cannonball
-// in from the pet's muzzle and blows the element away: it shatters into
+// for the desk pet to shoot at, shows a crosshair on it and, when the pet's
+// cannonball lands on it, blows the element away: it shatters into
 // pieces of the screenshot taken when it was picked, leaves a gap and a
 // scorch mark, and stays gone until the page reloads or the popup restores
 // it. Effects are drawn on one canvas in a closed shadow root over the page.
@@ -28,7 +28,7 @@
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     switch (message.type) {
       case 'aim':
-        sendResponse(pickTarget(message.id, message.zoom || 1));
+        sendResponse(pickTarget(message.id, message.zoom || 1, message.offset));
         return;
       case 'lock':
         lock(message.id, message.shot);
@@ -50,16 +50,62 @@
 
   // --- Screen and viewport ---------------------------------------------------
   // Where the viewport is on screen (points, origin at the top left of the
-  // main screen, as window.screenX). Window sizes are in screen points and
-  // the viewport in CSS pixels, which page zoom scales. A side panel or
-  // docked DevTools beside the page shifts this; only the aim suffers.
-  function viewport(zoom) {
+  // main screen, as window.screenX). Screen positions are in points and the
+  // viewport in CSS pixels, which page zoom scales.
+  //
+  // A mouse event over the page gives both its screen and its viewport
+  // position, so the last one pins the viewport down exactly, whatever
+  // toolbars, side bars or vertical tabs surround it; kept relative to the
+  // window, it follows the window when that moves. Every tab of a window
+  // has the same surroundings, so samples also go to the background, which
+  // hands the window's offset to pages the mouse has not been over yet.
+  // Without either, the viewport is guessed to fill the window below its
+  // toolbars.
+  let pointer = null; // {screenX, screenY, clientX, clientY, windowX, windowY}
+  let reported = null; // offset last sent to the background, at zoom 1
+
+  function notePointer(event) {
+    if (!event.isTrusted) return;
+    pointer = {
+      screenX: event.screenX, screenY: event.screenY,
+      clientX: event.clientX, clientY: event.clientY,
+      windowX: window.screenX, windowY: window.screenY,
+    };
+    // Only when the surroundings changed, not on every move.
+    const left = pointer.screenX - pointer.clientX - pointer.windowX;
+    const top = pointer.screenY - pointer.clientY - pointer.windowY;
+    if (reported && Math.abs(reported.left - left) < 1 && Math.abs(reported.top - top) < 1) return;
+    reported = { left, top };
+    try {
+      chrome.runtime.sendMessage({ type: 'pointer', ...pointer }).catch(() => {});
+    } catch {
+      // The extension was reloaded; this copy of the script is orphaned.
+    }
+  }
+  for (const type of ['mousemove', 'mousedown', 'wheel']) {
+    window.addEventListener(type, notePointer, { capture: true, passive: true });
+  }
+
+  // Only offsets that fit inside the window (a stale or odd event aside).
+  const fits = (offset) => offset && offset.left >= 0 && offset.top >= 0 &&
+    offset.left < window.outerWidth && offset.top < window.outerHeight;
+
+  // `windowOffset`: the background's measurement for this window, if any.
+  function viewport(zoom, windowOffset) {
+    const own = pointer && {
+      left: pointer.screenX - pointer.clientX * zoom - pointer.windowX,
+      top: pointer.screenY - pointer.clientY * zoom - pointer.windowY,
+    };
+    const source = fits(own) ? '本页鼠标' : fits(windowOffset) ? '窗口鼠标' : null;
+    const offset = source === '本页鼠标' ? own : windowOffset;
+    if (source) return { left: window.screenX + offset.left, top: window.screenY + offset.top, zoom, source };
     const border = window.outerWidth - window.innerWidth * zoom;
     const side = border > 0 && border < 20 ? border / 2 : 0;
     return {
       left: window.screenX + side,
       top: window.screenY + window.outerHeight - window.innerHeight * zoom - side,
       zoom,
+      source: '估算',
     };
   }
 
@@ -70,7 +116,7 @@
   // --- Picking a target ------------------------------------------------------
   // Random spots on the page, each climbed to the smallest element worth a
   // cannonball; one of those, pictures and headings more often.
-  function pickTarget(id, zoom) {
+  function pickTarget(id, zoom, windowOffset) {
     const width = window.innerWidth;
     const height = window.innerHeight;
     if (width < 200 || height < 150) return null;
@@ -88,8 +134,9 @@
     }
     const rect = el.getBoundingClientRect();
     aims.set(id, { el, rect, zoom, shot: null, reticle: null });
-    const view = viewport(zoom);
+    const view = viewport(zoom, windowOffset);
     return {
+      source: view.source,
       x: view.left + (rect.left + rect.width / 2) * zoom,
       y: view.top + (rect.top + rect.height / 2) * zoom,
     };
@@ -129,12 +176,10 @@
     return createImageBitmap(new Blob([bytes], { type }));
   }
 
-  function fire({ id, x, y, flightMs }) {
-    const aim = aims.get(id);
-    if (!aim) return;
-    const view = viewport(aim.zoom);
-    const start = { x: (x - view.left) / view.zoom, y: (y - view.top) / view.zoom };
-    add(ball(start, aim, clamp(flightMs || 900, 300, 3000) / 1000, () => explode(id)));
+  // The pet draws the ball's flight over the screen; it lands now + flightMs.
+  function fire({ id, flightMs }) {
+    if (!aims.has(id)) return;
+    setTimeout(() => explode(id), clamp(flightMs || 900, 0, 3000));
   }
 
   function cancel(id) {
@@ -237,44 +282,6 @@
         ctx.arc(cx, cy, 3, 0, Math.PI * 2);
         ctx.fill();
         return true;
-      },
-    };
-  }
-
-  // Lobbed from the muzzle to the target's centre (followed if the page
-  // scrolls), trailing smoke. From off the page it flies in over an edge.
-  function ball(start, aim, seconds, onHit) {
-    let age = 0;
-    let puff = 0;
-    return {
-      step(dt) {
-        age += dt;
-        const p = Math.min(age / seconds, 1);
-        const r = targetRect(aim);
-        const end = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-        const lift = Math.max(60, Math.hypot(end.x - start.x, end.y - start.y) * 0.3);
-        const x = start.x + (end.x - start.x) * p;
-        const y = start.y + (end.y - start.y) * p - 4 * lift * p * (1 - p);
-        puff -= dt;
-        if (puff <= 0) {
-          puff = 0.018;
-          particles.push({
-            kind: 'smoke', x, y, vx: random(-15, 15), vy: random(-25, 0), gravity: 0, drag: 1,
-            size: random(4, 7), grow: 16, life: random(0.5, 0.8), age: 0, shade: random(150, 200), alpha: 0.5,
-          });
-        }
-        const radius = 8 * (1 + 0.35 * Math.sin(Math.PI * p));
-        const gradient = ctx.createRadialGradient(x - radius * 0.35, y - radius * 0.35, radius * 0.1, x, y, radius);
-        gradient.addColorStop(0, '#8a8f99');
-        gradient.addColorStop(0.45, '#2c2f36');
-        gradient.addColorStop(1, '#0b0c0f');
-        ctx.fillStyle = gradient;
-        ctx.beginPath();
-        ctx.arc(x, y, radius, 0, Math.PI * 2);
-        ctx.fill();
-        if (p < 1) return true;
-        onHit();
-        return false;
       },
     };
   }

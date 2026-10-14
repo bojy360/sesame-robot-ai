@@ -10,6 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let window = PetWindow()
     private let link = DeskLinkServer()
     private let browsers = BrowserLinkServer()
+    private let shots = ShotOverlay()
     private var statusItem: NSStatusItem?
     private let toggleItem = NSMenuItem(title: "隐藏小蛛", action: #selector(toggleVisible), keyEquivalent: "")
     private let phoneItem = NSMenuItem(title: "手机未连接", action: nil, keyEquivalent: "")
@@ -73,7 +74,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         window.petView.onBlastFire = { [weak self] id, muzzle, flightMs in
             guard let self else { return }
-            self.browsers.fire(id: id, from: self.window.globalPoint(fromView: muzzle), flightMs: flightMs)
+            guard let target = self.browsers.fire(id: id, flightMs: flightMs) else { return }
+            self.shots.fly(
+                from: self.window.screenPoint(fromView: muzzle),
+                to: ShotOverlay.screenPoint(fromGlobal: target),
+                duration: Double(flightMs) / 1000)
         }
         window.petView.onBlastCancel = { [weak self] id in self?.browsers.cancel(id: id) }
         browsers.onConnectedChange = { [weak self] connected in

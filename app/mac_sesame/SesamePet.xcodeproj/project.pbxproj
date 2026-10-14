@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		01B5CB1FE6CD5BE06FC8AB61 /* ShotOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0590A9B47C34B454BC4852C8 /* ShotOverlay.swift */; };
 		1AFF892592AD35E78D7CAF0D /* PetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5094C6CF64C91F7A9A5D473D /* PetView.swift */; };
 		1D2C8A9DCC0A2EE625C6EA1C /* sesame_robot.glb in Resources */ = {isa = PBXBuildFile; fileRef = E75E5D12E17967315E1FAC7C /* sesame_robot.glb */; };
 		2D142CAB973FF586B2DA2E05 /* index.html in Resources */ = {isa = PBXBuildFile; fileRef = EC3050D83D8D0A2F528AE59F /* index.html */; };
@@ -23,6 +24,7 @@
 
 /* Begin PBXFileReference section */
 		03928684B7318D311F080941 /* PetWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PetWindow.swift; sourceTree = "<group>"; };
+		0590A9B47C34B454BC4852C8 /* ShotOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShotOverlay.swift; sourceTree = "<group>"; };
 		0AD0E5103B056F2CA3914ECF /* BundleSchemeHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BundleSchemeHandler.swift; sourceTree = "<group>"; };
 		1E37D7FA9DC49444384E8172 /* motions.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = motions.json; path = ../flutter_sesame/assets/motions/motions.json; sourceTree = "<group>"; };
 		2D09DF7ECE822A3D5C4BA409 /* SesamePet.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SesamePet.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -68,6 +70,7 @@
 				CEA216CC13A2FF2236791BDC /* main.swift */,
 				5094C6CF64C91F7A9A5D473D /* PetView.swift */,
 				03928684B7318D311F080941 /* PetWindow.swift */,
+				0590A9B47C34B454BC4852C8 /* ShotOverlay.swift */,
 				9E6782936BD861134EEC7194 /* Web */,
 			);
 			path = SesamePet;
@@ -171,6 +174,7 @@
 				5B1ABDC16ABAC82B9885FF1D /* DeskLinkServer.swift in Sources */,
 				1AFF892592AD35E78D7CAF0D /* PetView.swift in Sources */,
 				F63E2EBAB8F2F8C3329F5E36 /* PetWindow.swift in Sources */,
+				01B5CB1FE6CD5BE06FC8AB61 /* ShotOverlay.swift in Sources */,
 				7CF3B52E90C8934A1F90860F /* main.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

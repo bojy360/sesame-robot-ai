@@ -24,8 +24,9 @@ final class BrowserLinkServer {
     private var browsers: [NWConnection] = []
     /// The aim waiting for answers.
     private var pending: (id: Int, waiting: [NWConnection], timer: Timer, completion: (CGPoint?) -> Void)?
-    /// The browser whose target the next shot with this id is for.
-    private var shooter: (id: Int, connection: NWConnection)?
+    /// The browser whose target the next shot with this id is for, and
+    /// where that target is (global, top-left origin).
+    private var shooter: (id: Int, connection: NWConnection, target: CGPoint)?
 
     func start() {
         let webSocket = NWProtocolWebSocket.Options()
@@ -91,12 +92,13 @@ final class BrowserLinkServer {
         for browser in browsers { send(["type": "aim", "id": id], to: browser) }
     }
 
-    /// The cannon fired shot `id` from `muzzle` (global, top-left origin).
-    func fire(id: Int, from muzzle: CGPoint, flightMs: Int) {
-        guard let shooter, shooter.id == id else { return }
+    /// The cannon fired shot `id`; the ball lands in `flightMs`. Returns
+    /// the target it flies to (global, top-left origin).
+    func fire(id: Int, flightMs: Int) -> CGPoint? {
+        guard let shooter, shooter.id == id else { return nil }
         self.shooter = nil
-        send(["type": "fire", "id": id, "x": muzzle.x.rounded(), "y": muzzle.y.rounded(), "flightMs": flightMs],
-             to: shooter.connection)
+        send(["type": "fire", "id": id, "flightMs": flightMs], to: shooter.connection)
+        return shooter.target
     }
 
     /// Shot `id` was called off: no more waiting, no crosshair.
@@ -181,7 +183,7 @@ final class BrowserLinkServer {
             pending.waiting.removeAll { $0 === connection }
             self.pending = pending
             if let x, let y {
-                shooter = (id, connection)
+                shooter = (id, connection, CGPoint(x: x, y: y))
                 finishAim(with: CGPoint(x: x, y: y))
             } else if pending.waiting.isEmpty {
                 finishAim(with: nil)
