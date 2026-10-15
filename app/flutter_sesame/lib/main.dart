@@ -132,6 +132,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           showModel: widget.showModel,
           visible: _tab == 0,
           onOpenDoodle: _openDoodle,
+          sketch: _sketch,
         ),
         MemoryPage(brain: _brain),
         SketchPage(sketch: _sketch, doodle: _openedDoodle),

@@ -6,23 +6,29 @@
 //                 window.sesame.setBrain('off' | 'loading' | 'idle' | 'thinking' | 'speaking')
 //                 window.sesame.showThought('text', holdMs)  // null hides
 //                 window.sesame.setUrge(0.4)  // urge to think, quickens idle sparks
-//                 window.sesame.setPaint({top: {color: '#rrggbb', finish: 'gloss'}, ...})
-//                 window.sesame.setPaintMode(true)  // taps pick parts; brain hidden
+//                 window.sesame.setPaint({parts: {top: {color: '#rrggbb', finish: 'gloss'}, ...},
+//                                         decals: [{id, mesh, p, n, size, angle, sticker}]})
+//                 window.sesame.setPaintMode('off' | 'parts' | 'decals')  // brain hidden unless off
 //                 window.sesame.flashPart('top')
+//                 window.sesame.selectDecal(id)  // null clears
 // JS -> Flutter:  SesameViewer.postMessage('ready' | 'tap:<joint>' | 'tap:screen' |
 //                                          'tap:brain' | 'longpress:brain' |
-//                                          'part:<part>' (paint mode) |
+//                                          'part:<part>' (parts mode) |
+//                                          'decal:<id>' | 'decal:' (decals mode: picked
+//                                          a decal / missed) | 'place:{mesh, p, n}' |
 //                                          'thought:done' | 'error:<text>')
 //
 // Joint nodes carry glTF extras from tool/export_model.py: sesame_joint,
 // sesame_stand and sesame_sign. A joint at logical angle `a` is rotated about
 // its local +Y (Blender's local +Z) by sign * (a - stand) degrees.
 import {
-  ACESFilmicToneMapping, Box3, CanvasTexture, Clock, Color, DirectionalLight,
-  HemisphereLight, LinearMipmapLinearFilter, Matrix4, Mesh, MeshBasicMaterial, NearestFilter, PMREMGenerator,
+  ACESFilmicToneMapping, Box3, CanvasTexture, Clock, Color, DirectionalLight, Euler,
+  HemisphereLight, LinearMipmapLinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+  NearestFilter, Object3D, PMREMGenerator,
   PerspectiveCamera, PlaneGeometry, Quaternion, Raycaster, Scene, SRGBColorSpace,
   Vector2, Vector3, WebGLRenderer,
 } from 'three';
+import { DecalGeometry } from 'three/examples/jsm/geometries/DecalGeometry.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -54,6 +60,10 @@ const FINISHES = {
   glow: { roughness: 0.5, metalness: 0, glow: 0.55 },
 };
 const FLASH_SECONDS = 0.6;
+// Decal sizes are in metres, the model's world units.
+const DECAL_SIZE = [0.006, 0.04];
+const STICKER_FONT = '-apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif';
+const EMOJI_FONT = '"Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", sans-serif';
 
 // Visible glass of the 0.96" SSD1306 module (the mesh whose glTF extras
 // `source` names Display_OLED), in the OLED mesh's local CAD millimetres (measured from the exported model). The module is tilted: its
@@ -134,7 +144,11 @@ const servoMaterials = {}; // name -> {material, color, emissive}
 // last four as loaded from the model.
 const paintParts = {};
 let paint = {};
-let paintMode = false;
+let paintMode = 'off';
+const decalTargets = {}; // glTF node name -> paintable mesh
+const decals = {}; // id -> {key, mesh}
+const stickerTextures = {}; // sticker JSON -> CanvasTexture
+let selectedDecal = null;
 let flash = null; // {materials: [{material, emissive}], start}
 let servoMeshes = [];
 let pendingAngles = null;
@@ -308,8 +322,9 @@ fetch('faces.json')
 function setPaint(scheme) {
   endFlash();
   paint = scheme || {};
+  const parts = paint.parts || {};
   for (const [part, entries] of Object.entries(paintParts)) {
-    const spec = paint[part];
+    const spec = parts[part];
     const finish = spec && FINISHES[spec.finish];
     for (const entry of entries) {
       const { material } = entry;
@@ -332,13 +347,141 @@ function setPaint(scheme) {
     }
   }
   setServoStates(pendingStates);
+  syncDecals(Array.isArray(paint.decals) ? paint.decals : []);
 }
 
-function setPaintMode(on) {
-  paintMode = Boolean(on);
-  brain.group.visible = !paintMode && Boolean(robot);
-  brain.beam.visible = !paintMode;
-  if (paintMode) bubble.hide();
+function setPaintMode(mode) {
+  paintMode = mode === 'parts' || mode === 'decals' ? mode : 'off';
+  const painting = paintMode !== 'off';
+  brain.group.visible = !painting && Boolean(robot);
+  brain.beam.visible = !painting;
+  if (painting) bubble.hide();
+}
+
+// --- Decals -----------------------------------------------------------------
+// A decal is projected onto one mesh (DecalGeometry, so the model needs no
+// UVs) and parented to it, so it follows that leg. Its point and normal are
+// stored in the mesh's local space.
+function stickerTexture(sticker) {
+  const key = JSON.stringify(sticker);
+  if (stickerTextures[key]) return stickerTextures[key];
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d');
+  let texture;
+  if (sticker.kind === 'pixels') {
+    canvas.width = 16;
+    canvas.height = 16;
+    (sticker.rows || []).forEach((row, y) => [...row].forEach((symbol, x) => {
+      const color = (sticker.palette || {})[symbol];
+      if (!color) return;
+      context.fillStyle = color;
+      context.fillRect(x, y, 1, 1);
+    }));
+    texture = new CanvasTexture(canvas);
+    texture.magFilter = NearestFilter;
+    texture.minFilter = NearestFilter;
+    texture.generateMipmaps = false;
+  } else {
+    canvas.width = 256;
+    canvas.height = 256;
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    const value = String(sticker.value || '');
+    if (sticker.kind === 'emoji') {
+      context.font = `200px ${EMOJI_FONT}`;
+      context.fillText(value, 128, 140);
+    } else {
+      let size = 200;
+      context.font = `bold ${size}px ${STICKER_FONT}`;
+      const width = context.measureText(value).width;
+      if (width > 232) size = Math.floor((size * 232) / width);
+      context.font = `bold ${size}px ${STICKER_FONT}`;
+      context.lineJoin = 'round';
+      context.lineWidth = Math.max(4, size * 0.1);
+      context.strokeStyle = 'rgba(0, 0, 0, 0.55)';
+      context.strokeText(value, 128, 132);
+      context.fillStyle = sticker.color || '#ffffff';
+      context.fillText(value, 128, 132);
+    }
+    texture = new CanvasTexture(canvas);
+    texture.anisotropy = 4;
+  }
+  texture.colorSpace = SRGBColorSpace;
+  stickerTextures[key] = texture;
+  return texture;
+}
+
+const decalHelper = new Object3D();
+const decalSpin = new Quaternion();
+const DECAL_AXIS = new Vector3(0, 0, 1);
+function buildDecal(spec) {
+  const target = decalTargets[spec.mesh];
+  if (!target || !Array.isArray(spec.p) || !Array.isArray(spec.n)) return null;
+  target.updateWorldMatrix(true, false);
+  const position = new Vector3().fromArray(spec.p).applyMatrix4(target.matrixWorld);
+  const normal = new Vector3().fromArray(spec.n).transformDirection(target.matrixWorld);
+  decalHelper.position.copy(position);
+  decalHelper.lookAt(position.clone().add(normal));
+  decalHelper.quaternion.multiply(
+    decalSpin.setFromAxisAngle(DECAL_AXIS, ((spec.angle || 0) * Math.PI) / 180));
+  const size = Math.max(DECAL_SIZE[0], Math.min(DECAL_SIZE[1], spec.size || 0.016));
+  const geometry = new DecalGeometry(target, position,
+    new Euler().setFromQuaternion(decalHelper.quaternion), new Vector3(size, size, size));
+  // DecalGeometry is in world space; the decal lives in its mesh's.
+  geometry.applyMatrix4(target.matrixWorld.clone().invert());
+  const mesh = new Mesh(geometry, new MeshStandardMaterial({
+    map: stickerTexture(spec.sticker || {}),
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -4,
+    roughness: 0.55,
+  }));
+  mesh.userData.decal = spec.id;
+  target.add(mesh);
+  return mesh;
+}
+
+function removeDecal(id) {
+  const { mesh } = decals[id];
+  mesh.removeFromParent();
+  mesh.geometry.dispose();
+  mesh.material.dispose();
+  delete decals[id];
+}
+
+function syncDecals(specs) {
+  if (!robot) return;
+  const wanted = new Set();
+  for (const spec of specs) {
+    if (!spec || typeof spec.id !== 'string') continue;
+    wanted.add(spec.id);
+    const key = JSON.stringify(spec);
+    if (decals[spec.id] && decals[spec.id].key === key) continue;
+    if (decals[spec.id]) removeDecal(spec.id);
+    const mesh = buildDecal(spec);
+    if (mesh) decals[spec.id] = { key, mesh };
+  }
+  for (const id of Object.keys(decals)) if (!wanted.has(id)) removeDecal(id);
+  // Drop textures no decal shows any more.
+  const used = new Set(specs.map((spec) => spec && JSON.stringify(spec.sticker || {})));
+  for (const [key, texture] of Object.entries(stickerTextures)) {
+    if (used.has(key)) continue;
+    texture.dispose();
+    delete stickerTextures[key];
+  }
+  selectDecal(selectedDecal);
+}
+
+function selectDecal(id) {
+  for (const entry of Object.values(decals)) entry.mesh.material.opacity = 1;
+  selectedDecal = id && decals[id] ? id : null;
+}
+
+// The selected decal breathes so it is clear what the sliders change.
+function stepDecalSelection(now) {
+  if (!selectedDecal) return;
+  decals[selectedDecal].mesh.material.opacity = 0.55 + 0.45 * Math.cos(now / 220) ** 2;
 }
 
 // Briefly brightens a part so a pick on the model or in the list is seen.
@@ -384,7 +527,7 @@ function showThought(text, holdMs) {
 
 window.sesame = {
   setJointAngles, setServoStates, setActive, setFace, setBrain, showThought,
-  setUrge: brain.setUrge, setPaint, setPaintMode, flashPart,
+  setUrge: brain.setUrge, setPaint, setPaintMode, flashPart, selectDecal,
 };
 
 new GLTFLoader().load('sesame_robot.glb', (gltf) => {
@@ -416,6 +559,7 @@ new GLTFLoader().load('sesame_robot.glb', (gltf) => {
     const stlPart = PART_STL.find(([pattern]) => pattern.test(stl));
     const part = node.userData.servo ? 'servo' : stlPart && stlPart[1];
     if (node.isMesh && part) {
+      decalTargets[node.name] = node;
       // Printed parts share one material; each gets its own to paint.
       if (!node.userData.servo) node.material = node.material.clone();
       const { material } = node;
@@ -453,7 +597,7 @@ new GLTFLoader().load('sesame_robot.glb', (gltf) => {
     headAnchor.set(screen.x, box.max.y, screen.z);
   }
   brain.place(headAnchor, brainSize);
-  brain.group.visible = !paintMode;
+  brain.group.visible = paintMode === 'off';
   // Frame the robot close, lifted a little so the brain (which stays at
   // the viewer's upper left) fits above it. The legs may touch the edges
   // at some orbit angles; filling the screen matters more.
@@ -477,7 +621,19 @@ const raycaster = new Raycaster();
 let robot = null;
 let press = null;
 function robotHit() {
-  return robot ? raycaster.intersectObject(robot, true)[0] : undefined;
+  if (!robot) return undefined;
+  return raycaster.intersectObject(robot, true).find((hit) => !hit.object.userData.decal);
+}
+// A decal lies on its surface, so prefer it over the mesh at the same depth.
+function decalHit() {
+  if (!robot) return undefined;
+  const hits = raycaster.intersectObject(robot, true);
+  if (!hits.length) return undefined;
+  const near = hits.filter((hit) => hit.distance - hits[0].distance < 1e-4);
+  return near.find((hit) => hit.object.userData.decal) || near[0];
+}
+function round(vector) {
+  return vector.toArray().map((value) => Math.round(value * 10000) / 10000);
 }
 function pointer(clientX, clientY) {
   const rect = renderer.domElement.getBoundingClientRect();
@@ -521,11 +677,29 @@ renderer.domElement.addEventListener('pointerup', (event) => {
   press = null;
   if (!start || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) return;
   const held = performance.now() - start.time;
-  if (paintMode) {
+  if (paintMode === 'parts') {
     const part = held <= 500 && partAt(event.clientX, event.clientY);
     if (part) {
       flashPart(part);
       post(`part:${part}`);
+    }
+    return;
+  }
+  if (paintMode === 'decals') {
+    if (held > 500) return;
+    raycaster.setFromCamera(pointer(event.clientX, event.clientY), camera);
+    const hit = decalHit();
+    const target = hit && hit.object;
+    if (target && target.userData.decal) {
+      post(`decal:${target.userData.decal}`);
+    } else if (target && target.userData.part && hit.face && decalTargets[target.name] === target) {
+      post(`place:${JSON.stringify({
+        mesh: target.name,
+        p: round(target.worldToLocal(hit.point.clone())),
+        n: round(hit.face.normal),
+      })}`);
+    } else {
+      post('decal:');
     }
     return;
   }
@@ -560,6 +734,7 @@ function renderFrame() {
   }
   stepFace(performance.now());
   stepFlash(performance.now());
+  stepDecalSelection(performance.now());
   controls.update();
   brain.follow(camera);
   brain.update(dt);

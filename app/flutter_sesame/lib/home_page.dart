@@ -21,6 +21,7 @@ import 'robot_pose.dart';
 import 'vision/robot_eyes.dart';
 import 'servo_self_test.dart';
 import 'sketch/doodle_bubble.dart';
+import 'sketch/pixel_sketch.dart';
 import 'ui/ui.dart';
 import 'vision/vision_world_page.dart';
 
@@ -36,6 +37,7 @@ class HomePage extends StatefulWidget {
     this.showModel = true,
     this.visible = true,
     this.onOpenDoodle,
+    this.sketch,
   });
 
   final BleRobotController ble;
@@ -53,6 +55,9 @@ class HomePage extends StatefulWidget {
 
   /// Opens the robot's picture in the 画板 tab.
   final ValueChanged<Doodle>? onOpenDoodle;
+
+  /// The 画板 drawing, offered as a sticker in 涂装.
+  final PixelSketch? sketch;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -358,7 +363,11 @@ class _HomePageState extends State<HomePage> {
             onPressed: () => Navigator.push<void>(
               context,
               MaterialPageRoute(
-                builder: (_) => PaintPage(angles: _modelAngles),
+                builder: (_) => PaintPage(
+                  angles: _modelAngles,
+                  sketch: widget.sketch,
+                  doodle: _brain.doodle,
+                ),
               ),
             ),
           ),

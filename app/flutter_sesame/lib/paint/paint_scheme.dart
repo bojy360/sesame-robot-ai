@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
 import '../data/app_database.dart';
+import 'decal.dart';
 
 /// A paintable part of the robot model. [name] is the viewer's part id
 /// (`web_viewer/src/viewer.js`).
@@ -85,10 +86,13 @@ Color? colorFromHex(Object? hex) {
   return Color(0xff000000 | int.parse(match.group(1)!, radix: 16));
 }
 
-/// The robot's paint job: a [PartPaint] for every [PaintPart].
+/// The robot's paint job: a [PartPaint] for every [PaintPart], plus
+/// stickers ([decals]) on top.
 @immutable
 class PaintScheme {
-  const PaintScheme(this.parts);
+  const PaintScheme(this.parts, [this.decals = const []]);
+
+  static const maxDecals = 16;
 
   /// The model's own colors (its glTF materials, in sRGB).
   static const original = PaintScheme({
@@ -101,41 +105,67 @@ class PaintScheme {
   });
 
   final Map<PaintPart, PartPaint> parts;
+  final List<Decal> decals;
 
   PartPaint operator [](PaintPart part) => parts[part] ?? original.parts[part]!;
 
   PaintScheme withPart(PaintPart part, PartPaint paint) =>
-      PaintScheme({...parts, part: paint});
+      PaintScheme({...parts, part: paint}, decals);
+
+  PaintScheme withDecals(List<Decal> decals) =>
+      PaintScheme(parts, List.unmodifiable(decals.take(maxDecals)));
+
+  /// This scheme's colors with [other]'s decals, for applying a preset.
+  PaintScheme withColorsOf(PaintScheme other) =>
+      PaintScheme(other.parts, decals);
+
+  bool sameColors(PaintScheme other) =>
+      PaintPart.values.every((part) => other[part] == this[part]);
 
   Map<String, Object> toJson() => {
     'v': 1,
     'parts': {
       for (final part in PaintPart.values) part.name: this[part].toJson(),
     },
+    'decals': [for (final decal in decals) decal.toJson()],
   };
 
   /// What `window.sesame.setPaint` takes.
   Map<String, Object> toViewerJson() => {
-    for (final part in PaintPart.values) part.name: this[part].toJson(),
+    'parts': {
+      for (final part in PaintPart.values) part.name: this[part].toJson(),
+    },
+    'decals': [for (final decal in decals) decal.toViewerJson()],
   };
 
   /// Unknown or broken entries fall back to [original].
   static PaintScheme fromJson(Object? json) {
     final raw = json is Map ? json['parts'] : null;
     if (raw is! Map) return original;
-    return PaintScheme({
-      for (final part in PaintPart.values)
-        part: PartPaint.fromJson(raw[part.name]) ?? original[part],
-    });
+    final decals = (json as Map)['decals'];
+    return PaintScheme(
+      {
+        for (final part in PaintPart.values)
+          part: PartPaint.fromJson(raw[part.name]) ?? original[part],
+      },
+      List.unmodifiable([
+        if (decals is List)
+          for (final d in decals.take(maxDecals)) ?Decal.fromJson(d),
+      ]),
+    );
   }
 
   @override
   bool operator ==(Object other) =>
       other is PaintScheme &&
-      PaintPart.values.every((part) => other[part] == this[part]);
+      sameColors(other) &&
+      listEquals(other.decals, decals);
 
   @override
-  int get hashCode => Object.hashAll(PaintPart.values.map((p) => this[p]));
+  int get hashCode => Object.hash(
+    Object.hashAll(PaintPart.values.map((p) => this[p])),
+    Object.hashAll(decals),
+  );
 }
 
 PaintScheme _scheme({

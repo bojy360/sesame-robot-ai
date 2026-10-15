@@ -21,10 +21,12 @@ import 'paint/paint_scheme.dart';
 /// `thinking`, `speaking`), and [thought] is typed out in a bubble over its
 /// head whenever [thoughtSerial] changes.
 ///
-/// The model wears [paint], or the saved [PaintStore] scheme when null. In
-/// [paintMode] the brain is hidden and taps on the model pick parts
-/// ([onPartTap]); [highlight] flashes a part whenever [highlightSerial]
-/// changes.
+/// The model wears [paint], or the saved [PaintStore] scheme when null. In a
+/// [paintMode] the brain is hidden; taps on the model pick parts
+/// ([onPartTap]) or, for decals, pick one ([onDecalTap], null for a miss)
+/// or a spot to stick a new one ([onDecalPlace], the viewer's
+/// `{mesh, p, n}`). [highlight] flashes a part whenever [highlightSerial]
+/// changes; [selectedDecal] breathes.
 class RobotModelView extends StatefulWidget {
   const RobotModelView({
     super.key,
@@ -42,8 +44,11 @@ class RobotModelView extends StatefulWidget {
     this.onBrainLongPress,
     this.onThoughtDone,
     this.paint,
-    this.paintMode = false,
+    this.paintMode = PaintMode.off,
     this.onPartTap,
+    this.onDecalTap,
+    this.onDecalPlace,
+    this.selectedDecal,
     this.highlight,
     this.highlightSerial = 0,
   });
@@ -72,8 +77,11 @@ class RobotModelView extends StatefulWidget {
   final VoidCallback? onThoughtDone;
 
   final PaintScheme? paint;
-  final bool paintMode;
+  final PaintMode paintMode;
   final ValueChanged<PaintPart>? onPartTap;
+  final ValueChanged<String?>? onDecalTap;
+  final ValueChanged<Map<String, dynamic>>? onDecalPlace;
+  final String? selectedDecal;
   final PaintPart? highlight;
   final int highlightSerial;
 
@@ -158,6 +166,7 @@ class _RobotModelViewState extends State<RobotModelView> {
       _pushUrge();
       _pushPaint();
       _pushPaintMode();
+      _pushSelectedDecal();
     } else if (text == 'tap:brain') {
       widget.onBrainTap?.call();
     } else if (text == 'longpress:brain') {
@@ -169,6 +178,12 @@ class _RobotModelViewState extends State<RobotModelView> {
     } else if (text.startsWith('part:')) {
       final part = PaintPart.byName(text.substring(5));
       if (part != null) widget.onPartTap?.call(part);
+    } else if (text.startsWith('decal:')) {
+      final id = text.substring(6);
+      widget.onDecalTap?.call(id.isEmpty ? null : id);
+    } else if (text.startsWith('place:')) {
+      final spot = jsonDecode(text.substring(6));
+      if (spot is Map<String, dynamic>) widget.onDecalPlace?.call(spot);
     } else if (text.startsWith('tap:')) {
       widget.onServoTap?.call(text.substring(4));
     } else if (text.startsWith('error:')) {
@@ -206,7 +221,10 @@ class _RobotModelViewState extends State<RobotModelView> {
   );
 
   void _pushPaintMode() =>
-      _run('window.sesame.setPaintMode(${widget.paintMode})');
+      _run('window.sesame.setPaintMode(${jsonEncode(widget.paintMode.name)})');
+
+  void _pushSelectedDecal() =>
+      _run('window.sesame.selectDecal(${jsonEncode(widget.selectedDecal)})');
 
   void _pushHighlight() {
     final part = widget.highlight;
@@ -226,6 +244,7 @@ class _RobotModelViewState extends State<RobotModelView> {
     if (oldWidget.paint != widget.paint) _pushPaint();
     if (oldWidget.paintMode != widget.paintMode) _pushPaintMode();
     if (oldWidget.highlightSerial != widget.highlightSerial) _pushHighlight();
+    if (oldWidget.selectedDecal != widget.selectedDecal) _pushSelectedDecal();
   }
 
   @override
@@ -306,3 +325,6 @@ class LiveRobotModel extends StatelessWidget {
         ),
       );
 }
+
+/// What taps on the model do while painting; [off] is the normal view.
+enum PaintMode { off, parts, decals }

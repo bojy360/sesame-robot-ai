@@ -4,7 +4,9 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter/painting.dart';
+import 'package:flutter_sesame/paint/decal.dart';
 import 'package:flutter_sesame/paint/paint_scheme.dart';
+import 'package:flutter_sesame/sketch/pixel_sketch.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The glTF JSON chunk of the bundled model.
@@ -119,5 +121,133 @@ void main() {
         reason: stl,
       );
     }
+  });
+
+  group('decals', () {
+    final star = Decal(
+      id: 'a',
+      mesh: 'Top-Cover-Enclosed-v117',
+      point: const [1, 2, 3],
+      normal: const [0, 1, 0],
+      sticker: Sticker.emoji(emojiStickers.first),
+      size: 0.02,
+      angle: 45,
+    );
+    final rows = List.filled(16, '.' * 15 + 'R');
+    final text = Decal(
+      id: 'b',
+      mesh: 'L3-v117',
+      point: const [0, 0, 0],
+      normal: const [1, 0, 0],
+      sticker: const Sticker.text('007', Color(0xffe53935)),
+    );
+    final pixels = Decal(
+      id: 'c',
+      mesh: 'Servo_L1',
+      point: const [0, 0, 0],
+      normal: const [0, 0, 1],
+      sticker: Sticker.pixels(rows),
+    );
+    final scheme = paintPresets[2].$2.withDecals([star, text, pixels]);
+
+    test('survive a JSON round trip', () {
+      final json = jsonDecode(jsonEncode(scheme.toJson()));
+      expect(PaintScheme.fromJson(json), scheme);
+      expect(PaintScheme.fromJson(json).decals, hasLength(3));
+    });
+
+    test('broken decals are dropped and values clamped', () {
+      final json = scheme.toJson();
+      final decals = [
+        ...(jsonDecode(jsonEncode(json['decals'])) as List),
+        {
+          'id': 'x',
+          'mesh': 'm',
+          'p': [0, 0],
+          'n': [0, 0, 1],
+        },
+        {
+          'id': 'y',
+          'mesh': 'm',
+          'p': [0, 0, 0],
+          'n': [0, 0, 1],
+          'sticker': {
+            'kind': 'pixels',
+            'rows': ['RR'],
+          },
+        },
+        {
+          'id': 'z',
+          'mesh': 'm',
+          'p': [0, 0, 0],
+          'n': [0, 0, 1],
+          'size': 9,
+          'angle': -90,
+          'sticker': {'kind': 'text', 'value': '一二三四五六七八', 'color': '#ffffff'},
+        },
+      ];
+      final parsed = PaintScheme.fromJson({...json, 'decals': decals});
+      expect(parsed.decals.map((d) => d.id), ['a', 'b', 'c', 'z']);
+      final z = parsed.decals.last;
+      expect(z.size, Decal.maxSize);
+      expect(z.angle, 270);
+      expect(z.sticker.value, '一二三四五六');
+    });
+
+    test('are capped', () {
+      final many = PaintScheme.original.withDecals([
+        for (var i = 0; i < PaintScheme.maxDecals + 3; i++)
+          star.copyWith(size: 0.01 + i / 1000),
+      ]);
+      expect(many.decals, hasLength(PaintScheme.maxDecals));
+    });
+
+    test('a placed spot becomes a decal with the chosen sticker', () {
+      final placed = Decal.placed(
+        {
+          'mesh': 'R1-v117',
+          'p': [1.5, -2, 3],
+          'n': [0, 0, -1],
+        },
+        const Sticker.text('A', Color(0xff000000)),
+        id: 'new',
+      );
+      expect(placed?.mesh, 'R1-v117');
+      expect(placed?.point, [1.5, -2.0, 3.0]);
+      expect(placed?.size, Decal.defaultSize);
+      expect(Decal.placed({'mesh': 'R1-v117'}, star.sticker, id: 'x'), isNull);
+    });
+
+    test('presets recolor but keep the stickers', () {
+      final recolored = scheme.withColorsOf(PaintScheme.original);
+      expect(recolored.decals, scheme.decals);
+      expect(recolored.sameColors(PaintScheme.original), isTrue);
+      expect(recolored == PaintScheme.original, isFalse);
+    });
+
+    test('pixel stickers carry the drawing palette to the viewer', () {
+      final viewer = scheme.toViewerJson();
+      final sticker = ((viewer['decals'] as List)[2] as Map)['sticker'] as Map;
+      expect(sticker['rows'], rows);
+      expect(
+        (sticker['palette'] as Map)['R'],
+        colorToHex(pixelPalette.firstWhere((c) => c.symbol == 'R').color),
+      );
+    });
+
+    test('the viewer speaks the decal messages', () {
+      final viewer = File('web_viewer/src/viewer.js').readAsStringSync();
+      for (final needle in [
+        "post(`place:",
+        "post(`decal:",
+        "post('decal:')",
+        'selectDecal',
+        'paint.decals',
+        "mode === 'decals'",
+        for (final kind in StickerKind.values) "'${kind.name}'",
+      ]) {
+        expect(viewer, contains(needle), reason: needle);
+      }
+    });
   });
 }
