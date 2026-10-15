@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_sesame/action_drawer.dart';
 import 'package:flutter_sesame/brain/doodle.dart';
 import 'package:flutter_sesame/main.dart';
 import 'package:flutter_sesame/memory/mind_store.dart';
@@ -71,20 +72,21 @@ void main() {
     );
     expect(bubble.top, greaterThanOrEqualTo(icon.dy));
     expect(icon.dx, inInclusiveRange(bubble.left, bubble.right));
-    // Smaller than the screen by default, and resizable from the grip.
+    // Spans the width above the action drawer, and resizable from the grip.
     final screenWidth =
         tester.view.physicalSize.width / tester.view.devicePixelRatio;
-    expect(bubble.width, lessThan(screenWidth * 0.6 + 1));
-    await tester.drag(find.bySemanticsLabel('拖动调整大小'), const Offset(-100, 80));
+    expect(bubble.width, greaterThan(screenWidth - 30));
+    final drawer = tester.getRect(find.byType(ActionDrawer));
+    expect(bubble.bottom, lessThanOrEqualTo(drawer.top));
+    await tester.drag(find.bySemanticsLabel('拖动调整大小'), const Offset(0, -80));
     await tester.pumpAndSettle();
     final resized = tester.getRect(
       find
           .ancestor(of: find.text('摄像头'), matching: find.byType(Material))
           .first,
     );
-    expect(resized.width, greaterThan(bubble.width + 40));
-    expect(resized.height, greaterThan(bubble.height + 40));
-    expect(resized.right, closeTo(bubble.right, 0.5));
+    expect(resized.height, lessThan(bubble.height - 40));
+    expect(resized.width, closeTo(bubble.width, 0.5));
     // Non-modal: the page below stays usable and the bubble stays open.
     await tester.tap(find.text('动作'));
     await tester.pumpAndSettle();

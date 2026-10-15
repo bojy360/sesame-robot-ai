@@ -309,23 +309,8 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final cameraAnchor = _cameraAnchor;
-    // The route fills the screen, so global coordinates match this Stack's.
-    return Stack(
-      children: [
-        _buildScaffold(context),
-        if (cameraAnchor != null)
-          CameraPopover(
-            anchor: cameraAnchor,
-            ble: _ble,
-            onClose: () => setState(() => _cameraAnchor = null),
-          ),
-      ],
-    );
-  }
-
-  Widget _buildScaffold(BuildContext context) {
     final theme = Theme.of(context);
+    final cameraAnchor = _cameraAnchor;
     return Scaffold(
       appBar: AppBar(
         leading: ListenableBuilder(
@@ -437,6 +422,15 @@ class _HomePageState extends State<HomePage> {
                       ),
                     ),
                   ),
+                  // Spans the model area under the app bar and stops above
+                  // the action drawer. The body is full width, so the icon's
+                  // global x is this Stack's x.
+                  if (cameraAnchor != null)
+                    CameraPopover(
+                      anchorX: cameraAnchor.center.dx,
+                      ble: _ble,
+                      onClose: () => setState(() => _cameraAnchor = null),
+                    ),
                 ],
               ),
             ),
