@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
@@ -66,7 +68,7 @@ class DeepSeekChat extends ChangeNotifier {
     if (apiKey == null || generating) return;
     final history = [
       for (final m in messages)
-        if (!m.cancelled && m.content.isNotEmpty) m,
+        if (!m.cancelled && !m.failed && m.content.isNotEmpty) m,
     ];
     final context = history.length > _historyLimit
         ? history.sublist(history.length - _historyLimit)
@@ -89,6 +91,20 @@ class DeepSeekChat extends ChangeNotifier {
     final clock = Stopwatch()..start();
     Duration? firstToken;
     DeepSeekUsage? usage;
+    // Until the first token, the bubble says what it is waiting for and
+    // for how long, so a stuck request shows where it is stuck.
+    var stage = '连接中';
+    void showWaiting() {
+      if (firstToken != null) return;
+      reply.waiting = '$stage… ${clock.elapsed.inSeconds} 秒';
+      notifyListeners();
+    }
+
+    showWaiting();
+    final ticker = Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => showWaiting(),
+    );
     try {
       await for (final event in _service.stream(
         apiKey: apiKey,
@@ -104,21 +120,35 @@ class DeepSeekChat extends ChangeNotifier {
         switch (event) {
           case DeepSeekText(:final text):
             firstToken ??= clock.elapsed;
-            reply.content += text;
+            reply
+              ..waiting = null
+              ..content += text;
           case DeepSeekReasoning(:final text):
             firstToken ??= clock.elapsed;
-            reply.thinking += text;
+            reply
+              ..waiting = null
+              ..thinking += text;
           case DeepSeekUsage():
             usage = event;
+          case DeepSeekProgress(stage: final reached):
+            stage = reached == DeepSeekStage.queued ? 'DeepSeek 排队中' : '等待回复';
+            showWaiting();
+            continue;
         }
         notifyListeners();
       }
     } catch (e) {
       if (!reply.cancelled) {
         error = DeepSeekService.describeError(e);
-        if (reply.content.isEmpty) reply.content = '（没有回复）';
+        if (reply.content.isEmpty) {
+          reply
+            ..failed = true
+            ..content = '（$error）';
+        }
       }
     }
+    ticker.cancel();
+    reply.waiting = null;
     clock.stop();
     reply.content = reply.content.trim();
     reply.thinking = reply.thinking.trim();
@@ -131,11 +161,12 @@ class DeepSeekChat extends ChangeNotifier {
     _cancel = null;
     generating = false;
     notifyListeners();
+    final failed = reply.failed;
     await DeepSeekBudget.shared.record(
       kind: 'deep_chat',
       status: reply.cancelled
           ? 'cancelled'
-          : reply.content == '（没有回复）'
+          : failed
           ? 'failed'
           : 'ok',
       trigger: '主人说：$text',

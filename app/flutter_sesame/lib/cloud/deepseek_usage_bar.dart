@@ -29,7 +29,8 @@ class _DeepSeekUsageBarState extends State<DeepSeekUsageBar> {
       final theme = Theme.of(context);
       final used = _budget.usedToday;
       final limit = _budget.dailyLimit;
-      final full = used >= limit;
+      final unlimited = _budget.isUnlimited;
+      final full = !unlimited && used >= limit;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -37,7 +38,7 @@ class _DeepSeekUsageBarState extends State<DeepSeekUsageBar> {
             children: [
               Expanded(
                 child: Text(
-                  '今日 $used / $limit 次',
+                  unlimited ? '今日 $used 次 · 不限' : '今日 $used / $limit 次',
                   style: theme.textTheme.bodyMedium,
                 ),
               ),
@@ -47,15 +48,17 @@ class _DeepSeekUsageBarState extends State<DeepSeekUsageBar> {
               ),
             ],
           ),
-          const SizedBox(height: Spacing.sm),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(Radii.sm),
-            child: LinearProgressIndicator(
-              value: limit == 0 ? 1 : (used / limit).clamp(0, 1),
-              minHeight: 6,
-              color: full ? theme.colorScheme.error : null,
+          if (!unlimited) ...[
+            const SizedBox(height: Spacing.sm),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(Radii.sm),
+              child: LinearProgressIndicator(
+                value: (used / limit).clamp(0, 1),
+                minHeight: 6,
+                color: full ? theme.colorScheme.error : null,
+              ),
             ),
-          ),
+          ],
         ],
       );
     },

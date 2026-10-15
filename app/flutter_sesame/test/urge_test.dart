@@ -112,6 +112,14 @@ void main() {
           trigger: 't',
         );
         expect(await budget.blockReason(), contains('用完'));
+        await budget.setDailyLimit(DeepSeekBudget.unlimited);
+        expect(budget.isUnlimited, isTrue);
+        expect(await budget.blockReason(), isNull);
+        await budget.setMinGapMinutes(10);
+        expect(await budget.blockReason(), contains('分钟'));
+        await budget.setMinGapMinutes(0);
+        await budget.setDailyLimit(-5);
+        expect(budget.dailyLimit, DeepSeekBudget.unlimited);
         await budget.setDailyLimit(10);
         await budget.setMinGapMinutes(10);
         expect(await budget.blockReason(), contains('分钟'));

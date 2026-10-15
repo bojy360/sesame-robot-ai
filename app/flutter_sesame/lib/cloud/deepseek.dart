@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -7,8 +8,9 @@ import 'deepseek_budget.dart';
 
 abstract final class DeepSeekConfig {
   static const baseUrl = 'https://api.deepseek.com';
-  static const model = 'deepseek-v4-flash';
-  static const displayName = 'DeepSeek V4 Flash';
+  // `deepseek-v4-flash` is a retired alias that DeepSeek still serves.
+  static const model = 'deepseek-flash';
+  static const displayName = 'DeepSeek V4.1 Flash';
 }
 
 /// The DeepSeek API key, kept only in the device's secure storage
@@ -52,6 +54,15 @@ class DeepSeekReasoning extends DeepSeekEvent {
   final String text;
 }
 
+/// How far a request has got before its first token: DeepSeek answered
+/// ([connected]), then may hold it in its queue ([queued]) while busy.
+enum DeepSeekStage { connected, queued }
+
+class DeepSeekProgress extends DeepSeekEvent {
+  const DeepSeekProgress(this.stage);
+  final DeepSeekStage stage;
+}
+
 class DeepSeekUsage extends DeepSeekEvent {
   const DeepSeekUsage({
     required this.promptTokens,
@@ -69,23 +80,56 @@ class DeepSeekDisabledException implements Exception {
   String toString() => 'DeepSeek 已关闭';
 }
 
+/// A request that DeepSeek accepted but did not answer in time.
+class DeepSeekTimeoutException implements Exception {
+  const DeepSeekTimeoutException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
 /// Streams chat completions from DeepSeek (OpenAI-compatible SSE). Every
 /// request first checks the master switch ([DeepSeekBudget.enabled]).
+///
+/// Dio's `receiveTimeout` only covers the response headers, and DeepSeek
+/// sends those at once: when busy it then holds the request for up to ten
+/// minutes, sending only `: keep-alive` comments (empty lines when not
+/// streaming). So the body is timed here: a stream fails after
+/// [idleTimeout] without a data line, a plain completion after
+/// [completeTimeout] in all.
 class DeepSeekService {
-  DeepSeekService({Dio? dio, Future<bool> Function()? isEnabled})
-    : _isEnabled = isEnabled ?? DeepSeekBudget.shared.isEnabled,
-      _dio =
-          dio ??
-          Dio(
-            BaseOptions(
-              baseUrl: DeepSeekConfig.baseUrl,
-              connectTimeout: const Duration(seconds: 20),
-              receiveTimeout: const Duration(seconds: 90),
-            ),
-          );
+  DeepSeekService({
+    Dio? dio,
+    Future<bool> Function()? isEnabled,
+    this.idleTimeout = const Duration(seconds: 90),
+    this.completeTimeout = const Duration(seconds: 120),
+  }) : _isEnabled = isEnabled ?? DeepSeekBudget.shared.isEnabled,
+       _dio =
+           dio ??
+           Dio(
+             BaseOptions(
+               baseUrl: DeepSeekConfig.baseUrl,
+               connectTimeout: const Duration(seconds: 20),
+               receiveTimeout: const Duration(seconds: 90),
+             ),
+           );
 
   final Dio _dio;
   final Future<bool> Function() _isEnabled;
+  final Duration idleTimeout;
+  final Duration completeTimeout;
+
+  /// A token of our own, so a timeout can abort the request; cancelling
+  /// [outer] cancels it too.
+  static CancelToken _linked(CancelToken? outer) {
+    final token = CancelToken();
+    outer?.whenCancel.then((_) {
+      if (!token.isCancelled) token.cancel();
+    });
+    return token;
+  }
 
   Future<void> _checkEnabled() async {
     if (!await _isEnabled()) throw const DeepSeekDisabledException();
@@ -100,9 +144,10 @@ class DeepSeekService {
     CancelToken? cancelToken,
   }) async* {
     await _checkEnabled();
+    final cancel = _linked(cancelToken);
     final response = await _dio.post<ResponseBody>(
       '/chat/completions',
-      cancelToken: cancelToken,
+      cancelToken: cancel,
       data: {
         'model': DeepSeekConfig.model,
         'messages': messages,
@@ -123,27 +168,68 @@ class DeepSeekService {
     );
     final body = response.data;
     if (body == null) throw const FormatException('DeepSeek 返回了空响应');
+    yield const DeepSeekProgress(DeepSeekStage.connected);
+    var queued = false;
+    var answered = false;
     final lines = body.stream
         .cast<List<int>>()
         .transform(utf8.decoder)
-        .transform(const LineSplitter());
-    await for (final line in lines) {
-      final event = _parse(line);
-      if (event == null) continue;
-      final (json, delta) = event;
-      final usage = json['usage'];
-      if (usage is Map) {
-        yield DeepSeekUsage(
-          promptTokens: (usage['prompt_tokens'] as num?)?.toInt() ?? 0,
-          completionTokens: (usage['completion_tokens'] as num?)?.toInt() ?? 0,
+        .transform(const LineSplitter())
+        // Data lines, plus the first keep-alive comment (to report the
+        // queue); later comments do not count as activity.
+        .where((line) {
+          if (line.startsWith('data:')) return true;
+          if (!line.startsWith(':') || answered || queued) return false;
+          return queued = true;
+        })
+        .timeout(
+          idleTimeout,
+          onTimeout: (sink) {
+            final seconds = idleTimeout.inSeconds;
+            sink
+              ..addError(
+                DeepSeekTimeoutException(
+                  answered
+                      ? 'DeepSeek 回复中断（$seconds 秒没有新内容）'
+                      : queued
+                      ? 'DeepSeek 正忙，排队 $seconds 秒仍未开始'
+                      : 'DeepSeek $seconds 秒没有响应',
+                ),
+              )
+              ..close();
+          },
         );
+    try {
+      await for (final line in lines) {
+        if (line.startsWith(':')) {
+          yield const DeepSeekProgress(DeepSeekStage.queued);
+          continue;
+        }
+        answered = true;
+        final event = _parse(line);
+        if (event == null) continue;
+        final (json, delta) = event;
+        final usage = json['usage'];
+        if (usage is Map) {
+          yield DeepSeekUsage(
+            promptTokens: (usage['prompt_tokens'] as num?)?.toInt() ?? 0,
+            completionTokens:
+                (usage['completion_tokens'] as num?)?.toInt() ?? 0,
+          );
+        }
+        final reasoning = delta?['reasoning_content'];
+        if (reasoning is String && reasoning.isNotEmpty) {
+          yield DeepSeekReasoning(reasoning);
+        }
+        final content = delta?['content'];
+        if (content is String && content.isNotEmpty) {
+          yield DeepSeekText(content);
+        }
       }
-      final reasoning = delta?['reasoning_content'];
-      if (reasoning is String && reasoning.isNotEmpty) {
-        yield DeepSeekReasoning(reasoning);
-      }
-      final content = delta?['content'];
-      if (content is String && content.isNotEmpty) yield DeepSeekText(content);
+    } finally {
+      // Ends the connection however the stream ended (done, failed, timed
+      // out or the listener stopped).
+      if (!cancel.isCancelled) cancel.cancel();
     }
   }
 
@@ -155,24 +241,35 @@ class DeepSeekService {
     double temperature = 0,
   }) async {
     await _checkEnabled();
-    final response = await _dio.post<Map<String, dynamic>>(
-      '/chat/completions',
-      data: {
-        'model': DeepSeekConfig.model,
-        'messages': messages,
-        'stream': false,
-        'thinking': {'type': 'disabled'},
-        'temperature': temperature,
-        if (json) 'response_format': {'type': 'json_object'},
-      },
-      options: Options(
-        receiveTimeout: const Duration(seconds: 120),
-        headers: {
-          'Authorization': 'Bearer $apiKey',
-          'Content-Type': 'application/json',
-        },
-      ),
-    );
+    final cancel = CancelToken();
+    final response = await _dio
+        .post<Map<String, dynamic>>(
+          '/chat/completions',
+          cancelToken: cancel,
+          data: {
+            'model': DeepSeekConfig.model,
+            'messages': messages,
+            'stream': false,
+            'thinking': {'type': 'disabled'},
+            'temperature': temperature,
+            if (json) 'response_format': {'type': 'json_object'},
+          },
+          options: Options(
+            headers: {
+              'Authorization': 'Bearer $apiKey',
+              'Content-Type': 'application/json',
+            },
+          ),
+        )
+        .timeout(
+          completeTimeout,
+          onTimeout: () {
+            cancel.cancel();
+            throw DeepSeekTimeoutException(
+              'DeepSeek ${completeTimeout.inSeconds} 秒没有回复，可能正忙',
+            );
+          },
+        );
     final choices = response.data?['choices'];
     final first = choices is List && choices.isNotEmpty ? choices.first : null;
     final message = first is Map ? first['message'] : null;
@@ -239,6 +336,7 @@ class DeepSeekService {
   /// A readable message for a failed request.
   static String describeError(Object error) {
     if (error is DeepSeekDisabledException) return '$error';
+    if (error is DeepSeekTimeoutException) return '$error';
     if (error is! DioException) return '$error';
     return switch (error.response?.statusCode) {
       401 => 'API Key 无效或已失效，请重新设置',

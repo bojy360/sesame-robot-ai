@@ -16,6 +16,13 @@ class ChatMessage {
   /// Timings of a finished robot reply.
   ChatStats? stats;
   bool cancelled = false;
+
+  /// While nothing has arrived yet: what the reply is waiting for, e.g.
+  /// 「排队中… 35 秒」.
+  String? waiting;
+
+  /// The reply failed; [content] then says why.
+  bool failed = false;
 }
 
 /// Timings of one reply. Token counts are 0 when the backend reports none.
@@ -113,14 +120,23 @@ class ChatMessageBubble extends StatelessWidget {
             style: TextStyle(
               fontSize: 15,
               height: 1.55,
-              color: colors.onSurface,
+              color: message.failed ? colors.error : colors.onSurface,
             ),
           ),
         if (streaming && empty)
-          const SizedBox(
-            width: 18,
-            height: 18,
-            child: CircularProgressIndicator(strokeWidth: 2),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+              if (message.waiting case final waiting?) ...[
+                const SizedBox(width: 10),
+                Text(waiting, style: muted),
+              ],
+            ],
           ),
         if (stats != null) ...[
           const SizedBox(height: 6),

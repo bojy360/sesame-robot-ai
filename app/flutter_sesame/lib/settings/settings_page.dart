@@ -7,6 +7,7 @@ import '../brain/shallow_brain.dart';
 import '../cloud/deepseek.dart';
 import '../cloud/deepseek_budget.dart';
 import '../cloud/deepseek_chat_page.dart';
+import '../cloud/deepseek_status_page.dart';
 import '../cloud/deepseek_usage_bar.dart';
 import '../cloud/key_dialog.dart';
 import '../desk/desk_pet_link.dart';
@@ -361,7 +362,11 @@ class _SettingsPageState extends State<SettingsPage> {
                       title: '每日上限',
                       value: _budget.dailyLimit,
                       unit: '次',
-                      values: [for (var i = 10; i <= 100; i += 10) i],
+                      values: [
+                        for (var i = 10; i <= 100; i += 10) i,
+                        DeepSeekBudget.unlimited,
+                      ],
+                      label: (v) => v == DeepSeekBudget.unlimited ? '无限' : null,
                       onChanged: _budget.setDailyLimit,
                     ),
                     _WheelTile(
@@ -398,6 +403,17 @@ class _SettingsPageState extends State<SettingsPage> {
                       ),
                     ),
                   ],
+                  ListTile(
+                    leading: const Icon(Icons.monitor_heart_outlined),
+                    title: const Text('服务状态'),
+                    trailing: chevron,
+                    onTap: () => Navigator.push<void>(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const DeepSeekStatusPage(),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -460,6 +476,7 @@ class _WheelTile extends StatelessWidget {
     required this.unit,
     required this.values,
     required this.onChanged,
+    this.label,
   });
 
   final IconData icon;
@@ -468,6 +485,11 @@ class _WheelTile extends StatelessWidget {
   final String unit;
   final List<int> values;
   final ValueChanged<int> onChanged;
+
+  /// Text for a special value (e.g. 「无限」), or null for `value unit`.
+  final String? Function(int value)? label;
+
+  String _text(int value) => label?.call(value) ?? '$value $unit';
 
   Future<void> _pick(BuildContext context) async {
     var index = values.indexOf(value);
@@ -495,7 +517,7 @@ class _WheelTile extends StatelessWidget {
                   for (final v in values)
                     Center(
                       child: Text(
-                        '$v $unit',
+                        _text(v),
                         style: TextStyle(
                           fontSize: 20,
                           color: Theme.of(context).colorScheme.onSurface,
@@ -533,7 +555,7 @@ class _WheelTile extends StatelessWidget {
     title: Text(title),
     trailing: Row(
       mainAxisSize: MainAxisSize.min,
-      children: [Text('$value $unit'), chevron],
+      children: [Text(_text(value)), chevron],
     ),
     onTap: () => _pick(context),
   );

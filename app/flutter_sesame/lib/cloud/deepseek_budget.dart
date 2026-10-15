@@ -18,6 +18,9 @@ class DeepSeekBudget extends ChangeNotifier {
   static final shared = DeepSeekBudget._(AppDatabase.shared);
 
   static const defaultDailyLimit = 20;
+
+  /// [dailyLimit] value for no daily limit (the gap still applies).
+  static const unlimited = 0;
   static const defaultMinGapMinutes = 10;
 
   final AppDatabase _db;
@@ -27,6 +30,8 @@ class DeepSeekBudget extends ChangeNotifier {
   bool enabled = true;
 
   int dailyLimit = defaultDailyLimit;
+
+  bool get isUnlimited => dailyLimit == unlimited;
   int minGapMinutes = defaultMinGapMinutes;
 
   /// Billed calls and their tokens today.
@@ -74,7 +79,7 @@ class DeepSeekBudget extends ChangeNotifier {
   }
 
   Future<void> setDailyLimit(int value) async {
-    dailyLimit = value.clamp(1, 200);
+    dailyLimit = value <= unlimited ? unlimited : value.clamp(1, 200);
     await _db.setSetting('deepseek_daily_limit', '$dailyLimit');
     notifyListeners();
   }
@@ -89,7 +94,9 @@ class DeepSeekBudget extends ChangeNotifier {
   Future<String?> blockReason() async {
     await load();
     await _refresh();
-    if (usedToday >= dailyLimit) return '今天的 $dailyLimit 次预算已用完';
+    if (!isUnlimited && usedToday >= dailyLimit) {
+      return '今天的 $dailyLimit 次预算已用完';
+    }
     final last = lastCallAt;
     if (last != null && minGapMinutes > 0) {
       final wait = last

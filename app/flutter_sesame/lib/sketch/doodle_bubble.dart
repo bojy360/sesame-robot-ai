@@ -9,8 +9,9 @@ import 'pixel_preview.dart';
 /// The robot's picture for the owner, pinned on the home page next to the
 /// model. While [artist] is drawing it shows the canvas filling in pixel
 /// by pixel with what the robot is drawing; afterwards the latest picture
-/// stays until the next one or until closed with the X. Tapping a finished
-/// picture opens it in 画板.
+/// stays until the next one or until closed with the X. The same corner
+/// button stops a drawing in progress. Tapping a finished picture opens it
+/// in 画板.
 class DoodleBubble extends StatelessWidget {
   const DoodleBubble({
     super.key,
@@ -116,33 +117,29 @@ class DoodleBubble extends StatelessWidget {
         ),
       );
       // Room above and left of the bubble for the close button, which
-      // sits on its top-left corner (the bubble hugs the right edge). Kept
-      // while drawing too, so the bubble does not jump when it finishes.
+      // sits on its top-left corner (the bubble hugs the right edge); while
+      // drawing it is the stop button.
       return Stack(
         children: [
           Padding(
             padding: const EdgeInsets.only(top: _closeInset, left: _closeInset),
             child: bubble,
           ),
-          if (!drawing)
-            Positioned(
-              top: 0,
-              left: 0,
-              child: IconButton.filledTonal(
-                tooltip: '关闭',
-                style: IconButton.styleFrom(
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                iconSize: 18,
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints.tightFor(
-                  width: 28,
-                  height: 28,
-                ),
-                icon: const Icon(Icons.close),
-                onPressed: onClose,
+          Positioned(
+            top: 0,
+            left: 0,
+            child: IconButton.filledTonal(
+              tooltip: drawing ? '停止' : '关闭',
+              style: IconButton.styleFrom(
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
+              iconSize: 18,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints.tightFor(width: 28, height: 28),
+              icon: Icon(drawing ? Icons.stop_rounded : Icons.close),
+              onPressed: drawing ? artist.stop : onClose,
             ),
+          ),
         ],
       );
     },

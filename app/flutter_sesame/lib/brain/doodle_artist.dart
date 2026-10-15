@@ -34,13 +34,23 @@ final _systemPrompt =
 /// Each stroke is painted onto [cells] pixel by pixel as it arrives, so
 /// the drawing appears gradually instead of all at once.
 class DoodleArtist extends ChangeNotifier {
-  DoodleArtist({DeepSeekService? service, this.pace = 1})
-    : _service = service ?? DeepSeekService();
+  DoodleArtist({
+    DeepSeekService? service,
+    this.pace = 1,
+    this.idleTimeout = const Duration(seconds: 45),
+    this.timeLimit = const Duration(minutes: 3),
+  }) : _service = service ?? DeepSeekService();
 
   final DeepSeekService _service;
 
   /// Scales the drawing speed's delays (0 in tests).
   final double pace;
+
+  /// Gives up when DeepSeek sends nothing (not even reasoning) this long.
+  final Duration idleTimeout;
+
+  /// Gives up when the reply has not finished this long after asking.
+  final Duration timeLimit;
 
   DoodlePhase phase = DoodlePhase.idle;
 
@@ -54,6 +64,7 @@ class DoodleArtist extends ChangeNotifier {
   bool get busy => phase != DoodlePhase.idle;
 
   CancelToken? _cancel;
+  void Function([Object? error])? _end;
   bool _cancelled = false;
 
   /// The canvas as 16 rows.
@@ -63,7 +74,9 @@ class DoodleArtist extends ChangeNotifier {
   ];
 
   /// Draws one picture. [context] describes the robot's state for the
-  /// prompt. Throws when the request fails or nothing was drawn.
+  /// prompt. Always ends: throws when the request fails, times out
+  /// ([TimeoutException]), is [stop]ped (`StateError('已停止')`) or
+  /// nothing was drawn.
   Future<Doodle> draw({required String apiKey, required String context}) async {
     if (busy) throw StateError('正在画画');
     final time = DateTime.now();
@@ -110,44 +123,92 @@ class DoodleArtist extends ChangeNotifier {
 
     final painting = painter();
     final cancel = _cancel = CancelToken();
-    try {
-      final buffer = StringBuffer();
-      void take(String line) {
-        switch (DoodleLine.parse(line, _symbols)) {
-          case final DoodleHeader h:
-            header ??= h;
-            title = h.title;
-            notifyListeners();
-          case DoodleStrokeLine(:final stroke):
-            strokes.add(stroke);
-            pending.add(stroke);
-            poke();
-          case null:
-            break;
-        }
+    // Ends the request: the stream finished, failed, timed out or was
+    // stopped. Completed only once; the first reason wins.
+    final finished = Completer<void>();
+    void end([Object? error]) {
+      if (finished.isCompleted) return;
+      if (error == null) {
+        finished.complete();
+      } else {
+        finished.completeError(error);
       }
+    }
 
-      await for (final event in _service.stream(
-        apiKey: apiKey,
-        messages: [
-          {'role': 'system', 'content': _systemPrompt},
-          {'role': 'user', 'content': context},
-        ],
-        thinking: true,
-        cancelToken: cancel,
-      )) {
-        if (event is! DeepSeekText) continue;
-        buffer.write(event.text);
-        final text = buffer.toString();
-        final end = text.lastIndexOf('\n');
-        if (end < 0) continue;
-        buffer
-          ..clear()
-          ..write(text.substring(end + 1));
-        text.substring(0, end).split('\n').forEach(take);
+    _end = end;
+    final buffer = StringBuffer();
+    var thought = 0;
+    void take(String line) {
+      switch (DoodleLine.parse(line, _symbols)) {
+        case final DoodleHeader h:
+          header ??= h;
+          title = h.title;
+          notifyListeners();
+        case DoodleStrokeLine(:final stroke):
+          strokes.add(stroke);
+          pending.add(stroke);
+          poke();
+        case null:
+          break;
       }
+    }
+
+    // Dio's receiveTimeout only covers the response headers, so a stalled
+    // SSE body would hang forever: this watchdog does not depend on it.
+    final deadline = Timer(timeLimit, () => end(TimeoutException('画太久了')));
+    final subscription = _service
+        .stream(
+          apiKey: apiKey,
+          messages: [
+            {'role': 'system', 'content': _systemPrompt},
+            {'role': 'user', 'content': context},
+          ],
+          thinking: true,
+          cancelToken: cancel,
+        )
+        .timeout(
+          idleTimeout,
+          onTimeout: (sink) => end(TimeoutException('DeepSeek 没回应')),
+        )
+        .listen(
+          (event) {
+            // Before the first stroke, show that the request is alive.
+            if (strokes.isEmpty && header == null) {
+              switch (event) {
+                case DeepSeekProgress(stage: DeepSeekStage.queued):
+                  say = 'DeepSeek 排队中…';
+                  notifyListeners();
+                case DeepSeekReasoning(:final text):
+                  thought += text.length;
+                  say = '构思中… 已想 $thought 字';
+                  notifyListeners();
+                default:
+              }
+            }
+            if (event is! DeepSeekText) return;
+            buffer.write(event.text);
+            final text = buffer.toString();
+            final cut = text.lastIndexOf('\n');
+            if (cut < 0) return;
+            buffer
+              ..clear()
+              ..write(text.substring(cut + 1));
+            text.substring(0, cut).split('\n').forEach(take);
+          },
+          onError: end,
+          onDone: end,
+          cancelOnError: true,
+        );
+    try {
+      await finished.future;
       take(buffer.toString());
     } finally {
+      deadline.cancel();
+      // Not awaited: a generator stuck on a dead socket may never finish
+      // cancelling; the cancel token closes the connection.
+      unawaited(subscription.cancel());
+      if (!cancel.isCancelled) cancel.cancel();
+      if (identical(_end, end)) _end = null;
       streamDone = true;
       poke();
       await painting;
@@ -173,6 +234,7 @@ class DoodleArtist extends ChangeNotifier {
   void stop() {
     if (!busy) return;
     _cancelled = true;
+    _end?.call(StateError('已停止'));
     _cancel?.cancel();
   }
 

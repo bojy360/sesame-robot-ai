@@ -106,18 +106,23 @@ class _MindPanel extends StatelessWidget {
         Row(
           children: [
             Expanded(child: Text('念头', style: theme.textTheme.titleSmall)),
-            TextButton.icon(
-              onPressed: !brain.isDrawing
-                  ? () async {
-                      final failed = await brain.draw();
-                      if (failed != null && context.mounted) {
-                        showToast(context, failed);
-                      }
-                    }
-                  : null,
-              icon: const Icon(Icons.brush_rounded, size: 18),
-              label: Text(brain.isDrawing ? '画画中…' : '画一幅'),
-            ),
+            if (brain.isDrawing)
+              TextButton.icon(
+                onPressed: brain.stopDrawing,
+                icon: const Icon(Icons.stop_rounded, size: 18),
+                label: const Text('停止画画'),
+              )
+            else
+              TextButton.icon(
+                onPressed: () async {
+                  final failed = await brain.draw();
+                  if (failed != null && context.mounted) {
+                    showToast(context, failed);
+                  }
+                },
+                icon: const Icon(Icons.brush_rounded, size: 18),
+                label: const Text('画一幅'),
+              ),
             TextButton.icon(
               onPressed: brain.enabled && !brain.isThinking ? brain.poke : null,
               icon: const Icon(Icons.bolt, size: 18),

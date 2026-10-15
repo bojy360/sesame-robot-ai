@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
@@ -29,6 +30,30 @@ class _FakeDeepSeek extends DeepSeekService {
 }
 
 int cell(int x, int y) => y * 16 + x;
+
+/// Replies with whatever [reply] returns, and remembers the cancel token.
+class _StubDeepSeek extends DeepSeekService {
+  _StubDeepSeek(this.reply);
+
+  final Stream<DeepSeekEvent> Function() reply;
+  CancelToken? cancelToken;
+
+  @override
+  Stream<DeepSeekEvent> stream({
+    required String apiKey,
+    required List<Map<String, Object>> messages,
+    bool thinking = false,
+    double? temperature,
+    CancelToken? cancelToken,
+  }) {
+    this.cancelToken = cancelToken;
+    return reply();
+  }
+}
+
+/// A reply that never sends anything and never ends, like a stalled
+/// connection after the response headers.
+Stream<DeepSeekEvent> _stalled() => StreamController<DeepSeekEvent>().stream;
 
 void main() {
   group('shapes', () {
@@ -141,6 +166,93 @@ void main() {
     expect(artist.busy, isFalse);
   });
 
+  group('artist always ends', () {
+    test('when DeepSeek goes quiet', () async {
+      final service = _StubDeepSeek(_stalled);
+      final artist = DoodleArtist(
+        pace: 0,
+        service: service,
+        idleTimeout: const Duration(milliseconds: 50),
+      );
+      await expectLater(
+        artist.draw(apiKey: 'k', context: ''),
+        throwsA(
+          isA<TimeoutException>().having(
+            (e) => e.message,
+            'message',
+            'DeepSeek 没回应',
+          ),
+        ),
+      );
+      expect(artist.busy, isFalse);
+      expect(service.cancelToken!.isCancelled, isTrue);
+    });
+
+    test('when thinking never stops', () async {
+      final artist = DoodleArtist(
+        pace: 0,
+        service: _StubDeepSeek(
+          () => Stream.periodic(
+            const Duration(milliseconds: 5),
+            (_) => const DeepSeekReasoning('嗯'),
+          ),
+        ),
+        timeLimit: const Duration(milliseconds: 80),
+      );
+      await expectLater(
+        artist.draw(apiKey: 'k', context: ''),
+        throwsA(
+          isA<TimeoutException>().having((e) => e.message, 'message', '画太久了'),
+        ),
+      );
+      expect(artist.busy, isFalse);
+    });
+
+    test('when the request fails', () async {
+      final artist = DoodleArtist(
+        pace: 0,
+        service: _StubDeepSeek(
+          () => Stream.error(
+            DioException.connectionError(
+              requestOptions: RequestOptions(),
+              reason: 'offline',
+            ),
+          ),
+        ),
+      );
+      await expectLater(
+        artist.draw(apiKey: 'k', context: ''),
+        throwsA(isA<DioException>()),
+      );
+      expect(artist.busy, isFalse);
+    });
+
+    test('when stopped, and can draw again', () async {
+      var stall = true;
+      final service = _StubDeepSeek(
+        () => stall
+            ? _stalled()
+            : Stream.value(
+                const DeepSeekText('{"color":"R","shapes":[["dot",1,1]]}'),
+              ),
+      );
+      final artist = DoodleArtist(pace: 0, service: service);
+      final drawing = artist.draw(apiKey: 'k', context: '');
+      expect(artist.phase, DoodlePhase.planning);
+      artist.stop();
+      await expectLater(
+        drawing,
+        throwsA(isA<StateError>().having((e) => e.message, 'message', '已停止')),
+      );
+      expect(artist.busy, isFalse);
+      expect(service.cancelToken!.isCancelled, isTrue);
+
+      stall = false;
+      final doodle = await artist.draw(apiKey: 'k', context: '');
+      expect(doodle.rows[1], '.R..............');
+    });
+  });
+
   test('motive follows the drives', () {
     final calm = MindState()
       ..social = 0.2
@@ -208,5 +320,43 @@ void main() {
     await tester.tap(find.byTooltip('关闭'));
     expect(closed, 1);
     expect(opened, 1);
+  });
+
+  testWidgets('bubble stops a drawing in progress', (tester) async {
+    final artist = DoodleArtist(pace: 0, service: _StubDeepSeek(_stalled));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark(),
+        home: Scaffold(
+          body: DoodleBubble(
+            doodle: null,
+            artist: artist,
+            onTap: () {},
+            onClose: () {},
+          ),
+        ),
+      ),
+    );
+    Object? failure;
+    unawaited(
+      artist.draw(apiKey: 'k', context: '').catchError((Object e) {
+        failure = e;
+        return Doodle(
+          time: DateTime.now(),
+          title: '',
+          intent: '',
+          caption: '',
+          strokes: const [],
+        );
+      }),
+    );
+    await tester.pump();
+    expect(find.text('构思中…'), findsOneWidget);
+    expect(find.byTooltip('关闭'), findsNothing);
+    await tester.tap(find.byTooltip('停止'));
+    await tester.pump();
+    expect(failure, isA<StateError>());
+    expect(artist.busy, isFalse);
+    expect(find.byType(PixelPreview), findsNothing);
   });
 }

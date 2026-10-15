@@ -466,6 +466,7 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
       final reason = switch (e) {
         StateError(:final message) => message,
         FormatException(:final message) => message,
+        TimeoutException(:final message?) => message,
         _ => DeepSeekService.describeError(e),
       };
       await budget.record(
@@ -478,6 +479,9 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
       return reason;
     }
   }
+
+  /// Stops the picture being drawn; [draw] then returns '已停止'.
+  void stopDrawing() => artist.stop();
 
   /// The robot's state for DeepSeek to decide what to draw.
   String _doodleContext(DateTime now, DoodleMotive? motive) {

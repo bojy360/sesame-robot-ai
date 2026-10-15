@@ -180,6 +180,8 @@ class SketchReader extends ChangeNotifier {
             thought += text;
           case final DeepSeekUsage u:
             usage = u;
+          case DeepSeekProgress():
+            continue;
         }
         notifyListeners();
       }
