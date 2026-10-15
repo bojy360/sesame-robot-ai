@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import '../cloud/deepseek_budget.dart';
 import '../data/app_database.dart';
 import '../memory/mind_store.dart';
+import '../paint/paint_scheme.dart';
 
 class BackupFile {
   const BackupFile({
@@ -26,8 +27,8 @@ class BackupFile {
 
 enum BaiduShareResult { opened, notInstalled, unsupported }
 
-/// Backups of the robot's memory (MindStore JSON plus the brain's run log
-/// and DeepSeek budget settings; never the API key or model files):
+/// Backups of the robot's memory (MindStore JSON plus the brain's run log,
+/// DeepSeek budget settings and the paint job; never the API key or model files):
 /// manual export/import, automatic backups kept in a public folder that
 /// survives uninstalling (Android: Documents/小蛛机器人, the newest 5), and
 /// handing a backup to the Baidu Netdisk app.
@@ -64,6 +65,7 @@ class BackupService extends ChangeNotifier {
         'dailyLimit': budget.dailyLimit,
         'minGapMinutes': budget.minGapMinutes,
       },
+      'paint': PaintStore.shared.value.toJson(),
     };
   }
 
@@ -87,6 +89,10 @@ class BackupService extends ChangeNotifier {
       if (budget['minGapMinutes'] is int) {
         await shared.setMinGapMinutes(budget['minGapMinutes'] as int);
       }
+    }
+    final paint = json['paint'];
+    if (paint is Map) {
+      await PaintStore.shared.save(PaintScheme.fromJson(paint));
     }
   }
 

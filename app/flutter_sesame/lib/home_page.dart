@@ -9,6 +9,7 @@ import 'brain/mind_sheet.dart';
 import 'brain/mind_state.dart';
 import 'brain/shallow_brain.dart';
 import 'memory/memory_models.dart';
+import 'paint/paint_page.dart';
 import 'ble/ble_robot_controller.dart';
 import 'camera/camera_activity.dart';
 import 'camera/camera_popover.dart';
@@ -351,6 +352,16 @@ class _HomePageState extends State<HomePage> {
           ),
           // Rock-paper-scissors (lib/rps/) is hidden for now; its entry
           // used this slot.
+          IconButton(
+            tooltip: '涂装',
+            icon: const Icon(Icons.palette_outlined),
+            onPressed: () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(
+                builder: (_) => PaintPage(angles: _modelAngles),
+              ),
+            ),
+          ),
           IconButton(
             tooltip: '机器人信息',
             icon: const Icon(Icons.info_outline),

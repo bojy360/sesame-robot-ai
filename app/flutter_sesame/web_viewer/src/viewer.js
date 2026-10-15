@@ -6,8 +6,12 @@
 //                 window.sesame.setBrain('off' | 'loading' | 'idle' | 'thinking' | 'speaking')
 //                 window.sesame.showThought('text', holdMs)  // null hides
 //                 window.sesame.setUrge(0.4)  // urge to think, quickens idle sparks
+//                 window.sesame.setPaint({top: {color: '#rrggbb', finish: 'gloss'}, ...})
+//                 window.sesame.setPaintMode(true)  // taps pick parts; brain hidden
+//                 window.sesame.flashPart('top')
 // JS -> Flutter:  SesameViewer.postMessage('ready' | 'tap:<joint>' | 'tap:screen' |
 //                                          'tap:brain' | 'longpress:brain' |
+//                                          'part:<part>' (paint mode) |
 //                                          'thought:done' | 'error:<text>')
 //
 // Joint nodes carry glTF extras from tool/export_model.py: sesame_joint,
@@ -33,6 +37,23 @@ const STATE_COLORS = {
   testing: new Color(1.0, 0.65, 0.0),
 };
 const JOINT_AXIS = new Vector3(0, 1, 0);
+
+// Paintable parts. Printed parts are found by their glTF extras
+// `source_stl`; the servos by their Servo_* materials.
+const PART_STL = [
+  [/^Top-Cover/, 'top'],
+  [/^Bottom-Cover/, 'bottom'],
+  [/^Internal-Frame/, 'frame'],
+  [/^[LR][12]-/, 'thigh'],
+  [/^[LR][34]-/, 'shin'],
+];
+const FINISHES = {
+  matte: { roughness: 0.85, metalness: 0, glow: 0 },
+  gloss: { roughness: 0.18, metalness: 0, glow: 0 },
+  metal: { roughness: 0.32, metalness: 0.9, glow: 0 },
+  glow: { roughness: 0.5, metalness: 0, glow: 0.55 },
+};
+const FLASH_SECONDS = 0.6;
 
 // Visible glass of the 0.96" SSD1306 module (the mesh whose glTF extras
 // `source` names Display_OLED), in the OLED mesh's local CAD millimetres (measured from the exported model). The module is tilted: its
@@ -109,6 +130,12 @@ function frame() {
 
 const joints = {};        // name -> {node, base, sign, stand, current, target}
 const servoMaterials = {}; // name -> {material, color, emissive}
+// part -> [{material, servo, color, emissive, roughness, metalness}], the
+// last four as loaded from the model.
+const paintParts = {};
+let paint = {};
+let paintMode = false;
+let flash = null; // {materials: [{material, emissive}], start}
 let servoMeshes = [];
 let pendingAngles = null;
 let pendingStates = {};
@@ -150,6 +177,7 @@ function setJointAngles(angles, instant) {
 }
 
 function setServoStates(states) {
+  endFlash();
   pendingStates = states || {};
   for (const [name, entry] of Object.entries(servoMaterials)) {
     const color = STATE_COLORS[pendingStates[name]];
@@ -276,6 +304,74 @@ fetch('faces.json')
   })
   .catch((error) => post(`error:faces ${error && error.message ? error.message : error}`));
 
+// --- Paint ------------------------------------------------------------------
+function setPaint(scheme) {
+  endFlash();
+  paint = scheme || {};
+  for (const [part, entries] of Object.entries(paintParts)) {
+    const spec = paint[part];
+    const finish = spec && FINISHES[spec.finish];
+    for (const entry of entries) {
+      const { material } = entry;
+      if (finish && typeof spec.color === 'string') {
+        material.color.set(spec.color);
+        material.roughness = finish.roughness;
+        material.metalness = finish.metalness;
+        material.emissive.copy(material.color).multiplyScalar(finish.glow);
+      } else {
+        material.color.copy(entry.color);
+        material.roughness = entry.roughness;
+        material.metalness = entry.metalness;
+        material.emissive.copy(entry.emissive);
+      }
+      // Servo state colors override the paint; it is their resting look.
+      if (entry.servo) {
+        servoMaterials[entry.servo].color.copy(material.color);
+        servoMaterials[entry.servo].emissive.copy(material.emissive);
+      }
+    }
+  }
+  setServoStates(pendingStates);
+}
+
+function setPaintMode(on) {
+  paintMode = Boolean(on);
+  brain.group.visible = !paintMode && Boolean(robot);
+  brain.beam.visible = !paintMode;
+  if (paintMode) bubble.hide();
+}
+
+// Briefly brightens a part so a pick on the model or in the list is seen.
+function flashPart(part) {
+  endFlash();
+  const entries = paintParts[part];
+  if (!entries) return;
+  flash = {
+    materials: entries.map(({ material }) => ({ material, emissive: material.emissive.clone() })),
+    start: performance.now(),
+  };
+}
+
+function endFlash() {
+  if (!flash) return;
+  for (const { material, emissive } of flash.materials) material.emissive.copy(emissive);
+  flash = null;
+}
+
+const flashColor = new Color();
+function stepFlash(now) {
+  if (!flash) return;
+  const t = (now - flash.start) / 1000 / FLASH_SECONDS;
+  if (t >= 1) {
+    endFlash();
+    return;
+  }
+  const level = 0.45 * Math.sin(t * Math.PI);
+  for (const { material, emissive } of flash.materials) {
+    material.emissive.copy(emissive).add(flashColor.setScalar(level));
+  }
+}
+
 function setBrain(state) {
   brain.setState(state);
   bubble.setThinking(state === 'thinking');
@@ -288,7 +384,7 @@ function showThought(text, holdMs) {
 
 window.sesame = {
   setJointAngles, setServoStates, setActive, setFace, setBrain, showThought,
-  setUrge: brain.setUrge,
+  setUrge: brain.setUrge, setPaint, setPaintMode, flashPart,
 };
 
 new GLTFLoader().load('sesame_robot.glb', (gltf) => {
@@ -316,6 +412,23 @@ new GLTFLoader().load('sesame_robot.glb', (gltf) => {
       node.userData.servo = name;
       servoMeshes.push(node);
     }
+    const stl = data.source_stl || '';
+    const stlPart = PART_STL.find(([pattern]) => pattern.test(stl));
+    const part = node.userData.servo ? 'servo' : stlPart && stlPart[1];
+    if (node.isMesh && part) {
+      // Printed parts share one material; each gets its own to paint.
+      if (!node.userData.servo) node.material = node.material.clone();
+      const { material } = node;
+      node.userData.part = part;
+      (paintParts[part] = paintParts[part] || []).push({
+        material,
+        servo: node.userData.servo,
+        color: material.color.clone(),
+        emissive: material.emissive.clone(),
+        roughness: material.roughness,
+        metalness: material.metalness,
+      });
+    }
   });
   let oled = null;
   model.traverse((node) => {
@@ -340,7 +453,7 @@ new GLTFLoader().load('sesame_robot.glb', (gltf) => {
     headAnchor.set(screen.x, box.max.y, screen.z);
   }
   brain.place(headAnchor, brainSize);
-  brain.group.visible = true;
+  brain.group.visible = !paintMode;
   // Frame the robot close, lifted a little so the brain (which stays at
   // the viewer's upper left) fits above it. The legs may touch the edges
   // at some orbit angles; filling the screen matters more.
@@ -352,7 +465,7 @@ new GLTFLoader().load('sesame_robot.glb', (gltf) => {
   frame();
 
   if (pendingAngles) setJointAngles(pendingAngles.angles, pendingAngles.instant);
-  setServoStates(pendingStates);
+  setPaint(paint);
   post('ready');
 }, undefined, (error) => post(`error:${error && error.message ? error.message : error}`));
 
@@ -370,6 +483,11 @@ function pointer(clientX, clientY) {
   const rect = renderer.domElement.getBoundingClientRect();
   return new Vector2(((clientX - rect.left) / rect.width) * 2 - 1,
     -((clientY - rect.top) / rect.height) * 2 + 1);
+}
+function partAt(clientX, clientY) {
+  raycaster.setFromCamera(pointer(clientX, clientY), camera);
+  const hit = robotHit();
+  return hit ? hit.object.userData.part : undefined;
 }
 function screenAt(clientX, clientY) {
   raycaster.setFromCamera(pointer(clientX, clientY), camera);
@@ -403,6 +521,14 @@ renderer.domElement.addEventListener('pointerup', (event) => {
   press = null;
   if (!start || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) return;
   const held = performance.now() - start.time;
+  if (paintMode) {
+    const part = held <= 500 && partAt(event.clientX, event.clientY);
+    if (part) {
+      flashPart(part);
+      post(`part:${part}`);
+    }
+    return;
+  }
   if (brainAt(event.clientX, event.clientY)) {
     if (held < 500) {
       brain.poke();
@@ -433,6 +559,7 @@ function renderFrame() {
     applyJoint(joint);
   }
   stepFace(performance.now());
+  stepFlash(performance.now());
   controls.update();
   brain.follow(camera);
   brain.update(dt);

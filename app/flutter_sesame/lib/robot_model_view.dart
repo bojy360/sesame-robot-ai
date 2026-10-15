@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'hybrid_web_view.dart';
+import 'paint/paint_scheme.dart';
 
 /// Articulated 3D robot rendered by the bundled three.js viewer
 /// (`web_viewer/`, built into `assets/viewer/`).
@@ -19,6 +20,11 @@ import 'hybrid_web_view.dart';
 /// the neuron brain floating above the robot (`off`, `loading`, `idle`,
 /// `thinking`, `speaking`), and [thought] is typed out in a bubble over its
 /// head whenever [thoughtSerial] changes.
+///
+/// The model wears [paint], or the saved [PaintStore] scheme when null. In
+/// [paintMode] the brain is hidden and taps on the model pick parts
+/// ([onPartTap]); [highlight] flashes a part whenever [highlightSerial]
+/// changes.
 class RobotModelView extends StatefulWidget {
   const RobotModelView({
     super.key,
@@ -35,6 +41,11 @@ class RobotModelView extends StatefulWidget {
     this.onBrainTap,
     this.onBrainLongPress,
     this.onThoughtDone,
+    this.paint,
+    this.paintMode = false,
+    this.onPartTap,
+    this.highlight,
+    this.highlightSerial = 0,
   });
 
   final Map<String, num> jointAngles;
@@ -60,6 +71,12 @@ class RobotModelView extends StatefulWidget {
   /// The thought bubble finished and faded.
   final VoidCallback? onThoughtDone;
 
+  final PaintScheme? paint;
+  final bool paintMode;
+  final ValueChanged<PaintPart>? onPartTap;
+  final PaintPart? highlight;
+  final int highlightSerial;
+
   @override
   State<RobotModelView> createState() => _RobotModelViewState();
 }
@@ -84,7 +101,13 @@ class _RobotModelViewState extends State<RobotModelView> {
   @override
   void initState() {
     super.initState();
+    PaintStore.shared.addListener(_onStoredPaint);
+    PaintStore.shared.load();
     _start();
+  }
+
+  void _onStoredPaint() {
+    if (widget.paint == null) _pushPaint();
   }
 
   Future<void> _start() async {
@@ -133,6 +156,8 @@ class _RobotModelViewState extends State<RobotModelView> {
       _pushActive();
       _pushBrain();
       _pushUrge();
+      _pushPaint();
+      _pushPaintMode();
     } else if (text == 'tap:brain') {
       widget.onBrainTap?.call();
     } else if (text == 'longpress:brain') {
@@ -141,6 +166,9 @@ class _RobotModelViewState extends State<RobotModelView> {
       widget.onThoughtDone?.call();
     } else if (text == 'tap:screen') {
       widget.onScreenTap?.call();
+    } else if (text.startsWith('part:')) {
+      final part = PaintPart.byName(text.substring(5));
+      if (part != null) widget.onPartTap?.call(part);
     } else if (text.startsWith('tap:')) {
       widget.onServoTap?.call(text.substring(4));
     } else if (text.startsWith('error:')) {
@@ -173,6 +201,18 @@ class _RobotModelViewState extends State<RobotModelView> {
   void _pushThought() =>
       _run('window.sesame.showThought(${jsonEncode(widget.thought)}, null)');
 
+  void _pushPaint() => _run(
+    'window.sesame.setPaint(${jsonEncode((widget.paint ?? PaintStore.shared.value).toViewerJson())})',
+  );
+
+  void _pushPaintMode() =>
+      _run('window.sesame.setPaintMode(${widget.paintMode})');
+
+  void _pushHighlight() {
+    final part = widget.highlight;
+    if (part != null) _run('window.sesame.flashPart(${jsonEncode(part.name)})');
+  }
+
   @override
   void didUpdateWidget(RobotModelView oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -183,10 +223,14 @@ class _RobotModelViewState extends State<RobotModelView> {
     if (oldWidget.brain != widget.brain) _pushBrain();
     if (oldWidget.urge != widget.urge) _pushUrge();
     if (oldWidget.thoughtSerial != widget.thoughtSerial) _pushThought();
+    if (oldWidget.paint != widget.paint) _pushPaint();
+    if (oldWidget.paintMode != widget.paintMode) _pushPaintMode();
+    if (oldWidget.highlightSerial != widget.highlightSerial) _pushHighlight();
   }
 
   @override
   void dispose() {
+    PaintStore.shared.removeListener(_onStoredPaint);
     _server?.close(force: true);
     super.dispose();
   }
