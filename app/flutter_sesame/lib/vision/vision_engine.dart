@@ -260,6 +260,7 @@ class VisionResult {
           WorldObject.fromMap(o! as Map<Object?, Object?>),
       ],
       points = map['points']! as Uint8List,
+      replacePoints = map['replacePoints'] == true,
       surface = map['surface'] == null
           ? null
           : DepthSurface.fromMap(map['surface']! as Map<Object?, Object?>),
@@ -288,6 +289,9 @@ class VisionResult {
   /// New point-cloud points: 16 bytes each, float32 x, y, z (little-endian)
   /// then r, g, b, 255.
   final Uint8List points;
+
+  /// A complete stationary panorama snapshot, including removal of old depths.
+  final bool replacePoints;
 
   /// A new key-frame surface, when one finished since the previous frame.
   final DepthSurface? surface;

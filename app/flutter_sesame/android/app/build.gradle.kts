@@ -68,6 +68,7 @@ flutter {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
     // MediaPipe hand gesture recognizer for rock-paper-scissors (GestureChannel.kt).
     implementation("com.google.mediapipe:tasks-vision:1.0.0")
     // Robot vision (VisionChannel.kt): ArUco markers and camera pose, and

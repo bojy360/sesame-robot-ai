@@ -65,12 +65,10 @@ class _VisionWorldPageState extends State<VisionWorldPage>
     for (var pan = 10; pan <= 170; pan += 20) (pan: pan, tilt: 110),
   ];
 
-  /// Time at each stop, and how long after the move its frames are skipped
-  /// (the move itself plus Wi-Fi delay).
-  /// Long enough for one key frame's depth (about 0.8 s at full input size)
-  /// after the gimbal settles.
-  static const _sweepHold = Duration(milliseconds: 2000);
-  static const _sweepMoving = Duration(milliseconds: 600);
+  /// Hold after confirmed arrival. Skip buffered video for 900 ms, then
+  /// allow the native settle check and one full-size depth inference.
+  static const _sweepHold = Duration(milliseconds: 2400);
+  static const _sweepMoving = Duration(milliseconds: 900);
 
   /// How often the gimbal angles are read while tracking from above.
   static const _gimbalPoll = Duration(milliseconds: 300);
@@ -100,6 +98,7 @@ class _VisionWorldPageState extends State<VisionWorldPage>
 
   double _sweepHeight = _defaultSweepHeight;
   bool _sweeping = false;
+  bool _sweepPositioning = false;
 
   /// Bumped by every start and stop, so a stopped sweep's loop ends even
   /// when a new one starts during its wait.
@@ -304,34 +303,64 @@ class _VisionWorldPageState extends State<VisionWorldPage>
       for (var i = 0; i < _sweepPlan.length; i++) {
         if (!current()) return;
         final stop = _sweepPlan[i];
-        // Frames pause from the command on, as the gimbal may start moving
-        // before the reply. The reply has the angles of that moment; the
-        // target is what frames after the move see.
-        _sweepMovedAt = DateTime.now();
-        await _ble.gimbal(pan: stop.pan, tilt: stop.tilt);
-        _gimbal = stop;
-        _sweepMovedAt = DateTime.now();
+        if (!await _moveSweep(stop, run)) return;
         if (mounted) setState(() => _sweepStep = i);
         await Future<void>.delayed(_sweepHold);
       }
       if (!current()) return;
-      _sweepMovedAt = DateTime.now();
-      await _ble.gimbal(pan: 90, tilt: 90);
-      _gimbal = (pan: 90, tilt: 90);
-      _sweepMovedAt = DateTime.now();
+      await _moveSweep((pan: 90, tilt: 90), run);
     } catch (error) {
       if (current()) {
         _toast('环视中断：${error is StateError ? error.message : error}');
       }
     } finally {
-      if (current()) setState(() => _sweeping = false);
+      if (current()) {
+        setState(() {
+          _sweeping = false;
+          _sweepPositioning = false;
+        });
+      }
     }
+  }
+
+  /// The command reply reports the current angle, not arrival at the target.
+  /// Wait for two readings at the target, then let buffered video drain.
+  Future<bool> _moveSweep(({int pan, int tilt}) target, int run) async {
+    bool current() => mounted && run == _sweepRun;
+    _sweepPositioning = true;
+    _sweepMovedAt = DateTime.now();
+    await _ble.gimbal(pan: target.pan, tilt: target.tilt);
+    final deadline = DateTime.now().add(const Duration(seconds: 4));
+    var stable = 0;
+    while (current()) {
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      if (!current()) return false;
+      final angles = await _ble.gimbal();
+      if (!current()) return false;
+      stable =
+          (angles.pan - target.pan).abs() <= 1 &&
+              (angles.tilt - target.tilt).abs() <= 1
+          ? stable + 1
+          : 0;
+      if (stable >= 2) {
+        _gimbal = angles;
+        _sweepMovedAt = DateTime.now();
+        _sweepPositioning = false;
+        return true;
+      }
+      if (DateTime.now().isAfter(deadline)) {
+        throw StateError('云台未到位');
+      }
+    }
+    return false;
   }
 
   void _stopSweep() {
     if (!_sweeping) return;
     _sweepRun++;
     _sweeping = false;
+    _sweepPositioning = false;
+    _sweepMovedAt = DateTime.now();
     if (mounted) setState(() {});
   }
 
@@ -400,7 +429,9 @@ class _VisionWorldPageState extends State<VisionWorldPage>
   void _onRobotFrame(Uint8List jpeg) {
     _robotFrames.add(jpeg);
     // While the gimbal moves to the next stop, frames are only shown.
-    if (_sweeping && DateTime.now().difference(_sweepMovedAt) < _sweepMoving) {
+    if (_sweep &&
+        (_sweepPositioning ||
+            DateTime.now().difference(_sweepMovedAt) < _sweepMoving)) {
       return;
     }
     _process(JpegFrame(jpeg), _rigged ? VisionRole.robot : VisionRole.camera);

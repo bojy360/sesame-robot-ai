@@ -6,6 +6,7 @@
 //          robot's back marker; body +Y is the robot's front)
 //          {type: 'reset'} | {type: 'view', mode: 'orbit' | 'firstPerson'}
 //   binary first byte 1: new point-cloud points, 16 bytes each: float32 x, y, z, then r, g, b, 255
+//          first byte 3: replace the whole point cloud (same layout as type 1).
 //          first byte 2: key-frame surface: uint32 header length, JSON header
 //                        {pose, intrinsics, width, height, step, columns, rows, depthBytes},
 //                        float32 depth grid (0 = none), JPEG of the frame
@@ -495,6 +496,13 @@ function onMessage(data) {
     const type = new Uint8Array(data, 0, 1)[0];
     if (type === 1) addPoints(data);
     else if (type === 2) setSurface(data).catch(() => {});
+    else if (type === 3) {
+      pointCount = 0;
+      pointGeometry.setDrawRange(0, 0);
+      surfaceToken++;
+      clearSurfaces();
+      addPoints(data);
+    }
     return;
   }
   const message = JSON.parse(data);

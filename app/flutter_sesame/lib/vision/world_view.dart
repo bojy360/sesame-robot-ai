@@ -38,14 +38,24 @@ class VisionWorldController {
   // Binary message types (first byte).
   static const _pointsType = 1;
   static const _surfaceType = 2;
+  static const _replacePointsType = 3;
 
   void update(VisionResult result, {required double markerSize}) {
     _markerSize = markerSize;
     final map = result.map;
     if (map != null) _map = map;
-    if (result.points.isNotEmpty) {
+    if (result.replacePoints) {
+      _points.clear();
+      _surfaces.clear();
+    }
+    if (result.points.isNotEmpty || result.replacePoints) {
       _points.add(result.points);
-      _socket?.add(_typed(_pointsType, result.points));
+      _socket?.add(
+        _typed(
+          result.replacePoints ? _replacePointsType : _pointsType,
+          result.points,
+        ),
+      );
     }
     final surface = result.surface;
     if (surface != null) {

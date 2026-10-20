@@ -62,6 +62,8 @@ internal class DepthFusion(model: ByteArray) : Closeable {
 
     private val lock = Any()
     private val voxels = HashMap<Long, Voxel>()
+    private val sweepMap = SweepMap()
+    private var replacePending = false
     private var pending = ByteBuffer.allocate(64 * 1024).order(ByteOrder.LITTLE_ENDIAN)
     private var emitted = 0
     private var generation = 0
@@ -82,25 +84,26 @@ internal class DepthFusion(model: ByteArray) : Closeable {
 
     fun reset() = synchronized(lock) {
         voxels.clear()
+        sweepMap.clear()
+        replacePending = false
         pending.clear()
         emitted = 0
         surface = null
         generation++
     }
 
-    /** The newest key-frame surface, once; null when none is new. */
-    fun takeSurface(): Surface? = synchronized(lock) { surface.also { surface = null } }
+    /** Points and replacement flag must travel atomically, including empty snapshots. */
+    class Update(val points: ByteArray, val replace: Boolean, val surface: Surface?)
 
-    /**
-     * New points since the last call, 16 bytes each: float32 x, y, z (world
-     * metres, little-endian) then r, g, b, 255.
-     */
-    fun drain(): ByteArray = synchronized(lock) {
+    fun drain(): Update = synchronized(lock) {
         val bytes = ByteArray(pending.position())
         pending.flip()
         pending.get(bytes)
         pending.clear()
-        bytes
+        Update(bytes, replacePending, surface).also {
+            replacePending = false
+            surface = null
+        }
     }
 
     /**
@@ -108,7 +111,7 @@ internal class DepthFusion(model: ByteArray) : Closeable {
      * intrinsics [k] from [worldFromCamera] and adds it to the map; [texture]
      * (JPEG of the same frame) becomes the latest surface.
      */
-    fun fuse(rgb: Mat, k: Intrinsics, worldFromCamera: DoubleArray, texture: ByteArray, frameGeneration: Int) {
+    fun fuse(rgb: Mat, k: Intrinsics, worldFromCamera: DoubleArray, texture: ByteArray, frameGeneration: Int, stationary: Boolean = false) {
         val width = rgb.cols()
         val height = rgb.rows()
         val pixels = ByteArray(width * height * 3)
@@ -117,8 +120,15 @@ internal class DepthFusion(model: ByteArray) : Closeable {
         val disparity = infer(pixels, width, height)
         lastInferenceMs = SystemClock.elapsedRealtime() - started
 
-        val fit = fitTable(disparity, width, height, k, worldFromCamera)
-            ?: fitMap(disparity, width, height, k, worldFromCamera)
+        // In a sweep, overlap is the same scene seen from the same origin.
+        // Anchor to it first, rather than independently rescaling every stop.
+        val fit = if (stationary) {
+            fitMap(disparity, width, height, k, worldFromCamera)
+                ?: fitTable(disparity, width, height, k, worldFromCamera)
+        } else {
+            fitTable(disparity, width, height, k, worldFromCamera)
+                ?: fitMap(disparity, width, height, k, worldFromCamera)
+        }
         if (fit == null) {
             lastStatus = "no_table"
             return
@@ -146,15 +156,29 @@ internal class DepthFusion(model: ByteArray) : Closeable {
                         (pixels[i].toInt() and 0xff).toFloat(),
                         (pixels[i + 1].toInt() and 0xff).toFloat(),
                         (pixels[i + 2].toInt() and 0xff).toFloat(),
+                        (1 / kotlin.math.sqrt(1 + ray[0] * ray[0] + ray[1] * ray[1])).toFloat(),
                     ),
                 )
             }
         }
-        val next = surface(depth, width, height, k, worldFromCamera, texture)
+        // Independent overlapping meshes would reintroduce the discarded layers.
+        val next = if (stationary) null else surface(depth, width, height, k, worldFromCamera, texture)
         synchronized(lock) {
             if (frameGeneration != generation) return
             surface = next
-            for (point in points) add(point)
+            if (stationary) {
+                val origin = Rigid.translation(worldFromCamera)
+                for (point in points) sweepMap.add(point, origin, point[6].toDouble())
+                // Rebuild the voxels used by fitMap too: superseded depths
+                // must not keep teaching the next frame the old ghost layers.
+                voxels.clear()
+                pending.clear()
+                emitted = 0
+                for (point in sweepMap.points()) add(point)
+                replacePending = true
+            } else {
+                for (point in points) add(point)
+            }
             lastStatus = if (emitted >= MAX_POINTS) "full" else "ok"
         }
     }
@@ -242,6 +266,7 @@ internal class DepthFusion(model: ByteArray) : Closeable {
         val columns = (width + FIT_STEP - 1) / FIT_STEP
         val rows = (height + FIT_STEP - 1) / FIT_STEP
         val nearest = FloatArray(columns * rows) { Float.MAX_VALUE }
+        val pixels = IntArray(columns * rows)
         val keys = synchronized(lock) { voxels.keys.toLongArray() }
         for (key in keys) {
             val x = centre((key shr 42) and MASK)
@@ -253,7 +278,12 @@ internal class DepthFusion(model: ByteArray) : Closeable {
             val v = k.fy * p[1] / p[2] + k.cy
             if (u < 0 || v < 0 || u >= width || v >= height) continue
             val cell = (v.toInt() / FIT_STEP) * columns + u.toInt() / FIT_STEP
-            if (p[2] < nearest[cell]) nearest[cell] = p[2].toFloat()
+            if (p[2] < nearest[cell]) {
+                nearest[cell] = p[2].toFloat()
+                // Pair the depth with the actual projected pixel, not the
+                // cell centre (which may be a different side of an edge).
+                pixels[cell] = v.toInt() * width + u.toInt()
+            }
         }
         val xs = ArrayList<Double>()
         val ys = ArrayList<Double>()
@@ -261,9 +291,7 @@ internal class DepthFusion(model: ByteArray) : Closeable {
             for (column in 0 until columns) {
                 val z = nearest[row * columns + column]
                 if (z == Float.MAX_VALUE) continue
-                val u = minOf(column * FIT_STEP + FIT_STEP / 2, width - 1)
-                val v = minOf(row * FIT_STEP + FIT_STEP / 2, height - 1)
-                xs.add(disparity[v * width + u].toDouble())
+                xs.add(disparity[pixels[row * columns + column]].toDouble())
                 ys.add(1.0 / z)
             }
         }

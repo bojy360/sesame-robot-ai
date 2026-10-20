@@ -329,10 +329,11 @@ class VisionChannel(private val context: Context, messenger: BinaryMessenger) :
             Imgproc.resize(uprightRgb(), small, Size(width.toDouble(), height.toDouble()), 0.0, 0.0, Imgproc.INTER_AREA)
             val texture = textureMat(uprightRgb())
             val generation = depthModel.generation()
+            val stationary = role == ROLE_ROBOT && fixedBody
             val depthK = k.scaled(width, height)
             depthThread.execute {
                 try {
-                    depthModel.fuse(small, depthK, pose, encodeJpeg(texture), generation)
+                    depthModel.fuse(small, depthK, pose, encodeJpeg(texture), generation, stationary)
                 } catch (_: Throwable) {
                     // A failed frame only means fewer points.
                 } finally {
@@ -379,8 +380,10 @@ class VisionChannel(private val context: Context, messenger: BinaryMessenger) :
         result["objects"] = objectTracker?.confirmed()?.map {
             mapOf("id" to it.id, "label" to it.label, "position" to it.position.toList(), "size" to it.size.toList())
         } ?: emptyList<Any>()
-        result["points"] = depthModel?.drain() ?: ByteArray(0)
-        depthModel?.takeSurface()?.let {
+        val update = depthModel?.drain()
+        result["points"] = update?.points ?: ByteArray(0)
+        result["replacePoints"] = update?.replace ?: false
+        update?.surface?.let {
             result["surface"] = mapOf(
                 "pose" to it.pose.toList(),
                 "intrinsics" to it.intrinsics,

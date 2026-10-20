@@ -63,7 +63,18 @@ void main() {
     expect(result.boxes.single.box.bottom, closeTo(0.7, 1e-9));
     expect(result.objects.single.size[2], closeTo(0.09, 1e-9));
     expect(result.points.length ~/ 16, 2);
+    expect(result.replacePoints, isFalse);
     expect(result.stats.depthStatus, 'ok');
+  });
+
+  test('stationary panorama can replace the map with an empty snapshot', () {
+    final map = reply()
+      ..['replacePoints'] = true
+      ..['points'] = Uint8List(0);
+    final result = VisionResult.fromMap(map);
+    expect(result.replacePoints, isTrue);
+    expect(result.points, isEmpty);
+    expect(result.surface, isNull);
   });
 
   test('a lost frame has no pose and an unchanged map is omitted', () {
