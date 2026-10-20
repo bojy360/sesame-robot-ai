@@ -23,6 +23,17 @@ class ChatMessage {
 
   /// The reply failed; [content] then says why.
   bool failed = false;
+
+  /// What the reply did in the app, in order.
+  final actions = <ChatAction>[];
+}
+
+/// One thing a reply did in the app, e.g. 「涂装 → 熊猫」.
+class ChatAction {
+  const ChatAction(this.label, {required this.ok});
+
+  final String label;
+  final bool ok;
 }
 
 /// Timings of one reply. Token counts are 0 when the backend reports none.
@@ -100,6 +111,7 @@ class ChatMessageBubble extends StatelessWidget {
     }
     final muted = Theme.of(context).textTheme.bodySmall?.copyWith(height: 1.45);
     final stats = message.stats;
+    // Done actions do not count: the spinner stays until the words come.
     final empty = message.content.isEmpty && message.thinking.isEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -113,6 +125,16 @@ class ChatMessageBubble extends StatelessWidget {
             child: Text(message.thinking, style: muted),
           ),
           const SizedBox(height: 8),
+        ],
+        if (message.actions.isNotEmpty) ...[
+          Wrap(
+            spacing: Spacing.sm,
+            runSpacing: Spacing.sm,
+            children: [
+              for (final action in message.actions) _ActionChip(action: action),
+            ],
+          ),
+          if (message.content.isNotEmpty) const SizedBox(height: 8),
         ],
         if (message.content.isNotEmpty)
           Text(
@@ -154,6 +176,41 @@ class ChatMessageBubble extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+class _ActionChip extends StatelessWidget {
+  const _ActionChip({required this.action});
+
+  final ChatAction action;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final color = action.ok ? colors.success : colors.error;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: Spacing.sm,
+        vertical: Spacing.xs,
+      ),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(Radii.sm),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            action.ok ? Icons.check_circle_rounded : Icons.error_rounded,
+            size: 16,
+            color: color,
+          ),
+          const SizedBox(width: Spacing.xs),
+          Text(action.label, style: theme.textTheme.bodySmall),
+        ],
+      ),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
+import '../agent/agent_tool.dart';
 import '../brain/mind_state.dart';
 import '../brain/shallow_brain.dart';
 import '../chat/chat_view.dart';
@@ -17,18 +18,32 @@ const _persona =
     '和主人说话时口语化、简短（一般一到三句），有自己的性格和情绪，偶尔带一点机器人式的幽默；'
     '主人问知识性的问题时认真、准确地回答，但仍保持小蛛的口吻。';
 
+const _agentRules =
+    '你能直接操作这个 App（下面的工具）。主人让你改什么、做什么时直接调用工具，'
+    '不要让主人自己去点；做完用一句话告诉主人结果。做不到的就直说。';
+
 /// Keeps this many earlier messages as context.
 const _historyLimit = 20;
 
+/// At most this many requests per message, so tool calls cannot loop.
+const _maxRounds = 5;
+
 /// Chat with 小蛛 through DeepSeek (the "deep brain"). When given the
 /// shallow brain, the robot's current feelings and recent thoughts go into
-/// the prompt, and each thing the owner says is noted as an event.
+/// the prompt, and each thing the owner says is noted as an event. With
+/// [tools] it is the app's agent: DeepSeek may call them, and their results
+/// go back to it until it answers in words.
 class DeepSeekChat extends ChangeNotifier {
-  DeepSeekChat({this.brain, DeepSeekKeyStore? keys, DeepSeekService? service})
-    : _keys = keys ?? DeepSeekKeyStore(),
-      _service = service ?? DeepSeekService();
+  DeepSeekChat({
+    this.brain,
+    this.tools = const [],
+    DeepSeekKeyStore? keys,
+    DeepSeekService? service,
+  }) : _keys = keys ?? DeepSeekKeyStore(),
+       _service = service ?? DeepSeekService();
 
   final ShallowBrain? brain;
+  final List<AgentTool> tools;
   final DeepSeekKeyStore _keys;
   final DeepSeekService _service;
   CancelToken? _cancel;
@@ -90,7 +105,8 @@ class DeepSeekChat extends ChangeNotifier {
     final cancel = _cancel = CancelToken();
     final clock = Stopwatch()..start();
     Duration? firstToken;
-    DeepSeekUsage? usage;
+    var promptTokens = 0;
+    var completionTokens = 0;
     // Until the first token, the bubble says what it is waiting for and
     // for how long, so a stuck request shows where it is stuck.
     var stage = '连接中';
@@ -105,36 +121,77 @@ class DeepSeekChat extends ChangeNotifier {
       const Duration(seconds: 1),
       (_) => showWaiting(),
     );
+    final conversation = <Map<String, Object>>[
+      {'role': 'system', 'content': _systemPrompt(text)},
+      for (final m in context)
+        {'role': m.fromUser ? 'user' : 'assistant', 'content': m.content},
+      {'role': 'user', 'content': text},
+    ];
+    final toolSpecs = [for (final tool in tools) tool.toJson()];
     try {
-      await for (final event in _service.stream(
-        apiKey: apiKey,
-        thinking: thinking,
-        cancelToken: cancel,
-        messages: [
-          {'role': 'system', 'content': _systemPrompt(text)},
-          for (final m in context)
-            {'role': m.fromUser ? 'user' : 'assistant', 'content': m.content},
-          {'role': 'user', 'content': text},
-        ],
-      )) {
-        switch (event) {
-          case DeepSeekText(:final text):
-            firstToken ??= clock.elapsed;
-            reply
-              ..waiting = null
-              ..content += text;
-          case DeepSeekReasoning(:final text):
-            firstToken ??= clock.elapsed;
-            reply
-              ..waiting = null
-              ..thinking += text;
-          case DeepSeekUsage():
-            usage = event;
-          case DeepSeekProgress(stage: final reached):
-            stage = reached == DeepSeekStage.queued ? 'DeepSeek 排队中' : '等待回复';
-            showWaiting();
-            continue;
+      for (var round = 1; round <= _maxRounds; round++) {
+        var content = '';
+        var reasoning = '';
+        var calls = const <DeepSeekToolCall>[];
+        await for (final event in _service.stream(
+          apiKey: apiKey,
+          thinking: thinking,
+          cancelToken: cancel,
+          messages: conversation,
+          // The last round must answer in words.
+          tools: round < _maxRounds ? toolSpecs : const [],
+        )) {
+          switch (event) {
+            case DeepSeekText(:final text):
+              firstToken ??= clock.elapsed;
+              content += text;
+              reply
+                ..waiting = null
+                ..content += text;
+            case DeepSeekReasoning(:final text):
+              firstToken ??= clock.elapsed;
+              reasoning += text;
+              reply
+                ..waiting = null
+                ..thinking += text;
+            case DeepSeekToolCalls():
+              calls = event.calls;
+            case DeepSeekUsage():
+              promptTokens += event.promptTokens;
+              completionTokens += event.completionTokens;
+            case DeepSeekProgress(stage: final reached):
+              stage = reached == DeepSeekStage.queued ? 'DeepSeek 排队中' : '等待回复';
+              showWaiting();
+              continue;
+          }
+          notifyListeners();
         }
+        if (calls.isEmpty || reply.cancelled) break;
+        conversation.add({
+          'role': 'assistant',
+          'content': content,
+          // Thinking mode needs its reasoning back alongside tool calls.
+          if (reasoning.isNotEmpty) 'reasoning_content': reasoning,
+          'tool_calls': [for (final call in calls) call.toJson()],
+        });
+        for (final call in calls) {
+          final result = await runAgentTool(tools, call.name, call.arguments);
+          reply.actions.add(ChatAction(result.label, ok: result.ok));
+          conversation.add({
+            'role': 'tool',
+            'tool_call_id': call.id,
+            'content': result.toModelJson(),
+          });
+          brain?.note(
+            EventKind.chat,
+            '主人让我${result.label}',
+            social: -0.1,
+            valence: result.ok ? 0.1 : -0.05,
+          );
+        }
+        // The words after the tools start on a line of their own.
+        if (reply.content.isNotEmpty) reply.content += '\n';
+        stage = '等待回复';
         notifyListeners();
       }
     } catch (e) {
@@ -153,8 +210,8 @@ class DeepSeekChat extends ChangeNotifier {
     reply.content = reply.content.trim();
     reply.thinking = reply.thinking.trim();
     reply.stats = ChatStats(
-      promptTokens: usage?.promptTokens ?? 0,
-      completionTokens: usage?.completionTokens ?? 0,
+      promptTokens: promptTokens,
+      completionTokens: completionTokens,
       firstToken: firstToken ?? clock.elapsed,
       total: clock.elapsed,
     );
@@ -163,16 +220,20 @@ class DeepSeekChat extends ChangeNotifier {
     notifyListeners();
     final failed = reply.failed;
     await DeepSeekBudget.shared.record(
-      kind: 'deep_chat',
+      kind: tools.isEmpty ? 'deep_chat' : 'deep_agent',
       status: reply.cancelled
           ? 'cancelled'
           : failed
           ? 'failed'
           : 'ok',
       trigger: '主人说：$text',
-      result: reply.content,
-      promptTokens: usage?.promptTokens ?? 0,
-      completionTokens: usage?.completionTokens ?? 0,
+      result: [
+        for (final action in reply.actions)
+          '[${action.ok ? '✓' : '✗'}${action.label}]',
+        reply.content,
+      ].join(' ').trim(),
+      promptTokens: promptTokens,
+      completionTokens: completionTokens,
       durationMs: clock.elapsedMilliseconds,
     );
   }
@@ -191,6 +252,7 @@ class DeepSeekChat extends ChangeNotifier {
     final memories = store.memoryContext(use: 'chat', query: query);
     return [
       _persona,
+      if (tools.isNotEmpty) _agentRules,
       '',
       '小蛛的性格：${store.personality.describe()}',
       '说话方式：${voiceFor(store.personality, state.mood).style}',

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
+import 'agent/paint_tools.dart';
 import 'ble/ble_robot_controller.dart';
 import 'brain/doodle.dart';
 import 'brain/shallow_brain.dart';
+import 'cloud/deepseek_chat.dart';
+import 'cloud/deepseek_chat_page.dart';
 import 'desk/desk_pet_link.dart';
 import 'home_page.dart';
 import 'memory/memory_page.dart';
@@ -33,9 +36,10 @@ class SesameApp extends StatelessWidget {
   );
 }
 
-/// Bottom-tab shell (首页 / 记忆 / 画板 / 设置). Owns the BLE link and the shallow
-/// brain for the app's lifetime, and on Android forwards WeChat messages to
-/// the robot while it is connected.
+/// Bottom-tab shell (首页 / 记忆 / 画板 / 设置, with the agent chat button in
+/// the middle). Owns the BLE link, the shallow brain and the agent chat for
+/// the app's lifetime, and on Android forwards WeChat messages to the robot
+/// while it is connected.
 class AppShell extends StatefulWidget {
   const AppShell({super.key, this.showModel = true});
 
@@ -54,9 +58,15 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   NoticeForwarder? _deskNotices;
   final _sketch = PixelSketch();
   final _openedDoodle = ValueNotifier<Doodle?>(null);
+
+  /// The chat that can operate the app; kept between visits.
+  late final _agent = DeepSeekChat(brain: _brain, tools: paintTools());
   int _tab = 0;
 
   static const _sketchTab = 2;
+
+  /// The navigation bar's middle slot opens the agent chat instead of a tab.
+  static const _agentSlot = 2;
 
   @override
   void initState() {
@@ -97,6 +107,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     _ble.dispose();
     _sketch.dispose();
     _openedDoodle.dispose();
+    _agent.dispose();
     super.dispose();
   }
 
@@ -120,6 +131,19 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     setState(() => _tab = _sketchTab);
   }
 
+  void _openAgent() => Navigator.push<void>(
+    context,
+    MaterialPageRoute(builder: (_) => DeepSeekChatPage(chat: _agent)),
+  );
+
+  void _onDestination(int slot) {
+    if (slot == _agentSlot) {
+      _openAgent();
+      return;
+    }
+    setState(() => _tab = slot > _agentSlot ? slot - 1 : slot);
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     body: IndexedStack(
@@ -140,8 +164,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       ],
     ),
     bottomNavigationBar: NavigationBar(
-      selectedIndex: _tab,
-      onDestinationSelected: (index) => setState(() => _tab = index),
+      selectedIndex: _tab >= _agentSlot ? _tab + 1 : _tab,
+      onDestinationSelected: _onDestination,
       destinations: const [
         NavigationDestination(
           icon: Icon(Icons.home_outlined),
@@ -152,6 +176,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           icon: Icon(Icons.psychology_alt_outlined),
           selectedIcon: Icon(Icons.psychology_alt_rounded),
           label: '记忆',
+        ),
+        NavigationDestination(
+          icon: _AgentButton(),
+          label: '小蛛',
+          tooltip: '和小蛛说',
         ),
         NavigationDestination(
           icon: Icon(Icons.brush_outlined),
@@ -166,4 +195,20 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       ],
     ),
   );
+}
+
+/// The raised round button in the middle of the navigation bar.
+class _AgentButton extends StatelessWidget {
+  const _AgentButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(color: colors.primary, shape: BoxShape.circle),
+      child: Icon(Icons.forum_rounded, color: colors.onPrimary, size: 22),
+    );
+  }
 }

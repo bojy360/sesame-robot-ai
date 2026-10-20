@@ -180,7 +180,8 @@ class SketchReader extends ChangeNotifier {
             thought += text;
           case final DeepSeekUsage u:
             usage = u;
-          case DeepSeekProgress():
+          // No tools are offered here.
+          case DeepSeekProgress() || DeepSeekToolCalls():
             continue;
         }
         notifyListeners();

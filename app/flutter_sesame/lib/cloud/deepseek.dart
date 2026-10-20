@@ -63,6 +63,32 @@ class DeepSeekProgress extends DeepSeekEvent {
   final DeepSeekStage stage;
 }
 
+/// A function the model asked to call; [arguments] is its JSON text.
+class DeepSeekToolCall {
+  const DeepSeekToolCall({
+    required this.id,
+    required this.name,
+    required this.arguments,
+  });
+
+  final String id;
+  final String name;
+  final String arguments;
+
+  /// As it goes back in the assistant message.
+  Map<String, Object> toJson() => {
+    'id': id,
+    'type': 'function',
+    'function': {'name': name, 'arguments': arguments},
+  };
+}
+
+/// The calls of one reply, sent once the stream has ended.
+class DeepSeekToolCalls extends DeepSeekEvent {
+  const DeepSeekToolCalls(this.calls);
+  final List<DeepSeekToolCall> calls;
+}
+
 class DeepSeekUsage extends DeepSeekEvent {
   const DeepSeekUsage({
     required this.promptTokens,
@@ -135,10 +161,13 @@ class DeepSeekService {
     if (!await _isEnabled()) throw const DeepSeekDisabledException();
   }
 
-  /// [messages] are OpenAI-style `{role, content}` maps.
+  /// [messages] are OpenAI-style `{role, content}` maps; [tools] are
+  /// OpenAI-style function definitions, whose calls arrive as one
+  /// [DeepSeekToolCalls] at the end.
   Stream<DeepSeekEvent> stream({
     required String apiKey,
     required List<Map<String, Object>> messages,
+    List<Map<String, Object>> tools = const [],
     bool thinking = false,
     double? temperature,
     CancelToken? cancelToken,
@@ -156,6 +185,7 @@ class DeepSeekService {
         // V4 thinks by default; the robot's replies usually should not.
         'thinking': {'type': thinking ? 'enabled' : 'disabled'},
         'temperature': ?temperature,
+        if (tools.isNotEmpty) 'tools': tools,
       },
       options: Options(
         responseType: ResponseType.stream,
@@ -199,6 +229,8 @@ class DeepSeekService {
               ..close();
           },
         );
+    // Tool calls arrive in pieces, keyed by their index.
+    final calls = <int, ({String id, String name, StringBuffer arguments})>{};
     try {
       await for (final line in lines) {
         if (line.startsWith(':')) {
@@ -225,6 +257,38 @@ class DeepSeekService {
         if (content is String && content.isNotEmpty) {
           yield DeepSeekText(content);
         }
+        final toolCalls = delta?['tool_calls'];
+        if (toolCalls is List) {
+          for (final piece in toolCalls.whereType<Map>()) {
+            final index = (piece['index'] as num?)?.toInt() ?? calls.length;
+            final function = piece['function'];
+            final call = calls[index] ??= (
+              id: '',
+              name: '',
+              arguments: StringBuffer(),
+            );
+            final id = piece['id'];
+            final name = function is Map ? function['name'] : null;
+            calls[index] = (
+              id: id is String && id.isNotEmpty ? id : call.id,
+              name: name is String && name.isNotEmpty ? name : call.name,
+              arguments: call.arguments,
+            );
+            final arguments = function is Map ? function['arguments'] : null;
+            if (arguments is String) call.arguments.write(arguments);
+          }
+        }
+      }
+      if (calls.isNotEmpty) {
+        final sorted = calls.keys.toList()..sort();
+        yield DeepSeekToolCalls([
+          for (final index in sorted)
+            DeepSeekToolCall(
+              id: calls[index]!.id.isEmpty ? 'call_$index' : calls[index]!.id,
+              name: calls[index]!.name,
+              arguments: calls[index]!.arguments.toString(),
+            ),
+        ]);
       }
     } finally {
       // Ends the connection however the stream ended (done, failed, timed

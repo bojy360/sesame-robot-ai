@@ -23,6 +23,7 @@ class _FakeDeepSeek extends DeepSeekService {
   Stream<DeepSeekEvent> stream({
     required String apiKey,
     required List<Map<String, Object>> messages,
+    List<Map<String, Object>> tools = const [],
     bool thinking = false,
     double? temperature,
     CancelToken? cancelToken,
@@ -42,6 +43,7 @@ class _StubDeepSeek extends DeepSeekService {
   Stream<DeepSeekEvent> stream({
     required String apiKey,
     required List<Map<String, Object>> messages,
+    List<Map<String, Object>> tools = const [],
     bool thinking = false,
     double? temperature,
     CancelToken? cancelToken,

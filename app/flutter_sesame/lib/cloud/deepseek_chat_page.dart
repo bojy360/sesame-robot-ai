@@ -11,17 +11,21 @@ import 'key_dialog.dart';
 /// Chat with 小蛛 through DeepSeek. The API key is entered here once and
 /// kept in the device's secure storage.
 class DeepSeekChatPage extends StatefulWidget {
-  const DeepSeekChatPage({super.key, this.brain});
+  const DeepSeekChatPage({super.key, this.brain, this.chat});
 
   /// When given, the robot's feelings and recent thoughts shape the replies.
   final ShallowBrain? brain;
+
+  /// A chat owned by the caller (kept when the page closes); otherwise the
+  /// page makes its own.
+  final DeepSeekChat? chat;
 
   @override
   State<DeepSeekChatPage> createState() => _DeepSeekChatPageState();
 }
 
 class _DeepSeekChatPageState extends State<DeepSeekChatPage> {
-  late final _chat = DeepSeekChat(brain: widget.brain);
+  late final _chat = widget.chat ?? DeepSeekChat(brain: widget.brain);
   final _input = TextEditingController();
   final _scroll = ScrollController();
 
@@ -35,9 +39,8 @@ class _DeepSeekChatPageState extends State<DeepSeekChatPage> {
 
   @override
   void dispose() {
-    _chat
-      ..removeListener(_onChanged)
-      ..dispose();
+    _chat.removeListener(_onChanged);
+    if (widget.chat == null) _chat.dispose();
     _input.dispose();
     _scroll.dispose();
     super.dispose();

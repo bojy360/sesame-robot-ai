@@ -97,6 +97,21 @@ void main() {
     expect(find.text('摄像头'), findsNothing);
   });
 
+  testWidgets('the middle button opens the agent chat', (tester) async {
+    await tester.pumpWidget(const SesameApp(showModel: false));
+    expect(find.text('小蛛'), findsOneWidget);
+    await tester.tap(find.byTooltip('和小蛛说'));
+    // The key is still loading (no secure storage here), so it never settles.
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('和小蛛聊天'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    // Still on the home tab.
+    expect(find.text('机器人'), findsOneWidget);
+  });
+
   testWidgets('bottom tabs switch to memory and settings', (tester) async {
     await tester.pumpWidget(const SesameApp(showModel: false));
     await tester.tap(find.text('记忆'));
