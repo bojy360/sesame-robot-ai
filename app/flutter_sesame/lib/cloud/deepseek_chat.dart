@@ -20,7 +20,8 @@ const _persona =
 
 const _agentRules =
     '你能直接操作这个 App（下面的工具）。主人让你改什么、做什么时直接调用工具，'
-    '不要让主人自己去点；做完用一句话告诉主人结果。做不到的就直说。';
+    '不要让主人自己去点；不确定现在的状态就先查看。做完用一句话告诉主人结果，'
+    '没改成的要说原因。做不到的就直说。';
 
 /// Keeps this many earlier messages as context.
 const _historyLimit = 20;
@@ -174,8 +175,10 @@ class DeepSeekChat extends ChangeNotifier {
           if (reasoning.isNotEmpty) 'reasoning_content': reasoning,
           'tool_calls': [for (final call in calls) call.toJson()],
         });
+        var ended = false;
         for (final call in calls) {
           final result = await runAgentTool(tools, call.name, call.arguments);
+          ended |= result.endsChat;
           reply.actions.add(ChatAction(result.label, ok: result.ok));
           conversation.add({
             'role': 'tool',
@@ -188,6 +191,10 @@ class DeepSeekChat extends ChangeNotifier {
             social: -0.1,
             valence: result.ok ? 0.1 : -0.05,
           );
+        }
+        if (ended) {
+          if (reply.content.trim().isEmpty) reply.content = '好，DeepSeek 已关闭。';
+          break;
         }
         // The words after the tools start on a line of their own.
         if (reply.content.isNotEmpty) reply.content += '\n';

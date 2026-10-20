@@ -150,6 +150,13 @@ class BackupService extends ChangeNotifier {
   Future<bool> isAutoEnabled() async =>
       _autoEnabled ??= await _db.setting('auto_backup') == '1';
 
+  /// The last value [isAutoEnabled] read or [setAutoEnabled] set.
+  bool get autoEnabled => _autoEnabled ?? false;
+
+  Future<DateTime?> lastAutoBackup() async =>
+      lastAutoBackupAt ??
+      DateTime.tryParse(await _db.setting('auto_backup_at') ?? '');
+
   Future<void> setAutoEnabled(bool value) async {
     _autoEnabled = value;
     await _db.setSetting('auto_backup', value ? '1' : '0');
@@ -162,9 +169,7 @@ class BackupService extends ChangeNotifier {
   Future<void> maybeAutoBackup() async {
     try {
       if (!await isAutoEnabled()) return;
-      final last =
-          lastAutoBackupAt ??
-          DateTime.tryParse(await _db.setting('auto_backup_at') ?? '');
+      final last = await lastAutoBackup();
       if (last != null && DateTime.now().difference(last) < autoInterval) {
         return;
       }

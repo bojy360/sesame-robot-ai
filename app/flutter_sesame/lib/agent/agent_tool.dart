@@ -3,14 +3,22 @@ import 'dart:convert';
 /// What a tool did: [label] is shown in the chat (「涂装 → 熊猫」), [data]
 /// goes back to the model.
 class AgentToolResult {
-  const AgentToolResult.ok(this.label, [this.data = const {}])
-    : ok = true,
-      error = null;
+  const AgentToolResult.ok(
+    this.label, [
+    this.data = const {},
+    this.endsChat = false,
+  ]) : ok = true,
+       error = null;
   const AgentToolResult.failed(this.label, String this.error)
     : ok = false,
-      data = const {};
+      data = const {},
+      endsChat = false;
 
   final bool ok;
+
+  /// The chat cannot go on after this (DeepSeek was switched off), so the
+  /// reply ends without asking the model again.
+  final bool endsChat;
   final String label;
   final Map<String, Object?> data;
   final String? error;

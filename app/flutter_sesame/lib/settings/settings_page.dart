@@ -38,7 +38,6 @@ class _SettingsPageState extends State<SettingsPage> {
   final _budget = DeepSeekBudget.shared;
   final _backup = BackupService.shared;
   bool? _hasKey;
-  bool _autoBackup = false;
   bool _busy = false;
 
   @override
@@ -46,8 +45,8 @@ class _SettingsPageState extends State<SettingsPage> {
     super.initState();
     _budget.load();
     _loadKey();
-    _backup.isAutoEnabled().then((value) {
-      if (mounted) setState(() => _autoBackup = value);
+    _backup.isAutoEnabled().then((_) {
+      if (mounted) setState(() {});
     });
   }
 
@@ -109,7 +108,6 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Future<void> _setAutoBackup(bool value) => _run('自动备份失败', () async {
     await _backup.setAutoEnabled(value);
-    if (mounted) setState(() => _autoBackup = value);
     if (value) _toast('已开启并备份');
   });
 
@@ -437,11 +435,15 @@ class _SettingsPageState extends State<SettingsPage> {
               title: const Text('从备份恢复'),
               onTap: _import,
             ),
-            SwitchListTile(
-              secondary: const Icon(Icons.backup_outlined),
-              title: const Text('自动备份'),
-              value: _autoBackup,
-              onChanged: _setAutoBackup,
+            // Follows the service, so a change from the agent shows here.
+            ListenableBuilder(
+              listenable: _backup,
+              builder: (context, _) => SwitchListTile(
+                secondary: const Icon(Icons.backup_outlined),
+                title: const Text('自动备份'),
+                value: _backup.autoEnabled,
+                onChanged: _setAutoBackup,
+              ),
             ),
             ListTile(
               leading: const Icon(Icons.folder_open_outlined),

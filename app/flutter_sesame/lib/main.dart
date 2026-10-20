@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'agent/paint_tools.dart';
+import 'agent/settings_tools.dart';
 import 'ble/ble_robot_controller.dart';
 import 'brain/doodle.dart';
 import 'brain/shallow_brain.dart';
@@ -60,7 +61,18 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   final _openedDoodle = ValueNotifier<Doodle?>(null);
 
   /// The chat that can operate the app; kept between visits.
-  late final _agent = DeepSeekChat(brain: _brain, tools: paintTools());
+  late final _agent = DeepSeekChat(
+    brain: _brain,
+    tools: [
+      ...paintTools(),
+      ...settingsTools(
+        brain: _brain,
+        eyes: _eyes,
+        desk: _desk,
+        wechatSupported: WechatNoticeSource.supported,
+      ),
+    ],
+  );
   int _tab = 0;
 
   static const _sketchTab = 2;
