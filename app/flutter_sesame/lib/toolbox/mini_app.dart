@@ -68,6 +68,9 @@ class MiniApp {
 class MiniAppStore extends ChangeNotifier {
   MiniAppStore({AppDatabase? db}) : _db = db ?? AppDatabase.shared;
 
+  /// Keeps the apps only in memory (widget tests).
+  MiniAppStore.inMemory() : _db = null;
+
   static final shared = MiniAppStore();
 
   static const _key = 'toolbox_apps';
@@ -76,7 +79,7 @@ class MiniAppStore extends ChangeNotifier {
   static const maxApps = 60;
   static const maxHtmlLength = 200000;
 
-  final AppDatabase _db;
+  final AppDatabase? _db;
   final _apps = <MiniApp>[];
   Future<void>? _loading;
   bool loaded = false;
@@ -87,7 +90,7 @@ class MiniAppStore extends ChangeNotifier {
 
   Future<void> _load() async {
     try {
-      final raw = await _db.setting(_key);
+      final raw = await _db?.setting(_key);
       if (raw != null) {
         _apps
           ..clear()
@@ -154,7 +157,7 @@ class MiniAppStore extends ChangeNotifier {
 
   Future<void> _save() async {
     notifyListeners();
-    await _db.setSetting(_key, jsonEncode(toJson()));
+    await _db?.setSetting(_key, jsonEncode(toJson()));
   }
 
   final _random = Random();

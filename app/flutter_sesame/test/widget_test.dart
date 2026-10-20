@@ -5,6 +5,8 @@ import 'package:flutter_sesame/brain/doodle.dart';
 import 'package:flutter_sesame/main.dart';
 import 'package:flutter_sesame/memory/mind_store.dart';
 import 'package:flutter_sesame/toolbox/mini_app.dart';
+import 'package:flutter_sesame/toolbox/toolbox_page.dart';
+import 'package:flutter_sesame/ui/ui.dart';
 
 void main() {
   testWidgets('shows the Sesame remote control', (tester) async {
@@ -113,13 +115,33 @@ void main() {
     expect(find.text('机器人'), findsOneWidget);
   });
 
-  testWidgets('the 工具箱 tab lists the made apps', (tester) async {
+  testWidgets('the 工具箱 tab replaces 画板', (tester) async {
     await tester.pumpWidget(const SesameApp(showModel: false));
     await tester.tap(find.text('工具箱'));
+    await tester.pump();
+    expect(find.byTooltip('新建应用'), findsOneWidget);
+    // The + button goes to the chat (its key never loads here, so the
+    // input with the draft is not shown).
+    await tester.tap(find.byTooltip('新建应用'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('和小蛛聊天'), findsOneWidget);
+  });
+
+  testWidgets('the 工具箱 lists the made apps', (tester) async {
+    final store = MiniAppStore.inMemory();
+    var creates = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark(),
+        home: ToolboxPage(store: store, onCreate: () => creates++),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('暂无小应用'), findsOneWidget);
-    await MiniAppStore.shared.create(name: '天气', icon: '🌤', html: '<p>晴</p>');
-    addTearDown(() => MiniAppStore.shared.replaceAll(const []));
+    await tester.tap(find.text('让小蛛做'));
+    expect(creates, 1);
+    await store.create(name: '天气', icon: '🌤', html: '<p>晴</p>');
     await tester.pumpAndSettle();
     expect(find.text('天气'), findsOneWidget);
     expect(find.text('🌤'), findsOneWidget);
@@ -129,12 +151,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, '删除'));
     await tester.pumpAndSettle();
     expect(find.text('暂无小应用'), findsOneWidget);
-    // The + button goes to the chat (its key never loads here, so the
-    // input with the draft is not shown).
-    await tester.tap(find.byTooltip('新建应用'));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.text('和小蛛聊天'), findsOneWidget);
+    expect(store.apps, isEmpty);
   });
 
   testWidgets('bottom tabs switch to memory and settings', (tester) async {
