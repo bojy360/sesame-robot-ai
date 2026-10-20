@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
+
 /// What a tool did: [label] is shown in the chat (「涂装 → 熊猫」), [data]
 /// goes back to the model.
 class AgentToolResult {
@@ -37,6 +39,7 @@ class AgentTool {
     required this.run,
     this.parameters = const {'type': 'object', 'properties': {}},
     this.busyLabel,
+    this.progress,
   });
 
   final String name;
@@ -44,6 +47,9 @@ class AgentTool {
 
   /// Shown while the model is still writing a long call (「编写应用」).
   final String? busyLabel;
+
+  /// While it runs, what it is doing (「编写应用… 1200 字」), for the chat.
+  final ValueListenable<String?>? progress;
   final Map<String, Object> parameters;
   final Future<AgentToolResult> Function(Map<String, Object?> args) run;
 

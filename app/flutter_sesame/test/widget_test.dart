@@ -129,11 +129,12 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, '删除'));
     await tester.pumpAndSettle();
     expect(find.text('暂无小应用'), findsOneWidget);
-    // The + button goes to the chat, ready to ask for a new app.
+    // The + button goes to the chat (its key never loads here, so the
+    // input with the draft is not shown).
     await tester.tap(find.byTooltip('新建应用'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('帮我做一个小应用：'), findsOneWidget);
+    expect(find.text('和小蛛聊天'), findsOneWidget);
   });
 
   testWidgets('bottom tabs switch to memory and settings', (tester) async {
@@ -186,6 +187,8 @@ void main() {
     );
     await tester.tap(find.text('想吃蛋糕'));
     await tester.pump();
+    // A pushed page is offstage in its first frame.
+    await tester.pump(const Duration(milliseconds: 1));
     expect(find.text('小蛛画的蛋糕：想吃蛋糕'), findsOneWidget);
     // Replayed stroke by stroke, with each stroke's words.
     expect(find.text('蛋糕…'), findsOneWidget);

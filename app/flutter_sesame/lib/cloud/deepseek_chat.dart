@@ -21,16 +21,16 @@ const _persona =
 const _agentRules =
     '你能直接操作这个 App（下面的工具）。主人让你改什么、做什么时直接调用工具，'
     '不要让主人自己去点；不确定现在的状态就先查看。做完用一句话告诉主人结果，'
-    '没改成的要说原因。做不到的就直说。';
+    '没改成的要说原因。做不到的就直说。'
+    '主人说「做/写/创建/来一个……」想要一个工具、小游戏或小应用（计算器、2048、天气、'
+    '记账、倒计时等）时，一定调用 create_mini_app，不要在对话里贴代码，也不要只答应不做；'
+    '要改已有的小应用就先 list_mini_apps 找到它，再用 update_mini_app。';
 
 /// Keeps this many earlier messages as context.
 const _historyLimit = 20;
 
 /// At most this many requests per message, so tool calls cannot loop.
 const _maxRounds = 5;
-
-/// Room for a tool call that carries a whole page (工具箱 apps).
-const _agentMaxTokens = 8192;
 
 /// Chat with 小蛛 through DeepSeek (the "deep brain"). When given the
 /// shallow brain, the robot's current feelings and recent thoughts go into
@@ -144,7 +144,6 @@ class DeepSeekChat extends ChangeNotifier {
           messages: conversation,
           // The last round must answer in words.
           tools: round < _maxRounds ? toolSpecs : const [],
-          maxTokens: tools.isEmpty ? null : _agentMaxTokens,
         )) {
           switch (event) {
             case DeepSeekText(:final text):
@@ -187,7 +186,20 @@ class DeepSeekChat extends ChangeNotifier {
         });
         var ended = false;
         for (final call in calls) {
+          // A slow tool (writing a page) says how far it has got.
+          final progress = tools
+              .where((t) => t.name == call.name)
+              .firstOrNull
+              ?.progress;
+          void showProgress() {
+            reply.waiting = progress?.value;
+            notifyListeners();
+          }
+
+          progress?.addListener(showProgress);
           final result = await runAgentTool(tools, call.name, call.arguments);
+          progress?.removeListener(showProgress);
+          reply.waiting = null;
           ended |= result.endsChat;
           reply.actions.add(ChatAction(result.label, ok: result.ok));
           conversation.add({

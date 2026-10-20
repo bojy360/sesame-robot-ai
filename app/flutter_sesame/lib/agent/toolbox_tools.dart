@@ -1,25 +1,24 @@
 import '../toolbox/mini_app.dart';
 import '../toolbox/mini_app_sheet.dart';
+import '../toolbox/mini_app_writer.dart';
 import 'agent_tool.dart';
 
-/// What a page in the 工具箱 can and cannot do, for the model writing it.
+/// For callers that write the page themselves (outside AIs over MCP).
 const _htmlRules =
-    '完整的单文件 HTML（含 <!doctype html> 和 '
-    '<meta name="viewport" content="width=device-width,initial-scale=1">），'
-    'CSS 和 JS 都内联，不引用外部脚本、样式和字体；在手机竖屏的 WebView 里打开，'
-    '界面简洁好看、按钮够大、文字中文。可以用 fetch 访问允许跨域、无需密钥的公开 API'
-    '（天气用 Open-Meteo：先 https://geocoding-api.open-meteo.com/v1/search?name=城市&language=zh '
-    '查经纬度，再 https://api.open-meteo.com/v1/forecast 查天气），要处理请求失败；'
-    '没有定位权限，要用户输入或记住城市；可用 localStorage 保存数据；'
-    '不要用 alert、confirm、prompt，提示写在页面上。代码尽量精简。';
+    '完整的单文件 HTML，CSS/JS 内联，不引用外部资源，适配手机竖屏 WebView；'
+    '可 fetch 允许跨域的公开 API、用 localStorage；不要用 alert/confirm/prompt。';
 
 /// Tools for the 工具箱: make, change, open and delete small H5 apps.
-/// [open] shows an app the way a tap in the 工具箱 does.
+/// [open] shows an app the way a tap in the 工具箱 does. Pages are written
+/// by [writer] from a short `request` (a separate DeepSeek request), unless
+/// the caller passes the `html` itself.
 List<AgentTool> toolboxTools({
   required void Function(MiniApp app) open,
   MiniAppStore? store,
+  MiniAppWriter? writer,
 }) {
   final apps = store ?? MiniAppStore.shared;
+  final pages = writer ?? MiniAppWriter();
 
   String? checkHtml(Object? html) {
     if (html is! String || !html.contains('<')) return '没有 HTML';
@@ -67,29 +66,54 @@ List<AgentTool> toolboxTools({
     AgentTool(
       name: 'create_mini_app',
       description:
-          '做一个新的 H5 小应用放进工具箱（像小程序），默认做好就打开给主人看。'
-          '主人想要某个工具、小游戏、计算器、天气等时用。html 要求：$_htmlRules',
+          '做一个新的 H5 小应用放进工具箱（像小程序），做好自动打开给主人看。'
+          '主人说做/写/创建一个工具、小游戏或小应用（计算器、2048、天气、记账、倒计时等）时用。'
+          '只需在 request 里写清需求（功能、玩法、界面风格），App 会另外生成代码，'
+          '要一两分钟；不要在对话里写代码。',
       busyLabel: '编写应用',
+      progress: pages.progress,
       parameters: {
         'type': 'object',
         'properties': {
           'name': {'type': 'string', 'description': '应用名，2–6 个字'},
           'icon': {'type': 'string', 'description': '一个 emoji 作图标'},
-          'html': {'type': 'string'},
+          'request': {'type': 'string', 'description': '详细需求：要有哪些功能、怎么操作、界面风格'},
+          'html': {
+            'type': 'string',
+            'description': '只有你自己已写好完整页面时才给，此时不再生成。要求：$_htmlRules',
+          },
           'open': {'type': 'boolean', 'description': '做好后打开，默认 true'},
         },
-        'required': ['name', 'icon', 'html'],
+        'required': ['name', 'icon'],
       },
       run: (args) async {
         final name = cleanName(args['name']);
         if (name.isEmpty) return const AgentToolResult.failed('做应用', '没有名字');
-        if (checkHtml(args['html']) case final reason?) {
-          return AgentToolResult.failed('做应用', reason);
+        await apps.load();
+        if (apps.apps.length >= MiniAppStore.maxApps) {
+          return const AgentToolResult.failed('做应用', '工具箱满了，先删掉一些');
+        }
+        final request = '${args['request'] ?? ''}'.trim();
+        String html;
+        if (args['html'] != null) {
+          if (checkHtml(args['html']) case final reason?) {
+            return AgentToolResult.failed('做应用', reason);
+          }
+          html = args['html']! as String;
+        } else {
+          try {
+            html = await pages.write(
+              request: request.isEmpty ? name : request,
+              name: name,
+            );
+          } catch (e) {
+            return AgentToolResult.failed('做「$name」', '$e');
+          }
         }
         final app = await apps.create(
           name: name,
           icon: cleanIcon(args['icon']),
-          html: args['html']! as String,
+          html: html,
         );
         if (app == null) {
           return const AgentToolResult.failed('做应用', '工具箱满了，先删掉一些');
@@ -104,7 +128,9 @@ List<AgentTool> toolboxTools({
     ),
     AgentTool(
       name: 'get_mini_app',
-      description: '读取一个小应用的 HTML 和它最近一次打开时的 JS 报错，修改或排查问题前用。',
+      description:
+          '读取一个小应用的 HTML 和它最近一次打开时的 JS 报错。'
+          '一般不需要：用 update_mini_app 的 request 修改时报错会自动带上。',
       parameters: {
         'type': 'object',
         'properties': {'id': idParam},
@@ -123,15 +149,19 @@ List<AgentTool> toolboxTools({
     AgentTool(
       name: 'update_mini_app',
       description:
-          '修改工具箱里的小应用，改完默认重新打开。小改动用 edits（逐条把 find 原文替换成 replace，'
-          'find 要在 HTML 里唯一）；大改动直接给完整的新 html。html 要求同 create_mini_app。',
+          '修改工具箱里的小应用（改功能、修 bug、换样式、改名、换图标），改完默认重新打开。'
+          '一般只需在 request 里写清要怎么改，App 会另外改写代码（会带上最近的 JS 报错）。'
+          '自己已有代码时也可以用 edits（逐条把 find 原文替换成 replace，find 要唯一）'
+          '或完整的新 html。只改名或图标时不用给 request。',
       busyLabel: '修改应用',
+      progress: pages.progress,
       parameters: {
         'type': 'object',
         'properties': {
           'id': idParam,
           'name': {'type': 'string'},
           'icon': {'type': 'string'},
+          'request': {'type': 'string', 'description': '要怎么改'},
           'html': {'type': 'string', 'description': '完整的新 HTML'},
           'edits': {
             'type': 'array',
@@ -152,6 +182,24 @@ List<AgentTool> toolboxTools({
         final app = await find(args['id']);
         if (app == null) return const AgentToolResult.failed('改应用', '没有这个应用');
         var html = app.html;
+        final request = '${args['request'] ?? ''}'.trim();
+        if (request.isNotEmpty &&
+            args['html'] == null &&
+            args['edits'] == null) {
+          final errors = miniAppErrors[app.id] ?? const <String>[];
+          try {
+            html = await pages.write(
+              request: [
+                request,
+                if (errors.isNotEmpty) '最近打开时的 JS 报错：\n${errors.join('\n')}',
+              ].join('\n'),
+              name: app.name,
+              current: app.html,
+            );
+          } catch (e) {
+            return AgentToolResult.failed('改「${app.name}」', '$e');
+          }
+        }
         if (args['html'] != null) {
           if (checkHtml(args['html']) case final reason?) {
             return AgentToolResult.failed('改应用', reason);

@@ -211,12 +211,13 @@ Mac 上运行桌面宠物（[`../mac_sesame/`](../mac_sesame/README.md)）且和
 
 ### 工具箱
 
-底部「工具箱」页存放在对话里做出来的 H5 小应用（像小程序）：跟小蛛说「做一个天气应用」「做个记账本」，DeepSeek 写出完整的单文件 HTML，做好后自动从底部弹出打开，同时保存进工具箱。工具箱里点图标打开，长按删除；右上角「+」进入对话并预填「帮我做一个小应用：」。
+底部「工具箱」页存放在对话里做出来的 H5 小应用（像小程序）：跟小蛛说「做一个天气应用」「做个 2048」，做好后自动从底部弹出打开，同时保存进工具箱。工具箱里点图标打开，长按删除；右上角「+」进入对话并预填「帮我做一个小应用：」。
 
+- **怎么生成**：对话里的 DeepSeek 只调用 `create_mini_app`，传应用名、emoji 图标和一段需求描述（`request`）；App 再单独发一次 DeepSeek 请求（`lib/toolbox/mini_app_writer.dart`，专门的写代码提示词，单次上限 8192 tokens），让它直接输出 HTML，不需要把整页代码塞进工具参数的 JSON 里，长页面不容易被截断或被模型跳过。生成时对话气泡显示「编写应用… N 字」，一般要一两分钟；输出没有完整的 `</html>`（被截断）时不保存，告诉小蛛原因。每次生成单独记进执行记录（“DeepSeek 做应用”），和对话一样只计数、不受每日上限拦截。系统提示词也要求小蛛在主人说「做/写/创建一个……」时一定调用这个工具，不在对话里贴代码。
 - **打开方式**：从底部上拉的面板（约屏幕 94% 高），右上角胶囊按钮可「重新加载」和「关闭」，关闭后回到原来的页面（在对话里打开的就回到对话）。页面在 WebView 中运行，可以联网（`fetch` 允许跨域的公开 API，天气默认用无需密钥的 Open-Meteo），每个应用有自己的 `localStorage`（`loadHtmlString` 的 `baseUrl` 为 `https://<id>.toolbox.sesame/`）；没有定位权限，JS 弹框（`alert` 等）不显示。
-- **对话工具**（`lib/agent/toolbox_tools.dart`）：列出、新建、读取（HTML 和最近一次打开时的 JS 报错）、修改（整页替换，或按 `find` / `replace` 小改）、打开、删除。说「天气打不开」「把背景换成蓝色」时，小蛛会先读取再修改，改完重新打开。写整页时对话气泡显示「编写应用… N 字」；助手对话的单次回复上限为 8192 tokens。
-- **保存**：应用保存在 App 数据库（`settings` 表的 `toolbox_apps`），最多 60 个、每个 HTML 不超过 20 万字符，随记忆备份导出和恢复。对外 Skill 同样能用这些工具，电脑上的 AI 也可以给手机做应用。
-- 实现在 `lib/toolbox/`（`mini_app.dart` 存储、`mini_app_sheet.dart` 面板、`toolbox_page.dart` 标签页）。
+- **对话工具**（`lib/agent/toolbox_tools.dart`）：列出、新建、读取（HTML 和最近一次打开时的 JS 报错）、修改、打开、删除。修改一般也只传 `request`（如「把背景换成蓝色」「数字按钮点了没反应」），App 把现有 HTML 和最近的 JS 报错一起交给生成请求，改完重新打开。对外 Skill 调用时可以直接传完整的 `html`（或用 `edits` 按 `find` / `replace` 小改），这时不调用 DeepSeek，电脑上的 AI 也可以给手机做应用。
+- **保存**：应用保存在 App 数据库（`settings` 表的 `toolbox_apps`），最多 60 个、每个 HTML 不超过 20 万字符，随记忆备份导出和恢复。
+- 实现在 `lib/toolbox/`（`mini_app.dart` 存储、`mini_app_writer.dart` 生成、`mini_app_sheet.dart` 面板、`toolbox_page.dart` 标签页）。
 
 ### 对外 Skill（MCP）
 

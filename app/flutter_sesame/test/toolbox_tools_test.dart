@@ -6,6 +6,7 @@ import 'package:flutter_sesame/agent/toolbox_tools.dart';
 import 'package:flutter_sesame/cloud/deepseek.dart';
 import 'package:flutter_sesame/cloud/deepseek_chat.dart';
 import 'package:flutter_sesame/toolbox/mini_app.dart';
+import 'package:flutter_sesame/toolbox/mini_app_writer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _page = '<!doctype html><html><body><h1>晴 20°</h1></body></html>';
@@ -16,6 +17,7 @@ class _ScriptedDeepSeek extends DeepSeekService {
 
   final List<List<DeepSeekEvent>> rounds;
   final maxTokens = <int?>[];
+  final requests = <List<Map<String, Object>>>[];
 
   @override
   Stream<DeepSeekEvent> stream({
@@ -28,6 +30,7 @@ class _ScriptedDeepSeek extends DeepSeekService {
     CancelToken? cancelToken,
   }) {
     this.maxTokens.add(maxTokens);
+    requests.add(messages);
     return Stream.fromIterable(rounds[this.maxTokens.length - 1]);
   }
 }
@@ -43,6 +46,7 @@ void main() {
   late MiniAppStore store;
   late List<MiniApp> opened;
   late List<AgentTool> tools;
+  late _ScriptedDeepSeek writerService;
 
   Future<AgentToolResult> run(String name, Map<String, Object?> args) =>
       runAgentTool(tools, name, jsonEncode(args));
@@ -52,7 +56,12 @@ void main() {
     // The test database is shared, so start empty.
     await store.replaceAll(const []);
     opened = [];
-    tools = toolboxTools(open: opened.add, store: store);
+    writerService = _ScriptedDeepSeek([]);
+    tools = toolboxTools(
+      open: opened.add,
+      store: store,
+      writer: MiniAppWriter(keys: _Keys(), service: writerService),
+    );
   });
 
   test('creates an app, keeps it and opens it', () async {
@@ -127,19 +136,76 @@ void main() {
     expect((await run('open_mini_app', {'id': id})).ok, isFalse);
   });
 
-  test('the chat shows the app being written and allows long calls', () async {
+  test('writes the page with a request of its own', () async {
+    writerService.rounds.addAll([
+      [
+        const DeepSeekText('好的：\n```html\n<!DOCTYPE html><html><body>'),
+        const DeepSeekText('<p>2048</p></body></html>\n```'),
+      ],
+      [const DeepSeekText('<!doctype html><html><body>4096</body></html>')],
+    ]);
+    final made = await run('create_mini_app', {
+      'name': '2048',
+      'icon': '🎮',
+      'request': '经典 2048，滑动合并',
+    });
+    expect(made.ok, isTrue);
+    expect(
+      store.apps.single.html,
+      '<!DOCTYPE html><html><body><p>2048</p></body></html>',
+    );
+    expect(writerService.maxTokens.single, MiniAppWriter.maxTokens);
+    expect(
+      writerService.requests.single.last['content'],
+      contains('经典 2048，滑动合并'),
+    );
+    expect(opened.single.name, '2048');
+
+    // Changing it sends the current page along.
+    final id = store.apps.single.id;
+    final changed = await run('update_mini_app', {
+      'id': id,
+      'request': '目标改成 4096',
+    });
+    expect(changed.ok, isTrue);
+    expect(store.apps.single.html, contains('4096'));
+    expect(
+      writerService.requests.last.last['content'],
+      contains('<p>2048</p>'),
+    );
+  });
+
+  test('a page cut off in the middle is not kept', () async {
+    writerService.rounds.add([
+      DeepSeekText('<!doctype html><html><body>${'x' * 2000}'),
+    ]);
+    final result = await run('create_mini_app', {
+      'name': '计算器',
+      'icon': '🧮',
+      'request': '计算器',
+    });
+    expect(result.ok, isFalse);
+    expect(result.error, contains('截断'));
+    expect(store.apps, isEmpty);
+    expect(opened, isEmpty);
+  });
+
+  test('the chat shows how far the page has got', () async {
+    writerService.rounds.add([
+      const DeepSeekText('<!doctype html><html><body>'),
+      const DeepSeekText('<p>0</p></body></html>'),
+    ]);
     final service = _ScriptedDeepSeek([
       [
-        const DeepSeekToolProgress('create_mini_app', 120),
-        DeepSeekToolCalls([
+        const DeepSeekToolCalls([
           DeepSeekToolCall(
             id: 'c1',
             name: 'create_mini_app',
-            arguments: jsonEncode({'name': '天气', 'icon': '🌤', 'html': _page}),
+            arguments: '{"name":"计算器","icon":"🧮","request":"计算器"}',
           ),
         ]),
       ],
-      [const DeepSeekText('做好啦，看看天气吧！')],
+      [const DeepSeekText('做好啦！')],
     ]);
     final chat = DeepSeekChat(tools: tools, keys: _Keys(), service: service);
     await chat.load();
@@ -149,13 +215,12 @@ void main() {
         waits.add(waiting);
       }
     });
-    await chat.send('做一个天气应用');
-    expect(waits, contains('编写应用… 120 字'));
-    expect(service.maxTokens, everyElement(isNotNull));
+    await chat.send('做一个计算器');
+    expect(waits, contains('编写应用… 27 字'));
     final reply = chat.messages.last;
-    expect(reply.actions.single.label, '做好「天气」');
-    expect(reply.content, '做好啦，看看天气吧！');
+    expect(reply.actions.single.label, '做好「计算器」');
+    expect(reply.content, '做好啦！');
     expect(reply.waiting, isNull);
-    expect(opened.single.name, '天气');
+    expect(opened.single.name, '计算器');
   });
 }
