@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'hybrid_web_view.dart';
+import 'house/robot_house.dart';
 import 'paint/paint_scheme.dart';
 
 /// Articulated 3D robot rendered by the bundled three.js viewer
@@ -43,6 +44,8 @@ class RobotModelView extends StatefulWidget {
     this.onBrainTap,
     this.onBrainLongPress,
     this.onThoughtDone,
+    this.house,
+    this.onHouseTap,
     this.paint,
     this.paintMode = PaintMode.off,
     this.onPartTap,
@@ -75,6 +78,8 @@ class RobotModelView extends StatefulWidget {
 
   /// The thought bubble finished and faded.
   final VoidCallback? onThoughtDone;
+  final RobotHouse? house;
+  final ValueChanged<String>? onHouseTap;
 
   final PaintScheme? paint;
   final PaintMode paintMode;
@@ -167,6 +172,9 @@ class _RobotModelViewState extends State<RobotModelView> {
       _pushPaint();
       _pushPaintMode();
       _pushSelectedDecal();
+      _pushHouse();
+    } else if (text.startsWith('home:')) {
+      widget.onHouseTap?.call(text.substring(5));
     } else if (text == 'tap:brain') {
       widget.onBrainTap?.call();
     } else if (text == 'longpress:brain') {
@@ -195,6 +203,9 @@ class _RobotModelViewState extends State<RobotModelView> {
     if (!_ready) return;
     _controller?.runJavaScript(script).catchError((_) {});
   }
+
+  void _pushHouse() =>
+      _run('window.sesame.setHome(${jsonEncode(widget.house?.toJson())})');
 
   void _pushAngles({bool instant = false}) => _run(
     'window.sesame.setJointAngles(${jsonEncode(widget.jointAngles)}, $instant)',
@@ -238,6 +249,7 @@ class _RobotModelViewState extends State<RobotModelView> {
     if (!mapEquals(oldWidget.servoStates, widget.servoStates)) _pushStates();
     if (oldWidget.face != widget.face) _pushFace();
     if (oldWidget.active != widget.active) _pushActive();
+    if (oldWidget.house != widget.house) _pushHouse();
     if (oldWidget.brain != widget.brain) _pushBrain();
     if (oldWidget.urge != widget.urge) _pushUrge();
     if (oldWidget.thoughtSerial != widget.thoughtSerial) _pushThought();
@@ -285,6 +297,8 @@ class LiveRobotModel extends StatelessWidget {
     this.onBrainTap,
     this.onBrainLongPress,
     this.onThoughtDone,
+    this.house,
+    this.onHouseTap,
   });
 
   final ValueListenable<Map<String, int>?> liveAngles;
@@ -303,6 +317,8 @@ class LiveRobotModel extends StatelessWidget {
   final VoidCallback? onBrainTap;
   final VoidCallback? onBrainLongPress;
   final VoidCallback? onThoughtDone;
+  final RobotHouse? house;
+  final ValueChanged<String>? onHouseTap;
 
   @override
   Widget build(BuildContext context) =>
@@ -322,6 +338,8 @@ class LiveRobotModel extends StatelessWidget {
           onBrainTap: onBrainTap,
           onBrainLongPress: onBrainLongPress,
           onThoughtDone: onThoughtDone,
+          house: house,
+          onHouseTap: onHouseTap,
         ),
       );
 }

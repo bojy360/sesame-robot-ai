@@ -25,6 +25,7 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { captureScan } from './scan_capture.js';
 
 const MAX_POINTS = 1500000;
 const MAX_TRAIL = 4000;
@@ -491,7 +492,26 @@ function setMode(next) {
 }
 
 // --- Messages --------------------------------------------------------------
-function onMessage(data) {
+// Frame only occupied points, rather than the unused capacity of the buffer.
+function fitPoints() {
+  if (!pointCount) return;
+  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < pointCount; i++) {
+    const p = [pointPositions[i * 3], pointPositions[i * 3 + 2], -pointPositions[i * 3 + 1]];
+    for (let a = 0; a < 3; a++) { min[a] = Math.min(min[a], p[a]); max[a] = Math.max(max[a], p[a]); }
+  }
+  const radius = Math.max(0.05, Math.hypot(...max.map((v, a) => v - min[a])) / 2);
+  const halfFov = Math.atan(Math.tan(orbitCamera.fov * Math.PI / 360) * Math.min(1, orbitCamera.aspect));
+  const distance = radius / Math.sin(halfFov) * 1.15;
+  controls.target.set(...min.map((v, a) => (v + max[a]) / 2));
+  orbitCamera.position.copy(controls.target).add(new Vector3(0.8, 0.65, 1).normalize().multiplyScalar(distance));
+  orbitCamera.far = Math.max(20, distance + radius * 4);
+  orbitCamera.updateProjectionMatrix();
+  controls.maxDistance = Math.max(4, distance * 3);
+  controls.update();
+}
+
+function onMessage(data, socket) {
   if (data instanceof ArrayBuffer) {
     const type = new Uint8Array(data, 0, 1)[0];
     if (type === 1) addPoints(data);
@@ -507,8 +527,22 @@ function onMessage(data) {
   }
   const message = JSON.parse(data);
   switch (message.type) {
+    case 'capture': {
+      try {
+        if (message.pointCount !== pointCount) throw new Error('scan changed');
+        const views = captureScan(renderer, pointGeometry, pointCount, message.regions || []);
+        socket.send(JSON.stringify({type:'capture',id:message.id,pointCount,views}));
+      } catch (_) {
+        socket.send(JSON.stringify({type:'capture',id:message.id,error:'capture failed'}));
+      }
+      break;
+    }
     case 'reset':
       reset();
+      break;
+    case 'fit':
+      setMode('orbit');
+      fitPoints();
       break;
     case 'view':
       setMode(message.mode);
@@ -530,7 +564,7 @@ function connect() {
   const socket = new WebSocket(`ws://${location.host}/ws`);
   socket.binaryType = 'arraybuffer';
   socket.onopen = () => socket.send('ready');
-  socket.onmessage = (event) => onMessage(event.data);
+  socket.onmessage = (event) => onMessage(event.data, socket);
   socket.onclose = () => setTimeout(connect, 1000);
 }
 connect();

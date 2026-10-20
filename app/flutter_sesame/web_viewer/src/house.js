@@ -1,0 +1,226 @@
+import {
+  Box3, BoxGeometry, Color, CylinderGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Vector3,
+  OctahedronGeometry, SphereGeometry, TorusGeometry,
+} from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+
+  const material = (color, extra = {}) => new MeshStandardMaterial({ color, roughness: 0.78, ...extra });
+  function mesh(parent, geometry, color, x, y, z, extra) {
+    const item = new Mesh(geometry, material(color, extra));
+    item.position.set(x, y, z);
+    item.castShadow = true; item.receiveShadow = true;
+    parent.add(item); return item;
+  }
+  const box = (parent, w, h, d, color, x = 0, y = 0, z = 0) =>
+    mesh(parent, new RoundedBoxGeometry(w, h, d, 2, Math.min(w, h, d) * 0.12), color, x, y, z);
+  const cylinder = (parent, r, h, color, x = 0, y = 0, z = 0) =>
+    mesh(parent, new CylinderGeometry(r, r, h, 20), color, x, y, z);
+  const sphere = (parent, r, color, x, y, z) =>
+    mesh(parent, new SphereGeometry(r, 16, 12), color, x, y, z);
+
+
+function makeFurniture(spec, faithful = false) {
+  const prop = new Group();
+    const c = spec.color, wood = '#947459', pale = '#f2e5ca';
+    switch (spec.type) {
+      case 'desk':
+        box(prop, 0.4, 0.045, 0.25, c, 0, 0.28, 0);
+        for (const x of [-0.15, 0.15]) for (const z of [-0.08, 0.08]) box(prop, 0.025, 0.28, 0.025, wood, x, 0.14, z);
+        if (!faithful) box(prop, 0.09, 0.018, 0.1, '#a0b9a1', 0.08, 0.315, 0);
+        break;
+      case 'chair':
+        box(prop, 0.2, 0.05, 0.2, c, 0, 0.15, 0);
+        box(prop, 0.2, 0.22, 0.035, c, 0, 0.27, 0.085);
+        for (const x of [-0.07, 0.07]) for (const z of [-0.07, 0.07]) box(prop, 0.025, 0.15, 0.025, wood, x, 0.075, z);
+        break;
+      case 'shelf':
+        for (const x of [-0.14, 0.14]) box(prop, 0.025, 0.48, 0.16, c, x, 0.24, 0);
+        for (const y of [0.03, 0.24, 0.47]) box(prop, 0.3, 0.025, 0.16, c, 0, y, 0);
+        if (!faithful) for (let i = 0; i < 5; i++) box(prop, 0.028, 0.13 + i % 2 * 0.025, 0.10, ['#bd856c', '#879d92', '#d8bb79'][i % 3], -0.09 + i * 0.04, 0.32, 0);
+        if (!faithful) box(prop, 0.16, 0.1, 0.12, pale, 0, 0.10, 0);
+        break;
+      case 'plant':
+        cylinder(prop, 0.075, 0.12, c, 0, 0.06, 0);
+        cylinder(prop, 0.012, 0.22, '#657e57', 0, 0.21, 0);
+        for (let i = 0; i < 5; i++) {
+          const leaf = sphere(prop, 0.085, faithful ? c : i % 2 ? '#7f9b64' : '#9bb57d', Math.cos(i * 2.4) * 0.055, 0.23 + i * 0.022, Math.sin(i * 2.4) * 0.05);
+          leaf.scale.set(0.7, 0.65, 1.1);
+        }
+        break;
+      case 'screen':
+        if (!faithful) box(prop, 0.34, 0.035, 0.2, wood, 0, 0.18, 0);
+        box(prop, 0.24, 0.16, 0.035, c, 0, 0.32, 0.02);
+        box(prop, 0.21, 0.13, 0.008, '#75b7b3', 0, 0.32, -0.002);
+        box(prop, 0.035, 0.14, 0.035, c, 0, 0.24, 0.02);
+        if (!faithful) for (const x of [-0.12, 0.12]) box(prop, 0.03, 0.18, 0.14, wood, x, 0.09, 0);
+        break;
+      case 'lamp': {
+        cylinder(prop, 0.07, 0.025, c, 0, 0.015, 0);
+        cylinder(prop, 0.012, 0.36, wood, 0, 0.18, 0);
+        const shade = mesh(prop, new CylinderGeometry(0.055, 0.11, 0.13, 20), '#ffe5ac', 0, 0.36, 0,
+          { emissive: '#ffbf60', emissiveIntensity: 0.35 });
+        shade.userData.lamp = true;
+        break;
+      }
+      case 'cushion':
+        box(prop, 0.29, 0.1, 0.23, c, 0, 0.06, 0);
+        if (!faithful) box(prop, 0.18, 0.045, 0.12, pale, 0, 0.12, 0.02);
+        break;
+      case 'mug': {
+        cylinder(prop, 0.075, 0.15, c, 0, 0.075, 0);
+        cylinder(prop, 0.06, 0.003, '#554135', 0, 0.151, 0);
+        mesh(prop, new TorusGeometry(0.05, 0.014, 8, 20), c, 0.075, 0.08, 0);
+        break;
+      }
+      case 'toy':
+        sphere(prop, 0.115, c, 0, 0.13, 0);
+        sphere(prop, 0.085, c, 0, 0.27, 0);
+        for (const x of [-0.06, 0.06]) {
+          sphere(prop, 0.035, c, x, 0.34, 0);
+          sphere(prop, 0.016, pale, x * 0.7, 0.28, -0.075);
+          sphere(prop, 0.008, '#3a3430', x * 0.7, 0.28, -0.087);
+        }
+        break;
+      default:
+        box(prop, 0.22, 0.18, 0.19, c, 0, 0.09, 0);
+        box(prop, 0.235, 0.035, 0.205, pale, 0, 0.18, 0);
+    }
+  return prop;
+}
+
+// A compact, local geometry catalogue: no generated code or downloaded assets.
+export function buildHouse(data, radius, floorY) {
+  if (data.version === 2) return buildScannedScene(data, radius, floorY);
+  const group = new Group();
+  group.position.y = floorY;
+  group.scale.setScalar(radius);
+  const targets = [], stars = [];
+
+  box(group, 2.06, 0.11, 2.06, '#705447', 0, -0.07, 0);
+  box(group, 2, 0.045, 2, data.floor, 0, -0.005, 0);
+  for (let i = -4; i <= 4; i++) box(group, 0.003, 0.002, 1.96, '#ae8a68', i * 0.2, 0.019, 0);
+  box(group, 2.04, 0.95, 0.06, data.wall, 0, 0.45, 1);
+  box(group, 0.06, 0.95, 2.04, data.wall, -1, 0.45, 0);
+  box(group, 1.98, 0.06, 0.035, '#f3e6cf', 0, 0.055, 0.96);
+  box(group, 0.035, 0.06, 1.98, '#f3e6cf', -0.96, 0.055, 0);
+  // Window with sky, sill and a little sun; the roof/front are cut away.
+  box(group, 0.66, 0.5, 0.035, '#f6ebd3', 0.22, 0.57, 0.956);
+  box(group, 0.56, 0.4, 0.04, '#8cbdca', 0.22, 0.57, 0.93);
+  sphere(group, 0.065, '#ffe4a0', 0.36, 0.65, 0.90);
+  box(group, 0.025, 0.42, 0.035, '#f6ebd3', 0.22, 0.57, 0.90);
+  box(group, 0.58, 0.025, 0.035, '#f6ebd3', 0.22, 0.57, 0.90);
+  box(group, 0.72, 0.04, 0.14, '#f6ebd3', 0.22, 0.33, 0.92);
+  const rug = cylinder(group, 0.45, 0.012, '#b6c9af', 0, 0.026, -0.03);
+  rug.scale.z = 0.8;
+  const dock = mesh(group, new TorusGeometry(0.32, 0.012, 8, 56), '#f4d38c', 0, 0.04, -0.03,
+    { emissive: '#9c6824', emissiveIntensity: 0.3 });
+  dock.rotation.x = Math.PI / 2;
+
+  data.objects.forEach((spec, index) => {
+    const prop = makeFurniture(spec); group.add(prop);
+    let { x, z } = spec;
+    const length = Math.hypot(x, z);
+    // Reserve the resident's space, even if the model puts a chair there.
+    if (length < 0.48) {
+      const angle = length > 0.01 ? Math.atan2(z, x) : index * 2.4;
+      x = Math.cos(angle) * 0.62; z = Math.sin(angle) * 0.62;
+    }
+    prop.position.set(x, 0.025, z);
+    prop.rotation.y = spec.rotation * Math.PI / 180;
+    prop.scale.setScalar(spec.scale);
+    prop.userData.homeAction = `prop:${index}`;
+    targets.push(prop);
+  });
+  [[-0.67, -0.56], [0.62, 0.35], [0.6, -0.58]].forEach(([x, z], index) => {
+    const star = mesh(group, new OctahedronGeometry(0.065), '#ffe4a4', x, 0.22, z,
+      { metalness: 0.2, roughness: 0.25, emissive: '#e4a947', emissiveIntensity: 0.45 });
+    star.userData.homeAction = `star:${index}`;
+    stars.push(star); targets.push(star);
+  });
+  let elapsed = 0;
+  return {
+    group, stars,
+    hit(raycaster, maxDistance = Infinity) {
+      const hit = raycaster.intersectObjects(targets, true).find(h => h.object.visible);
+      if (!hit || hit.distance >= maxDistance) return null;
+      let node = hit.object;
+      while (node && !node.userData.homeAction) node = node.parent;
+      if (!node) return null;
+      node.scale.multiplyScalar(1.06);
+      setTimeout(() => { if (node.parent) node.scale.multiplyScalar(1 / 1.06); }, 180);
+      return node.userData.homeAction;
+    },
+    tick(dt) {
+      elapsed += dt;
+      stars.forEach((star, i) => { star.rotation.y += dt; star.position.y = 0.23 + Math.sin(elapsed * 2 + i) * 0.025; });
+      dock.material.emissiveIntensity = 0.25 + Math.sin(elapsed) * 0.12;
+    },
+    dispose() {
+      group.removeFromParent();
+      group.traverse(node => { if (node.isMesh) { node.geometry.dispose(); node.material.dispose(); } });
+    },
+  };
+}
+
+// Version 2: positions, dimensions, colors and unknown silhouettes are fixed
+// by the scan. No fabricated walls, windows, rug or peripheral rearrangement.
+function buildScannedScene(data, radius, floorY) {
+  const group = new Group();
+  group.position.y = floorY;
+  group.scale.setScalar(radius / 0.27);
+  const targets = [], stars = [];
+  const footprint = new Box3(new Vector3(-0.12,0,-0.12),new Vector3(0.12,0.01,0.12));
+  for (const [index, spec] of data.objects.entries()) {
+    const prop = new Group();
+    if (spec.type === 'scan') {
+      const cells = spec.cells;
+      const voxels = new InstancedMesh(new BoxGeometry(1,1,1), material('#ffffff'), cells.length);
+      const matrix = new Matrix4();
+      cells.forEach(([x,y,z,side,r,g,b], i) => {
+        // Roundoff at a coarse grid boundary must not grow the observed box.
+        const lo = [Math.max(-spec.size[0]/2,x-side/2),Math.max(0,y-side/2),Math.max(-spec.size[2]/2,z-side/2)];
+        const hi = [Math.min(spec.size[0]/2,x+side/2),Math.min(spec.size[1],y+side/2),Math.min(spec.size[2]/2,z+side/2)];
+        matrix.makeScale(Math.max(0.001,hi[0]-lo[0]),Math.max(0.001,hi[1]-lo[1]),Math.max(0.001,hi[2]-lo[2]));
+        matrix.setPosition((lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2);
+        voxels.setMatrixAt(i,matrix);voxels.setColorAt(i,new Color().setRGB(r/255,g/255,b/255,'srgb'));
+      });
+      voxels.castShadow=true;voxels.receiveShadow=true;prop.add(voxels);
+    } else {
+      const object = makeFurniture(spec, true);
+      const bounds = new Box3().setFromObject(object), size = bounds.getSize(new Vector3()), center = bounds.getCenter(new Vector3());
+      object.position.set(-center.x,-bounds.min.y,-center.z);
+      const fit = new Group();fit.add(object);
+      fit.scale.set(spec.size[0]/size.x,spec.size[1]/size.y,spec.size[2]/size.z);
+      prop.add(fit);
+    }
+    prop.position.set(spec.x,spec.y,spec.z);
+    prop.userData.homeAction=`prop:${index}`;
+    prop.userData.sourceId=spec.sourceId;
+    group.add(prop);targets.push(prop);
+    footprint.expandByPoint(new Vector3(spec.x-spec.size[0]/2,0,spec.z-spec.size[2]/2));
+    footprint.expandByPoint(new Vector3(spec.x+spec.size[0]/2,0,spec.z+spec.size[2]/2));
+  }
+  const size=footprint.getSize(new Vector3()), center=footprint.getCenter(new Vector3());
+  const support=box(group,size.x+0.10,0.02,size.z+0.10,data.floor,center.x,-0.012,center.z);
+  support.userData.support=true;
+  for(let i=0;i<3;i++) {
+    const source=data.objects[i%data.objects.length];
+    const star=mesh(group,new OctahedronGeometry(0.018), '#ffe4a4',
+      source.x+(i-1)*Math.min(source.size[0]*0.2,0.035),source.y+source.size[1]+0.04,source.z,
+      {emissive:'#d9a64d',emissiveIntensity:0.3});
+    star.userData.homeAction=`star:${i}`;star.userData.baseY=star.position.y;
+    stars.push(star);targets.push(star);
+  }
+  let time=0;
+  return {
+    group,stars,
+    hit(raycaster, maxDistance = Infinity) {
+      const hit=raycaster.intersectObjects(targets,true).find(h=>h.object.visible);
+      if(!hit || hit.distance >= maxDistance)return null;
+      let node=hit.object;while(node&&!node.userData.homeAction)node=node.parent;
+      return node?.userData.homeAction||null;
+    },
+    tick(dt) {time+=dt;stars.forEach((s,i)=>{s.rotation.y+=dt;s.position.y=s.userData.baseY+Math.sin(time*2+i)*0.006;});},
+    dispose() {group.removeFromParent();group.traverse(node=>{if(node.isMesh){node.geometry.dispose();node.material.dispose();node.dispose?.();}});},
+  };
+}

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
@@ -14,11 +15,13 @@ import 'ble/ble_robot_controller.dart';
 import 'camera/camera_activity.dart';
 import 'camera/camera_popover.dart';
 import 'face_library.dart';
+import 'house/robot_house.dart';
 import 'pose_preview_page.dart';
 import 'robot_info_page.dart';
 import 'robot_model_view.dart';
 import 'robot_pose.dart';
 import 'vision/robot_eyes.dart';
+import 'vision/vision_engine.dart';
 import 'servo_self_test.dart';
 import 'sketch/doodle_bubble.dart';
 import 'sketch/pixel_sketch.dart';
@@ -96,6 +99,8 @@ class _HomePageState extends State<HomePage> {
   bool _motionConfirmed = false;
   bool _wasConnected = false;
   String _face = 'idle';
+  bool _showHouse = true;
+  bool _collectingStar = false;
 
   /// Camera icon rect while the camera bubble is open.
   Rect? _cameraAnchor;
@@ -108,6 +113,7 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     _ble.addListener(_onBleChanged);
+    HouseStore.shared.load();
     _brain
       ..onFace = _showBrainFace
       ..senses = _senses;
@@ -341,6 +347,90 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _openVisionWorld() => _pushVideoPage(VisionWorldPage(ble: _ble));
 
+  Future<void> _onHouseTap(String event) async {
+    final house = HouseStore.shared.value;
+    if (house == null) return;
+    final pieces = event.split(':');
+    if (pieces.length != 2) return;
+    final index = int.tryParse(pieces[1]);
+    if (index == null) return;
+    if (pieces[0] == 'star' && !_collectingStar) {
+      _collectingStar = true;
+      try {
+        if (await HouseStore.shared.collect(index) && mounted) {
+          _toast('找到一颗星星');
+          _brain.note(
+            EventKind.command,
+            '主人在我的小屋里找到了一颗星星',
+            valence: 0.15,
+            social: -0.1,
+          );
+        }
+      } catch (_) {
+        if (mounted) _toast('保存失败，请重试');
+      } finally {
+        _collectingStar = false;
+      }
+    } else if (pieces[0] == 'prop' &&
+        index >= 0 &&
+        index < house.objects.length) {
+      final name = house.objects[index].name;
+      _toast(name);
+      _brain.note(
+        EventKind.command,
+        '主人摸了摸我家里的$name',
+        curiosity: 0.1,
+        social: -0.05,
+      );
+    }
+  }
+
+  Future<void> _showHouseEvidence(RobotHouse house) =>
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        builder: (context) => FractionallySizedBox(
+          heightFactor: 0.85,
+          child: SafeArea(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.all(Spacing.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text('重建依据', style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: Spacing.md),
+                    if (house.version == 1)
+                      const Text('旧版小屋未保存点云成像，请重新扫描建造。')
+                    else ...[
+                      Text(
+                        '${house.pointCount} 点 · ${house.objects.length} 区域',
+                      ),
+                      for (final view in house.views) ...[
+                        const SizedBox(height: Spacing.md),
+                        Text(view['label']!),
+                        Image.memory(
+                          base64Decode(view['jpeg']!),
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, _, _) => const Text('视图无法显示'),
+                        ),
+                      ],
+                      for (final object in house.objects)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Text(object.sourceId),
+                          title: Text(object.name),
+                          subtitle: Text(object.evidence),
+                        ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
   Future<void> _openVr() => _pushVideoPage(VrCameraPage(ble: _ble));
 
   @override
@@ -414,8 +504,15 @@ class _HomePageState extends State<HomePage> {
                   Positioned.fill(
                     child: widget.showModel
                         ? ListenableBuilder(
-                            listenable: _brain,
+                            listenable: Listenable.merge([
+                              _brain,
+                              HouseStore.shared,
+                            ]),
                             builder: (context, _) => LiveRobotModel(
+                              house: _showHouse
+                                  ? HouseStore.shared.value
+                                  : null,
+                              onHouseTap: _onHouseTap,
                               liveAngles: _ble.jointAngles,
                               fallbackAngles: _modelAngles,
                               servoStates: _servoColors,
@@ -437,6 +534,51 @@ class _HomePageState extends State<HomePage> {
                             ),
                           )
                         : const Center(child: Icon(Icons.smart_toy, size: 96)),
+                  ),
+                  Positioned(
+                    bottom: Spacing.md,
+                    left: Spacing.md,
+                    right: Spacing.md,
+                    child: ValueListenableBuilder<RobotHouse?>(
+                      valueListenable: HouseStore.shared,
+                      builder: (context, house, _) => house == null
+                          ? !VisionEngine.supported
+                                ? const SizedBox.shrink()
+                                : OutlinedButton.icon(
+                                    onPressed: _openVisionWorld,
+                                    icon: const Icon(Icons.cottage_outlined),
+                                    label: const Text('建造小屋'),
+                                  )
+                          : Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Chip(
+                                    avatar: const Icon(Icons.cottage_outlined),
+                                    label: Text(
+                                      '${house.name} · ★ ${house.collected.length}/3',
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: '重建依据',
+                                  icon: const Icon(Icons.fact_check_outlined),
+                                  onPressed: () => _showHouseEvidence(house),
+                                ),
+                                IconButton(
+                                  tooltip: _showHouse ? '只看小蛛' : '回到小屋',
+                                  onPressed: () =>
+                                      setState(() => _showHouse = !_showHouse),
+                                  icon: Icon(
+                                    _showHouse
+                                        ? Icons.smart_toy_outlined
+                                        : Icons.cottage_outlined,
+                                  ),
+                                ),
+                              ],
+                            ),
+                    ),
                   ),
                   // The robot's latest picture, pinned top-right; the thought
                   // bubble floats over the model's head, so they don't meet.

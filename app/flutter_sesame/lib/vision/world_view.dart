@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' hide BytesBuilder;
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -8,7 +9,9 @@ import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../hybrid_web_view.dart';
+import '../house/house_scan.dart';
 import 'object_labels.dart';
+import 'scan_history.dart';
 import 'vision_engine.dart';
 
 /// How [VisionWorldView] looks at the world.
@@ -24,8 +27,15 @@ enum WorldViewMode {
 /// (re)connects gets the whole world.
 class VisionWorldController {
   WebSocket? _socket;
+  bool _frozen = false;
+  int _captureSerial = 0;
+  final _captures = <int, ({int count, Completer<List<ScanView>> done})>{};
+
+  void freeze() => _frozen = true;
+  void resume() => _frozen = false;
   final _points = BytesBuilder(copy: false);
   List<MapMarker> _map = const [];
+  List<Map<String, Object?>> _objects = const [];
   double _markerSize = VisionEngine.defaultMarkerSize;
   WorldViewMode _mode = WorldViewMode.orbit;
   String? _lastState;
@@ -41,7 +51,16 @@ class VisionWorldController {
   static const _replacePointsType = 3;
 
   void update(VisionResult result, {required double markerSize}) {
+    if (_frozen) return;
     _markerSize = markerSize;
+    _objects = [
+      for (final o in result.objects)
+        {
+          'label': objectLabelZh(o.label),
+          'position': o.position,
+          'size': o.size,
+        },
+    ];
     final map = result.map;
     if (map != null) _map = map;
     if (result.replacePoints) {
@@ -84,7 +103,109 @@ class VisionWorldController {
     }, state: true);
   }
 
+  bool _fitOnAttach = false;
+
+  PointCloudSnapshot exportPoints() => PointCloudSnapshot(_points.toBytes(), {
+    ...?_lastState == null
+        ? null
+        : jsonDecode(_lastState!) as Map<String, dynamic>,
+    'type': 'state',
+    'markerSize': _markerSize,
+    'map': _mapJson(),
+  });
+
+  void restore(PointCloudSnapshot snapshot) {
+    reset();
+    _points.add(snapshot.points);
+    _lastState = jsonEncode(snapshot.state);
+    _fitOnAttach = true;
+    final socket = _socket;
+    if (socket != null) _attach(socket);
+  }
+
+  void fit() => _send({'type': 'fit'});
+
+  Future<HouseScan> snapshot() {
+    final bytes = _points.toBytes();
+    final objects = _objects;
+    return Isolate.run(() => HouseScan.fromPoints(bytes, objects: objects));
+  }
+
+  Future<List<ScanView>> captureEvidence(HouseScan scan) async {
+    if (_socket?.readyState != WebSocket.open) throw StateError('点云预览未就绪');
+    final id = ++_captureSerial;
+    final done = Completer<List<ScanView>>();
+    _captures[id] = (count: scan.pointCount, done: done);
+    _send({
+      'type': 'capture',
+      'id': id,
+      'pointCount': scan.pointCount,
+      'regions': scan.regions.map((r) => r.toJson()).toList(),
+    });
+    try {
+      return await done.future.timeout(
+        const Duration(seconds: 15),
+        onTimeout: () => throw StateError('点云成像超时，请重试'),
+      );
+    } finally {
+      _captures.remove(id);
+    }
+  }
+
+  void _receive(WebSocket socket, Object? message) {
+    if (message == 'ready') {
+      _attach(socket);
+      return;
+    }
+    if (socket != _socket || message is! String || message.length > 8000000) {
+      return;
+    }
+    Object? decoded;
+    try {
+      decoded = jsonDecode(message);
+    } catch (_) {
+      return;
+    }
+    if (decoded is! Map || decoded['type'] != 'capture') return;
+    final request = _captures[decoded['id']];
+    if (request == null || request.done.isCompleted) return;
+    try {
+      if (decoded['error'] != null || decoded['pointCount'] != request.count) {
+        throw StateError('点云视图与扫描不一致，请重试');
+      }
+      final raw = decoded['views'];
+      if (raw is! List || raw.length != 3) throw StateError('点云多视图不完整');
+      final views = <ScanView>[];
+      for (final view in raw) {
+        if (view is! Map ||
+            view['label'] is! String ||
+            view['jpeg'] is! String ||
+            (view['jpeg'] as String).length > 2000000) {
+          throw StateError('点云成像无效');
+        }
+        final jpeg = base64Decode(view['jpeg'] as String);
+        if (jpeg.length < 100 || jpeg[0] != 0xff || jpeg[1] != 0xd8) {
+          throw StateError('点云成像无效');
+        }
+        views.add(ScanView(view['label'] as String, view['jpeg'] as String));
+      }
+      request.done.complete(views);
+    } catch (error, stack) {
+      request.done.completeError(error, stack);
+    }
+  }
+
+  void _cancelCaptures() {
+    for (final request in _captures.values) {
+      if (!request.done.isCompleted) {
+        request.done.completeError(StateError('点云预览已断开'));
+      }
+    }
+  }
+
   void reset() {
+    _cancelCaptures();
+    _objects = const [];
     _points.clear();
     _surfaces.clear();
     _map = const [];
@@ -139,7 +260,7 @@ class VisionWorldController {
 
   /// Replays the world to a newly connected viewer.
   void _attach(WebSocket socket) {
-    _socket?.close();
+    if (_socket != socket) _socket?.close();
     _socket = socket;
     socket.add(jsonEncode({'type': 'reset'}));
     socket.add(jsonEncode({'type': 'view', 'mode': _mode.name}));
@@ -157,10 +278,14 @@ class VisionWorldController {
     _surfaces.forEach(socket.add);
     final last = _lastState;
     if (last != null) socket.add(last);
+    if (_fitOnAttach) socket.add(jsonEncode({'type': 'fit'}));
   }
 
   void _detach(WebSocket socket) {
-    if (_socket == socket) _socket = null;
+    if (_socket == socket) {
+      _socket = null;
+      _cancelCaptures();
+    }
   }
 }
 
@@ -221,9 +346,7 @@ class _VisionWorldViewState extends State<VisionWorldView> {
       final socket = await WebSocketTransformer.upgrade(request);
       final controller = widget.controller;
       socket.listen(
-        (message) {
-          if (message == 'ready') controller._attach(socket);
-        },
+        (message) => controller._receive(socket, message),
         onDone: () => controller._detach(socket),
         onError: (Object error) => controller._detach(socket),
         cancelOnError: true,

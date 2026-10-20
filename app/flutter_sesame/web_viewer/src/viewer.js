@@ -34,6 +34,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { createBrain } from './brain.js';
 import { createBubble } from './bubble.js';
+import { buildHouse } from './house.js';
 
 // SG90 no-load speed is about 0.1 s / 60 degrees.
 const SERVO_DEGREES_PER_SECOND = 600;
@@ -155,6 +156,43 @@ let pendingAngles = null;
 let pendingStates = {};
 let framing = null; // {center, radius} once the model is loaded
 let userMovedCamera = false;
+let house = null, houseData = null, houseKey = '', robotFraming = null, robotBox = null;
+function setHome(data) {
+  houseData = data;
+  if (!robotBox) return;
+  const key = data ? JSON.stringify({ ...data, collected: undefined }) : '';
+  if (key !== houseKey) {
+    house?.dispose(); house = null; houseKey = key;
+    if (data) {
+      const size = robotBox.getSize(new Vector3());
+      const radius = Math.max(size.x, size.z) * 1.5;
+      house = buildHouse(data, radius, robotBox.min.y);
+      scene.add(house.group);
+      if (data.version === 2) {
+        const bounds = new Box3().setFromObject(house.group).union(robotBox);
+        framing = {center: bounds.getCenter(new Vector3()),radius: bounds.getSize(new Vector3()).length()*0.56};
+      } else {
+        framing = { center: new Vector3(0, robotBox.min.y + radius * 0.27, 0), radius: radius * 1.52 };
+      }
+      controls.autoRotate = false;
+      camera.position.copy(framing.center).add(data.version === 2 ? new Vector3(1, 0.8, 1.2) : new Vector3(1, 1.05, -1.5));
+      camera.far = Math.max(5, framing.radius * 30); camera.updateProjectionMatrix();
+      renderer.shadowMap.enabled = true;
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(1024, 1024);
+      sun.shadow.camera.left = sun.shadow.camera.bottom = -radius * 2;
+      sun.shadow.camera.right = sun.shadow.camera.top = radius * 2;
+      sun.shadow.camera.near = 0.01; sun.shadow.camera.far = 10;
+      sun.shadow.bias = -0.0003;
+    } else {
+      framing = robotFraming;
+      renderer.shadowMap.enabled = false;
+      camera.position.set(0.9, 0.55, -1.1);
+    }
+    userMovedCamera = false; frame();
+  }
+  if (house) house.stars.forEach((star, i) => { star.visible = !(data.collected || []).includes(i); });
+}
 
 function resize() {
   const { clientWidth: width, clientHeight: height } = document.body;
@@ -527,12 +565,13 @@ function showThought(text, holdMs) {
 
 window.sesame = {
   setJointAngles, setServoStates, setActive, setFace, setBrain, showThought,
-  setUrge: brain.setUrge, setPaint, setPaintMode, flashPart, selectDecal,
+  setUrge: brain.setUrge, setPaint, setPaintMode, flashPart, selectDecal, setHome,
 };
 
 new GLTFLoader().load('sesame_robot.glb', (gltf) => {
   const model = gltf.scene;
   model.traverse((node) => {
+    if (node.isMesh) { node.castShadow = true; node.receiveShadow = true; }
     const data = node.userData || {};
     if (data.sesame_joint) {
       joints[data.sesame_joint] = {
@@ -607,6 +646,9 @@ new GLTFLoader().load('sesame_robot.glb', (gltf) => {
   framing = { center, radius: robotSize.length() * FRAME_RADIUS };
   camera.position.set(0.9, 0.55, -1.1);
   frame();
+  robotFraming = framing;
+  robotBox = box.clone();
+  setHome(houseData);
 
   if (pendingAngles) setJointAngles(pendingAngles.angles, pendingAngles.instant);
   setPaint(paint);
@@ -717,6 +759,12 @@ renderer.domElement.addEventListener('pointerup', (event) => {
     post('tap:screen');
     return;
   }
+  if (house) {
+    raycaster.setFromCamera(pointer(event.clientX, event.clientY), camera);
+    const bodyHit = robotHit();
+    const action = house.hit(raycaster, bodyHit?.distance ?? Infinity);
+    if (action) { post(`home:${action}`); return; }
+  }
   const joint = servoAt(event.clientX, event.clientY);
   if (joint) post(`tap:${joint}`);
 });
@@ -735,6 +783,7 @@ function renderFrame() {
   stepFace(performance.now());
   stepFlash(performance.now());
   stepDecalSelection(performance.now());
+  house?.tick(dt);
   controls.update();
   brain.follow(camera);
   brain.update(dt);

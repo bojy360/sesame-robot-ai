@@ -10,10 +10,16 @@ import '../ble/ble_robot_controller.dart';
 import '../camera/jpeg_frame_view.dart';
 import '../camera/robot_camera_stream.dart';
 import '../data/app_database.dart';
+import '../cloud/deepseek.dart';
+import '../house/house_builder.dart';
+import '../house/house_scan.dart';
+import '../house/robot_house.dart';
 import '../ui/ui.dart';
 import 'object_labels.dart';
 import 'vision_engine.dart';
 import 'world_view.dart';
+import 'scan_history.dart';
+import 'scan_history_page.dart';
 
 /// Where the page's frames come from.
 enum VisionSource {
@@ -75,6 +81,8 @@ class _VisionWorldPageState extends State<VisionWorldPage>
 
   final _engine = VisionEngine();
   final _world = VisionWorldController();
+  final _housePhotos = <int, HousePhoto>{};
+  bool _buildingHouse = false;
 
   VisionSource _source = VisionSource.robot;
 
@@ -150,6 +158,11 @@ class _VisionWorldPageState extends State<VisionWorldPage>
 
   @override
   void dispose() {
+    if (_sweeping) {
+      _sweepRun++;
+      _sweeping = false;
+      _archiveScan(complete: false);
+    }
     WidgetsBinding.instance.removeObserver(this);
     SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     _ble.removeListener(_onBleChanged);
@@ -217,10 +230,11 @@ class _VisionWorldPageState extends State<VisionWorldPage>
 
   void _onBleChanged() {
     final connected = _ble.connected;
-    if (_usesRobot && _features != null) {
+    if (_usesRobot && _features != null && !_viewingHistory) {
       if (connected && !_wasConnected) {
         _robot.start();
       } else if (!connected) {
+        _stopSweep();
         _robot.stop();
       }
     }
@@ -234,6 +248,7 @@ class _VisionWorldPageState extends State<VisionWorldPage>
 
   /// Starts the current source unless it already runs.
   void _startSource() {
+    if (_viewingHistory) return;
     if (_usesRobot && _ble.connected && !_robot.running) _robot.start();
     if (_usesPhone && _camera == null) _startCamera();
     if (_rigged) {
@@ -299,7 +314,12 @@ class _VisionWorldPageState extends State<VisionWorldPage>
       _sweeping = true;
       _sweepStep = 0;
     });
+    var complete = false;
     try {
+      _sourceGeneration++;
+      _world.reset();
+      await _reset();
+      if (!current()) return;
       for (var i = 0; i < _sweepPlan.length; i++) {
         if (!current()) return;
         final stop = _sweepPlan[i];
@@ -308,13 +328,14 @@ class _VisionWorldPageState extends State<VisionWorldPage>
         await Future<void>.delayed(_sweepHold);
       }
       if (!current()) return;
-      await _moveSweep((pan: 90, tilt: 90), run);
+      complete = await _moveSweep((pan: 90, tilt: 90), run);
     } catch (error) {
       if (current()) {
         _toast('环视中断：${error is StateError ? error.message : error}');
       }
     } finally {
       if (current()) {
+        _archiveScan(complete: complete);
         setState(() {
           _sweeping = false;
           _sweepPositioning = false;
@@ -358,10 +379,46 @@ class _VisionWorldPageState extends State<VisionWorldPage>
   void _stopSweep() {
     if (!_sweeping) return;
     _sweepRun++;
+    _archiveScan(complete: false);
     _sweeping = false;
     _sweepPositioning = false;
     _sweepMovedAt = DateTime.now();
     if (mounted) setState(() {});
+  }
+
+  Future<void>? _lastScanSave;
+  void _archiveScan({required bool complete}) {
+    _lastScanSave = _saveScan(complete: complete);
+  }
+
+  Future<void> _saveScan({required bool complete}) async {
+    final snapshot = _world.exportPoints();
+    if (snapshot.pointCount == 0) return;
+    try {
+      await ScanHistoryStore.shared.save(snapshot, complete: complete);
+      if (mounted) _toast('点云已保存');
+    } catch (error) {
+      debugPrint('save scan: $error');
+      if (mounted) _toast('保存失败，请重试');
+    }
+  }
+
+  bool _viewingHistory = false;
+  Future<void> _openHistory() async {
+    if (_viewingHistory) return;
+    _viewingHistory = true;
+    _sourceGeneration++;
+    _stopSource();
+    try {
+      await _lastScanSave;
+      if (!mounted) return;
+      await Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => const ScanHistoryPage()));
+    } finally {
+      _viewingHistory = false;
+      if (mounted && _features != null) _startSource();
+    }
   }
 
   void _toast(String text) {
@@ -439,7 +496,7 @@ class _VisionWorldPageState extends State<VisionWorldPage>
 
   /// One frame per role at a time; frames arriving meanwhile are dropped.
   Future<void> _process(VisionFrame frame, VisionRole role) async {
-    if (_busy.contains(role) || !mounted) return;
+    if (_busy.contains(role) || !mounted || _viewingHistory) return;
     _busy.add(role);
     final generation = _sourceGeneration;
     try {
@@ -450,6 +507,17 @@ class _VisionWorldPageState extends State<VisionWorldPage>
       );
       if (!mounted || generation != _sourceGeneration) return;
       _world.update(result, markerSize: _markerSize);
+      if (frame is JpegFrame && result.tracking && role != VisionRole.tracker) {
+        final slot = _sweep
+            ? (_gimbal.pan ~/ 60).clamp(0, 2) * 2 + (_gimbal.tilt >= 90 ? 1 : 0)
+            : 0;
+        _housePhotos[slot] = HousePhoto(
+          frame.bytes,
+          pose: result.pose,
+          pan: _rigged ? _gimbal.pan : null,
+          tilt: _rigged ? _gimbal.tilt : null,
+        );
+      }
       if (role == VisionRole.tracker) {
         setState(() => _trackerResult = result);
         return;
@@ -472,6 +540,7 @@ class _VisionWorldPageState extends State<VisionWorldPage>
   Future<void> _reset() async {
     await _engine.reset(markerSize: _markerSize);
     _world.reset();
+    _housePhotos.clear();
     if (mounted) {
       setState(() {
         _result = null;
@@ -609,6 +678,42 @@ class _VisionWorldPageState extends State<VisionWorldPage>
     await _reset();
   }
 
+  Future<void> _buildHouse() async {
+    if (_buildingHouse || _sweeping) return;
+    final photos = List<HousePhoto>.of(_housePhotos.values);
+    final agreed = await confirmAction(
+      context,
+      title: '建造小屋',
+      message: '将最终点云多视图和参考画面发给 DeepSeek，按扫描位置重建场景。',
+      confirm: '建造',
+    );
+    if (!agreed || !mounted || _buildingHouse) return;
+    setState(() => _buildingHouse = true);
+    try {
+      final generation = _sourceGeneration;
+      _world.freeze();
+      final scan = await _world.snapshot();
+      if (!scan.usable) throw StateError('点云中没有足够的立体轮廓');
+      final views = await _world.captureEvidence(scan);
+      _world.resume();
+      if (!mounted || generation != _sourceGeneration) {
+        throw StateError('扫描已变化，请重试');
+      }
+      await HouseStore.shared.load();
+      await HouseBuilder().build(scan, views: views, photos: photos);
+      if (mounted) _toast('小屋已搬到首页');
+    } catch (error) {
+      if (mounted) {
+        _toast(
+          '建造失败：${error is StateError ? error.message : DeepSeekService.describeError(error)}',
+        );
+      }
+    } finally {
+      _world.resume();
+      if (mounted) setState(() => _buildingHouse = false);
+    }
+  }
+
   void _showHelp() {
     showModalBottomSheet<void>(
       context: context,
@@ -651,6 +756,12 @@ class _VisionWorldPageState extends State<VisionWorldPage>
     return Scaffold(
       appBar: AppBar(
         title: const Text('视觉世界'),
+        bottom: _buildingHouse
+            ? const PreferredSize(
+                preferredSize: Size.fromHeight(2),
+                child: LinearProgressIndicator(),
+              )
+            : null,
         actions: [
           PopupMenuButton<VisionSource>(
             tooltip: '画面来源',
@@ -672,19 +783,42 @@ class _VisionWorldPageState extends State<VisionWorldPage>
             ],
           ),
           IconButton(
-            tooltip: '尺寸',
-            icon: const Icon(Icons.straighten),
-            onPressed: _features == null ? null : _editSizes,
+            tooltip: '点云历史',
+            icon: const Icon(Icons.history),
+            onPressed: _buildingHouse ? null : _openHistory,
           ),
-          IconButton(
-            tooltip: '清空世界',
-            icon: const Icon(Icons.restart_alt),
-            onPressed: _features == null ? null : _reset,
-          ),
-          IconButton(
-            tooltip: '使用说明',
-            icon: const Icon(Icons.help_outline),
-            onPressed: _showHelp,
+          PopupMenuButton<String>(
+            tooltip: '更多',
+            onSelected: (value) {
+              switch (value) {
+                case 'save':
+                  _archiveScan(complete: false);
+                case 'sizes':
+                  _editSizes();
+                case 'reset':
+                  _reset();
+                case 'help':
+                  _showHelp();
+              }
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: 'save',
+                enabled: !_sweeping && !_buildingHouse,
+                child: const Text('保存点云'),
+              ),
+              PopupMenuItem(
+                value: 'sizes',
+                enabled: _features != null && !_sweeping && !_buildingHouse,
+                child: const Text('尺寸'),
+              ),
+              PopupMenuItem(
+                value: 'reset',
+                enabled: _features != null && !_sweeping && !_buildingHouse,
+                child: const Text('清空世界'),
+              ),
+              const PopupMenuItem(value: 'help', child: Text('使用说明')),
+            ],
           ),
         ],
       ),
@@ -974,6 +1108,20 @@ class _VisionWorldPageState extends State<VisionWorldPage>
         fit: StackFit.expand,
         children: [
           VisionWorldView(controller: _world),
+          Positioned(
+            right: Spacing.md,
+            bottom: Spacing.md,
+            child: FilledButton.icon(
+              onPressed:
+                  _buildingHouse ||
+                      _sweeping ||
+                      (_result?.stats.points ?? 0) < 200
+                  ? null
+                  : _buildHouse,
+              icon: const Icon(Icons.cottage_outlined),
+              label: Text(_buildingHouse ? '建造中…' : '建造小屋'),
+            ),
+          ),
           if (_result != null && !_result!.tracking)
             Positioned(
               left: 12,
