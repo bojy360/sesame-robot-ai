@@ -181,7 +181,9 @@ class SketchReader extends ChangeNotifier {
           case final DeepSeekUsage u:
             usage = u;
           // No tools are offered here.
-          case DeepSeekProgress() || DeepSeekToolCalls():
+          case DeepSeekProgress() ||
+              DeepSeekToolCalls() ||
+              DeepSeekToolProgress():
             continue;
         }
         notifyListeners();

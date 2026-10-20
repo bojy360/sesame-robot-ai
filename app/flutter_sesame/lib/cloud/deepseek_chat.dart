@@ -29,6 +29,9 @@ const _historyLimit = 20;
 /// At most this many requests per message, so tool calls cannot loop.
 const _maxRounds = 5;
 
+/// Room for a tool call that carries a whole page (工具箱 apps).
+const _agentMaxTokens = 8192;
+
 /// Chat with 小蛛 through DeepSeek (the "deep brain"). When given the
 /// shallow brain, the robot's current feelings and recent thoughts go into
 /// the prompt, and each thing the owner says is noted as an event. With
@@ -141,6 +144,7 @@ class DeepSeekChat extends ChangeNotifier {
           messages: conversation,
           // The last round must answer in words.
           tools: round < _maxRounds ? toolSpecs : const [],
+          maxTokens: tools.isEmpty ? null : _agentMaxTokens,
         )) {
           switch (event) {
             case DeepSeekText(:final text):
@@ -157,6 +161,11 @@ class DeepSeekChat extends ChangeNotifier {
                 ..thinking += text;
             case DeepSeekToolCalls():
               calls = event.calls;
+            case DeepSeekToolProgress(:final name, :final length):
+              // A long call (a whole page) takes a while to write.
+              firstToken ??= clock.elapsed;
+              final tool = tools.where((t) => t.name == name).firstOrNull;
+              reply.waiting = '${tool?.busyLabel ?? '准备操作'}… $length 字';
             case DeepSeekUsage():
               promptTokens += event.promptTokens;
               completionTokens += event.completionTokens;
@@ -167,6 +176,7 @@ class DeepSeekChat extends ChangeNotifier {
           }
           notifyListeners();
         }
+        reply.waiting = null;
         if (calls.isEmpty || reply.cancelled) break;
         conversation.add({
           'role': 'assistant',

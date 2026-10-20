@@ -26,6 +26,7 @@ class _FakeDeepSeek extends DeepSeekService {
     List<Map<String, Object>> tools = const [],
     bool thinking = false,
     double? temperature,
+    int? maxTokens,
     CancelToken? cancelToken,
   }) => Stream.fromIterable(chunks);
 }
@@ -46,6 +47,7 @@ class _StubDeepSeek extends DeepSeekService {
     List<Map<String, Object>> tools = const [],
     bool thinking = false,
     double? temperature,
+    int? maxTokens,
     CancelToken? cancelToken,
   }) {
     this.cancelToken = cancelToken;

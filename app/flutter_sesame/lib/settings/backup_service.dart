@@ -10,6 +10,7 @@ import '../cloud/deepseek_budget.dart';
 import '../data/app_database.dart';
 import '../memory/mind_store.dart';
 import '../paint/paint_scheme.dart';
+import '../toolbox/mini_app.dart';
 
 class BackupFile {
   const BackupFile({
@@ -28,7 +29,7 @@ class BackupFile {
 enum BaiduShareResult { opened, notInstalled, unsupported }
 
 /// Backups of the robot's memory (MindStore JSON plus the brain's run log,
-/// DeepSeek budget settings and the paint job; never the API key or model files):
+/// DeepSeek budget settings, the paint job and the 工具箱 apps; never the API key or model files):
 /// manual export/import, automatic backups kept in a public folder that
 /// survives uninstalling (Android: Documents/小蛛机器人, the newest 5), and
 /// handing a backup to the Baidu Netdisk app.
@@ -66,6 +67,7 @@ class BackupService extends ChangeNotifier {
         'minGapMinutes': budget.minGapMinutes,
       },
       'paint': PaintStore.shared.value.toJson(),
+      'toolbox': await _toolbox(),
     };
   }
 
@@ -94,6 +96,13 @@ class BackupService extends ChangeNotifier {
     if (paint is Map) {
       await PaintStore.shared.save(PaintScheme.fromJson(paint));
     }
+    final toolbox = json['toolbox'];
+    if (toolbox is List) await MiniAppStore.shared.replaceAll(toolbox);
+  }
+
+  Future<List<Map<String, Object?>>> _toolbox() async {
+    await MiniAppStore.shared.load();
+    return MiniAppStore.shared.toJson();
   }
 
   Future<({String fileName, Uint8List bytes})> _prepare(String prefix) async {

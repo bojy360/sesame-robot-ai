@@ -4,6 +4,7 @@ import 'package:flutter_sesame/action_drawer.dart';
 import 'package:flutter_sesame/brain/doodle.dart';
 import 'package:flutter_sesame/main.dart';
 import 'package:flutter_sesame/memory/mind_store.dart';
+import 'package:flutter_sesame/toolbox/mini_app.dart';
 
 void main() {
   testWidgets('shows the Sesame remote control', (tester) async {
@@ -12,7 +13,7 @@ void main() {
     expect(find.byTooltip('连接蓝牙'), findsOneWidget);
     // Single page: no bottom tabs.
     expect(find.byType(NavigationBar), findsOneWidget);
-    for (final tab in ['首页', '记忆', '画板', '设置']) {
+    for (final tab in ['首页', '记忆', '工具箱', '设置']) {
       expect(find.text(tab), findsOneWidget);
     }
     expect(find.text('挥手'), findsNothing);
@@ -110,6 +111,29 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     // Still on the home tab.
     expect(find.text('机器人'), findsOneWidget);
+  });
+
+  testWidgets('the 工具箱 tab lists the made apps', (tester) async {
+    await tester.pumpWidget(const SesameApp(showModel: false));
+    await tester.tap(find.text('工具箱'));
+    await tester.pumpAndSettle();
+    expect(find.text('暂无小应用'), findsOneWidget);
+    await MiniAppStore.shared.create(name: '天气', icon: '🌤', html: '<p>晴</p>');
+    addTearDown(() => MiniAppStore.shared.replaceAll(const []));
+    await tester.pumpAndSettle();
+    expect(find.text('天气'), findsOneWidget);
+    expect(find.text('🌤'), findsOneWidget);
+    // Long press deletes after asking.
+    await tester.longPress(find.text('天气'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, '删除'));
+    await tester.pumpAndSettle();
+    expect(find.text('暂无小应用'), findsOneWidget);
+    // The + button goes to the chat, ready to ask for a new app.
+    await tester.tap(find.byTooltip('新建应用'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('帮我做一个小应用：'), findsOneWidget);
   });
 
   testWidgets('bottom tabs switch to memory and settings', (tester) async {

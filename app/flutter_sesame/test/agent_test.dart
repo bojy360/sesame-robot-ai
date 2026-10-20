@@ -58,6 +58,7 @@ class _ScriptedDeepSeek extends DeepSeekService {
     List<Map<String, Object>> tools = const [],
     bool thinking = false,
     double? temperature,
+    int? maxTokens,
     CancelToken? cancelToken,
   }) {
     requests.add([...messages]);

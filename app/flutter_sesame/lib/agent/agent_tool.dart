@@ -36,10 +36,14 @@ class AgentTool {
     required this.description,
     required this.run,
     this.parameters = const {'type': 'object', 'properties': {}},
+    this.busyLabel,
   });
 
   final String name;
   final String description;
+
+  /// Shown while the model is still writing a long call (「编写应用」).
+  final String? busyLabel;
   final Map<String, Object> parameters;
   final Future<AgentToolResult> Function(Map<String, Object?> args) run;
 

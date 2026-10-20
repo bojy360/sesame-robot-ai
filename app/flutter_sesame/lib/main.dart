@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'agent/app_tools.dart';
@@ -17,6 +19,9 @@ import 'settings/backup_service.dart';
 import 'settings/settings_page.dart';
 import 'sketch/pixel_sketch.dart';
 import 'sketch/sketch_page.dart';
+import 'toolbox/mini_app.dart';
+import 'toolbox/mini_app_sheet.dart';
+import 'toolbox/toolbox_page.dart';
 import 'ui/ui.dart';
 import 'vision/robot_eyes.dart';
 
@@ -37,7 +42,7 @@ class SesameApp extends StatelessWidget {
   );
 }
 
-/// Bottom-tab shell (首页 / 记忆 / 画板 / 设置, with the agent chat button in
+/// Bottom-tab shell (首页 / 记忆 / 工具箱 / 设置, with the agent chat button in
 /// the middle). Owns the BLE link, the shallow brain and the agent chat for
 /// the app's lifetime, and on Android forwards WeChat messages to the robot
 /// while it is connected.
@@ -69,6 +74,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     eyes: _eyes,
     desk: _desk,
     wechatSupported: WechatNoticeSource.supported,
+    openMiniApp: _openMiniApp,
   );
   late final _agent = DeepSeekChat(brain: _brain, tools: _tools);
 
@@ -76,8 +82,6 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   late final _skill = SkillServer(tools: () => _tools);
   final _home = HomeRemote();
   int _tab = 0;
-
-  static const _sketchTab = 2;
 
   /// The navigation bar's middle slot opens the agent chat instead of a tab.
   static const _agentSlot = 2;
@@ -140,13 +144,23 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     }
   }
 
-  /// The robot's picture from the home page: over to the 画板 tab, which
-  /// replays it stroke by stroke (the same picture again replays too).
+  /// The robot's picture from the home page: opens the 画板 (no longer a
+  /// tab), which replays it stroke by stroke.
   void _openDoodle(Doodle doodle) {
     _openedDoodle
       ..value = null
       ..value = doodle;
-    setState(() => _tab = _sketchTab);
+    Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => SketchPage(sketch: _sketch, doodle: _openedDoodle),
+      ),
+    );
+  }
+
+  /// A 工具箱 app, over whatever is on top (the chat stays below).
+  void _openMiniApp(MiniApp app) {
+    if (mounted) unawaited(showMiniApp(context, app));
   }
 
   /// Leaves whatever page is on top (the agent chat) for the home tab.
@@ -157,9 +171,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     await WidgetsBinding.instance.endOfFrame;
   }
 
-  void _openAgent() => Navigator.push<void>(
+  void _openAgent({String? draft}) => Navigator.push<void>(
     context,
-    MaterialPageRoute(builder: (_) => DeepSeekChatPage(chat: _agent)),
+    MaterialPageRoute(
+      builder: (_) => DeepSeekChatPage(chat: _agent, draft: draft),
+    ),
   );
 
   void _onDestination(int slot) {
@@ -186,7 +202,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           remote: _home,
         ),
         MemoryPage(brain: _brain),
-        SketchPage(sketch: _sketch, doodle: _openedDoodle),
+        ToolboxPage(onCreate: () => _openAgent(draft: '帮我做一个小应用：')),
         SettingsPage(brain: _brain, eyes: _eyes, desk: _desk, skill: _skill),
       ],
     ),
@@ -210,9 +226,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           tooltip: '和小蛛说',
         ),
         NavigationDestination(
-          icon: Icon(Icons.brush_outlined),
-          selectedIcon: Icon(Icons.brush_rounded),
-          label: '画板',
+          icon: Icon(Icons.apps_outlined),
+          selectedIcon: Icon(Icons.apps_rounded),
+          label: '工具箱',
         ),
         NavigationDestination(
           icon: Icon(Icons.settings_outlined),

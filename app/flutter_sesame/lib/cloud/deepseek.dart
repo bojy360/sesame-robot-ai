@@ -83,6 +83,14 @@ class DeepSeekToolCall {
   };
 }
 
+/// A piece of a tool call has arrived: the call [name] (empty until known)
+/// and how many characters of arguments it has so far.
+class DeepSeekToolProgress extends DeepSeekEvent {
+  const DeepSeekToolProgress(this.name, this.length);
+  final String name;
+  final int length;
+}
+
 /// The calls of one reply, sent once the stream has ended.
 class DeepSeekToolCalls extends DeepSeekEvent {
   const DeepSeekToolCalls(this.calls);
@@ -170,6 +178,7 @@ class DeepSeekService {
     List<Map<String, Object>> tools = const [],
     bool thinking = false,
     double? temperature,
+    int? maxTokens,
     CancelToken? cancelToken,
   }) async* {
     await _checkEnabled();
@@ -185,6 +194,7 @@ class DeepSeekService {
         // V4 thinks by default; the robot's replies usually should not.
         'thinking': {'type': thinking ? 'enabled' : 'disabled'},
         'temperature': ?temperature,
+        'max_tokens': ?maxTokens,
         if (tools.isNotEmpty) 'tools': tools,
       },
       options: Options(
@@ -276,6 +286,10 @@ class DeepSeekService {
             );
             final arguments = function is Map ? function['arguments'] : null;
             if (arguments is String) call.arguments.write(arguments);
+            yield DeepSeekToolProgress(
+              calls[index]!.name,
+              call.arguments.length,
+            );
           }
         }
       }

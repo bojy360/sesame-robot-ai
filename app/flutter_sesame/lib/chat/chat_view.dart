@@ -145,7 +145,8 @@ class ChatMessageBubble extends StatelessWidget {
               color: message.failed ? colors.error : colors.onSurface,
             ),
           ),
-        if (streaming && empty)
+        if (streaming && (empty || message.waiting != null)) ...[
+          if (!empty) const SizedBox(height: 8),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -160,6 +161,7 @@ class ChatMessageBubble extends StatelessWidget {
               ],
             ],
           ),
+        ],
         if (stats != null) ...[
           const SizedBox(height: 6),
           Text(
