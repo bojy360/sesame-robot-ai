@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'agent/camera_tools.dart';
 import 'agent/paint_tools.dart';
 import 'agent/settings_tools.dart';
 import 'ble/ble_robot_controller.dart';
@@ -65,6 +66,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     brain: _brain,
     tools: [
       ...paintTools(),
+      ...cameraTools(ble: _ble, home: _home, goHome: _goHome),
       ...settingsTools(
         brain: _brain,
         eyes: _eyes,
@@ -73,6 +75,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       ),
     ],
   );
+  final _home = HomeRemote();
   int _tab = 0;
 
   static const _sketchTab = 2;
@@ -143,6 +146,14 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     setState(() => _tab = _sketchTab);
   }
 
+  /// Leaves whatever page is on top (the agent chat) for the home tab.
+  Future<void> _goHome() async {
+    if (!mounted) return;
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    if (_tab != 0) setState(() => _tab = 0);
+    await WidgetsBinding.instance.endOfFrame;
+  }
+
   void _openAgent() => Navigator.push<void>(
     context,
     MaterialPageRoute(builder: (_) => DeepSeekChatPage(chat: _agent)),
@@ -169,6 +180,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           visible: _tab == 0,
           onOpenDoodle: _openDoodle,
           sketch: _sketch,
+          remote: _home,
         ),
         MemoryPage(brain: _brain),
         SketchPage(sketch: _sketch, doodle: _openedDoodle),

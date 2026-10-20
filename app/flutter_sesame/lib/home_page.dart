@@ -24,6 +24,29 @@ import 'sketch/doodle_bubble.dart';
 import 'sketch/pixel_sketch.dart';
 import 'ui/ui.dart';
 import 'vision/vision_world_page.dart';
+import 'vr/vr_camera_page.dart';
+
+/// Lets others (the app's agent) do what the home page's camera buttons
+/// do, while the page is built.
+class HomeRemote {
+  _HomePageState? _page;
+
+  bool get attached => _page != null;
+  bool get cameraOpen => _page?._cameraAnchor != null;
+
+  /// Opens the camera bubble; false when the page is not built.
+  bool openCamera() {
+    final page = _page;
+    if (page == null) return false;
+    page._openCamera();
+    return true;
+  }
+
+  void closeCamera() => _page?._closeCamera();
+
+  /// Pushes the VR view; the future ends when it is closed.
+  Future<void> openVr() async => _page?._openVr();
+}
 
 /// The app's only page: the Bluetooth link, an interactive 3D model of the
 /// robot with the servo self-test, and a drawer of direction and motion
@@ -38,9 +61,12 @@ class HomePage extends StatefulWidget {
     this.visible = true,
     this.onOpenDoodle,
     this.sketch,
+    this.remote,
   });
 
   final BleRobotController ble;
+
+  final HomeRemote? remote;
 
   /// The robot's inner voice; its thoughts show over the model's head and
   /// its moods on the robot's face.
@@ -85,6 +111,7 @@ class _HomePageState extends State<HomePage> {
     _brain
       ..onFace = _showBrainFace
       ..senses = _senses;
+    widget.remote?._page = this;
   }
 
   String? _lastCommand;
@@ -106,6 +133,7 @@ class _HomePageState extends State<HomePage> {
   @override
   void dispose() {
     _brainTapTimer?.cancel();
+    if (widget.remote?._page == this) widget.remote?._page = null;
     _ble.removeListener(_onBleChanged);
     _brain
       ..onFace = null
@@ -295,17 +323,25 @@ class _HomePageState extends State<HomePage> {
     setState(() => _cameraAnchor = box.localToGlobal(Offset.zero) & box.size);
   }
 
-  /// The robot serves one video viewer at a time and the vision world
-  /// watches it, so the camera bubble closes meanwhile and comes back after.
-  Future<void> _openVisionWorld() async {
+  void _closeCamera() {
+    if (_cameraAnchor != null) setState(() => _cameraAnchor = null);
+  }
+
+  /// The robot serves one video viewer at a time and [page] watches it, so
+  /// the camera bubble closes meanwhile and comes back after.
+  Future<void> _pushVideoPage(Widget page) async {
     final hadCamera = _cameraAnchor != null;
-    if (hadCamera) setState(() => _cameraAnchor = null);
+    _closeCamera();
     await Navigator.push<void>(
       context,
-      MaterialPageRoute(builder: (_) => VisionWorldPage(ble: _ble)),
+      MaterialPageRoute(builder: (_) => page),
     );
     if (hadCamera && mounted) _openCamera();
   }
+
+  Future<void> _openVisionWorld() => _pushVideoPage(VisionWorldPage(ble: _ble));
+
+  Future<void> _openVr() => _pushVideoPage(VrCameraPage(ble: _ble));
 
   @override
   Widget build(BuildContext context) {
