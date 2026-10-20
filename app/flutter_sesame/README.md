@@ -208,6 +208,15 @@ Mac 上运行桌面宠物（[`../mac_sesame/`](../mac_sesame/README.md)）且和
 - **实现**：DeepSeek function calling（OpenAI 兼容的 `tools` / `tool_calls`）。`lib/agent/agent_tool.dart` 定义工具（名称、说明、JSON Schema 参数、执行函数）；`lib/agent/paint_tools.dart` 是涂装工具。`DeepSeekChat` 传入 `tools` 后，模型返回工具调用时在本地执行，把结果作为 `tool` 消息发回，直到模型用文字回答；每条消息最多请求 5 轮，最后一轮不再提供工具。回复上方用小标签列出做过的事（绿勾成功、红色失败）。新增能力只需在 `lib/agent/` 写工具并加进 `main.dart` 的工具列表。
 - 每次对话（含所有轮次的 token）计入 DeepSeek 预算，执行记录里显示为“DeepSeek 助手”；做过的事也会记进浅脑的「最近发生的事」。
 
+### 对外 Skill（MCP）
+
+「设置」页「对外 Skill」打开后，App 在局域网提供 MCP 服务（`http://<手机 IP>:8765/mcp`，Bearer 令牌认证），电脑上的 AI（Codex、Claude Code 等）就能用和「小蛛」对话完全相同的工具控制 App：外部 AI 自己决定调用什么，App 只执行，不消耗 DeepSeek。
+
+- **安装到 Codex**：点「复制给 Codex」，把复制的内容发给 Codex，它会写入 `~/.agents/skills/sesame-robot/SKILL.md` 和 `~/.codex/config.toml` 的 `[mcp_servers.sesame-robot]`，重启 Codex 后即可用。其他支持 MCP 的客户端用同样的地址和请求头配置；不支持 MCP 时 SKILL.md 里有 `curl` 写法。
+- **限制**：电脑和手机要在同一 Wi-Fi；只在 App 处于前台时运行（进入后台暂停，回来自动恢复）；手机 IP 变了要重新复制。开关下方显示当前地址或状态（「后台暂停」「未连接 Wi-Fi」「失败：原因」）。
+- **安全**：默认关闭；令牌保存在安全存储，「重置令牌」让旧配置立即失效；带 `Origin` 的浏览器请求一律拒绝；局域网内是明文 HTTP。不开放 API Key、从备份恢复、开启 DeepSeek。每次外部调用都写进执行记录（“对外 Skill”）。
+- 协议细节见 [docs/mcp-skill.md](../../docs/mcp-skill.md)；实现在 `lib/agent/mcp_server.dart`、`skill_export.dart` 和 `lib/settings/skill_section.dart`，工具列表与 App 内对话共用 `lib/agent/app_tools.dart`。
+
 ## 视觉世界（仅 Android）
 
 首页右上角的立方体图标进入「视觉世界」：默认用机器人摄像头（MJPEG 视频流，需蓝牙已连接且手机与机器人在同一 Wi-Fi，断流会自动重连），标题栏的画面来源菜单可切换「机器人摄像头」「手机摄像头」「俯视定位」和「原地环视」（见下文）；一边看一边在下半屏重建 3D 世界，切换摄像头不清空世界。机器人同一时间只服务一个视频观看者，进入本页时首页的摄像头气泡会先关闭、返回后恢复。上半屏是摄像头画面（机器人画面为横向，完整显示），叠加识别到的 ArUco 标记（青色框表示已用于定位）和物体（橙色框）；下半屏是 3D 世界，包括桌面网格、标记、彩色点云、贴着原图的最新实景面片、放在桌上的物体方框和中文标签，以及站在摄像头下方、朝摄像头方向的机器人模型（青色视锥是“眼睛”的实际位置和朝向）。状态栏右侧可切换「环绕视角」（拖动旋转、双指缩放）和「机器人视角」（从摄像头看重建出来的世界）。页面固定竖屏。

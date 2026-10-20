@@ -26,6 +26,7 @@ class BrainRun {
     'think': '本地思考',
     'deep_chat': 'DeepSeek 对话',
     'deep_agent': 'DeepSeek 助手',
+    'skill_call': '对外 Skill',
     'deep_memory': 'DeepSeek 整理记忆',
     'deep_inspire': 'DeepSeek 灵感',
     'deep_vision': 'DeepSeek 看图',

@@ -14,12 +14,20 @@ import '../desk/desk_pet_link.dart';
 import '../notice/wechat_notice.dart';
 import '../vision/robot_eyes.dart';
 import '../ui/ui.dart';
+import '../agent/mcp_server.dart';
 import 'backup_service.dart';
+import 'skill_section.dart';
 
 /// App settings: the shallow brain, the DeepSeek key and budget, memory
 /// backups (manual, automatic, Baidu Netdisk) and the on-device model.
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key, required this.brain, this.eyes, this.desk});
+  const SettingsPage({
+    super.key,
+    required this.brain,
+    this.eyes,
+    this.desk,
+    this.skill,
+  });
 
   final ShallowBrain brain;
 
@@ -28,6 +36,9 @@ class SettingsPage extends StatefulWidget {
 
   /// The link to the macOS desktop pet; its switch lives here.
   final DeskPetLink? desk;
+
+  /// The MCP server for outside AIs; its switch lives here.
+  final SkillServer? skill;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -415,6 +426,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ],
               ),
             ),
+            if (widget.skill case final skill?) SkillSection(server: skill),
             const SectionHeader(
               '数据备份',
               trailing: InfoButton(

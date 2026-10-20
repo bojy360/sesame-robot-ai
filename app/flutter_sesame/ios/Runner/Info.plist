@@ -27,7 +27,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>用于在局域网内查看机器人摄像头的实时画面，并把念头同步到 Mac 上的桌面小蛛</string>
+	<string>用于在局域网内查看机器人摄像头的实时画面、把念头同步到 Mac 上的桌面小蛛，以及让电脑上的 AI 通过对外 Skill 控制 App</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_sesame-pet._tcp</string>

@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'agent/camera_tools.dart';
-import 'agent/paint_tools.dart';
-import 'agent/settings_tools.dart';
+import 'agent/app_tools.dart';
+import 'agent/mcp_server.dart';
 import 'ble/ble_robot_controller.dart';
 import 'brain/doodle.dart';
 import 'brain/shallow_brain.dart';
@@ -62,19 +61,19 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   final _openedDoodle = ValueNotifier<Doodle?>(null);
 
   /// The chat that can operate the app; kept between visits.
-  late final _agent = DeepSeekChat(
+  late final _tools = appAgentTools(
+    ble: _ble,
     brain: _brain,
-    tools: [
-      ...paintTools(),
-      ...cameraTools(ble: _ble, home: _home, goHome: _goHome),
-      ...settingsTools(
-        brain: _brain,
-        eyes: _eyes,
-        desk: _desk,
-        wechatSupported: WechatNoticeSource.supported,
-      ),
-    ],
+    home: _home,
+    goHome: _goHome,
+    eyes: _eyes,
+    desk: _desk,
+    wechatSupported: WechatNoticeSource.supported,
   );
+  late final _agent = DeepSeekChat(brain: _brain, tools: _tools);
+
+  /// The same tools for outside AIs (MCP on the LAN), when switched on.
+  late final _skill = SkillServer(tools: () => _tools);
   final _home = HomeRemote();
   int _tab = 0;
 
@@ -94,6 +93,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         if (mounted) _desk.init();
       });
     _eyes.init();
+    _skill.load();
     // The stream only carries messages once notification access is granted.
     if (WechatNoticeSource.supported) {
       // One platform stream (a broadcast stream), two independent targets:
@@ -123,6 +123,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     _sketch.dispose();
     _openedDoodle.dispose();
     _agent.dispose();
+    _skill.dispose();
     super.dispose();
   }
 
@@ -130,6 +131,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   /// brain has saved the memory).
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _skill.setForeground(true);
+    if (state == AppLifecycleState.paused) _skill.setForeground(false);
     if (state == AppLifecycleState.paused) {
       MindStore.shared.flush().then(
         (_) => BackupService.shared.maybeAutoBackup(),
@@ -184,7 +187,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         ),
         MemoryPage(brain: _brain),
         SketchPage(sketch: _sketch, doodle: _openedDoodle),
-        SettingsPage(brain: _brain, eyes: _eyes, desk: _desk),
+        SettingsPage(brain: _brain, eyes: _eyes, desk: _desk, skill: _skill),
       ],
     ),
     bottomNavigationBar: NavigationBar(

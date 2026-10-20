@@ -23,6 +23,7 @@
 - 修改 ESP-IDF 固件的动作序列（`motion_controller.cpp`）或默认时序后，运行 `firmware/espidf/tools/motion_timeline/export.sh` 重新生成 App 的 `assets/motions/motions.json`。
 - 手机 App 与 macOS 桌宠之间的局域网同步协议见 `docs/desk-pet-protocol.md`；修改时须同步更新该文档、`app/flutter_sesame/lib/desk/` 与 `app/mac_sesame/`（Swift 服务端和 `web/src/desk.js`）。
 - macOS 桌宠与浏览器扩展之间的本机协议见 `docs/browser-blast-protocol.md`；修改时须同步更新该文档、`app/browser_sesame/` 与 `app/mac_sesame/`（`BrowserLinkServer.swift` 和 `web/src/desk.js`）。
+- 手机 App 对外提供的 MCP 服务（设置页「对外 Skill」）见 `docs/mcp-skill.md`；修改传输、认证或复制给 AI 的安装文本时须同步更新该文档与 `app/flutter_sesame/lib/agent/`。App 内对话与对外 Skill 共用 `lib/agent/app_tools.dart` 的工具列表；不要把 API Key、从备份恢复等高风险操作做成工具。
 - ESP-IDF 固件不再开热点，Wi-Fi 仅作为 STA 连接经 BLE 配网的路由器，H5 页面在机器人的局域网地址提供；Arduino 固件仍使用 `Sesame-Controller` 热点。App 的 3D 查看器依赖本机 `127.0.0.1` HTTP 服务，不要移除 Android 的 `INTERNET` 权限或明文流量配置。
 
 ## 验证
