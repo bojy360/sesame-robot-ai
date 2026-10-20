@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../ui/ui.dart';
+import '../cloud/deepseek.dart';
+import '../house/house_builder.dart';
+import '../house/robot_house.dart';
 import 'scan_history.dart';
 import 'world_view.dart';
 
@@ -118,6 +121,7 @@ class _ScanDetailPage extends StatefulWidget {
 class _ScanDetailPageState extends State<_ScanDetailPage> {
   final _world = VisionWorldController();
   late Future<void> _loading;
+  bool _buildingHouse = false;
   @override
   void initState() {
     super.initState();
@@ -131,46 +135,98 @@ class _ScanDetailPageState extends State<_ScanDetailPage> {
     return loading;
   }
 
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('历史点云'),
-      actions: [
-        IconButton(
-          tooltip: '居中',
-          icon: const Icon(Icons.center_focus_strong),
-          onPressed: _world.fit,
-        ),
-      ],
-    ),
-    body: FutureBuilder<void>(
-      future: _loading,
-      builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return Center(
-            child: TextButton(
-              onPressed: () => setState(() {
-                _loading = _load();
-              }),
-              child: const Text('读取失败，重试'),
-            ),
-          );
-        }
-        if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        return Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(Spacing.lg),
-              child: Text(
-                '${_date(widget.record.created)} · ${widget.record.pointCount} 点',
-              ),
-            ),
-            Expanded(child: VisionWorldView(controller: _world)),
-          ],
+  Future<void> _buildHouse() async {
+    if (_buildingHouse) return;
+    setState(() => _buildingHouse = true);
+    try {
+      final agreed = await confirmAction(
+        context,
+        title: '建造小屋',
+        message: '将这份历史点云的多视图发给 DeepSeek，生成后替换首页小屋。',
+        confirm: '建造',
+      );
+      if (!agreed || !mounted) return;
+      final scan = await _world.snapshot();
+      if (!scan.usable) throw StateError('点云中没有足够的立体轮廓');
+      final views = await _world.captureEvidence(scan);
+      if (!mounted) return;
+      await HouseStore.shared.load();
+      await HouseBuilder().build(scan, views: views);
+      if (mounted) showToast(context, '小屋已搬到首页');
+    } catch (error) {
+      if (mounted) {
+        showToast(
+          context,
+          '建造失败：${error is StateError ? error.message : DeepSeekService.describeError(error)}',
         );
-      },
+      }
+    } finally {
+      if (mounted) setState(() => _buildingHouse = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: !_buildingHouse,
+    child: Scaffold(
+      appBar: AppBar(
+        title: const Text('历史点云'),
+        bottom: _buildingHouse
+            ? const PreferredSize(
+                preferredSize: Size.fromHeight(2),
+                child: LinearProgressIndicator(),
+              )
+            : null,
+        actions: [
+          IconButton(
+            tooltip: '居中',
+            icon: const Icon(Icons.center_focus_strong),
+            onPressed: _world.fit,
+          ),
+        ],
+      ),
+      body: FutureBuilder<void>(
+        future: _loading,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return Center(
+              child: TextButton(
+                onPressed: () => setState(() {
+                  _loading = _load();
+                }),
+                child: const Text('读取失败，重试'),
+              ),
+            );
+          }
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(Spacing.lg),
+                child: Text(
+                  '${_date(widget.record.created)} · ${widget.record.pointCount} 点',
+                ),
+              ),
+              Expanded(child: VisionWorldView(controller: _world)),
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.all(Spacing.lg),
+                  child: FilledButton.icon(
+                    onPressed: _buildingHouse || widget.record.pointCount < 200
+                        ? null
+                        : _buildHouse,
+                    icon: const Icon(Icons.cottage_outlined),
+                    label: Text(_buildingHouse ? '建造中…' : '建造小屋'),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
     ),
   );
 }

@@ -117,6 +117,10 @@ class VisionWorldController {
   void restore(PointCloudSnapshot snapshot) {
     reset();
     _points.add(snapshot.points);
+    _objects = [
+      for (final object in snapshot.state['objects'] as List? ?? const [])
+        if (object is Map) Map<String, Object?>.from(object),
+    ];
     _lastState = jsonEncode(snapshot.state);
     _fitOnAttach = true;
     final socket = _socket;

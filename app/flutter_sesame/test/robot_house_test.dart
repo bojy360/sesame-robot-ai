@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_sesame/cloud/deepseek.dart';
@@ -7,6 +8,7 @@ import 'package:flutter_sesame/house/house_builder.dart';
 import 'package:flutter_sesame/house/house_scan.dart';
 import 'package:flutter_sesame/house/robot_house.dart';
 import 'package:flutter_sesame/vision/world_view.dart';
+import 'package:flutter_sesame/vision/scan_history.dart';
 import 'package:flutter_sesame/vision/vision_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -346,4 +348,63 @@ void main() {
     );
     expect(service.sent, isNull);
   });
+  test(
+    'saved history rebuilds repeatedly from its own points and labels',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'sesame-house-history-',
+      );
+      try {
+        final store = ScanHistoryStore(directory: directory);
+        final record = await store.save(
+          PointCloudSnapshot(points(300), {
+            'type': 'state',
+            'objects': [
+              {
+                'label': '显示器',
+                'position': [0.5, 0.5, 0.2],
+                'size': [0.2, 0.1, 0.3],
+              },
+            ],
+          }),
+          complete: false,
+        );
+        final world = VisionWorldController();
+        // A different active world must not leak into the chosen history.
+        world.restore(PointCloudSnapshot(points(900), {}));
+        world.restore(await store.read(record));
+        final scan = await world.snapshot();
+        expect(scan.pointCount, 300);
+        expect(scan.objects.single['label'], '显示器');
+        final service = FakeDeepSeek(
+          jsonEncode({'name': '历史小屋', 'objects': []}),
+        );
+        final saved = <RobotHouse>[];
+        final builder = HouseBuilder(
+          service: service,
+          readKey: () async => 'test',
+          save: (house) async {
+            saved.add(house);
+          },
+        );
+        for (var attempt = 0; attempt < 2; attempt++) {
+          final house = await builder.build(scan, views: scanViews());
+          expect(house.pointCount, 300);
+          expect(house.objects.single.sourceId, scan.regions.single.id);
+          expect(house.objects.single.color, scan.regions.single.color);
+          expect(
+            house.objects.single.x,
+            (scan.regions.single.bounds[0] + scan.regions.single.bounds[3]) / 2,
+          );
+        }
+        expect(saved, hasLength(2));
+        expect(jsonEncode(service.sent), contains('显示器'));
+        expect(jsonEncode(service.sent), isNot(contains('辅助参考画面相机')));
+        expect((await store.list()).single.id, record.id);
+        expect((await store.read(record)).points, points(300));
+      } finally {
+        await directory.delete(recursive: true);
+      }
+    },
+  );
 }
