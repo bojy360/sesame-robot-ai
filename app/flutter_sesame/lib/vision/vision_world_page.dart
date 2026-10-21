@@ -679,7 +679,7 @@ class _VisionWorldPageState extends State<VisionWorldPage>
   }
 
   Future<void> _buildHouse() async {
-    if (_buildingHouse || _sweeping) return;
+    if (!scanSceneGenerationEnabled || _buildingHouse || _sweeping) return;
     final photos = List<HousePhoto>.of(_housePhotos.values);
     final agreed = await confirmAction(
       context,
@@ -1108,20 +1108,21 @@ class _VisionWorldPageState extends State<VisionWorldPage>
         fit: StackFit.expand,
         children: [
           VisionWorldView(controller: _world),
-          Positioned(
-            right: Spacing.md,
-            bottom: Spacing.md,
-            child: FilledButton.icon(
-              onPressed:
-                  _buildingHouse ||
-                      _sweeping ||
-                      (_result?.stats.points ?? 0) < 200
-                  ? null
-                  : _buildHouse,
-              icon: const Icon(Icons.cottage_outlined),
-              label: Text(_buildingHouse ? '建造中…' : '建造小屋'),
+          if (scanSceneGenerationEnabled)
+            Positioned(
+              right: Spacing.md,
+              bottom: Spacing.md,
+              child: FilledButton.icon(
+                onPressed:
+                    _buildingHouse ||
+                        _sweeping ||
+                        (_result?.stats.points ?? 0) < 200
+                    ? null
+                    : _buildHouse,
+                icon: const Icon(Icons.cottage_outlined),
+                label: Text(_buildingHouse ? '建造中…' : '建造小屋'),
+              ),
             ),
-          ),
           if (_result != null && !_result!.tracking)
             Positioned(
               left: 12,

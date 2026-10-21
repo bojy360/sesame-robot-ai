@@ -4,6 +4,9 @@ import 'package:flutter/foundation.dart';
 
 import '../data/app_database.dart';
 
+// Experimental scan-to-scene generation stays available in code, hidden in UI.
+const scanSceneGenerationEnabled = false;
+
 const houseObjectTypes = {
   'desk',
   'chair',
@@ -139,6 +142,79 @@ class RobotHouse {
     this.views = const [],
   });
 
+  factory RobotHouse.fixedRoom({Set<int> collected = const {}}) => RobotHouse(
+    name: '小蛛房间',
+    floor: '#eadbc0',
+    wall: '#afc5bd',
+    createdAt: DateTime.utc(2026, 10, 21),
+    collected: Set.unmodifiable(collected),
+    objects: const [
+      HouseObject(
+        type: 'screen',
+        name: '工作台',
+        x: -0.48,
+        z: 0.58,
+        scale: 1,
+        rotation: 0,
+        color: '#719a9d',
+      ),
+      HouseObject(
+        type: 'shelf',
+        name: '书架',
+        x: 0.22,
+        z: 0.72,
+        scale: 1,
+        rotation: 0,
+        color: '#c49a72',
+      ),
+      HouseObject(
+        type: 'plant',
+        name: '盆栽',
+        x: -0.73,
+        z: -0.18,
+        scale: 1,
+        rotation: 0,
+        color: '#c9a57f',
+      ),
+      HouseObject(
+        type: 'lamp',
+        name: '落地灯',
+        x: 0.65,
+        z: 0.48,
+        scale: 1,
+        rotation: 0,
+        color: '#d2bb89',
+      ),
+      HouseObject(
+        type: 'toy',
+        name: '玩偶',
+        x: 0.65,
+        z: -0.1,
+        scale: 1,
+        rotation: 0,
+        color: '#aa8bb8',
+      ),
+      HouseObject(
+        type: 'mug',
+        name: '杯子',
+        x: -0.3,
+        z: -0.65,
+        scale: 0.8,
+        rotation: 0,
+        color: '#8daea5',
+      ),
+      HouseObject(
+        type: 'cushion',
+        name: '软垫',
+        x: 0.45,
+        z: -0.6,
+        scale: 1,
+        rotation: 0,
+        color: '#b7c8aa',
+      ),
+    ],
+  );
+
   factory RobotHouse.fromJson(Object? input) {
     if (input is! Map<String, dynamic> || !{1, 2}.contains(input['version'])) {
       throw const FormatException('小屋格式无效');
@@ -222,9 +298,16 @@ class RobotHouse {
 }
 
 class HouseStore extends ValueNotifier<RobotHouse?> {
-  HouseStore({AppDatabase? db}) : _db = db ?? AppDatabase.shared, super(null);
+  HouseStore({AppDatabase? db, bool fixedRoom = false})
+    : _db = db ?? AppDatabase.shared,
+      _fixedRoom = fixedRoom,
+      super(fixedRoom ? RobotHouse.fixedRoom() : null);
   static final shared = HouseStore();
+  static final room = HouseStore(fixedRoom: true);
   static const key = 'robot_house_v1';
+  static const roomKey = 'fixed_spider_room_v1';
+  final bool _fixedRoom;
+  String get _storageKey => _fixedRoom ? roomKey : key;
   final AppDatabase _db;
   Future<void>? _loading;
   Future<void> _writes = Future.value();
@@ -232,9 +315,12 @@ class HouseStore extends ValueNotifier<RobotHouse?> {
   Future<void> load() => _loading ??= _load();
   Future<void> _load() async {
     try {
-      final raw = await _db.setting(key);
+      final raw = await _db.setting(_storageKey);
       if (raw == null || raw.isEmpty) return;
-      value = RobotHouse.fromJson(jsonDecode(raw));
+      final saved = RobotHouse.fromJson(jsonDecode(raw));
+      value = _fixedRoom
+          ? RobotHouse.fixedRoom(collected: saved.collected)
+          : saved;
     } catch (error) {
       debugPrint('Robot house: $error');
     }
@@ -244,8 +330,11 @@ class HouseStore extends ValueNotifier<RobotHouse?> {
   Future<void> save(RobotHouse house) {
     final next = _writes.then((_) async {
       await load();
-      await _db.setSetting(key, jsonEncode(house.toJson()));
-      value = house;
+      final saved = _fixedRoom
+          ? RobotHouse.fixedRoom(collected: house.collected)
+          : house;
+      await _db.setSetting(_storageKey, jsonEncode(saved.toJson()));
+      value = saved;
     });
     _writes = next.catchError((Object _) {});
     return next;
@@ -262,7 +351,7 @@ class HouseStore extends ValueNotifier<RobotHouse?> {
         return false;
       }
       final updated = house.collect(star);
-      await _db.setSetting(key, jsonEncode(updated.toJson()));
+      await _db.setSetting(_storageKey, jsonEncode(updated.toJson()));
       value = updated;
       return true;
     });

@@ -21,7 +21,6 @@ import 'robot_info_page.dart';
 import 'robot_model_view.dart';
 import 'robot_pose.dart';
 import 'vision/robot_eyes.dart';
-import 'vision/vision_engine.dart';
 import 'servo_self_test.dart';
 import 'sketch/doodle_bubble.dart';
 import 'sketch/pixel_sketch.dart';
@@ -113,7 +112,7 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     _ble.addListener(_onBleChanged);
-    HouseStore.shared.load();
+    HouseStore.room.load();
     _brain
       ..onFace = _showBrainFace
       ..senses = _senses;
@@ -348,7 +347,7 @@ class _HomePageState extends State<HomePage> {
   Future<void> _openVisionWorld() => _pushVideoPage(VisionWorldPage(ble: _ble));
 
   Future<void> _onHouseTap(String event) async {
-    final house = HouseStore.shared.value;
+    final house = HouseStore.room.value;
     if (house == null) return;
     final pieces = event.split(':');
     if (pieces.length != 2) return;
@@ -357,7 +356,7 @@ class _HomePageState extends State<HomePage> {
     if (pieces[0] == 'star' && !_collectingStar) {
       _collectingStar = true;
       try {
-        if (await HouseStore.shared.collect(index) && mounted) {
+        if (await HouseStore.room.collect(index) && mounted) {
           _toast('找到一颗星星');
           _brain.note(
             EventKind.command,
@@ -506,12 +505,10 @@ class _HomePageState extends State<HomePage> {
                         ? ListenableBuilder(
                             listenable: Listenable.merge([
                               _brain,
-                              HouseStore.shared,
+                              HouseStore.room,
                             ]),
                             builder: (context, _) => LiveRobotModel(
-                              house: _showHouse
-                                  ? HouseStore.shared.value
-                                  : null,
+                              house: _showHouse ? HouseStore.room.value : null,
                               onHouseTap: _onHouseTap,
                               liveAngles: _ble.jointAngles,
                               fallbackAngles: _modelAngles,
@@ -540,15 +537,9 @@ class _HomePageState extends State<HomePage> {
                     left: Spacing.md,
                     right: Spacing.md,
                     child: ValueListenableBuilder<RobotHouse?>(
-                      valueListenable: HouseStore.shared,
+                      valueListenable: HouseStore.room,
                       builder: (context, house, _) => house == null
-                          ? !VisionEngine.supported
-                                ? const SizedBox.shrink()
-                                : OutlinedButton.icon(
-                                    onPressed: _openVisionWorld,
-                                    icon: const Icon(Icons.cottage_outlined),
-                                    label: const Text('建造小屋'),
-                                  )
+                          ? const SizedBox.shrink()
                           : Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
@@ -561,11 +552,13 @@ class _HomePageState extends State<HomePage> {
                                     ),
                                   ),
                                 ),
-                                IconButton(
-                                  tooltip: '重建依据',
-                                  icon: const Icon(Icons.fact_check_outlined),
-                                  onPressed: () => _showHouseEvidence(house),
-                                ),
+                                if (scanSceneGenerationEnabled &&
+                                    house.version == 2)
+                                  IconButton(
+                                    tooltip: '重建依据',
+                                    icon: const Icon(Icons.fact_check_outlined),
+                                    onPressed: () => _showHouseEvidence(house),
+                                  ),
                                 IconButton(
                                   tooltip: _showHouse ? '只看小蛛' : '回到小屋',
                                   onPressed: () =>

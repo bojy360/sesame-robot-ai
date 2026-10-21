@@ -1,0 +1,81 @@
+import 'package:flutter_sesame/data/app_database.dart';
+import 'package:flutter_sesame/house/robot_house.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  tearDown(() async {
+    await AppDatabase.shared.setSetting(HouseStore.key, '');
+    await AppDatabase.shared.setSetting(HouseStore.roomKey, '');
+  });
+
+  test(
+    'fixed room works without scans and has the reference furnishings',
+    () async {
+      final room = HouseStore(fixedRoom: true);
+      expect(room.value!.name, '小蛛房间');
+      expect(room.value!.version, 1);
+      expect(room.value!.objects.map((o) => o.type).toSet(), {
+        'screen',
+        'shelf',
+        'plant',
+        'lamp',
+        'toy',
+        'mug',
+        'cushion',
+      });
+      await room.load();
+      expect(room.value!.objects, hasLength(7));
+      expect(scanSceneGenerationEnabled, isFalse);
+    },
+  );
+
+  test(
+    'room progress persists separately and never replaces the saved scan scene',
+    () async {
+      final generated = RobotHouse(
+        name: '历史扫描',
+        floor: '#555555',
+        wall: '#666666',
+        objects: const [
+          HouseObject(
+            type: 'scan',
+            name: '轮廓',
+            x: .4,
+            z: -.2,
+            scale: 1,
+            rotation: 0,
+            color: '#444444',
+            size: [.1, .2, .1],
+            sourceId: 'R1',
+            cells: [
+              [0, .05, 0, .05, 100, 100, 100],
+            ],
+          ),
+        ],
+        createdAt: DateTime(2026),
+        version: 2,
+        pointCount: 300,
+      );
+      final scans = HouseStore();
+      await scans.save(generated);
+      final before = await AppDatabase.shared.setting(HouseStore.key);
+      final room = HouseStore(fixedRoom: true);
+      await room.load();
+      expect(room.value!.name, '小蛛房间');
+      expect(await room.collect(1), isTrue);
+      final reopened = HouseStore(fixedRoom: true);
+      await reopened.load();
+      expect(reopened.value!.collected, {1});
+      expect(reopened.value!.objects, hasLength(7));
+      expect(await AppDatabase.shared.setting(HouseStore.key), before);
+      final savedScans = HouseStore();
+      await savedScans.load();
+      expect(savedScans.value!.name, '历史扫描');
+      // Even a caller handing the fixed-room store a scan cannot change its layout.
+      await room.save(generated);
+      expect(room.value!.version, 1);
+      expect(room.value!.name, '小蛛房间');
+    },
+  );
+}

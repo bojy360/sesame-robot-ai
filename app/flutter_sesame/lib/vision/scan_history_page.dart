@@ -136,7 +136,7 @@ class _ScanDetailPageState extends State<_ScanDetailPage> {
   }
 
   Future<void> _buildHouse() async {
-    if (_buildingHouse) return;
+    if (!scanSceneGenerationEnabled || _buildingHouse) return;
     setState(() => _buildingHouse = true);
     try {
       final agreed = await confirmAction(
@@ -210,19 +210,21 @@ class _ScanDetailPageState extends State<_ScanDetailPage> {
                 ),
               ),
               Expanded(child: VisionWorldView(controller: _world)),
-              SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.all(Spacing.lg),
-                  child: FilledButton.icon(
-                    onPressed: _buildingHouse || widget.record.pointCount < 200
-                        ? null
-                        : _buildHouse,
-                    icon: const Icon(Icons.cottage_outlined),
-                    label: Text(_buildingHouse ? '建造中…' : '建造小屋'),
+              if (scanSceneGenerationEnabled)
+                SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.all(Spacing.lg),
+                    child: FilledButton.icon(
+                      onPressed:
+                          _buildingHouse || widget.record.pointCount < 200
+                          ? null
+                          : _buildHouse,
+                      icon: const Icon(Icons.cottage_outlined),
+                      label: Text(_buildingHouse ? '建造中…' : '建造小屋'),
+                    ),
                   ),
                 ),
-              ),
             ],
           );
         },
