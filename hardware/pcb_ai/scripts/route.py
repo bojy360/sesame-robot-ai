@@ -44,14 +44,16 @@ def attempt():
     fill(board)
     if not pcbnew.ExportSpecctraDSN(board, dsn):
         sys.exit("DSN 导出失败")
+    if os.path.exists(ses):
+        os.remove(ses)
     passes = os.environ.get("ROUTE_PASSES", "40")
     cmd = ["java", "-jar", JAR, "-de", dsn, "-do", ses, "-mp", passes,
            "--gui.enabled=false", "-l", "en"]
-    subprocess.run(cmd, check=True, cwd=WORK,  # 日志写到被忽略的 freerouting/ 目录
+    subprocess.run(cmd, cwd=WORK,  # 日志写到被忽略的 freerouting/ 目录
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     board = pcbnew.LoadBoard(PCB)
-    if not pcbnew.ImportSpecctraSES(board, ses):
-        sys.exit("SES 导入失败")
+    if not os.path.exists(ses) or not pcbnew.ImportSpecctraSES(board, ses):
+        return None       # 布线器偶尔会崩溃，跳过这一次
     add_outer_gnd(board)
     fill(board)
     stitch_gnd(board)
@@ -60,23 +62,35 @@ def attempt():
 
 
 def main():
-    """Freerouting 每次结果略有不同：最多试几次，直到 KiCad DRC 没有未连接项和错误。"""
+    """Freerouting 每次结果略有不同：最多试几次，保留最好的一次，直到 KiCad DRC 没有未连接项和错误。"""
+    import shutil
     os.makedirs(WORK, exist_ok=True)
     unrouted = os.path.join(WORK, "unrouted.kicad_pcb")
-    import shutil
+    best_file = os.path.join(WORK, "best.kicad_pcb")
     shutil.copy(PCB, unrouted)
     tries = int(os.environ.get("ROUTE_TRIES", "6"))
+    best = None
     for i in range(1, tries + 1):
         shutil.copy(unrouted, PCB)
         board = attempt()
+        if board is None:
+            print(f"第 {i} 次布线：布线器出错，跳过", flush=True)
+            continue
         pcbnew.SaveBoard(PCB, board)
         setup_project.main()  # SaveBoard 会把工程文件里的规则重置，重新写入
         un, err = unconnected_count()
         print(f"第 {i} 次布线：未连接 {un}，错误 {err}", flush=True)
+        if best is None or (err, un) < best:
+            best = (err, un)
+            shutil.copy(PCB, best_file)
         if un == 0 and err == 0:
             print("routed ->", PCB)
             return
-    sys.exit("自动布线没有完全成功，请在 KiCad 里手动补线（见 README）")
+    if best is not None:
+        shutil.copy(best_file, PCB)
+        setup_project.main()
+    sys.exit(f"自动布线没有完全成功（最好一次：错误 {best and best[0]}，未连接 {best and best[1]}），"
+             "已保留最好的结果，请在 KiCad 里手动补线")
 
 
 if __name__ == "__main__":
