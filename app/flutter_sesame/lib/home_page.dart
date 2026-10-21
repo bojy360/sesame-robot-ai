@@ -15,6 +15,7 @@ import 'ble/ble_robot_controller.dart';
 import 'camera/camera_activity.dart';
 import 'camera/camera_popover.dart';
 import 'face_library.dart';
+import 'data/app_database.dart';
 import 'house/robot_house.dart';
 import 'pose_preview_page.dart';
 import 'robot_info_page.dart';
@@ -54,6 +55,7 @@ class HomeRemote {
 /// robot with the servo self-test, and a drawer of direction and motion
 /// buttons.
 class HomePage extends StatefulWidget {
+  static const viewSettingKey = 'home_room_view_v1';
   const HomePage({
     super.key,
     required this.ble,
@@ -98,7 +100,9 @@ class _HomePageState extends State<HomePage> {
   bool _motionConfirmed = false;
   bool _wasConnected = false;
   String _face = 'idle';
-  bool _showHouse = true;
+  bool _showHouse = false;
+  int _viewRevision = 0;
+  Future<void> _viewWrites = Future.value();
   bool _collectingStar = false;
 
   /// Camera icon rect while the camera bubble is open.
@@ -113,10 +117,40 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     _ble.addListener(_onBleChanged);
     HouseStore.room.load();
+    _loadHomeView();
     _brain
       ..onFace = _showBrainFace
       ..senses = _senses;
     widget.remote?._page = this;
+  }
+
+  Future<void> _loadHomeView() async {
+    final revision = _viewRevision;
+    try {
+      final saved = await AppDatabase.shared.setting(HomePage.viewSettingKey);
+      if (!mounted || revision != _viewRevision) return;
+      setState(() => _showHouse = saved == 'room');
+    } catch (error) {
+      debugPrint('Home view: $error');
+    }
+  }
+
+  void _toggleHomeView() {
+    final showHouse = !_showHouse;
+    _viewRevision++;
+    setState(() => _showHouse = showHouse);
+    // Keep rapid taps in order, including writes still running on page exit.
+    _viewWrites = _viewWrites
+        .then(
+          (_) => AppDatabase.shared.setSetting(
+            HomePage.viewSettingKey,
+            showHouse ? 'room' : 'robot',
+          ),
+        )
+        .catchError((Object error) {
+          debugPrint('Save home view: $error');
+          if (mounted) showToast(context, '保存失败，请重试');
+        });
   }
 
   String? _lastCommand;
@@ -543,15 +577,6 @@ class _HomePageState extends State<HomePage> {
                           : Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Flexible(
-                                  child: Chip(
-                                    avatar: const Icon(Icons.cottage_outlined),
-                                    label: Text(
-                                      '${house.name} · ★ ${house.collected.length}/3',
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ),
                                 if (scanSceneGenerationEnabled &&
                                     house.version == 2)
                                   IconButton(
@@ -560,9 +585,8 @@ class _HomePageState extends State<HomePage> {
                                     onPressed: () => _showHouseEvidence(house),
                                   ),
                                 IconButton(
-                                  tooltip: _showHouse ? '只看小蛛' : '回到小屋',
-                                  onPressed: () =>
-                                      setState(() => _showHouse = !_showHouse),
+                                  tooltip: _showHouse ? '只看小蛛' : '小蛛房间',
+                                  onPressed: _toggleHomeView,
                                   icon: Icon(
                                     _showHouse
                                         ? Icons.smart_toy_outlined
