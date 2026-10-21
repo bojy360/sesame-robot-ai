@@ -10,7 +10,7 @@ import sys
 import pcbnew
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gen_pcb import add_outer_gnd  # noqa: E402
+from gen_pcb import add_outer_gnd, stitch_gnd  # noqa: E402
 from kicad_common import KICAD_DIR, PROJECT  # noqa: E402
 import setup_project  # noqa: E402
 
@@ -53,6 +53,8 @@ def attempt():
     if not pcbnew.ImportSpecctraSES(board, ses):
         sys.exit("SES 导入失败")
     add_outer_gnd(board)
+    fill(board)
+    stitch_gnd(board)
     fill(board)
     return board
 

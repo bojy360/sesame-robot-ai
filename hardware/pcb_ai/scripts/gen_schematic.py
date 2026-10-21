@@ -132,7 +132,7 @@ def layout():
     groups = {}
     for p in design.PARTS:
         groups.setdefault(p["group"], []).append(p)
-    columns = [["power_in", "usb", "buck3v3"], ["buck5v", "mcu"], ["servo"], ["periph"]]
+    columns = [["power_in", "usb", "buck3v3"], ["buck5v", "mcu"], ["servo"], ["buckcam", "periph"]]
     col_w = [190, 200, 210, 170]
     x0 = 20
     max_y = 0
