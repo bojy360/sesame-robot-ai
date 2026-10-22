@@ -210,17 +210,48 @@ void main() {
     final chat = DeepSeekChat(tools: tools, keys: _Keys(), service: service);
     await chat.load();
     final waits = <String>[];
+    final asked = <String>[];
     chat.addListener(() {
-      if (chat.messages.lastOrNull?.waiting case final waiting?) {
-        waits.add(waiting);
+      final reply = chat.messages.lastOrNull;
+      if (reply?.waiting case final waiting?) waits.add(waiting);
+      if (reply?.confirm case final confirm?) {
+        asked.add(confirm.title);
+        confirm.respond(true);
       }
     });
     await chat.send('做一个计算器');
+    expect(asked, ['创建应用「🧮 计算器」？']);
     expect(waits, contains('编写应用… 27 字'));
     final reply = chat.messages.last;
     expect(reply.actions.single.label, '做好「计算器」');
     expect(reply.content, '做好啦！');
     expect(reply.waiting, isNull);
     expect(opened.single.name, '计算器');
+  });
+
+  test('the chat asks before writing an app', () async {
+    final service = _ScriptedDeepSeek([
+      [
+        const DeepSeekToolCalls([
+          DeepSeekToolCall(
+            id: 'c1',
+            name: 'create_mini_app',
+            arguments: '{"name":"计算器","icon":"🧮","request":"计算器"}',
+          ),
+        ]),
+      ],
+      [const DeepSeekText('好，那先不做。')],
+    ]);
+    final chat = DeepSeekChat(tools: tools, keys: _Keys(), service: service);
+    await chat.load();
+    chat.addListener(() => chat.messages.lastOrNull?.confirm?.respond(false));
+    await chat.send('做一个计算器');
+    final reply = chat.messages.last;
+    expect(reply.actions.single.label, '未创建「计算器」');
+    expect(reply.actions.single.ok, isFalse);
+    expect(reply.confirm, isNull);
+    expect(reply.content, '好，那先不做。');
+    expect(writerService.requests, isEmpty);
+    expect(opened, isEmpty);
   });
 }

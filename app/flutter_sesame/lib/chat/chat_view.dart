@@ -26,6 +26,24 @@ class ChatMessage {
 
   /// What the reply did in the app, in order.
   final actions = <ChatAction>[];
+
+  /// A question the reply waits on before going on, shown as a card.
+  ChatConfirm? confirm;
+}
+
+/// A yes/no card in a reply, e.g. 「创建应用？」; [respond] answers it.
+class ChatConfirm {
+  const ChatConfirm({
+    required this.title,
+    required this.detail,
+    required this.yes,
+    required this.respond,
+  });
+
+  final String title;
+  final String detail;
+  final String yes;
+  final ValueChanged<bool> respond;
 }
 
 /// One thing a reply did in the app, e.g. 「涂装 → 熊猫」.
@@ -136,6 +154,10 @@ class ChatMessageBubble extends StatelessWidget {
           ),
           if (message.content.isNotEmpty) const SizedBox(height: 8),
         ],
+        if (message.confirm case final confirm?) ...[
+          _ConfirmCard(confirm: confirm, enabled: streaming),
+          if (message.content.isNotEmpty) const SizedBox(height: 8),
+        ],
         if (message.content.isNotEmpty)
           Text(
             message.content,
@@ -145,7 +167,9 @@ class ChatMessageBubble extends StatelessWidget {
               color: message.failed ? colors.error : colors.onSurface,
             ),
           ),
-        if (streaming && (empty || message.waiting != null)) ...[
+        if (streaming &&
+            message.confirm == null &&
+            (empty || message.waiting != null)) ...[
           if (!empty) const SizedBox(height: 8),
           Row(
             mainAxisSize: MainAxisSize.min,
@@ -211,6 +235,55 @@ class _ActionChip extends StatelessWidget {
           ),
           const SizedBox(width: Spacing.xs),
           Text(action.label, style: theme.textTheme.bodySmall),
+        ],
+      ),
+    );
+  }
+}
+
+class _ConfirmCard extends StatelessWidget {
+  const _ConfirmCard({required this.confirm, required this.enabled});
+
+  final ChatConfirm confirm;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(Spacing.md),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(Radii.md),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(confirm.title, style: theme.textTheme.titleSmall),
+          if (confirm.detail.isNotEmpty) ...[
+            const SizedBox(height: Spacing.xs),
+            Text(
+              confirm.detail,
+              maxLines: 4,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+          const SizedBox(height: Spacing.sm),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton(
+                onPressed: enabled ? () => confirm.respond(false) : null,
+                child: const Text('取消'),
+              ),
+              const SizedBox(width: Spacing.sm),
+              FilledButton(
+                onPressed: enabled ? () => confirm.respond(true) : null,
+                child: Text(confirm.yes),
+              ),
+            ],
+          ),
         ],
       ),
     );

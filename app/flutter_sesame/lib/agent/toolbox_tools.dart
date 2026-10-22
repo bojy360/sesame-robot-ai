@@ -72,6 +72,16 @@ List<AgentTool> toolboxTools({
           '要一两分钟；不要在对话里写代码。',
       busyLabel: '编写应用',
       progress: pages.progress,
+      // Writing the page is a second, long DeepSeek request.
+      confirm: (args) {
+        final name = cleanName(args['name']);
+        return AgentConfirm(
+          title: '创建应用「${cleanIcon(args['icon'])} $name」？',
+          detail: '${args['request'] ?? ''}'.trim(),
+          yes: '创建',
+          label: '未创建「$name」',
+        );
+      },
       parameters: {
         'type': 'object',
         'properties': {

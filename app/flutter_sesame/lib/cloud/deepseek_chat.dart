@@ -52,6 +52,9 @@ class DeepSeekChat extends ChangeNotifier {
   final DeepSeekService _service;
   CancelToken? _cancel;
 
+  /// Answers the reply's open confirm card, if any.
+  Completer<bool>? _answer;
+
   String? _apiKey;
   bool loaded = false;
   bool generating = false;
@@ -197,7 +200,12 @@ class DeepSeekChat extends ChangeNotifier {
           }
 
           progress?.addListener(showProgress);
-          final result = await runAgentTool(tools, call.name, call.arguments);
+          final result = await runAgentTool(
+            tools,
+            call.name,
+            call.arguments,
+            approve: (ask) => _ask(reply, ask),
+          );
           progress?.removeListener(showProgress);
           reply.waiting = null;
           ended |= result.endsChat;
@@ -267,6 +275,27 @@ class DeepSeekChat extends ChangeNotifier {
     );
   }
 
+  /// Shows [ask] as a card in [reply] and waits for the owner; stopping the
+  /// reply counts as no.
+  Future<bool> _ask(ChatMessage reply, AgentConfirm ask) async {
+    if (reply.cancelled) return false;
+    final answer = _answer = Completer<bool>();
+    reply.confirm = ChatConfirm(
+      title: ask.title,
+      detail: ask.detail,
+      yes: ask.yes,
+      respond: (yes) {
+        if (!answer.isCompleted) answer.complete(yes);
+      },
+    );
+    notifyListeners();
+    final yes = await answer.future;
+    _answer = null;
+    reply.confirm = null;
+    notifyListeners();
+    return yes;
+  }
+
   /// The persona plus the robot's personality, how it feels right now,
   /// what it has been thinking, and the memories worth recalling for
   /// [query] (shared with the rest of the app through [MindStore]).
@@ -299,6 +328,9 @@ class DeepSeekChat extends ChangeNotifier {
     if (!generating) return;
     if (messages.isNotEmpty) messages.last.cancelled = true;
     _cancel?.cancel();
+    if (_answer case final answer? when !answer.isCompleted) {
+      answer.complete(false);
+    }
   }
 
   void clearConversation() {
@@ -312,6 +344,9 @@ class DeepSeekChat extends ChangeNotifier {
   @override
   void dispose() {
     _cancel?.cancel();
+    if (_answer case final answer? when !answer.isCompleted) {
+      answer.complete(false);
+    }
     super.dispose();
   }
 }
