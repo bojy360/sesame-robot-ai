@@ -231,9 +231,17 @@ class BleRobotController extends ChangeNotifier {
     }
   }
 
-  /// Same semantics as HTTP `POST /api/command`.
-  Future<void> control({String? command, String? face}) =>
-      request('control', {'command': command, 'face': face});
+  /// When a motion was last sent by anything but the shallow brain's own
+  /// will (buttons, gestures, games, notices, servo tests), so the brain
+  /// waits its turn (see `BrainMotion`).
+  DateTime? lastMotionAt;
+
+  /// Same semantics as HTTP `POST /api/command`. [own] marks the shallow
+  /// brain's own motions, which do not count in [lastMotionAt].
+  Future<void> control({String? command, String? face, bool own = false}) {
+    if (command != null && !own) lastMotionAt = DateTime.now();
+    return request('control', {'command': command, 'face': face});
+  }
 
   Future<Map<String, dynamic>> status() async => (await request('status')).data;
 
@@ -258,6 +266,7 @@ class BleRobotController extends ChangeNotifier {
     String? command,
     Duration duration = const Duration(seconds: 10),
   }) async {
+    if (command != null) lastMotionAt = DateTime.now();
     for (final chunk in SesameBle.noticeChunks(bitmap)) {
       await request('notice', chunk);
     }
@@ -268,7 +277,10 @@ class BleRobotController extends ChangeNotifier {
   }
 
   /// Swings one joint briefly so the user can confirm it moves.
-  Future<void> wiggle(String joint) => request('wiggle', {'joint': joint});
+  Future<void> wiggle(String joint) {
+    lastMotionAt = DateTime.now();
+    return request('wiggle', {'joint': joint});
+  }
 
   /// Points the camera gimbal; the robot moves there smoothly. [pan]/[tilt]
   /// are absolute angles (90 is center), [dpan]/[dtilt] steps of at most 30

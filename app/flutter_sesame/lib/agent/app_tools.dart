@@ -1,4 +1,5 @@
 import '../ble/ble_robot_controller.dart';
+import '../brain/brain_motion.dart';
 import '../brain/shallow_brain.dart';
 import '../desk/desk_pet_link.dart';
 import '../home_page.dart';
@@ -16,6 +17,7 @@ List<AgentTool> appAgentTools({
   required BleRobotController ble,
   required ShallowBrain brain,
   required HomeRemote home,
+  BrainMotion? motions,
   required Future<void> Function() goHome,
   RobotEyes? eyes,
   DeskPetLink? desk,
@@ -26,6 +28,7 @@ List<AgentTool> appAgentTools({
   ...cameraTools(ble: ble, home: home, goHome: goHome),
   ...settingsTools(
     brain: brain,
+    motions: motions,
     eyes: eyes,
     desk: desk,
     wechatSupported: wechatSupported,

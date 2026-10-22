@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'agent/app_tools.dart';
 import 'agent/mcp_server.dart';
 import 'ble/ble_robot_controller.dart';
+import 'brain/brain_motion.dart';
 import 'brain/doodle.dart';
 import 'brain/shallow_brain.dart';
 import 'cloud/deepseek_chat.dart';
@@ -59,6 +60,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   final _ble = BleRobotController();
   final _brain = ShallowBrain();
   late final _eyes = RobotEyes(ble: _ble, brain: _brain);
+  late final _motions = BrainMotion(ble: _ble, brain: _brain);
   late final _desk = DeskPetLink(brain: _brain);
   NoticeForwarder? _notices;
   NoticeForwarder? _deskNotices;
@@ -69,6 +71,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   late final _tools = appAgentTools(
     ble: _ble,
     brain: _brain,
+    motions: _motions,
     home: _home,
     goHome: _goHome,
     eyes: _eyes,
@@ -97,6 +100,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         if (mounted) _desk.init();
       });
     _eyes.init();
+    _motions.init();
     _skill.load();
     // The stream only carries messages once notification access is granted.
     if (WechatNoticeSource.supported) {
@@ -122,6 +126,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     _deskNotices?.dispose();
     _desk.dispose();
     _eyes.dispose();
+    _motions.dispose();
     _brain.dispose();
     _ble.dispose();
     _sketch.dispose();
@@ -203,7 +208,13 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         ),
         MemoryPage(brain: _brain),
         ToolboxPage(onCreate: () => _openAgent(draft: '帮我做一个小应用：')),
-        SettingsPage(brain: _brain, eyes: _eyes, desk: _desk, skill: _skill),
+        SettingsPage(
+          brain: _brain,
+          motions: _motions,
+          eyes: _eyes,
+          desk: _desk,
+          skill: _skill,
+        ),
       ],
     ),
     bottomNavigationBar: NavigationBar(

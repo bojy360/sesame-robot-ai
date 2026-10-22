@@ -126,6 +126,11 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
   /// while it is being "said").
   void Function(String face)? onFace;
 
+  /// Called when a thought lands with its mood and desire; [moodChanged]
+  /// says whether the mood differs from before the thought.
+  void Function(String mood, String desire, {required bool moodChanged})?
+  onSettle;
+
   /// Latest thought for the bubble, and a counter so the same text can be
   /// shown again.
   Thought? get latest => thoughts.isEmpty ? null : thoughts.last;
@@ -348,6 +353,7 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
         final desire = desires.contains(result.json['desire'])
             ? result.json['desire'] as String
             : state.desire;
+        final moodBefore = state.mood;
         state.settle(mood: mood, desire: desire);
         final concern = (result.json['concern'] as String? ?? '').trim();
         if (concern.isNotEmpty) store.setConcern(concern, now);
@@ -371,6 +377,9 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
         _speaking = true;
         bubbleSerial++;
         onFace?.call(mood == 'idle' ? 'idle' : 'talk_$mood');
+        if (status == 'ok') {
+          onSettle?.call(mood, desire, moodChanged: mood != moodBefore);
+        }
       }
       if (status == 'empty') onFace?.call(state.mood);
     } catch (e) {

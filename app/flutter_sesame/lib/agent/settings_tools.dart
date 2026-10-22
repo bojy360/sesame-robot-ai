@@ -1,3 +1,4 @@
+import '../brain/brain_motion.dart';
 import '../brain/shallow_brain.dart';
 import '../cloud/deepseek_budget.dart';
 import '../desk/desk_pet_link.dart';
@@ -22,6 +23,7 @@ String _onOff(bool value) => value ? '开' : '关';
 /// [wechatSupported] says whether 同步微信 exists (Android).
 List<AgentTool> settingsTools({
   required ShallowBrain brain,
+  BrainMotion? motions,
   RobotEyes? eyes,
   DeskPetLink? desk,
   bool wechatSupported = false,
@@ -33,6 +35,11 @@ List<AgentTool> settingsTools({
 
   final switches = <String, Object>{
     'brain': {'type': 'boolean', 'description': '开启浅脑（需已下载本地模型）'},
+    if (motions != null)
+      'brain_motions': {
+        'type': 'boolean',
+        'description': '浅脑控制动作：按心情自己做动作（需浅脑开着）',
+      },
     if (eyes != null) ...{
       'eyes': {'type': 'boolean', 'description': '让浅脑用眼睛（机器人摄像头）'},
       'gesture_motions': {'type': 'boolean', 'description': '手势触发动作（需眼睛开着）'},
@@ -68,7 +75,11 @@ List<AgentTool> settingsTools({
   Future<Map<String, Object?>> snapshot() async {
     await deepSeek.load();
     return {
-      'brain': {'enabled': brain.enabled, 'phase': brain.phase.name},
+      'brain': {
+        'enabled': brain.enabled,
+        'phase': brain.phase.name,
+        if (motions != null) 'motions': motions.enabled,
+      },
       if (eyes != null)
         'eyes': {
           'enabled': eyes.enabled,
@@ -100,7 +111,7 @@ List<AgentTool> settingsTools({
     AgentTool(
       name: 'get_settings',
       description:
-          '查看设置页的所有开关和数值：浅脑、眼睛、手势、仔细看、桌面小蛛同步、'
+          '查看设置页的所有开关和数值：浅脑、浅脑控制动作、眼睛、手势、仔细看、桌面小蛛同步、'
           'DeepSeek（开关、每日上限、最小间隔、今天用量）、自动备份。',
       run: (_) async => AgentToolResult.ok('查看设置', await snapshot()),
     ),
@@ -132,6 +143,16 @@ List<AgentTool> settingsTools({
             done.add('浅脑 ${_onOff(on)}');
           } else {
             errors['brain'] = '本地模型还没下载，要主人去「本地模型」下载';
+          }
+        }
+        if (motions != null) {
+          if (flag('brain_motions') case final on?) {
+            if (on && !brain.enabled) {
+              errors['brain_motions'] = '要先开启浅脑';
+            } else {
+              await motions.setEnabled(on);
+              done.add('浅脑控制动作 ${_onOff(on)}');
+            }
           }
         }
         if (eyes != null) {

@@ -24,6 +24,7 @@ class BrainRun {
   /// daily budget.
   static const kinds = <String, String>{
     'think': '本地思考',
+    'motion': '自主动作',
     'deep_chat': 'DeepSeek 对话',
     'deep_agent': 'DeepSeek 助手',
     'skill_call': '对外 Skill',
@@ -43,6 +44,7 @@ class BrainRun {
     'failed': '失败',
     'blocked': '预算拦截',
     'cancelled': '已停止',
+    'expired': '已放弃',
   };
 
   final int? id;
