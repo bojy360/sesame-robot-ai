@@ -1,9 +1,9 @@
 {
   "name": "sesame-model-viewer",
   "private": true,
-  "description": "three.js viewers for the Sesame App: the articulated robot model and the robot-vision world",
+  "description": "three.js viewers for the Sesame App: the articulated robot model, the robot-vision world, and part thumbnails",
   "scripts": {
-    "build": "node export_faces.mjs && esbuild src/viewer.js --bundle --minify --format=iife --target=es2019 --outfile=../assets/viewer/viewer.js && esbuild src/world.js --bundle --minify --format=iife --target=es2019 --outfile=../assets/viewer/world.js && cp src/index.html ../assets/viewer/index.html && cp src/world.html ../assets/viewer/world.html"
+    "build": "node export_faces.mjs && esbuild src/viewer.js --bundle --minify --format=iife --target=es2019 --outfile=../assets/viewer/viewer.js && esbuild src/world.js --bundle --minify --format=iife --target=es2019 --outfile=../assets/viewer/world.js && esbuild src/parts.js --bundle --minify --format=iife --target=es2019 --outfile=../assets/viewer/parts.js && cp src/index.html ../assets/viewer/index.html && cp src/world.html ../assets/viewer/world.html && cp src/parts.html ../assets/viewer/parts.html"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
