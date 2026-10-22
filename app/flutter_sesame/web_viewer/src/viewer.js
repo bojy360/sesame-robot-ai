@@ -12,13 +12,14 @@
 //                 window.sesame.flashPart('top')
 //                 window.sesame.selectDecal(id)  // null clears
 //                 window.sesame.setExplode(true)  // repair mode: exploded view in the stand pose
-//                 window.sesame.setSpin(true)  // keeps turning, pausing only while touched
+//                 window.sesame.setSpin(true)  // keeps turning; a tap pauses it, a drag turns it off
 // JS -> Flutter:  SesameViewer.postMessage('ready' | 'tap:<joint>' | 'tap:screen' |
 //                                          'tap:brain' | 'longpress:brain' |
 //                                          'part:<part>' (parts mode) |
 //                                          'decal:<id>' | 'decal:' (decals mode: picked
 //                                          a decal / missed) | 'place:{mesh, p, n}' |
 //                                          'piece:<piece>' (exploded: e.g. 'servo:L1') |
+//                                          'spin:off' (dragged while spinning) |
 //                                          'thought:done' | 'error:<text>')
 //
 // Joint nodes carry glTF extras from tool/export_model.py: sesame_joint,
@@ -126,7 +127,7 @@ controls.addEventListener('start', () => {
   controls.autoRotate = false;
   userMovedCamera = true;
 });
-// With spin on (for demos) the robot turns again once let go.
+// With spin on (for demos) the robot turns again after a tap; a drag ends it.
 let spin = false;
 controls.addEventListener('end', () => {
   if (spin) controls.autoRotate = true;
@@ -832,6 +833,11 @@ function servoAt(clientX, clientY) {
 renderer.domElement.addEventListener('pointerdown', (event) => {
   press = { x: event.clientX, y: event.clientY, time: performance.now() };
   controls.autoRotate = false;
+});
+renderer.domElement.addEventListener('pointermove', (event) => {
+  if (!spin || !press || Math.hypot(event.clientX - press.x, event.clientY - press.y) <= 10) return;
+  spin = false;
+  post('spin:off');
 });
 function brainAt(clientX, clientY) {
   if (!brain.group.visible) return false;

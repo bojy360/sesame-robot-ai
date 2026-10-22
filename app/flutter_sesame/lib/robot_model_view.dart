@@ -32,7 +32,8 @@ import 'paint/paint_scheme.dart';
 /// [explode] spreads the parts apart in the stand pose for repairs; taps then
 /// pick a part ([onPieceTap], e.g. `servo:L1`, see [pieceLabel]).
 ///
-/// [spin] keeps the model turning for demos; touches only pause it.
+/// [spin] keeps the model turning for demos; a tap pauses it, and a drag
+/// turns it off ([onSpinOff]).
 class RobotModelView extends StatefulWidget {
   const RobotModelView({
     super.key,
@@ -62,6 +63,7 @@ class RobotModelView extends StatefulWidget {
     this.explode = false,
     this.spin = false,
     this.onPieceTap,
+    this.onSpinOff,
   });
 
   final Map<String, num> jointAngles;
@@ -100,6 +102,7 @@ class RobotModelView extends StatefulWidget {
   final bool explode;
   final bool spin;
   final ValueChanged<String>? onPieceTap;
+  final VoidCallback? onSpinOff;
 
   @override
   State<RobotModelView> createState() => _RobotModelViewState();
@@ -194,6 +197,8 @@ class _RobotModelViewState extends State<RobotModelView> {
       widget.onBrainLongPress?.call();
     } else if (text == 'thought:done') {
       widget.onThoughtDone?.call();
+    } else if (text == 'spin:off') {
+      widget.onSpinOff?.call();
     } else if (text == 'tap:screen') {
       widget.onScreenTap?.call();
     } else if (text.startsWith('piece:')) {
@@ -323,6 +328,7 @@ class LiveRobotModel extends StatelessWidget {
     this.explode = false,
     this.spin = false,
     this.onPieceTap,
+    this.onSpinOff,
   });
 
   final ValueListenable<Map<String, int>?> liveAngles;
@@ -346,6 +352,7 @@ class LiveRobotModel extends StatelessWidget {
   final bool explode;
   final bool spin;
   final ValueChanged<String>? onPieceTap;
+  final VoidCallback? onSpinOff;
 
   @override
   Widget build(BuildContext context) =>
@@ -370,6 +377,7 @@ class LiveRobotModel extends StatelessWidget {
           explode: explode,
           spin: spin,
           onPieceTap: onPieceTap,
+          onSpinOff: onSpinOff,
         ),
       );
 }
