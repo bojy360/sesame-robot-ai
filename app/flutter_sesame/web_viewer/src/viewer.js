@@ -90,6 +90,9 @@ const OLED_COLOR = '#9fe8ff';
 // diagonal, and how far (in brain sizes) to lift the view for the brain.
 const FRAME_RADIUS = window.__frameRadius || 0.44;
 const FRAME_LIFT = window.__frameLift || 0.6;
+// The fixed scenes (room, forest, lake) open this much closer than their
+// whole extent, so the robot reads well on a narrow phone screen.
+const SCENE_ZOOM = 0.7;
 
 function post(message) {
   if (window.SesameViewer) window.SesameViewer.postMessage(message);
@@ -189,6 +192,7 @@ function setHome(data) {
       } else {
         framing = { center: new Vector3(0, robotBox.min.y + radius * 0.27, 0), radius: radius * 1.52 };
       }
+      if (data.version !== 2) framing.radius *= SCENE_ZOOM;
       controls.autoRotate = spin;
       camera.position.copy(framing.center).add(data.version === 2 ? new Vector3(1, 0.8, 1.2) : new Vector3(1, 1.05, -1.5));
       camera.far = Math.max(5, framing.radius * 30); camera.updateProjectionMatrix();
