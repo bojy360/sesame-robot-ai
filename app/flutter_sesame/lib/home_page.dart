@@ -105,7 +105,6 @@ class _HomePageState extends State<HomePage> {
   HomeScene? _scene;
   int _viewRevision = 0;
   Future<void> _viewWrites = Future.value();
-  bool _collectingStar = false;
 
   /// Repair mode: the model is exploded and [_piece] is the picked part.
   bool _repair = false;
@@ -124,6 +123,7 @@ class _HomePageState extends State<HomePage> {
     _ble.addListener(_onBleChanged);
     HouseStore.room.load();
     HouseStore.forest.load();
+    HouseStore.lake.load();
     _loadHomeView();
     _brain
       ..onFace = _showBrainFace
@@ -405,31 +405,12 @@ class _HomePageState extends State<HomePage> {
     if (pieces.length != 2) return;
     final index = int.tryParse(pieces[1]);
     if (index == null) return;
-    if (pieces[0] == 'star' && !_collectingStar) {
-      _collectingStar = true;
-      try {
-        if (await store.collect(index) && mounted) {
-          _toast('找到一颗星星');
-          _brain.note(
-            EventKind.command,
-            '主人在${scene == HomeScene.forest ? '森林' : '小屋'}里找到了一颗星星',
-            valence: 0.15,
-            social: -0.1,
-          );
-        }
-      } catch (_) {
-        if (mounted) _toast('保存失败，请重试');
-      } finally {
-        _collectingStar = false;
-      }
-    } else if (pieces[0] == 'prop' &&
-        index >= 0 &&
-        index < house.objects.length) {
+    if (pieces[0] == 'prop' && index >= 0 && index < house.objects.length) {
       final name = house.objects[index].name;
       _toast(name);
       _brain.note(
         EventKind.command,
-        '主人摸了摸${scene == HomeScene.forest ? '森林' : '我家'}里的$name',
+        '主人摸了摸${scene.place}的$name',
         curiosity: 0.1,
         social: -0.05,
       );
@@ -503,7 +484,7 @@ class _HomePageState extends State<HomePage> {
             onPressed: _openBle,
           ),
         ),
-        title: const Text('机器人'),
+        title: const Text('小蛛'),
         actions: [
           // The camera bubble's arrow points at this icon.
           IconButton(
@@ -559,6 +540,7 @@ class _HomePageState extends State<HomePage> {
                               _brain,
                               HouseStore.room,
                               HouseStore.forest,
+                              HouseStore.lake,
                             ]),
                             builder: (context, _) => LiveRobotModel(
                               house: _scene != null && !_repair
@@ -598,6 +580,7 @@ class _HomePageState extends State<HomePage> {
                       listenable: Listenable.merge([
                         HouseStore.room,
                         HouseStore.forest,
+                        HouseStore.lake,
                       ]),
                       builder: (context, _) => Row(
                         children: [
@@ -609,8 +592,8 @@ class _HomePageState extends State<HomePage> {
                             selectedIcon: const Icon(Icons.handyman),
                           ),
                           if (!_repair) ...[
-                            if (_scene != null) ...[
-                              if (HouseStore.of(_scene!).value case final house?
+                            if (_scene case final scene?)
+                              if (HouseStore.of(scene).value case final house?
                                   when scanSceneGenerationEnabled &&
                                       house.version == 2)
                                 IconButton(
@@ -618,23 +601,28 @@ class _HomePageState extends State<HomePage> {
                                   icon: const Icon(Icons.fact_check_outlined),
                                   onPressed: () => _showHouseEvidence(house),
                                 ),
-                              IconButton(
-                                tooltip: '只看小蛛',
-                                onPressed: () => _showScene(null),
-                                icon: const Icon(Icons.smart_toy_outlined),
-                              ),
-                            ],
-                            // One button per scene not showing now.
-                            for (final scene in HomeScene.values)
-                              if (scene != _scene)
-                                IconButton(
-                                  tooltip: scene.label,
-                                  onPressed: () => _showScene(scene),
-                                  icon: Icon(switch (scene) {
-                                    HomeScene.room => Icons.cottage_outlined,
-                                    HomeScene.forest => Icons.forest_outlined,
-                                  }),
+                            // null is the robot alone, without a scene.
+                            SegmentedButton<HomeScene?>(
+                              segments: [
+                                const ButtonSegment(
+                                  value: null,
+                                  icon: Icon(Icons.smart_toy_outlined),
+                                  tooltip: '只看机器人',
                                 ),
+                                for (final scene in HomeScene.values)
+                                  ButtonSegment(
+                                    value: scene,
+                                    label: Text(scene.label),
+                                  ),
+                              ],
+                              selected: {_scene},
+                              showSelectedIcon: false,
+                              style: const ButtonStyle(
+                                visualDensity: VisualDensity.compact,
+                              ),
+                              onSelectionChanged: (selection) =>
+                                  _showScene(selection.single),
+                            ),
                           ],
                           const Spacer(),
                           if (_repair && _piece != null)

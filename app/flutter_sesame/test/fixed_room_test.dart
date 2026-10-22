@@ -8,6 +8,7 @@ void main() {
     await AppDatabase.shared.setSetting(HouseStore.key, '');
     await AppDatabase.shared.setSetting(HouseStore.roomKey, '');
     await AppDatabase.shared.setSetting(HouseStore.forestKey, '');
+    await AppDatabase.shared.setSetting(HouseStore.lakeKey, '');
   });
 
   test(
@@ -85,7 +86,14 @@ void main() {
     expect(forest.value!.name, '小蛛森林');
     expect(forest.value!.toJson()['scene'], 'forest');
     expect(RobotHouse.fixedRoom().toJson().containsKey('scene'), isFalse);
-    expect(forest.value!.objects.map((o) => o.type).toSet(), forestObjectTypes);
+    expect(forest.value!.objects.map((o) => o.type).toSet(), {
+      'pine',
+      'tree',
+      'stump',
+      'mushroom',
+      'rock',
+      'flower',
+    });
     expect(await forest.collect(2), isTrue);
     final reopened = HouseStore(fixed: HomeScene.forest);
     await reopened.load();
@@ -101,6 +109,36 @@ void main() {
         'version': 2,
       }),
       throwsFormatException,
+    );
+  });
+
+  test('lake is a third fixed scene with its own progress', () async {
+    final lake = HouseStore(fixed: HomeScene.lake);
+    expect(lake.value!.name, '小蛛湖泊');
+    expect(lake.value!.toJson()['scene'], 'lake');
+    expect(
+      lake.value!.objects.map((o) => o.type),
+      containsAll(['boat', 'duck', 'lily', 'reed']),
+    );
+    expect(
+      lake.value!.objects.every(
+        (o) =>
+            houseObjectTypes.contains(o.type) ||
+            sceneObjectTypes.contains(o.type),
+      ),
+      isTrue,
+    );
+    expect(await lake.collect(0), isTrue);
+    final reopened = HouseStore(fixed: HomeScene.lake);
+    await reopened.load();
+    expect(reopened.value!.scene, HomeScene.lake);
+    expect(reopened.value!.collected, {0});
+    final forest = HouseStore(fixed: HomeScene.forest);
+    await forest.load();
+    expect(forest.value!.collected, isEmpty);
+    expect(
+      RobotHouse.fromJson(RobotHouse.fixedLake().toJson()).scene,
+      HomeScene.lake,
     );
   });
 }

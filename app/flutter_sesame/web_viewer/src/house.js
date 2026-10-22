@@ -1,5 +1,6 @@
 import {
-  Box3, BoxGeometry, Color, ConeGeometry, CylinderGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Vector3,
+  Box3, BoxGeometry, Color, ConeGeometry, CylinderGeometry, DoubleSide, Group, InstancedMesh, Matrix4, Mesh,
+  MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, RingGeometry, Vector3,
   OctahedronGeometry, SphereGeometry, TorusGeometry,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -114,6 +115,49 @@ function makeFurniture(spec, faithful = false) {
           sphere(prop, 0.025, [c, '#e9a7b8', pale][i % 3], x, h + 0.01, z);
         }
         break;
+      // Floating props sit on the lake's water, just under the prop origin.
+      case 'boat':
+        box(prop, 0.3, 0.06, 0.13, c, 0, 0.0, 0);
+        box(prop, 0.26, 0.03, 0.1, '#7a5536', 0, 0.02, 0);
+        box(prop, 0.03, 0.02, 0.11, wood, 0.03, 0.035, 0);
+        for (const side of [-1, 1]) {
+          const oar = cylinder(prop, 0.006, 0.22, wood, -0.02, 0.04, side * 0.09);
+          oar.rotation.x = side * 1.2;
+        }
+        break;
+      case 'duck': {
+        sphere(prop, 0.07, c, 0, 0.0, 0).scale.set(1.3, 0.75, 1);
+        sphere(prop, 0.045, c, 0.07, 0.07, 0);
+        const beak = mesh(prop, new ConeGeometry(0.018, 0.045, 10), '#e69a4a', 0.125, 0.065, 0);
+        beak.rotation.z = -Math.PI / 2;
+        mesh(prop, new ConeGeometry(0.025, 0.05, 8), c, -0.09, 0.03, 0).rotation.z = Math.PI / 3;
+        for (const z of [-0.025, 0.025]) sphere(prop, 0.008, '#3a3430', 0.1, 0.085, z);
+        break;
+      }
+      case 'lily':
+        for (const [x, z, r] of [[0, 0, 0.085], [0.12, 0.05, 0.065], [-0.05, 0.11, 0.055]])
+          cylinder(prop, r, 0.006, c, x, -0.008, z);
+        for (let i = 0; i < 6; i++) {
+          const petal = sphere(prop, 0.022, i % 2 ? '#f6c9d6' : '#ee9fb6', Math.cos(i * 1.05) * 0.02, 0.008, Math.sin(i * 1.05) * 0.02);
+          petal.scale.y = 1.4;
+        }
+        sphere(prop, 0.012, '#f2d36b', 0, 0.022, 0);
+        break;
+      case 'reed':
+        for (let i = 0; i < 7; i++) {
+          const x = Math.cos(i * 2.4) * 0.05, z = Math.sin(i * 2.4) * 0.05, h = 0.22 + (i % 3) * 0.05;
+          cylinder(prop, 0.005, h, c, x, h / 2 - 0.02, z).userData.sway = true;
+          if (i % 2 === 0) cylinder(prop, 0.012, 0.05, '#7a5536', x, h - 0.01, z).userData.sway = true;
+        }
+        break;
+      case 'chest':
+        box(prop, 0.18, 0.1, 0.12, c, 0, 0.05, 0);
+        mesh(prop, new CylinderGeometry(0.06, 0.06, 0.18, 16, 1, false, 0, Math.PI), c, 0, 0.1, 0).rotation.z = Math.PI / 2;
+        for (const x of [-0.06, 0.06]) box(prop, 0.018, 0.15, 0.125, '#d9b45a', x, 0.08, 0);
+        box(prop, 0.03, 0.035, 0.01, '#f2d36b', 0, 0.095, -0.065);
+        for (let i = 0; i < 4; i++) sphere(prop, 0.018, '#f6d36b', -0.03 + i * 0.02, 0.105 + (i % 2) * 0.01, 0.0)
+          .material.emissive = new Color('#a87a1e');
+        break;
       default:
         box(prop, 0.22, 0.18, 0.19, c, 0, 0.09, 0);
         box(prop, 0.235, 0.035, 0.205, pale, 0, 0.18, 0);
@@ -139,7 +183,7 @@ function buildRoomShell(group, data) {
   box(group, 0.72, 0.04, 0.14, '#f6ebd3', 0.22, 0.33, 0.92);
   const rug = cylinder(group, 0.45, 0.012, '#b6c9af', 0, 0.026, -0.03);
   rug.scale.z = 0.8;
-  return { stars: [[-0.67, -0.56], [0.62, 0.35], [0.6, -0.58]] };
+  return {};
 }
 
 // A round grassy island with a mossy clearing, a pond and fireflies; the
@@ -176,7 +220,6 @@ function buildForestGround(group, data) {
     flies.push(fly);
   }
   return {
-    stars: [[-0.3, -0.62], [0.75, 0.25], [-0.5, 0.22]],
     tick(time) {
       flies.forEach((fly, i) => {
         const { base } = fly.userData;
@@ -187,18 +230,132 @@ function buildForestGround(group, data) {
   };
 }
 
+// A square block of lake cut open at the front and right like a diorama, so
+// the water's depth, the lake bed, weeds and fish show in section. Banks run
+// along the back and left; the robot stands on a rock pillar island.
+const LAKE = { x0: -0.8, x1: 1, z0: -1, z1: 0.8, surface: -0.02, bed: -0.42 };
+function buildLakeBasin(group, data) {
+  const { x0, x1, z0, z1, surface, bed } = LAKE;
+  const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+  // Strata under everything, visible on the cut faces.
+  box(group, 2, 0.06, 2, '#6b5242', 0, bed - 0.12, 0);
+  box(group, 2, 0.06, 2, '#8a6a4f', 0, bed - 0.06, 0);
+  box(group, w, 0.03, d, '#e2cd98', cx, bed - 0.015, cz);
+  // Banks: soil with a grass top.
+  box(group, 2, -bed + 0.01, 0.2, '#8a6a4f', 0, bed / 2, 0.9);
+  box(group, 0.2, -bed + 0.01, 1.8, '#8a6a4f', -0.9, bed / 2, -0.1);
+  box(group, 2, 0.04, 0.2, data.floor, 0, 0.012, 0.9);
+  box(group, 0.2, 0.04, 1.8, data.floor, -0.9, 0.012, -0.1);
+  // Island: a rock pillar from the bed with a sandy, grassy top.
+  cylinder(group, 0.38, -bed, '#9a8f7e', 0, bed / 2, 0);
+  cylinder(group, 0.42, 0.035, '#e3cf9b', 0, 0.012, 0);
+  const lawn = cylinder(group, 0.36, 0.012, '#a9c486', 0, 0.032, -0.02);
+  lawn.scale.z = 0.9;
+  // Pier to the front cut, its posts standing on the lake bed.
+  for (let i = 0; i < 8; i++) box(group, 0.16, 0.014, 0.06, i % 2 ? '#a77f5c' : '#b88f69', 0.1, 0.04, -0.44 - i * 0.07);
+  for (const x of [0.03, 0.17]) for (const z of [-0.6, -0.92]) cylinder(group, 0.012, 0.04 - bed, '#7a5536', x, (0.04 + bed) / 2, z);
+  // Lake bed: pebbles, shells and swaying weed.
+  const pebbleColors = ['#b9b2a4', '#8f8a80', '#cfc6b3', '#a3907a'];
+  for (let i = 0; i < 28; i++) {
+    const a = i * 2.39996, rr = 0.45 + (i % 7) * 0.065;
+    const x = 0.1 + Math.cos(a) * rr, z = -0.1 + Math.sin(a) * rr;
+    if (x < x0 + 0.03 || x > x1 - 0.03 || z < z0 + 0.03 || z > z1 - 0.03) continue;
+    sphere(group, 0.02 + (i % 3) * 0.01, pebbleColors[i % 4], x, bed + 0.01, z).scale.y = 0.5;
+  }
+  for (const [x, z] of [[-0.6, 0.6], [0.8, 0.6], [-0.55, -0.85], [0.75, -0.85]]) {
+    const shell = mesh(group, new ConeGeometry(0.025, 0.03, 10), '#f3d9c6', x + 0.06, bed + 0.015, z + 0.04);
+    shell.rotation.z = Math.PI / 2;
+  }
+  const weeds = [];
+  for (const [x, z, n] of [[-0.55, 0.55, 5], [0.72, 0.55, 4], [0.8, -0.3, 4], [-0.6, -0.8, 5], [0.45, -0.85, 3], [-0.65, -0.1, 3]]) {
+    for (let i = 0; i < n; i++) {
+      const h = 0.14 + ((i * 7) % 5) * 0.04;
+      const weed = new Group();
+      weed.position.set(x + Math.cos(i * 2.4) * 0.04, bed, z + Math.sin(i * 2.4) * 0.04);
+      mesh(weed, new BoxGeometry(0.014, h, 0.006), i % 2 ? '#4f8a4a' : '#6aa35a', 0, h / 2, 0);
+      group.add(weed); weeds.push(weed);
+    }
+  }
+  // Fish swim rings around the island at different depths.
+  const fish = [['#f08a3c', 0.6, -0.14, 0.5], ['#f2c84b', 0.7, -0.26, -0.4], ['#5aa0d8', 0.58, -0.33, 0.35],
+    ['#e85d5d', 0.66, -0.2, -0.55], ['#f08a3c', 0.55, -0.3, 0.45], ['#c5e0f0', 0.72, -0.12, -0.3]].map(([color, rr, y, speed], i) => {
+    const body = new Group();
+    sphere(body, 0.032, color, 0, 0, 0).scale.set(1.6, 0.9, 0.55);
+    const tail = mesh(body, new ConeGeometry(0.025, 0.04, 4), color, -0.06, 0, 0);
+    tail.rotation.z = -Math.PI / 2;
+    sphere(body, 0.007, '#2a2622', 0.032, 0.008, -0.015);
+    sphere(body, 0.007, '#2a2622', 0.032, 0.008, 0.015);
+    group.add(body);
+    return { body, tail, rr, y, speed, phase: i * 1.05 };
+  });
+  const bubbles = [];
+  for (let i = 0; i < 10; i++) {
+    const bubble = mesh(group, new SphereGeometry(0.008 + (i % 3) * 0.003, 8, 6), '#e8f6ff', 0, 0, 0,
+      { transparent: true, opacity: 0.6, roughness: 0.1 });
+    bubble.castShadow = false;
+    bubble.userData.source = [[0.55, -0.1], [-0.55, 0.55], [0.8, -0.3]][i % 3];
+    bubbles.push(bubble);
+  }
+  // Water: a translucent block whose front and right faces are the cut,
+  // with a brighter rim where the cut meets the surface.
+  const depth = surface - bed;
+  const volume = mesh(group, new BoxGeometry(w, depth - 0.006, d), data.wall, cx, bed + (depth - 0.006) / 2, cz,
+    { transparent: true, opacity: 0.38, roughness: 0.1, metalness: 0.05, depthWrite: false });
+  volume.castShadow = false; volume.receiveShadow = false; volume.renderOrder = 1;
+  const rimMaterial = new MeshBasicMaterial({ color: '#d8f1fb', transparent: true, opacity: 0.8 });
+  for (const [sx, sz, px, pz] of [[w, 0.008, cx, z0], [0.008, d, x1, cz]]) {
+    const rim = new Mesh(new BoxGeometry(sx, 0.008, sz), rimMaterial.clone());
+    rim.position.set(px, surface, pz); group.add(rim);
+  }
+  const surfaceGeometry = new PlaneGeometry(w, d, 40, 40);
+  const top = mesh(group, surfaceGeometry, '#7cc4de', cx, surface, cz,
+    { transparent: true, opacity: 0.55, roughness: 0.05, metalness: 0.2, depthWrite: false, side: DoubleSide });
+  top.rotation.x = -Math.PI / 2; top.castShadow = false; top.renderOrder = 2;
+  const wave = surfaceGeometry.attributes.position;
+  return {
+    surface, bed,
+    tick(time) {
+      for (let i = 0; i < wave.count; i++) {
+        const x = wave.getX(i), y = wave.getY(i);
+        wave.setZ(i, Math.sin(x * 11 + time * 1.6) * 0.004 + Math.sin((x + y) * 8 - time * 1.1) * 0.003);
+      }
+      wave.needsUpdate = true;
+      surfaceGeometry.computeVertexNormals();
+      weeds.forEach((weed, i) => { weed.rotation.z = Math.sin(time * 1.2 + i * 0.8) * 0.18; weed.rotation.x = Math.sin(time * 0.9 + i) * 0.1; });
+      for (const f of fish) {
+        const a = f.phase + time * f.speed;
+        const dir = Math.sign(f.speed);
+        f.body.position.set(0.1 + Math.cos(a) * f.rr, f.y + Math.sin(time * 1.5 + f.phase) * 0.015, -0.1 + Math.sin(a) * f.rr);
+        // Heading along the circle: velocity is dir * (-sin a, cos a).
+        f.body.rotation.y = Math.atan2(-dir * Math.cos(a), -dir * Math.sin(a));
+        f.tail.rotation.y = Math.sin(time * 9 + f.phase) * 0.5;
+      }
+      bubbles.forEach((bubble, i) => {
+        const rise = (time * 0.12 + i * 0.137) % 1;
+        const [x, z] = bubble.userData.source;
+        bubble.position.set(x + Math.sin(time * 3 + i) * 0.01, bed + 0.08 + rise * (depth - 0.08), z + (i % 2) * 0.02);
+        bubble.material.opacity = 0.6 * (1 - rise * 0.6);
+      });
+    },
+  };
+}
+
+const floating = new Set(['boat', 'duck', 'lily']);
+
 // A compact, local geometry catalogue: no generated code or downloaded assets.
+// The fixed scenes have no collectible stars; only scanned scenes keep them.
 export function buildHouse(data, radius, floorY) {
   if (data.version === 2) return buildScannedScene(data, radius, floorY);
   const group = new Group();
   group.position.y = floorY;
   group.scale.setScalar(radius);
-  const targets = [], stars = [];
-  const scenery = data.scene === 'forest' ? buildForestGround(group, data) : buildRoomShell(group, data);
-  const dock = mesh(group, new TorusGeometry(0.32, 0.012, 8, 56), '#f4d38c', 0, 0.04, -0.03,
+  const targets = [];
+  const scenery = { forest: buildForestGround, lake: buildLakeBasin }[data.scene]?.(group, data) ?? buildRoomShell(group, data);
+  const dock = mesh(group, new TorusGeometry(0.32, 0.012, 8, 56), '#f4d38c', 0, 0.045, -0.03,
     { emissive: '#9c6824', emissiveIntensity: 0.3 });
   dock.rotation.x = Math.PI / 2;
 
+  const ripples = [];
   data.objects.forEach((spec, index) => {
     const prop = makeFurniture(spec); group.add(prop);
     let { x, z } = spec;
@@ -208,23 +365,31 @@ export function buildHouse(data, radius, floorY) {
       const angle = length > 0.01 ? Math.atan2(z, x) : index * 2.4;
       x = Math.cos(angle) * 0.62; z = Math.sin(angle) * 0.62;
     }
-    prop.position.set(x, 0.025, z);
+    const float = scenery.surface !== undefined && floating.has(spec.type);
+    const y = float ? scenery.surface + 0.012 : spec.type === 'chest' && scenery.bed !== undefined ? scenery.bed : 0.025;
+    prop.position.set(x, y, z);
     prop.rotation.y = spec.rotation * Math.PI / 180;
     prop.scale.setScalar(spec.scale);
     prop.userData.homeAction = `prop:${index}`;
+    prop.userData.float = float;
+    prop.userData.baseY = y;
     targets.push(prop);
+    // Rings spreading on the water around whatever floats.
+    if (float) for (let k = 0; k < 2; k++) {
+      const ring = new Mesh(new RingGeometry(0.9, 1, 40), new MeshBasicMaterial({ color: '#eef9ff', transparent: true, opacity: 0, depthWrite: false }));
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(x, scenery.surface + 0.006, z);
+      ring.scale.setScalar(0.06);
+      ring.renderOrder = 3;
+      ring.userData.phase = index * 0.37 + k * 0.5;
+      group.add(ring); ripples.push(ring);
+    }
   });
   const leaves = [];
   group.traverse(node => { if (node.userData.sway) leaves.push(node); });
-  scenery.stars.forEach(([x, z], index) => {
-    const star = mesh(group, new OctahedronGeometry(0.065), '#ffe4a4', x, 0.22, z,
-      { metalness: 0.2, roughness: 0.25, emissive: '#e4a947', emissiveIntensity: 0.45 });
-    star.userData.homeAction = `star:${index}`;
-    stars.push(star); targets.push(star);
-  });
   let elapsed = 0;
   return {
-    group, stars,
+    group, stars: [],
     hit(raycaster, maxDistance = Infinity) {
       const hit = raycaster.intersectObjects(targets, true).find(h => h.object.visible);
       if (!hit || hit.distance >= maxDistance) return null;
@@ -237,9 +402,18 @@ export function buildHouse(data, radius, floorY) {
     },
     tick(dt) {
       elapsed += dt;
-      stars.forEach((star, i) => { star.rotation.y += dt; star.position.y = 0.23 + Math.sin(elapsed * 2 + i) * 0.025; });
       dock.material.emissiveIntensity = 0.25 + Math.sin(elapsed) * 0.12;
       leaves.forEach((leaf, i) => { leaf.rotation.z = Math.sin(elapsed * 0.9 + i * 0.7) * 0.04; });
+      targets.forEach((prop, i) => {
+        if (!prop.userData.float) return;
+        prop.position.y = prop.userData.baseY + Math.sin(elapsed * 1.4 + i) * 0.005;
+        prop.rotation.z = Math.sin(elapsed * 1.1 + i * 2) * 0.04;
+      });
+      ripples.forEach(ring => {
+        const t = (elapsed * 0.35 + ring.userData.phase) % 1;
+        ring.scale.setScalar(0.06 + t * 0.2);
+        ring.material.opacity = 0.55 * (1 - t);
+      });
       scenery.tick?.(elapsed);
     },
     dispose() {

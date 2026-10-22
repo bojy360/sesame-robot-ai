@@ -21,23 +21,33 @@ const houseObjectTypes = {
   'scan',
 };
 
-/// Only the fixed forest uses these; scans stay limited to [houseObjectTypes].
-const forestObjectTypes = {
+/// Only the fixed forest and lake use these; scans stay limited to
+/// [houseObjectTypes].
+const sceneObjectTypes = {
   'tree',
   'pine',
   'stump',
   'mushroom',
   'rock',
   'flower',
+  'boat',
+  'duck',
+  'lily',
+  'reed',
+  'chest',
 };
 
 /// The fixed scenes the home page can show around the robot.
 enum HomeScene {
-  room('小蛛房间'),
-  forest('小蛛森林');
+  room('室内', '小屋里'),
+  forest('森林', '森林里'),
+  lake('湖泊', '湖边');
 
-  const HomeScene(this.label);
+  const HomeScene(this.label, this.place);
   final String label;
+
+  /// Where things are, for the brain's notes.
+  final String place;
 }
 
 String _label(Object? value, String fallback) {
@@ -81,7 +91,7 @@ class HouseObject {
   }) {
     final type = json['type'];
     if (!houseObjectTypes.contains(type) &&
-        (anchored || !forestObjectTypes.contains(type))) {
+        (anchored || !sceneObjectTypes.contains(type))) {
       throw const FormatException('家具类型无效');
     }
     return HouseObject(
@@ -169,6 +179,7 @@ class RobotHouse {
       switch (scene) {
         HomeScene.room => RobotHouse.fixedRoom(collected: collected),
         HomeScene.forest => RobotHouse.fixedForest(collected: collected),
+        HomeScene.lake => RobotHouse.fixedLake(collected: collected),
       };
 
   factory RobotHouse.fixedRoom({Set<int> collected = const {}}) => RobotHouse(
@@ -327,6 +338,118 @@ class RobotHouse {
     ],
   );
 
+  /// A square cutaway lake: banks at the back and left, deep water in front
+  /// shown in section; the chest lies on the lake bed.
+  factory RobotHouse.fixedLake({Set<int> collected = const {}}) => RobotHouse(
+    name: '小蛛湖泊',
+    floor: '#8fb070',
+    wall: '#4f9fc0',
+    createdAt: DateTime.utc(2026, 10, 22),
+    collected: Set.unmodifiable(collected),
+    scene: HomeScene.lake,
+    objects: const [
+      HouseObject(
+        type: 'boat',
+        name: '小船',
+        x: 0.6,
+        z: -0.55,
+        scale: 1,
+        rotation: 30,
+        color: '#c9875a',
+      ),
+      HouseObject(
+        type: 'duck',
+        name: '鸭子',
+        x: -0.5,
+        z: -0.6,
+        scale: 1,
+        rotation: 140,
+        color: '#f2d36b',
+      ),
+      HouseObject(
+        type: 'duck',
+        name: '小鸭',
+        x: -0.62,
+        z: -0.42,
+        scale: 0.7,
+        rotation: 160,
+        color: '#f5dd84',
+      ),
+      HouseObject(
+        type: 'lily',
+        name: '荷叶',
+        x: 0.62,
+        z: 0.5,
+        scale: 1,
+        rotation: 0,
+        color: '#6f9d5a',
+      ),
+      HouseObject(
+        type: 'lily',
+        name: '荷花',
+        x: -0.45,
+        z: 0.55,
+        scale: 1.1,
+        rotation: 60,
+        color: '#7fa660',
+      ),
+      HouseObject(
+        type: 'chest',
+        name: '宝箱',
+        x: 0.55,
+        z: -0.1,
+        scale: 1,
+        rotation: -30,
+        color: '#b07a45',
+      ),
+      HouseObject(
+        type: 'reed',
+        name: '芦苇',
+        x: -0.9,
+        z: 0.3,
+        scale: 1,
+        rotation: 0,
+        color: '#8f9c55',
+      ),
+      HouseObject(
+        type: 'reed',
+        name: '香蒲',
+        x: -0.9,
+        z: -0.55,
+        scale: 0.9,
+        rotation: 70,
+        color: '#99a65e',
+      ),
+      HouseObject(
+        type: 'pine',
+        name: '松树',
+        x: -0.88,
+        z: 0.88,
+        scale: 1.1,
+        rotation: 0,
+        color: '#4f7f55',
+      ),
+      HouseObject(
+        type: 'tree',
+        name: '大树',
+        x: 0.45,
+        z: 0.9,
+        scale: 1,
+        rotation: 0,
+        color: '#7fa660',
+      ),
+      HouseObject(
+        type: 'rock',
+        name: '石头',
+        x: -0.1,
+        z: 0.9,
+        scale: 0.8,
+        rotation: 20,
+        color: '#a19c92',
+      ),
+    ],
+  );
+
   factory RobotHouse.fromJson(Object? input) {
     if (input is! Map<String, dynamic> || !{1, 2}.contains(input['version'])) {
       throw const FormatException('小屋格式无效');
@@ -353,7 +476,10 @@ class RobotHouse {
       createdAt:
           DateTime.tryParse(input['createdAt'] as String? ?? '') ??
           DateTime.now(),
-      scene: input['scene'] == 'forest' ? HomeScene.forest : HomeScene.room,
+      scene: HomeScene.values.firstWhere(
+        (scene) => scene.name == input['scene'],
+        orElse: () => HomeScene.room,
+      ),
       collected: Set.unmodifiable(
         (input['collected'] is List ? input['collected'] as List : const [])
             .whereType<int>()
@@ -420,13 +546,16 @@ class HouseStore extends ValueNotifier<RobotHouse?> {
   static final shared = HouseStore();
   static final room = HouseStore(fixed: HomeScene.room);
   static final forest = HouseStore(fixed: HomeScene.forest);
+  static final lake = HouseStore(fixed: HomeScene.lake);
   static HouseStore of(HomeScene scene) => switch (scene) {
     HomeScene.room => room,
     HomeScene.forest => forest,
+    HomeScene.lake => lake,
   };
   static const key = 'robot_house_v1';
   static const roomKey = 'fixed_spider_room_v1';
   static const forestKey = 'fixed_spider_forest_v1';
+  static const lakeKey = 'fixed_spider_lake_v1';
 
   /// A fixed scene keeps its layout and only saves collected stars.
   final HomeScene? fixed;
@@ -434,6 +563,7 @@ class HouseStore extends ValueNotifier<RobotHouse?> {
     null => key,
     HomeScene.room => roomKey,
     HomeScene.forest => forestKey,
+    HomeScene.lake => lakeKey,
   };
   final AppDatabase _db;
   Future<void>? _loading;

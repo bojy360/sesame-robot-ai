@@ -14,6 +14,8 @@ void main() {
     HouseStore.room.value = RobotHouse.fixedRoom();
     await HouseStore.forest.load();
     HouseStore.forest.value = RobotHouse.fixedForest();
+    await HouseStore.lake.load();
+    HouseStore.lake.value = RobotHouse.fixedLake();
   });
   tearDown(() async {
     await AppDatabase.shared.setSetting(HomePage.viewSettingKey, '');
@@ -38,7 +40,20 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('first launch shows the robot with an icon-only room switch', (
+  Set<HomeScene?> selected(WidgetTester tester) => tester
+      .widget<SegmentedButton<HomeScene?>>(
+        find.byType(SegmentedButton<HomeScene?>),
+      )
+      .selected;
+
+  Future<String?> savedView(WidgetTester tester) =>
+      tester.runAsync<String?>(() async {
+        // Writes are chained; let the last one land before reading.
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        return AppDatabase.shared.setting(HomePage.viewSettingKey);
+      });
+
+  testWidgets('first launch shows the robot and one row of scenes', (
     tester,
   ) async {
     addTearDown(tester.view.resetPhysicalSize);
@@ -54,81 +69,48 @@ void main() {
     );
     addTearDown(() => HouseStore.shared.value = previousScan);
     await launch(tester);
-    expect(find.byTooltip('小蛛房间'), findsOneWidget);
-    expect(find.byTooltip('只看小蛛'), findsNothing);
-    expect(find.textContaining('小蛛房间 ·'), findsNothing);
+    expect(selected(tester), {null});
+    expect(find.byTooltip('只看机器人'), findsOneWidget);
+    for (final label in ['室内', '森林', '湖泊']) {
+      expect(find.text(label), findsOneWidget);
+    }
     expect(find.textContaining('不应显示的扫描'), findsNothing);
     expect(find.text('建造小屋'), findsNothing);
-    expect(find.text('美化场景'), findsNothing);
     expect(find.byTooltip('重建依据'), findsNothing);
-    await tester.tap(find.byTooltip('小蛛房间'));
+    await tester.tap(find.text('室内'));
     await tester.pump();
-    expect(find.byTooltip('只看小蛛'), findsOneWidget);
-    expect(find.textContaining('小蛛房间 ·'), findsNothing);
-    expect(
-      await tester.runAsync(
-        () => AppDatabase.shared.setting(HomePage.viewSettingKey),
-      ),
-      'room',
-    );
+    expect(selected(tester), {HomeScene.room});
+    expect(await savedView(tester), 'room');
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('both room and robot choices survive app recreation', (
+  testWidgets('scenes switch directly and 机器人 returns to the robot alone', (
     tester,
   ) async {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await launch(tester);
-    await tester.tap(find.byTooltip('小蛛房间'));
+    await tester.tap(find.text('森林'));
     await tester.pump();
+    await tester.tap(find.text('湖泊'));
+    await tester.pump();
+    expect(selected(tester), {HomeScene.lake});
+    expect(await savedView(tester), 'lake');
     await tester.pumpWidget(const SizedBox.shrink());
     await launch(tester);
-    expect(find.byTooltip('只看小蛛'), findsOneWidget);
-    await tester.tap(find.byTooltip('只看小蛛'));
+    expect(selected(tester), {HomeScene.lake});
+    // Tapping the shown scene keeps it; 机器人 is the way back.
+    await tester.tap(find.text('湖泊'));
     await tester.pump();
-    expect(
-      await tester.runAsync(
-        () => AppDatabase.shared.setting(HomePage.viewSettingKey),
-      ),
-      'robot',
-    );
+    expect(selected(tester), {HomeScene.lake});
+    await tester.tap(find.byTooltip('只看机器人'));
+    await tester.pump();
+    expect(selected(tester), {null});
+    expect(await savedView(tester), 'robot');
     await tester.pumpWidget(const SizedBox.shrink());
     await launch(tester);
-    expect(find.byTooltip('小蛛房间'), findsOneWidget);
-    expect(find.byTooltip('只看小蛛'), findsNothing);
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
-
-  testWidgets('room and forest switch directly and the forest is restored', (
-    tester,
-  ) async {
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    await launch(tester);
-    expect(find.byTooltip('小蛛森林'), findsOneWidget);
-    await tester.tap(find.byTooltip('小蛛房间'));
-    await tester.pump();
-    expect(find.byTooltip('小蛛房间'), findsNothing);
-    await tester.tap(find.byTooltip('小蛛森林'));
-    await tester.pump();
-    expect(find.byTooltip('小蛛森林'), findsNothing);
-    expect(find.byTooltip('小蛛房间'), findsOneWidget);
-    expect(find.byTooltip('只看小蛛'), findsOneWidget);
-    // Writes are chained; let the second one land before reading.
-    expect(
-      await tester.runAsync(() async {
-        await Future<void>.delayed(const Duration(milliseconds: 100));
-        return AppDatabase.shared.setting(HomePage.viewSettingKey);
-      }),
-      'forest',
-    );
-    await tester.pumpWidget(const SizedBox.shrink());
-    await launch(tester);
-    expect(find.byTooltip('小蛛森林'), findsNothing);
-    expect(find.byTooltip('只看小蛛'), findsOneWidget);
+    expect(selected(tester), {null});
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });

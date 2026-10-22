@@ -175,7 +175,8 @@ function setHome(data) {
       const radius = Math.max(size.x, size.z) * 1.5;
       house = buildHouse(data, radius, robotBox.min.y);
       scene.add(house.group);
-      if (data.version === 2) {
+      // The lake reaches below the robot's feet, so it is framed by its bounds.
+      if (data.version === 2 || data.scene === 'lake') {
         const bounds = new Box3().setFromObject(house.group).union(robotBox);
         framing = {center: bounds.getCenter(new Vector3()),radius: bounds.getSize(new Vector3()).length()*0.56};
       } else {

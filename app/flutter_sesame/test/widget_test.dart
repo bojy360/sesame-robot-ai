@@ -11,7 +11,7 @@ import 'package:flutter_sesame/ui/ui.dart';
 void main() {
   testWidgets('shows the Sesame remote control', (tester) async {
     await tester.pumpWidget(const SesameApp(showModel: false));
-    expect(find.text('机器人'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, '小蛛'), findsOneWidget);
     expect(find.byTooltip('连接蓝牙'), findsOneWidget);
     // Single page: no bottom tabs.
     expect(find.byType(NavigationBar), findsOneWidget);
@@ -63,7 +63,7 @@ void main() {
     await tester.tap(find.byTooltip('摄像头'));
     await tester.pumpAndSettle();
     // Still on the home page, with the video bubble on top.
-    expect(find.text('机器人'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, '小蛛'), findsOneWidget);
     expect(find.text('摄像头'), findsOneWidget);
     expect(find.text('请先连接蓝牙'), findsOneWidget);
     // The bubble's arrow sits under the camera icon.
@@ -102,7 +102,8 @@ void main() {
 
   testWidgets('the middle button opens the agent chat', (tester) async {
     await tester.pumpWidget(const SesameApp(showModel: false));
-    expect(find.text('小蛛'), findsOneWidget);
+    // The home tab and the home page's title.
+    expect(find.text('小蛛'), findsNWidgets(2));
     await tester.tap(find.byTooltip('和小蛛说'));
     // The key is still loading (no secure storage here), so it never settles.
     await tester.pump();
@@ -112,7 +113,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     // Still on the home tab.
-    expect(find.text('机器人'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, '小蛛'), findsOneWidget);
   });
 
   testWidgets('the 工具箱 tab replaces 画板', (tester) async {
