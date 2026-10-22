@@ -100,7 +100,9 @@ class _HomePageState extends State<HomePage> {
   bool _motionConfirmed = false;
   bool _wasConnected = false;
   String _face = 'idle';
-  bool _showHouse = false;
+
+  /// The scene around the robot; null shows the robot alone.
+  HomeScene? _scene;
   int _viewRevision = 0;
   Future<void> _viewWrites = Future.value();
   bool _collectingStar = false;
@@ -121,6 +123,7 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     _ble.addListener(_onBleChanged);
     HouseStore.room.load();
+    HouseStore.forest.load();
     _loadHomeView();
     _brain
       ..onFace = _showBrainFace
@@ -133,7 +136,11 @@ class _HomePageState extends State<HomePage> {
     try {
       final saved = await AppDatabase.shared.setting(HomePage.viewSettingKey);
       if (!mounted || revision != _viewRevision) return;
-      setState(() => _showHouse = saved == 'room');
+      setState(
+        () => _scene = HomeScene.values
+            .where((scene) => scene.name == saved)
+            .firstOrNull,
+      );
     } catch (error) {
       debugPrint('Home view: $error');
     }
@@ -144,16 +151,15 @@ class _HomePageState extends State<HomePage> {
     _piece = null;
   });
 
-  void _toggleHomeView() {
-    final showHouse = !_showHouse;
+  void _showScene(HomeScene? scene) {
     _viewRevision++;
-    setState(() => _showHouse = showHouse);
+    setState(() => _scene = scene);
     // Keep rapid taps in order, including writes still running on page exit.
     _viewWrites = _viewWrites
         .then(
           (_) => AppDatabase.shared.setSetting(
             HomePage.viewSettingKey,
-            showHouse ? 'room' : 'robot',
+            scene?.name ?? 'robot',
           ),
         )
         .catchError((Object error) {
@@ -390,7 +396,10 @@ class _HomePageState extends State<HomePage> {
   Future<void> _openVisionWorld() => _pushVideoPage(VisionWorldPage(ble: _ble));
 
   Future<void> _onHouseTap(String event) async {
-    final house = HouseStore.room.value;
+    final scene = _scene;
+    if (scene == null) return;
+    final store = HouseStore.of(scene);
+    final house = store.value;
     if (house == null) return;
     final pieces = event.split(':');
     if (pieces.length != 2) return;
@@ -399,11 +408,11 @@ class _HomePageState extends State<HomePage> {
     if (pieces[0] == 'star' && !_collectingStar) {
       _collectingStar = true;
       try {
-        if (await HouseStore.room.collect(index) && mounted) {
+        if (await store.collect(index) && mounted) {
           _toast('找到一颗星星');
           _brain.note(
             EventKind.command,
-            '主人在我的小屋里找到了一颗星星',
+            '主人在${scene == HomeScene.forest ? '森林' : '小屋'}里找到了一颗星星',
             valence: 0.15,
             social: -0.1,
           );
@@ -420,7 +429,7 @@ class _HomePageState extends State<HomePage> {
       _toast(name);
       _brain.note(
         EventKind.command,
-        '主人摸了摸我家里的$name',
+        '主人摸了摸${scene == HomeScene.forest ? '森林' : '我家'}里的$name',
         curiosity: 0.1,
         social: -0.05,
       );
@@ -549,10 +558,11 @@ class _HomePageState extends State<HomePage> {
                             listenable: Listenable.merge([
                               _brain,
                               HouseStore.room,
+                              HouseStore.forest,
                             ]),
                             builder: (context, _) => LiveRobotModel(
-                              house: _showHouse && !_repair
-                                  ? HouseStore.room.value
+                              house: _scene != null && !_repair
+                                  ? HouseStore.of(_scene!).value
                                   : null,
                               explode: _repair,
                               onPieceTap: (piece) =>
@@ -584,9 +594,12 @@ class _HomePageState extends State<HomePage> {
                     bottom: Spacing.md,
                     left: Spacing.md,
                     right: Spacing.md,
-                    child: ValueListenableBuilder<RobotHouse?>(
-                      valueListenable: HouseStore.room,
-                      builder: (context, house, _) => Row(
+                    child: ListenableBuilder(
+                      listenable: Listenable.merge([
+                        HouseStore.room,
+                        HouseStore.forest,
+                      ]),
+                      builder: (context, _) => Row(
                         children: [
                           IconButton(
                             tooltip: _repair ? '退出维修' : '维修模式',
@@ -595,23 +608,33 @@ class _HomePageState extends State<HomePage> {
                             icon: const Icon(Icons.handyman_outlined),
                             selectedIcon: const Icon(Icons.handyman),
                           ),
-                          if (house != null && !_repair) ...[
-                            if (scanSceneGenerationEnabled &&
-                                house.version == 2)
+                          if (!_repair) ...[
+                            if (_scene != null) ...[
+                              if (HouseStore.of(_scene!).value case final house?
+                                  when scanSceneGenerationEnabled &&
+                                      house.version == 2)
+                                IconButton(
+                                  tooltip: '重建依据',
+                                  icon: const Icon(Icons.fact_check_outlined),
+                                  onPressed: () => _showHouseEvidence(house),
+                                ),
                               IconButton(
-                                tooltip: '重建依据',
-                                icon: const Icon(Icons.fact_check_outlined),
-                                onPressed: () => _showHouseEvidence(house),
+                                tooltip: '只看小蛛',
+                                onPressed: () => _showScene(null),
+                                icon: const Icon(Icons.smart_toy_outlined),
                               ),
-                            IconButton(
-                              tooltip: _showHouse ? '只看小蛛' : '小蛛房间',
-                              onPressed: _toggleHomeView,
-                              icon: Icon(
-                                _showHouse
-                                    ? Icons.smart_toy_outlined
-                                    : Icons.cottage_outlined,
-                              ),
-                            ),
+                            ],
+                            // One button per scene not showing now.
+                            for (final scene in HomeScene.values)
+                              if (scene != _scene)
+                                IconButton(
+                                  tooltip: scene.label,
+                                  onPressed: () => _showScene(scene),
+                                  icon: Icon(switch (scene) {
+                                    HomeScene.room => Icons.cottage_outlined,
+                                    HomeScene.forest => Icons.forest_outlined,
+                                  }),
+                                ),
                           ],
                           const Spacer(),
                           if (_repair && _piece != null)

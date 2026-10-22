@@ -12,6 +12,8 @@ void main() {
     await AppDatabase.shared.setSetting(HomePage.viewSettingKey, '');
     await HouseStore.room.load();
     HouseStore.room.value = RobotHouse.fixedRoom();
+    await HouseStore.forest.load();
+    HouseStore.forest.value = RobotHouse.fixedForest();
   });
   tearDown(() async {
     await AppDatabase.shared.setSetting(HomePage.viewSettingKey, '');
@@ -96,6 +98,37 @@ void main() {
     await launch(tester);
     expect(find.byTooltip('小蛛房间'), findsOneWidget);
     expect(find.byTooltip('只看小蛛'), findsNothing);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('room and forest switch directly and the forest is restored', (
+    tester,
+  ) async {
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await launch(tester);
+    expect(find.byTooltip('小蛛森林'), findsOneWidget);
+    await tester.tap(find.byTooltip('小蛛房间'));
+    await tester.pump();
+    expect(find.byTooltip('小蛛房间'), findsNothing);
+    await tester.tap(find.byTooltip('小蛛森林'));
+    await tester.pump();
+    expect(find.byTooltip('小蛛森林'), findsNothing);
+    expect(find.byTooltip('小蛛房间'), findsOneWidget);
+    expect(find.byTooltip('只看小蛛'), findsOneWidget);
+    // Writes are chained; let the second one land before reading.
+    expect(
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        return AppDatabase.shared.setting(HomePage.viewSettingKey);
+      }),
+      'forest',
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+    await launch(tester);
+    expect(find.byTooltip('小蛛森林'), findsNothing);
+    expect(find.byTooltip('只看小蛛'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });

@@ -62,3 +62,21 @@ test('scan reconstruction keeps center objects in place and fits measured bounds
   assert.equal(house.group.children.length,objects.length+4);
   house.dispose();
 });
+
+test('forest builds its props, stars and moving fireflies within the island', () => {
+  const objects = ['pine', 'tree', 'stump', 'mushroom', 'rock', 'flower'].map((type, i) => ({
+    type, name: type, x: Math.cos(i) * 0.75, z: Math.sin(i) * 0.75, rotation: 0, scale: 1.2, color: '#7fa660',
+  }));
+  const house = buildHouse({ scene: 'forest', floor: '#8fae6b', wall: '#6d8f5a', objects }, 0.4, 0);
+  const bounds = new Box3().setFromObject(house.group);
+  assert(bounds.min.x >= -0.45 && bounds.max.x <= 0.45);
+  assert(bounds.max.y <= 0.4);
+  const props = house.group.children.filter(node => node.userData.homeAction?.startsWith('prop:'));
+  assert.equal(props.length, objects.length);
+  for (const prop of props) assert(new Box3().setFromObject(prop).getSize(new Vector3()).y > 0.01);
+  assert.equal(house.stars.length, 3);
+  const fly = house.group.children.find(node => node.userData.base);
+  house.tick(0.5);
+  assert.notDeepEqual(fly.position.toArray(), fly.userData.base.toArray());
+  house.dispose();
+});

@@ -1,5 +1,5 @@
 import {
-  Box3, BoxGeometry, Color, CylinderGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Vector3,
+  Box3, BoxGeometry, Color, ConeGeometry, CylinderGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Vector3,
   OctahedronGeometry, SphereGeometry, TorusGeometry,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -81,11 +81,110 @@ function makeFurniture(spec, faithful = false) {
           sphere(prop, 0.008, '#3a3430', x * 0.7, 0.28, -0.087);
         }
         break;
+      case 'pine':
+        cylinder(prop, 0.03, 0.16, wood, 0, 0.08, 0);
+        [[0.2, 0.22, 0.22], [0.16, 0.2, 0.36], [0.11, 0.17, 0.48]].forEach(([r, h, y], i) =>
+          mesh(prop, new ConeGeometry(r, h, 18), i % 2 ? '#5a8a5d' : c, 0, y, 0).userData.sway = true);
+        break;
+      case 'tree':
+        cylinder(prop, 0.035, 0.3, wood, 0, 0.15, 0);
+        for (const [x, y, z, r] of [[0, 0.42, 0, 0.17], [0.11, 0.36, 0.03, 0.12], [-0.1, 0.37, -0.02, 0.12], [0.02, 0.52, -0.04, 0.11]])
+          sphere(prop, r, c, x, y, z).userData.sway = true;
+        break;
+      case 'stump':
+        cylinder(prop, 0.09, 0.1, c, 0, 0.05, 0);
+        cylinder(prop, 0.083, 0.004, '#dcbf90', 0, 0.101, 0);
+        cylinder(prop, 0.04, 0.005, '#c4a273', 0, 0.104, 0);
+        break;
+      case 'mushroom':
+        for (const [x, z, k] of [[0, 0, 1], [0.09, 0.05, 0.6]]) {
+          cylinder(prop, 0.028 * k, 0.1 * k, pale, x, 0.05 * k, z);
+          sphere(prop, 0.08 * k, c, x, 0.105 * k, z).scale.y = 0.6;
+          for (let i = 0; i < 3; i++) sphere(prop, 0.012 * k, pale, x + Math.cos(i * 2.1) * 0.045 * k, 0.14 * k, z + Math.sin(i * 2.1) * 0.045 * k);
+        }
+        break;
+      case 'rock':
+        sphere(prop, 0.12, c, 0, 0.05, 0).scale.set(1, 0.6, 0.85);
+        sphere(prop, 0.07, '#8f8a80', 0.11, 0.03, 0.06).scale.set(1, 0.65, 0.9);
+        break;
+      case 'flower':
+        for (let i = 0; i < 6; i++) {
+          const x = Math.cos(i * 2.4) * 0.07, z = Math.sin(i * 2.4) * 0.06, h = 0.08 + (i % 3) * 0.02;
+          cylinder(prop, 0.005, h, '#6f9a4f', x, h / 2, z);
+          sphere(prop, 0.025, [c, '#e9a7b8', pale][i % 3], x, h + 0.01, z);
+        }
+        break;
       default:
         box(prop, 0.22, 0.18, 0.19, c, 0, 0.09, 0);
         box(prop, 0.235, 0.035, 0.205, pale, 0, 0.18, 0);
     }
   return prop;
+}
+
+// Back walls with a window: the room's shell. The roof/front are cut away.
+function buildRoomShell(group, data) {
+  box(group, 2.06, 0.11, 2.06, '#705447', 0, -0.07, 0);
+  box(group, 2, 0.045, 2, data.floor, 0, -0.005, 0);
+  for (let i = -4; i <= 4; i++) box(group, 0.003, 0.002, 1.96, '#ae8a68', i * 0.2, 0.019, 0);
+  box(group, 2.04, 0.95, 0.06, data.wall, 0, 0.45, 1);
+  box(group, 0.06, 0.95, 2.04, data.wall, -1, 0.45, 0);
+  box(group, 1.98, 0.06, 0.035, '#f3e6cf', 0, 0.055, 0.96);
+  box(group, 0.035, 0.06, 1.98, '#f3e6cf', -0.96, 0.055, 0);
+  // Window with sky, sill and a little sun.
+  box(group, 0.66, 0.5, 0.035, '#f6ebd3', 0.22, 0.57, 0.956);
+  box(group, 0.56, 0.4, 0.04, '#8cbdca', 0.22, 0.57, 0.93);
+  sphere(group, 0.065, '#ffe4a0', 0.36, 0.65, 0.90);
+  box(group, 0.025, 0.42, 0.035, '#f6ebd3', 0.22, 0.57, 0.90);
+  box(group, 0.58, 0.025, 0.035, '#f6ebd3', 0.22, 0.57, 0.90);
+  box(group, 0.72, 0.04, 0.14, '#f6ebd3', 0.22, 0.33, 0.92);
+  const rug = cylinder(group, 0.45, 0.012, '#b6c9af', 0, 0.026, -0.03);
+  rug.scale.z = 0.8;
+  return { stars: [[-0.67, -0.56], [0.62, 0.35], [0.6, -0.58]] };
+}
+
+// A round grassy island with a mossy clearing, a pond and fireflies; the
+// tall trees from the objects stand at the back like the room's walls.
+function buildForestGround(group, data) {
+  cylinder(group, 1.08, 0.11, '#6e5340', 0, -0.07, 0);
+  cylinder(group, 1.04, 0.045, data.floor, 0, -0.005, 0);
+  const clearing = cylinder(group, 0.45, 0.012, '#a9c486', 0, 0.026, -0.03);
+  clearing.scale.z = 0.8;
+  mesh(group, new CylinderGeometry(0.17, 0.17, 0.01, 28), '#7fb3c4', -0.5, 0.027, 0.22,
+    { roughness: 0.15, metalness: 0.1 }).scale.z = 0.75;
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4;
+    sphere(group, 0.03, '#a39d92', -0.5 + Math.cos(a) * 0.18, 0.03, 0.22 + Math.sin(a) * 0.14).scale.y = 0.5;
+  }
+  // Stepping stones from the front edge to the clearing.
+  [[0.05, -0.98], [-0.02, -0.86], [0.04, -0.74], [-0.03, -0.62]].forEach(([x, z]) =>
+    cylinder(group, 0.045, 0.012, '#c8c0b0', x + 0.25, 0.028, z + 0.12));
+  // Grass tufts on a golden-angle spiral, kept off the clearing.
+  for (let i = 0; i < 40; i++) {
+    const a = i * 2.39996, r = 0.55 + (i % 9) * 0.05;
+    if (r > 0.99) continue;
+    const tuft = mesh(group, new ConeGeometry(0.018, 0.06, 5), i % 2 ? '#6f9a4f' : '#7fa95c',
+      Math.cos(a) * r, 0.05, Math.sin(a) * r);
+    tuft.castShadow = false;
+  }
+  const flies = [];
+  for (let i = 0; i < 8; i++) {
+    const a = i * 0.785 + 0.3, r = 0.55 + (i % 3) * 0.12;
+    const fly = mesh(group, new SphereGeometry(0.012, 8, 6), '#fff3a0', Math.cos(a) * r, 0.3 + (i % 4) * 0.08, Math.sin(a) * r,
+      { emissive: '#ffe066', emissiveIntensity: 1 });
+    fly.castShadow = false;
+    fly.userData.base = fly.position.clone();
+    flies.push(fly);
+  }
+  return {
+    stars: [[-0.3, -0.62], [0.75, 0.25], [-0.5, 0.22]],
+    tick(time) {
+      flies.forEach((fly, i) => {
+        const { base } = fly.userData;
+        fly.position.set(base.x + Math.sin(time * 0.7 + i) * 0.04, base.y + Math.sin(time * 1.3 + i * 2) * 0.03, base.z + Math.cos(time * 0.6 + i) * 0.04);
+        fly.material.emissiveIntensity = 0.6 + Math.sin(time * 3 + i * 1.7) * 0.4;
+      });
+    },
+  };
 }
 
 // A compact, local geometry catalogue: no generated code or downloaded assets.
@@ -95,23 +194,7 @@ export function buildHouse(data, radius, floorY) {
   group.position.y = floorY;
   group.scale.setScalar(radius);
   const targets = [], stars = [];
-
-  box(group, 2.06, 0.11, 2.06, '#705447', 0, -0.07, 0);
-  box(group, 2, 0.045, 2, data.floor, 0, -0.005, 0);
-  for (let i = -4; i <= 4; i++) box(group, 0.003, 0.002, 1.96, '#ae8a68', i * 0.2, 0.019, 0);
-  box(group, 2.04, 0.95, 0.06, data.wall, 0, 0.45, 1);
-  box(group, 0.06, 0.95, 2.04, data.wall, -1, 0.45, 0);
-  box(group, 1.98, 0.06, 0.035, '#f3e6cf', 0, 0.055, 0.96);
-  box(group, 0.035, 0.06, 1.98, '#f3e6cf', -0.96, 0.055, 0);
-  // Window with sky, sill and a little sun; the roof/front are cut away.
-  box(group, 0.66, 0.5, 0.035, '#f6ebd3', 0.22, 0.57, 0.956);
-  box(group, 0.56, 0.4, 0.04, '#8cbdca', 0.22, 0.57, 0.93);
-  sphere(group, 0.065, '#ffe4a0', 0.36, 0.65, 0.90);
-  box(group, 0.025, 0.42, 0.035, '#f6ebd3', 0.22, 0.57, 0.90);
-  box(group, 0.58, 0.025, 0.035, '#f6ebd3', 0.22, 0.57, 0.90);
-  box(group, 0.72, 0.04, 0.14, '#f6ebd3', 0.22, 0.33, 0.92);
-  const rug = cylinder(group, 0.45, 0.012, '#b6c9af', 0, 0.026, -0.03);
-  rug.scale.z = 0.8;
+  const scenery = data.scene === 'forest' ? buildForestGround(group, data) : buildRoomShell(group, data);
   const dock = mesh(group, new TorusGeometry(0.32, 0.012, 8, 56), '#f4d38c', 0, 0.04, -0.03,
     { emissive: '#9c6824', emissiveIntensity: 0.3 });
   dock.rotation.x = Math.PI / 2;
@@ -131,7 +214,9 @@ export function buildHouse(data, radius, floorY) {
     prop.userData.homeAction = `prop:${index}`;
     targets.push(prop);
   });
-  [[-0.67, -0.56], [0.62, 0.35], [0.6, -0.58]].forEach(([x, z], index) => {
+  const leaves = [];
+  group.traverse(node => { if (node.userData.sway) leaves.push(node); });
+  scenery.stars.forEach(([x, z], index) => {
     const star = mesh(group, new OctahedronGeometry(0.065), '#ffe4a4', x, 0.22, z,
       { metalness: 0.2, roughness: 0.25, emissive: '#e4a947', emissiveIntensity: 0.45 });
     star.userData.homeAction = `star:${index}`;
@@ -154,6 +239,8 @@ export function buildHouse(data, radius, floorY) {
       elapsed += dt;
       stars.forEach((star, i) => { star.rotation.y += dt; star.position.y = 0.23 + Math.sin(elapsed * 2 + i) * 0.025; });
       dock.material.emissiveIntensity = 0.25 + Math.sin(elapsed) * 0.12;
+      leaves.forEach((leaf, i) => { leaf.rotation.z = Math.sin(elapsed * 0.9 + i * 0.7) * 0.04; });
+      scenery.tick?.(elapsed);
     },
     dispose() {
       group.removeFromParent();

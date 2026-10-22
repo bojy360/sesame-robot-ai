@@ -7,12 +7,13 @@ void main() {
   tearDown(() async {
     await AppDatabase.shared.setSetting(HouseStore.key, '');
     await AppDatabase.shared.setSetting(HouseStore.roomKey, '');
+    await AppDatabase.shared.setSetting(HouseStore.forestKey, '');
   });
 
   test(
     'fixed room works without scans and has the reference furnishings',
     () async {
-      final room = HouseStore(fixedRoom: true);
+      final room = HouseStore(fixed: HomeScene.room);
       expect(room.value!.name, '小蛛房间');
       expect(room.value!.version, 1);
       expect(room.value!.objects.map((o) => o.type).toSet(), {
@@ -60,11 +61,11 @@ void main() {
       final scans = HouseStore();
       await scans.save(generated);
       final before = await AppDatabase.shared.setting(HouseStore.key);
-      final room = HouseStore(fixedRoom: true);
+      final room = HouseStore(fixed: HomeScene.room);
       await room.load();
       expect(room.value!.name, '小蛛房间');
       expect(await room.collect(1), isTrue);
-      final reopened = HouseStore(fixedRoom: true);
+      final reopened = HouseStore(fixed: HomeScene.room);
       await reopened.load();
       expect(reopened.value!.collected, {1});
       expect(reopened.value!.objects, hasLength(7));
@@ -78,4 +79,28 @@ void main() {
       expect(room.value!.name, '小蛛房间');
     },
   );
+
+  test('forest keeps its own layout and star progress', () async {
+    final forest = HouseStore(fixed: HomeScene.forest);
+    expect(forest.value!.name, '小蛛森林');
+    expect(forest.value!.toJson()['scene'], 'forest');
+    expect(RobotHouse.fixedRoom().toJson().containsKey('scene'), isFalse);
+    expect(forest.value!.objects.map((o) => o.type).toSet(), forestObjectTypes);
+    expect(await forest.collect(2), isTrue);
+    final reopened = HouseStore(fixed: HomeScene.forest);
+    await reopened.load();
+    expect(reopened.value!.scene, HomeScene.forest);
+    expect(reopened.value!.collected, {2});
+    final room = HouseStore(fixed: HomeScene.room);
+    await room.load();
+    expect(room.value!.collected, isEmpty);
+    // Scans may not use forest props.
+    expect(
+      () => RobotHouse.fromJson({
+        ...RobotHouse.fixedForest().toJson(),
+        'version': 2,
+      }),
+      throwsFormatException,
+    );
+  });
 }
