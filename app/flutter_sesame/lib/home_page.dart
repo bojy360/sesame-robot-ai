@@ -640,7 +640,7 @@ class _HomePageState extends State<HomePage> {
                     child: ListenableBuilder(
                       listenable: _brain,
                       builder: (context, _) => DoodleBubble(
-                        doodle: _brain.store.doodleHidden
+                        doodle: _brain.store.doodleHidden || _repair
                             ? null
                             : _brain.doodle,
                         artist: _brain.artist,

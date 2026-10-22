@@ -620,7 +620,12 @@ function setExplode(on) {
   const calm = paintMode === 'off' && !on;
   brain.group.visible = calm && Boolean(robot);
   brain.beam.visible = calm;
-  if (on) bubble.hide();
+  // The exploded view stays clean: no thought bubble while it is open.
+  if (on) {
+    bubble.hide();
+    post('thought:done');
+  }
+  bubble.setThinking(brainState === 'thinking' && !on);
   if (explode.framing) {
     if (on) explode.saved = framing;
     framing = on ? explode.framing : explode.saved || robotFraming;
@@ -651,13 +656,17 @@ function flashPiece(id) {
   if (materials.length) flash = { materials, start: performance.now() };
 }
 
+let brainState = 'off';
+
 function setBrain(state) {
+  brainState = state;
   brain.setState(state);
-  bubble.setThinking(state === 'thinking');
+  bubble.setThinking(state === 'thinking' && !explode.on);
 }
 
 function showThought(text, holdMs) {
-  if (text) bubble.show(text, holdMs);
+  if (text && explode.on) post('thought:done');
+  else if (text) bubble.show(text, holdMs);
   else bubble.hide();
 }
 
