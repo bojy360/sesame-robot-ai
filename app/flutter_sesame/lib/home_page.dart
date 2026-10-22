@@ -105,6 +105,10 @@ class _HomePageState extends State<HomePage> {
   Future<void> _viewWrites = Future.value();
   bool _collectingStar = false;
 
+  /// Repair mode: the model is exploded and [_piece] is the picked part.
+  bool _repair = false;
+  String? _piece;
+
   /// Camera icon rect while the camera bubble is open.
   Rect? _cameraAnchor;
   final _cameraIconKey = GlobalKey();
@@ -134,6 +138,11 @@ class _HomePageState extends State<HomePage> {
       debugPrint('Home view: $error');
     }
   }
+
+  void _toggleRepair() => setState(() {
+    _repair = !_repair;
+    _piece = null;
+  });
 
   void _toggleHomeView() {
     final showHouse = !_showHouse;
@@ -542,7 +551,12 @@ class _HomePageState extends State<HomePage> {
                               HouseStore.room,
                             ]),
                             builder: (context, _) => LiveRobotModel(
-                              house: _showHouse ? HouseStore.room.value : null,
+                              house: _showHouse && !_repair
+                                  ? HouseStore.room.value
+                                  : null,
+                              explode: _repair,
+                              onPieceTap: (piece) =>
+                                  setState(() => _piece = piece),
                               onHouseTap: _onHouseTap,
                               liveAngles: _ble.jointAngles,
                               fallbackAngles: _modelAngles,
@@ -572,29 +586,39 @@ class _HomePageState extends State<HomePage> {
                     right: Spacing.md,
                     child: ValueListenableBuilder<RobotHouse?>(
                       valueListenable: HouseStore.room,
-                      builder: (context, house, _) => house == null
-                          ? const SizedBox.shrink()
-                          : Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (scanSceneGenerationEnabled &&
-                                    house.version == 2)
-                                  IconButton(
-                                    tooltip: '重建依据',
-                                    icon: const Icon(Icons.fact_check_outlined),
-                                    onPressed: () => _showHouseEvidence(house),
-                                  ),
-                                IconButton(
-                                  tooltip: _showHouse ? '只看小蛛' : '小蛛房间',
-                                  onPressed: _toggleHomeView,
-                                  icon: Icon(
-                                    _showHouse
-                                        ? Icons.smart_toy_outlined
-                                        : Icons.cottage_outlined,
-                                  ),
-                                ),
-                              ],
+                      builder: (context, house, _) => Row(
+                        children: [
+                          IconButton(
+                            tooltip: _repair ? '退出维修' : '维修模式',
+                            isSelected: _repair,
+                            onPressed: widget.showModel ? _toggleRepair : null,
+                            icon: const Icon(Icons.handyman_outlined),
+                            selectedIcon: const Icon(Icons.handyman),
+                          ),
+                          if (house != null && !_repair) ...[
+                            if (scanSceneGenerationEnabled &&
+                                house.version == 2)
+                              IconButton(
+                                tooltip: '重建依据',
+                                icon: const Icon(Icons.fact_check_outlined),
+                                onPressed: () => _showHouseEvidence(house),
+                              ),
+                            IconButton(
+                              tooltip: _showHouse ? '只看小蛛' : '小蛛房间',
+                              onPressed: _toggleHomeView,
+                              icon: Icon(
+                                _showHouse
+                                    ? Icons.smart_toy_outlined
+                                    : Icons.cottage_outlined,
+                              ),
                             ),
+                          ],
+                          const Spacer(),
+                          if (_repair && _piece != null)
+                            Chip(label: Text(pieceLabel(_piece!))),
+                          const Spacer(),
+                        ],
+                      ),
                     ),
                   ),
                   // The robot's latest picture, pinned top-right; the thought

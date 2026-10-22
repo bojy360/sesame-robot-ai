@@ -11,11 +11,13 @@
 //                 window.sesame.setPaintMode('off' | 'parts' | 'decals')  // brain hidden unless off
 //                 window.sesame.flashPart('top')
 //                 window.sesame.selectDecal(id)  // null clears
+//                 window.sesame.setExplode(true)  // repair mode: exploded view in the stand pose
 // JS -> Flutter:  SesameViewer.postMessage('ready' | 'tap:<joint>' | 'tap:screen' |
 //                                          'tap:brain' | 'longpress:brain' |
 //                                          'part:<part>' (parts mode) |
 //                                          'decal:<id>' | 'decal:' (decals mode: picked
 //                                          a decal / missed) | 'place:{mesh, p, n}' |
+//                                          'piece:<piece>' (exploded: e.g. 'servo:L1') |
 //                                          'thought:done' | 'error:<text>')
 //
 // Joint nodes carry glTF extras from tool/export_model.py: sesame_joint,
@@ -61,6 +63,7 @@ const FINISHES = {
   glow: { roughness: 0.5, metalness: 0, glow: 0.55 },
 };
 const FLASH_SECONDS = 0.6;
+const EXPLODE_SECONDS = 0.8;
 // Decal sizes are in metres, the model's world units.
 const DECAL_SIZE = [0.006, 0.04];
 const STICKER_FONT = '-apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif';
@@ -156,6 +159,10 @@ let pendingAngles = null;
 let pendingStates = {};
 let framing = null; // {center, radius} once the model is loaded
 let userMovedCamera = false;
+// Exploded view: [{node, base, offset}] with offsets in parent space.
+const pieces = [];
+let explode = { on: false, t: 0 };
+let lastAngles = {};
 let house = null, houseData = null, houseKey = '', robotFraming = null, robotBox = null;
 function setHome(data) {
   houseData = data;
@@ -189,6 +196,10 @@ function setHome(data) {
       renderer.shadowMap.enabled = false;
       camera.position.set(0.9, 0.55, -1.1);
     }
+    if (explode.on) {
+      explode.saved = framing;
+      framing = explode.framing;
+    }
     userMovedCamera = false; frame();
   }
   if (house) house.stars.forEach((star, i) => { star.visible = !(data.collected || []).includes(i); });
@@ -217,6 +228,9 @@ function setJointAngles(angles, instant) {
     pendingAngles = { angles, instant };
     return;
   }
+  Object.assign(lastAngles, angles);
+  // The exploded parts are laid out in the stand pose.
+  if (explode.on) return;
   for (const [name, angle] of Object.entries(angles || {})) {
     const joint = joints[name];
     if (!joint || typeof angle !== 'number') continue;
@@ -391,8 +405,8 @@ function setPaint(scheme) {
 function setPaintMode(mode) {
   paintMode = mode === 'parts' || mode === 'decals' ? mode : 'off';
   const painting = paintMode !== 'off';
-  brain.group.visible = !painting && Boolean(robot);
-  brain.beam.visible = !painting;
+  brain.group.visible = !painting && !explode.on && Boolean(robot);
+  brain.beam.visible = !painting && !explode.on;
   if (painting) bubble.hide();
 }
 
@@ -553,6 +567,89 @@ function stepFlash(now) {
   }
 }
 
+// --- Exploded view ---------------------------------------------------------
+// Covers lift off, the frame stays, servos and legs slide outward from the
+// body. Offsets are measured once in the stand pose, the pose the model was
+// exported in, and each is relative to its (already moved) parent.
+function piece(id, node, offset) {
+  node.updateWorldMatrix(true, false);
+  const target = node.getWorldPosition(new Vector3()).add(offset);
+  const local = node.parent.worldToLocal(target).sub(node.position);
+  pieces.push({ node, base: node.position.clone(), offset: local });
+  node.traverse((child) => {
+    if (child.isMesh && !child.userData.piece) child.userData.piece = id;
+  });
+}
+
+function buildPieces(model, box) {
+  const size = box.getSize(new Vector3()).length();
+  const center = box.getCenter(new Vector3());
+  const outward = (node, distance, lift = 0) => {
+    const at = new Box3().setFromObject(node).getCenter(new Vector3());
+    const direction = at.sub(center).setY(0).normalize();
+    return direction.multiplyScalar(distance * size).setY(lift * size);
+  };
+  const byName = {};
+  model.traverse((node) => { byName[node.name] = node; });
+  const find = (pattern) => Object.values(byName).filter((node) => pattern.test(node.name));
+  // Innermost first: a mesh belongs to the first piece that contains it.
+  for (const node of find(/^Servo_[LR][34]$/)) piece(`servo:${node.name.substring(6)}`, node, outward(node, 0.12, 0.1));
+  for (const node of find(/^Joint_[LR][34]$/)) piece(`shin:${node.userData.sesame_joint}`, node, outward(node, 0.18));
+  for (const node of find(/^Joint_[LR][12]$/)) piece(`thigh:${node.userData.sesame_joint}`, node, outward(node, 0.28, 0.08));
+  for (const node of find(/^Servo_[LR][12]$/)) piece(`servo:${node.name.substring(6)}`, node, outward(node, 0.1, 0.22));
+  for (const node of find(/^Top-Cover/)) piece('top', node, new Vector3(0, 0.5, 0).multiplyScalar(size));
+  for (const node of find(/Display_OLED/)) piece('oled', node, new Vector3(0, 0.36, -0.3).multiplyScalar(size));
+  for (const node of find(/^Bottom-Cover/)) piece('bottom', node, new Vector3(0, -0.24, 0).multiplyScalar(size));
+  for (const node of find(/^Internal-Frame/)) piece('frame', node, new Vector3());
+  explode.framing = {
+    center: center.clone().add(new Vector3(0, 0.12 * size, 0)),
+    radius: size * 0.95,
+  };
+}
+
+function setExplode(on) {
+  on = Boolean(on);
+  if (on === explode.on) return;
+  explode.on = on;
+  endFlash();
+  for (const [name, joint] of Object.entries(joints)) {
+    const angle = lastAngles[name];
+    joint.target = on || typeof angle !== 'number' ? joint.stand : Math.max(0, Math.min(180, angle));
+  }
+  const calm = paintMode === 'off' && !on;
+  brain.group.visible = calm && Boolean(robot);
+  brain.beam.visible = calm;
+  if (on) bubble.hide();
+  if (explode.framing) {
+    if (on) explode.saved = framing;
+    framing = on ? explode.framing : explode.saved || robotFraming;
+    frame();
+  }
+}
+
+function stepExplode(dt) {
+  const goal = explode.on ? 1 : 0;
+  if (explode.t === goal) return;
+  // The legs settle into the stand pose before the parts move apart.
+  if (explode.on && Object.values(joints).some((joint) => joint.current !== joint.target)) return;
+  const step = dt / EXPLODE_SECONDS;
+  explode.t = Math.abs(goal - explode.t) <= step ? goal : explode.t + Math.sign(goal - explode.t) * step;
+  const eased = explode.t * explode.t * (3 - 2 * explode.t);
+  for (const { node, base, offset } of pieces) node.position.copy(base).addScaledVector(offset, eased);
+}
+
+// Flashes the meshes of one exploded piece.
+function flashPiece(id) {
+  endFlash();
+  const materials = [];
+  robot.traverse((node) => {
+    if (node.isMesh && node.userData.piece === id && node.material.emissive && !materials.some((entry) => entry.material === node.material)) {
+      materials.push({ material: node.material, emissive: node.material.emissive.clone() });
+    }
+  });
+  if (materials.length) flash = { materials, start: performance.now() };
+}
+
 function setBrain(state) {
   brain.setState(state);
   bubble.setThinking(state === 'thinking');
@@ -565,7 +662,7 @@ function showThought(text, holdMs) {
 
 window.sesame = {
   setJointAngles, setServoStates, setActive, setFace, setBrain, showThought,
-  setUrge: brain.setUrge, setPaint, setPaintMode, flashPart, selectDecal, setHome,
+  setUrge: brain.setUrge, setPaint, setPaintMode, flashPart, selectDecal, setHome, setExplode,
 };
 
 new GLTFLoader().load('sesame_robot.glb', (gltf) => {
@@ -618,6 +715,7 @@ new GLTFLoader().load('sesame_robot.glb', (gltf) => {
     if (node.isMesh && /Display_OLED/.test(node.userData.source || '')) oled = node;
   });
   if (oled) addScreen(oled);
+  buildPieces(model, new Box3().setFromObject(model));
   scene.add(model);
   robot = model;
 
@@ -636,7 +734,7 @@ new GLTFLoader().load('sesame_robot.glb', (gltf) => {
     headAnchor.set(screen.x, box.max.y, screen.z);
   }
   brain.place(headAnchor, brainSize);
-  brain.group.visible = paintMode === 'off';
+  brain.group.visible = paintMode === 'off' && !explode.on;
   // Frame the robot close, lifted a little so the brain (which stays at
   // the viewer's upper left) fits above it. The legs may touch the edges
   // at some orbit angles; filling the screen matters more.
@@ -727,6 +825,16 @@ renderer.domElement.addEventListener('pointerup', (event) => {
     }
     return;
   }
+  if (explode.on) {
+    if (held > 500) return;
+    raycaster.setFromCamera(pointer(event.clientX, event.clientY), camera);
+    const id = robotHit()?.object.userData.piece;
+    if (id) {
+      flashPiece(id);
+      post(`piece:${id}`);
+    }
+    return;
+  }
   if (paintMode === 'decals') {
     if (held > 500) return;
     raycaster.setFromCamera(pointer(event.clientX, event.clientY), camera);
@@ -783,6 +891,7 @@ function renderFrame() {
   stepFace(performance.now());
   stepFlash(performance.now());
   stepDecalSelection(performance.now());
+  stepExplode(dt);
   house?.tick(dt);
   controls.update();
   brain.follow(camera);

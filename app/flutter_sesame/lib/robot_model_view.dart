@@ -28,6 +28,9 @@ import 'paint/paint_scheme.dart';
 /// or a spot to stick a new one ([onDecalPlace], the viewer's
 /// `{mesh, p, n}`). [highlight] flashes a part whenever [highlightSerial]
 /// changes; [selectedDecal] breathes.
+///
+/// [explode] spreads the parts apart in the stand pose for repairs; taps then
+/// pick a part ([onPieceTap], e.g. `servo:L1`, see [pieceLabel]).
 class RobotModelView extends StatefulWidget {
   const RobotModelView({
     super.key,
@@ -54,6 +57,8 @@ class RobotModelView extends StatefulWidget {
     this.selectedDecal,
     this.highlight,
     this.highlightSerial = 0,
+    this.explode = false,
+    this.onPieceTap,
   });
 
   final Map<String, num> jointAngles;
@@ -89,6 +94,8 @@ class RobotModelView extends StatefulWidget {
   final String? selectedDecal;
   final PaintPart? highlight;
   final int highlightSerial;
+  final bool explode;
+  final ValueChanged<String>? onPieceTap;
 
   @override
   State<RobotModelView> createState() => _RobotModelViewState();
@@ -173,6 +180,7 @@ class _RobotModelViewState extends State<RobotModelView> {
       _pushPaintMode();
       _pushSelectedDecal();
       _pushHouse();
+      _pushExplode();
     } else if (text.startsWith('home:')) {
       widget.onHouseTap?.call(text.substring(5));
     } else if (text == 'tap:brain') {
@@ -183,6 +191,8 @@ class _RobotModelViewState extends State<RobotModelView> {
       widget.onThoughtDone?.call();
     } else if (text == 'tap:screen') {
       widget.onScreenTap?.call();
+    } else if (text.startsWith('piece:')) {
+      widget.onPieceTap?.call(text.substring(6));
     } else if (text.startsWith('part:')) {
       final part = PaintPart.byName(text.substring(5));
       if (part != null) widget.onPartTap?.call(part);
@@ -206,6 +216,8 @@ class _RobotModelViewState extends State<RobotModelView> {
 
   void _pushHouse() =>
       _run('window.sesame.setHome(${jsonEncode(widget.house?.toJson())})');
+
+  void _pushExplode() => _run('window.sesame.setExplode(${widget.explode})');
 
   void _pushAngles({bool instant = false}) => _run(
     'window.sesame.setJointAngles(${jsonEncode(widget.jointAngles)}, $instant)',
@@ -250,6 +262,7 @@ class _RobotModelViewState extends State<RobotModelView> {
     if (oldWidget.face != widget.face) _pushFace();
     if (oldWidget.active != widget.active) _pushActive();
     if (oldWidget.house != widget.house) _pushHouse();
+    if (oldWidget.explode != widget.explode) _pushExplode();
     if (oldWidget.brain != widget.brain) _pushBrain();
     if (oldWidget.urge != widget.urge) _pushUrge();
     if (oldWidget.thoughtSerial != widget.thoughtSerial) _pushThought();
@@ -299,6 +312,8 @@ class LiveRobotModel extends StatelessWidget {
     this.onThoughtDone,
     this.house,
     this.onHouseTap,
+    this.explode = false,
+    this.onPieceTap,
   });
 
   final ValueListenable<Map<String, int>?> liveAngles;
@@ -319,6 +334,8 @@ class LiveRobotModel extends StatelessWidget {
   final VoidCallback? onThoughtDone;
   final RobotHouse? house;
   final ValueChanged<String>? onHouseTap;
+  final bool explode;
+  final ValueChanged<String>? onPieceTap;
 
   @override
   Widget build(BuildContext context) =>
@@ -340,9 +357,26 @@ class LiveRobotModel extends StatelessWidget {
           onThoughtDone: onThoughtDone,
           house: house,
           onHouseTap: onHouseTap,
+          explode: explode,
+          onPieceTap: onPieceTap,
         ),
       );
 }
 
 /// What taps on the model do while painting; [off] is the normal view.
 enum PaintMode { off, parts, decals }
+
+/// Chinese name of an exploded-view piece from [RobotModelView.onPieceTap].
+String pieceLabel(String piece) {
+  final [kind, joint] = piece.contains(':') ? piece.split(':') : [piece, ''];
+  final name = const {
+    'top': '顶盖',
+    'oled': '屏幕',
+    'frame': '内框架',
+    'bottom': '底盖',
+    'servo': '舵机',
+    'thigh': '大腿',
+    'shin': '小腿',
+  }[kind];
+  return [name ?? kind, joint].where((part) => part.isNotEmpty).join(' ');
+}
