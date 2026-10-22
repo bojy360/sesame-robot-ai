@@ -12,6 +12,7 @@
 //                 window.sesame.flashPart('top')
 //                 window.sesame.selectDecal(id)  // null clears
 //                 window.sesame.setExplode(true)  // repair mode: exploded view in the stand pose
+//                 window.sesame.setSpin(true)  // keeps turning, pausing only while touched
 // JS -> Flutter:  SesameViewer.postMessage('ready' | 'tap:<joint>' | 'tap:screen' |
 //                                          'tap:brain' | 'longpress:brain' |
 //                                          'part:<part>' (parts mode) |
@@ -125,6 +126,11 @@ controls.addEventListener('start', () => {
   controls.autoRotate = false;
   userMovedCamera = true;
 });
+// With spin on (for demos) the robot turns again once let go.
+let spin = false;
+controls.addEventListener('end', () => {
+  if (spin) controls.autoRotate = true;
+});
 
 // Fits the robot in both the vertical and the (narrower on phones)
 // horizontal field of view, keeping the current viewing direction.
@@ -182,7 +188,7 @@ function setHome(data) {
       } else {
         framing = { center: new Vector3(0, robotBox.min.y + radius * 0.27, 0), radius: radius * 1.52 };
       }
-      controls.autoRotate = false;
+      controls.autoRotate = spin;
       camera.position.copy(framing.center).add(data.version === 2 ? new Vector3(1, 0.8, 1.2) : new Vector3(1, 1.05, -1.5));
       camera.far = Math.max(5, framing.radius * 30); camera.updateProjectionMatrix();
       renderer.shadowMap.enabled = true;
@@ -658,6 +664,11 @@ function flashPiece(id) {
 
 let brainState = 'off';
 
+function setSpin(on) {
+  spin = Boolean(on);
+  controls.autoRotate = spin;
+}
+
 function setBrain(state) {
   brainState = state;
   // Drawing storms like thinking, but the picture is the only bubble then.
@@ -677,7 +688,7 @@ function showThought(text, holdMs) {
 
 window.sesame = {
   setJointAngles, setServoStates, setActive, setFace, setBrain, showThought,
-  setUrge: brain.setUrge, setPaint, setPaintMode, flashPart, selectDecal, setHome, setExplode,
+  setUrge: brain.setUrge, setPaint, setPaintMode, flashPart, selectDecal, setHome, setExplode, setSpin,
 };
 
 new GLTFLoader().load('sesame_robot.glb', (gltf) => {

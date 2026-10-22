@@ -56,6 +56,7 @@ class HomeRemote {
 /// buttons.
 class HomePage extends StatefulWidget {
   static const viewSettingKey = 'home_room_view_v1';
+  static const spinSettingKey = 'home_spin_v1';
   const HomePage({
     super.key,
     required this.ble,
@@ -110,6 +111,9 @@ class _HomePageState extends State<HomePage> {
   bool _repair = false;
   String? _piece;
 
+  /// Keeps the model turning for demos, even after it was touched.
+  bool _spin = false;
+
   /// Camera icon rect while the camera bubble is open.
   Rect? _cameraAnchor;
   final _cameraIconKey = GlobalKey();
@@ -144,6 +148,28 @@ class _HomePageState extends State<HomePage> {
     } catch (error) {
       debugPrint('Home view: $error');
     }
+    try {
+      final spin = await AppDatabase.shared.setting(HomePage.spinSettingKey);
+      if (mounted) setState(() => _spin = spin == '1');
+    } catch (error) {
+      debugPrint('Home spin: $error');
+    }
+  }
+
+  void _toggleSpin() {
+    final spin = !_spin;
+    setState(() => _spin = spin);
+    _viewWrites = _viewWrites
+        .then(
+          (_) => AppDatabase.shared.setSetting(
+            HomePage.spinSettingKey,
+            spin ? '1' : '0',
+          ),
+        )
+        .catchError((Object error) {
+          debugPrint('Save home spin: $error');
+          if (mounted) showToast(context, '保存失败，请重试');
+        });
   }
 
   void _toggleRepair() => setState(() {
@@ -547,6 +573,7 @@ class _HomePageState extends State<HomePage> {
                                   ? HouseStore.of(_scene!).value
                                   : null,
                               explode: _repair,
+                              spin: _spin,
                               onPieceTap: (piece) =>
                                   setState(() => _piece = piece),
                               onHouseTap: _onHouseTap,
@@ -634,6 +661,17 @@ class _HomePageState extends State<HomePage> {
                       ),
                     ),
                   ),
+                  if (widget.showModel)
+                    Positioned(
+                      top: Spacing.sm,
+                      left: Spacing.md,
+                      child: IconButton(
+                        tooltip: _spin ? '停止旋转' : '自动旋转',
+                        isSelected: _spin,
+                        onPressed: _toggleSpin,
+                        icon: const Icon(Icons.threesixty),
+                      ),
+                    ),
                   // The robot's latest picture, pinned top-right; the thought
                   // bubble floats over the model's head, so they don't meet.
                   Positioned(

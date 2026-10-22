@@ -180,7 +180,7 @@ class DoodleArtist extends ChangeNotifier {
                   notifyListeners();
                 case DeepSeekReasoning(:final text):
                   thought += text.length;
-                  say = '构思中… 已想 $thought 字';
+                  say = '构思中…\n已想 $thought 字';
                   notifyListeners();
                 default:
               }

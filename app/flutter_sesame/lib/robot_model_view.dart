@@ -31,6 +31,8 @@ import 'paint/paint_scheme.dart';
 ///
 /// [explode] spreads the parts apart in the stand pose for repairs; taps then
 /// pick a part ([onPieceTap], e.g. `servo:L1`, see [pieceLabel]).
+///
+/// [spin] keeps the model turning for demos; touches only pause it.
 class RobotModelView extends StatefulWidget {
   const RobotModelView({
     super.key,
@@ -58,6 +60,7 @@ class RobotModelView extends StatefulWidget {
     this.highlight,
     this.highlightSerial = 0,
     this.explode = false,
+    this.spin = false,
     this.onPieceTap,
   });
 
@@ -95,6 +98,7 @@ class RobotModelView extends StatefulWidget {
   final PaintPart? highlight;
   final int highlightSerial;
   final bool explode;
+  final bool spin;
   final ValueChanged<String>? onPieceTap;
 
   @override
@@ -181,6 +185,7 @@ class _RobotModelViewState extends State<RobotModelView> {
       _pushSelectedDecal();
       _pushHouse();
       _pushExplode();
+      _pushSpin();
     } else if (text.startsWith('home:')) {
       widget.onHouseTap?.call(text.substring(5));
     } else if (text == 'tap:brain') {
@@ -218,6 +223,8 @@ class _RobotModelViewState extends State<RobotModelView> {
       _run('window.sesame.setHome(${jsonEncode(widget.house?.toJson())})');
 
   void _pushExplode() => _run('window.sesame.setExplode(${widget.explode})');
+
+  void _pushSpin() => _run('window.sesame.setSpin(${widget.spin})');
 
   void _pushAngles({bool instant = false}) => _run(
     'window.sesame.setJointAngles(${jsonEncode(widget.jointAngles)}, $instant)',
@@ -263,6 +270,7 @@ class _RobotModelViewState extends State<RobotModelView> {
     if (oldWidget.active != widget.active) _pushActive();
     if (oldWidget.house != widget.house) _pushHouse();
     if (oldWidget.explode != widget.explode) _pushExplode();
+    if (oldWidget.spin != widget.spin) _pushSpin();
     if (oldWidget.brain != widget.brain) _pushBrain();
     if (oldWidget.urge != widget.urge) _pushUrge();
     if (oldWidget.thoughtSerial != widget.thoughtSerial) _pushThought();
@@ -313,6 +321,7 @@ class LiveRobotModel extends StatelessWidget {
     this.house,
     this.onHouseTap,
     this.explode = false,
+    this.spin = false,
     this.onPieceTap,
   });
 
@@ -335,6 +344,7 @@ class LiveRobotModel extends StatelessWidget {
   final RobotHouse? house;
   final ValueChanged<String>? onHouseTap;
   final bool explode;
+  final bool spin;
   final ValueChanged<String>? onPieceTap;
 
   @override
@@ -358,6 +368,7 @@ class LiveRobotModel extends StatelessWidget {
           house: house,
           onHouseTap: onHouseTap,
           explode: explode,
+          spin: spin,
           onPieceTap: onPieceTap,
         ),
       );
