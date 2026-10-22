@@ -19,8 +19,8 @@ import 'paint/paint_scheme.dart';
 /// (`ok`, `fault`, `testing`). [face] is shown on the model's simulated OLED
 /// (firmware face name; `null` shows the idle face). [brain] is the state of
 /// the neuron brain floating above the robot (`off`, `loading`, `idle`,
-/// `thinking`, `speaking`), and [thought] is typed out in a bubble over its
-/// head whenever [thoughtSerial] changes.
+/// `thinking`, `speaking`, `drawing`), and [thought] is typed out in a bubble
+/// over its head whenever [thoughtSerial] changes, except while drawing.
 ///
 /// The model wears [paint], or the saved [PaintStore] scheme when null. In a
 /// [paintMode] the brain is hidden; taps on the model pick parts

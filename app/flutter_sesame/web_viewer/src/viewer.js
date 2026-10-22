@@ -3,7 +3,7 @@
 // Flutter -> JS:  window.sesame.setJointAngles({R1: 135, ...}, instant)
 //                 window.sesame.setServoStates({R1: 'ok' | 'fault' | 'testing'})
 //                 window.sesame.setFace('happy')
-//                 window.sesame.setBrain('off' | 'loading' | 'idle' | 'thinking' | 'speaking')
+//                 window.sesame.setBrain('off' | 'loading' | 'idle' | 'thinking' | 'speaking' | 'drawing')
 //                 window.sesame.showThought('text', holdMs)  // null hides
 //                 window.sesame.setUrge(0.4)  // urge to think, quickens idle sparks
 //                 window.sesame.setPaint({parts: {top: {color: '#rrggbb', finish: 'gloss'}, ...},
@@ -660,12 +660,17 @@ let brainState = 'off';
 
 function setBrain(state) {
   brainState = state;
-  brain.setState(state);
+  // Drawing storms like thinking, but the picture is the only bubble then.
+  brain.setState(state === 'drawing' ? 'thinking' : state);
+  if (state === 'drawing') {
+    bubble.hide();
+    post('thought:done');
+  }
   bubble.setThinking(state === 'thinking' && !explode.on);
 }
 
 function showThought(text, holdMs) {
-  if (text && explode.on) post('thought:done');
+  if (text && (explode.on || brainState === 'drawing')) post('thought:done');
   else if (text) bubble.show(text, holdMs);
   else bubble.hide();
 }

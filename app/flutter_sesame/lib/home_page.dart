@@ -556,7 +556,9 @@ class _HomePageState extends State<HomePage> {
                               onServoTap: _testServo,
                               face: _face,
                               onScreenTap: _pickFace,
-                              brain: _brain.phase.name,
+                              brain: _brain.isDrawing
+                                  ? 'drawing'
+                                  : _brain.phase.name,
                               urge: _brain.urge.value,
                               thought: _brain.latest?.text,
                               thoughtSerial: _brain.bubbleSerial,

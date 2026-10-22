@@ -124,7 +124,9 @@ class _MindPanel extends StatelessWidget {
                 label: const Text('画一幅'),
               ),
             TextButton.icon(
-              onPressed: brain.enabled && !brain.isThinking ? brain.poke : null,
+              onPressed: brain.enabled && !brain.isThinking && !brain.isDrawing
+                  ? brain.poke
+                  : null,
               icon: const Icon(Icons.bolt, size: 18),
               label: const Text('想一想'),
             ),

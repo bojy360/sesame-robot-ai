@@ -92,6 +92,9 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
   bool _holding = false;
   bool _thinking = false;
   bool _speaking = false;
+
+  /// Completes when the bubble showing the latest thought closes.
+  Completer<void>? _bubbleClosed;
   bool _foreground = true;
   bool _disposed = false;
   Timer? _tick;
@@ -264,10 +267,16 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
 
   /// The bubble finished showing the latest thought.
   void bubbleDone() {
+    _closeBubble();
     if (!_speaking) return;
     _speaking = false;
     onFace?.call(state.mood);
     notifyListeners();
+  }
+
+  void _closeBubble() {
+    _bubbleClosed?.complete();
+    _bubbleClosed = null;
   }
 
   void _onTick() {
@@ -276,7 +285,8 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
     _lastTick = now;
     if (!_foreground || !enabled) return;
     store.tick(now);
-    if (_thinking) return;
+    // No thoughts while drawing: the picture is what it is up to.
+    if (_thinking || artist.busy) return;
     urge.grow(seconds, state, now);
     if (model.isReady && urge.shouldFire(seconds, state, now)) {
       unawaited(_think());
@@ -307,6 +317,7 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> _think() async {
     _thinking = true;
     _speaking = false;
+    _closeBubble();
     notifyListeners();
     // The robot's screen shows the thinking animation until the thought
     // lands (then its mood's talking face) or fails (its mood again).
@@ -421,6 +432,14 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
     if (last != null && now.difference(last) < doodleGap) return;
     final motive = pickDoodleMotive(state, now, random: _random);
     if (motive == null || _random.nextDouble() > doodleChance) return;
+    // Lets the thought finish showing first; the two bubbles never meet.
+    if (_speaking) {
+      await (_bubbleClosed ??= Completer()).future.timeout(
+        const Duration(seconds: 30),
+        onTimeout: () {},
+      );
+    }
+    if (_thinking || _disposed) return;
     await draw(motive: motive, automatic: true);
   }
 
