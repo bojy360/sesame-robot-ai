@@ -30,7 +30,7 @@ const _systemPrompt =
     '$robotPersona\n'
     '你是小蛛的“浅层大脑”，替它冒出此刻的一个念头（心里话，不说出口）。\n'
     '规则：\n'
-    '- thought：用“我”自称，一句话，30 字左右，口语、生动、有性格，按给出的“说话方式”来说。\n'
+    '- thought：用“我”自称，一句完整的话，30 字左右、不超过 40 字，口语、生动、有性格，按给出的“说话方式”来说。\n'
     '- 只围绕“这次想”和给出的素材，不编造没发生的事。\n'
     '- 不要像报告：别用“我注意到”“这可能是”“有趣的规律”“根据”开头，别罗列数字。\n'
     '- mood：此刻的情绪。desire：接下来最想做的事。'
@@ -41,7 +41,10 @@ final _output = LlamaStructuredOutput<Map<String, dynamic>>.jsonSchema(
   schema: {
     'type': 'object',
     'properties': {
-      'thought': {'type': 'string', 'minLength': 4, 'maxLength': 40},
+      // The grammar closes the string at maxLength, cutting the sentence off
+      // mid-word; the prompt asks for ≤40 characters, so this is only a
+      // runaway guard the model should never reach.
+      'thought': {'type': 'string', 'minLength': 4, 'maxLength': 100},
       'mood': {'type': 'string', 'enum': moodFaces.keys.toList()},
       'desire': {'type': 'string', 'enum': desires},
       'next': {'type': 'string', 'enum': thinkRhythms.keys.toList()},
@@ -571,7 +574,7 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
           LlamaChatMessage.fromText(role: LlamaChatRole.user, text: prompt),
         ],
         params: GenerationParams(
-          maxTokens: 140,
+          maxTokens: 240,
           temp: temperature,
           topP: 0.95,
           topK: 50,
