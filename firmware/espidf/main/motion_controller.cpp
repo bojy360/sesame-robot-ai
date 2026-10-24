@@ -489,33 +489,38 @@ void MotionController::Crab() {
     Stand();
 }
 
-void MotionController::WalkForward(uint8_t cycles) {
-    if (!Set({{Joint::R3, 135}, {Joint::L3, 45}, {Joint::R2, 100}, {Joint::L1, 25}}) ||
-        !DelayInterruptible(frame_delay_ms_)) return;
-    for (uint8_t i = 0; cycles == MotionRequest::kWalkUntilStopped || i < cycles; ++i) {
-        if (!Set({{Joint::R3, 135}, {Joint::L3, 0}}) || !DelayInterruptible(frame_delay_ms_)) return;
-        if (!Set({{Joint::L4, 135}, {Joint::L2, 90}, {Joint::R4, 0}, {Joint::R1, 180}}) ||
-            !DelayInterruptible(frame_delay_ms_)) return;
-        if (!Set({{Joint::R2, 45}, {Joint::L1, 90}}) || !DelayInterruptible(frame_delay_ms_)) return;
-        if (!Set({{Joint::R4, 45}, {Joint::L4, 180}}) || !DelayInterruptible(frame_delay_ms_)) return;
-        if (!Set({{Joint::R3, 180}, {Joint::L3, 45}, {Joint::R2, 90}, {Joint::L1, 0}}) ||
-            !DelayInterruptible(frame_delay_ms_)) return;
-        if (!Set({{Joint::L2, 135}, {Joint::R1, 90}}) || !DelayInterruptible(frame_delay_ms_)) return;
-    }
-    FinishLocomotion();
-}
+void MotionController::WalkForward(uint8_t cycles) { Trot(cycles, true); }
 
-void MotionController::WalkBackward(uint8_t cycles) {
-    if (!DelayInterruptible(frame_delay_ms_)) return;
+void MotionController::WalkBackward(uint8_t cycles) { Trot(cycles, false); }
+
+void MotionController::Trot(uint8_t cycles, bool forward) {
+    // Diagonal pairs take turns: front right with rear left (feet R3, L4) and
+    // rear right with front left (feet R4, L3). A pair lifts and swings while
+    // the other pair pushes, and it sets down before the other pair lifts, so
+    // the body always stands on a whole diagonal, never on one side. Short
+    // quick steps keep the body steadier than long ones and still cover
+    // ground; the hips swing about as in the original stride (front hips
+    // either side of stand, rear hips from stand to ahead), scaled to kStep.
+    constexpr int kStep = 20;
+    const int r1_swing = forward ? 135 + kStep : 135 - kStep;
+    const int r1_push = forward ? 135 - kStep : 135 + kStep;
+    const int l1_swing = forward ? 45 - kStep : 45 + kStep;
+    const int l1_push = forward ? 45 + kStep : 45 - kStep;
+    const int r2_swing = forward ? 45 + kStep : 45;
+    const int r2_push = forward ? 45 : 45 + kStep;
+    const int l2_swing = forward ? 135 - kStep : 135;
+    const int l2_push = forward ? 135 : 135 - kStep;
     for (uint8_t i = 0; cycles == MotionRequest::kWalkUntilStopped || i < cycles; ++i) {
-        if (!Set({{Joint::R3, 135}, {Joint::L3, 0}}) || !DelayInterruptible(frame_delay_ms_)) return;
-        if (!Set({{Joint::L4, 135}, {Joint::L2, 135}, {Joint::R4, 0}, {Joint::R1, 90}}) ||
+        if (!Set({{Joint::R3, 135}, {Joint::L4, 135}}) || !DelayInterruptible(frame_delay_ms_)) return;
+        if (!Set({{Joint::R1, r1_swing}, {Joint::L2, l2_swing}, {Joint::R2, r2_push},
+                  {Joint::L1, l1_push}}) ||
             !DelayInterruptible(frame_delay_ms_)) return;
-        if (!Set({{Joint::R2, 90}, {Joint::L1, 0}}) || !DelayInterruptible(frame_delay_ms_)) return;
-        if (!Set({{Joint::R4, 45}, {Joint::L4, 180}}) || !DelayInterruptible(frame_delay_ms_)) return;
-        if (!Set({{Joint::R3, 180}, {Joint::L3, 45}, {Joint::R2, 45}, {Joint::L1, 90}}) ||
+        if (!Set({{Joint::R3, 180}, {Joint::L4, 180}}) || !DelayInterruptible(frame_delay_ms_)) return;
+        if (!Set({{Joint::R4, 45}, {Joint::L3, 45}}) || !DelayInterruptible(frame_delay_ms_)) return;
+        if (!Set({{Joint::R2, r2_swing}, {Joint::L1, l1_swing}, {Joint::R1, r1_push},
+                  {Joint::L2, l2_push}}) ||
             !DelayInterruptible(frame_delay_ms_)) return;
-        if (!Set({{Joint::L2, 90}, {Joint::R1, 180}}) || !DelayInterruptible(frame_delay_ms_)) return;
+        if (!Set({{Joint::R4, 0}, {Joint::L3, 0}}) || !DelayInterruptible(frame_delay_ms_)) return;
     }
     FinishLocomotion();
 }
