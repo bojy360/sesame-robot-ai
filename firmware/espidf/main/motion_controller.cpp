@@ -520,30 +520,59 @@ void MotionController::WalkBackward(uint8_t cycles) {
     FinishLocomotion();
 }
 
-void MotionController::TurnLeft(uint8_t cycles) {
-    for (uint8_t i = 0; cycles == MotionRequest::kWalkUntilStopped || i < cycles; ++i) {
-        if (!Set({{Joint::R3, 135}, {Joint::L4, 135}}) || !DelayInterruptible(frame_delay_ms_)) return;
-        if (!Set({{Joint::R1, 180}, {Joint::L2, 180}}) || !DelayInterruptible(frame_delay_ms_)) return;
-        if (!Set({{Joint::R3, 180}, {Joint::L4, 180}}) || !DelayInterruptible(frame_delay_ms_)) return;
-        if (!Set({{Joint::R1, 135}, {Joint::L2, 135}}) || !DelayInterruptible(frame_delay_ms_)) return;
-        if (!Set({{Joint::R4, 45}, {Joint::L3, 45}}) || !DelayInterruptible(frame_delay_ms_)) return;
-        if (!Set({{Joint::R2, 90}, {Joint::L1, 90}}) || !DelayInterruptible(frame_delay_ms_)) return;
-        if (!Set({{Joint::R4, 0}, {Joint::L3, 0}}) || !DelayInterruptible(frame_delay_ms_)) return;
-        if (!Set({{Joint::R2, 45}, {Joint::L1, 45}}) || !DelayInterruptible(frame_delay_ms_)) return;
-    }
-    FinishLocomotion();
-}
+void MotionController::TurnLeft(uint8_t cycles) { CreepTurn(cycles, true); }
 
-void MotionController::TurnRight(uint8_t cycles) {
+void MotionController::TurnRight(uint8_t cycles) { CreepTurn(cycles, false); }
+
+void MotionController::CreepTurn(uint8_t cycles, bool left) {
+    // One leg steps at a time so three feet always carry the body. Each step
+    // swings the lifted hip ahead by kTurnStep, then every hip drifts back a
+    // quarter of that with all feet down, which turns the body. The legs stay
+    // a quarter step apart, so the body never sits on the edge of the support
+    // triangle the way a square stance does, and no hip reaches its end stop.
+    // Every hip angle grows counterclockwise seen from above; the stagger
+    // pattern needs the legs to step in the turning direction around the body.
+    struct Leg {
+        Joint hip;
+        int hip_stand;
+        Joint foot;
+        int foot_down;
+        int foot_up;
+    };
+    constexpr int kTurnStep = 40;
+    constexpr std::array<Leg, 4> kCounterclockwise = {{
+        {Joint::R2, 45, Joint::R4, 0, 45},     // Rear right.
+        {Joint::R1, 135, Joint::R3, 180, 135}, // Front right.
+        {Joint::L1, 45, Joint::L3, 0, 45},     // Front left.
+        {Joint::L2, 135, Joint::L4, 180, 135}, // Rear left.
+    }};
+    std::array<Leg, 4> legs = kCounterclockwise;
+    if (!left) std::reverse(legs.begin(), legs.end());
+    const int direction = left ? 1 : -1;
+
+    // Hip offset from stand, in the turning direction: the next leg to step
+    // is furthest behind and the one that just stepped is furthest ahead.
+    std::array<int, 4> offset{};
+    for (size_t i = 0; i < legs.size(); ++i) offset[i] = (static_cast<int>(i) - 2) * kTurnStep / 4;
+    auto hip = [&](size_t i) {
+        return JointTarget{legs[i].hip, legs[i].hip_stand + direction * offset[i]};
+    };
+    auto drift = [&]() {
+        return Set({hip(0), hip(1), hip(2), hip(3)}) && DelayInterruptible(frame_delay_ms_);
+    };
+    // Settle into the staggered stance with every foot down.
+    if (!Set({hip(0), hip(1), hip(2), hip(3)}, true) || !DelayInterruptible(frame_delay_ms_)) return;
+
     for (uint8_t i = 0; cycles == MotionRequest::kWalkUntilStopped || i < cycles; ++i) {
-        if (!Set({{Joint::R4, 45}, {Joint::L3, 45}}) || !DelayInterruptible(frame_delay_ms_)) return;
-        if (!Set({{Joint::R2, 0}, {Joint::L1, 0}}) || !DelayInterruptible(frame_delay_ms_)) return;
-        if (!Set({{Joint::R4, 0}, {Joint::L3, 0}}) || !DelayInterruptible(frame_delay_ms_)) return;
-        if (!Set({{Joint::R2, 45}, {Joint::L1, 45}}) || !DelayInterruptible(frame_delay_ms_)) return;
-        if (!Set({{Joint::R3, 135}, {Joint::L4, 135}}) || !DelayInterruptible(frame_delay_ms_)) return;
-        if (!Set({{Joint::R1, 90}, {Joint::L2, 90}}) || !DelayInterruptible(frame_delay_ms_)) return;
-        if (!Set({{Joint::R3, 180}, {Joint::L4, 180}}) || !DelayInterruptible(frame_delay_ms_)) return;
-        if (!Set({{Joint::R1, 135}, {Joint::L2, 135}}) || !DelayInterruptible(frame_delay_ms_)) return;
+        for (size_t step = 0; step < legs.size(); ++step) {
+            const Leg& leg = legs[step];
+            if (!Set({{leg.foot, leg.foot_up}}) || !DelayInterruptible(frame_delay_ms_)) return;
+            offset[step] = kTurnStep / 2;
+            if (!Set({hip(step)}) || !DelayInterruptible(frame_delay_ms_)) return;
+            if (!Set({{leg.foot, leg.foot_down}}) || !DelayInterruptible(frame_delay_ms_)) return;
+            for (int& value : offset) value -= kTurnStep / 4;
+            if (!drift()) return;
+        }
     }
     FinishLocomotion();
 }

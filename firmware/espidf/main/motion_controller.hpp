@@ -95,6 +95,7 @@ private:
     void WalkBackward(uint8_t cycles);
     void TurnLeft(uint8_t cycles);
     void TurnRight(uint8_t cycles);
+    void CreepTurn(uint8_t cycles, bool left);
     void Wave();
     void Dance();
     void Swim();
