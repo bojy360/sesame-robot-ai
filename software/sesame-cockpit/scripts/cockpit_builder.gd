@@ -5,7 +5,7 @@ extends RefCounted
 ## robot (models/sesame_robot.glb scaled 60x, legs mirroring the real
 ## servos), a linear seat on a support arm with the throttle and turn stick
 ## at the armrest ends, the robot's camera floating ahead in a HUD frame, a
-## horseshoe console with the status display, emergency stop and hologram,
+## horseshoe console with the status display, wave button and hologram,
 ## and side panels with radar and telemetry screens.
 ##
 ## Units are metres. The pilot sits at the origin looking along -Z with the
@@ -27,7 +27,7 @@ const LEVER_X := 0.3
 const LEVER_Y := 0.66
 const LEVER_Z := -0.3
 ## Button pods beside the pilot at shoulder height, an easy reach sideways
-## (the console desk is too far for a poke): e-stop right, head-look left.
+## (the console desk is too far for a poke): wave right, head-look left.
 const POD_X := 0.52
 const POD_Y := 1.0
 const POD_Z := -0.18
@@ -49,12 +49,12 @@ var status_label: Label3D
 var hint_label: Label3D
 var throttle: GrabLever
 var stick: GrabLever
-var estop: Node3D
+var wave_button: Node3D
 ## Poke button that toggles head-look (bare hands have no A button).
 var head_look_button: Node3D
 var _head_look_cap: StandardMaterial3D
 var _head_look_on := false
-var _estop_cap: StandardMaterial3D
+var _wave_cap: StandardMaterial3D
 var _button_tweens := {}
 var giant: RobotRig
 var hologram: RobotRig
@@ -515,7 +515,7 @@ func _button_pods(root: Node3D) -> void:
 		_box(pod, Vector3(0.2, 0.006, 0.006), Vector3(0, 0.003, 0.127), _cyan_glow)
 		_beam(root, at + Vector3(0, -0.04, 0), Vector3(at.x, 0.05, at.z + 0.05), 0.035, _gunmetal)
 		if side > 0:
-			_estop(pod)
+			_wave_button(pod)
 		else:
 			_head_look_button(pod)
 
@@ -528,19 +528,19 @@ func _facing_pilot(at: Vector3) -> Transform3D:
 	return Transform3D(Basis(up.cross(down), up, down), at)
 
 
-func _estop(pod: Node3D) -> void:
-	estop = Node3D.new()
-	estop.name = "EmergencyStop"
-	estop.position = Vector3(0, 0, -0.03)
-	pod.add_child(estop)
-	_cylinder(estop, 0.075, 0.02, Vector3(0, 0.01, 0), _hazard)
-	_cylinder(estop, 0.022, 0.035, Vector3(0, 0.035, 0), _dark)
+func _wave_button(pod: Node3D) -> void:
+	wave_button = Node3D.new()
+	wave_button.name = "WaveButton"
+	wave_button.position = Vector3(0, 0, -0.03)
+	pod.add_child(wave_button)
+	_cylinder(wave_button, 0.075, 0.02, Vector3(0, 0.01, 0), _hazard)
+	_cylinder(wave_button, 0.022, 0.035, Vector3(0, 0.035, 0), _dark)
 	var cap := SphereMesh.new()
 	cap.radius = 0.052
 	cap.height = 0.055
-	_estop_cap = mat(Color(0.85, 0.07, 0.05), 0.1, 0.3, Color(0.9, 0.1, 0.05), 0.35)
-	_add(estop, cap, Vector3(0, 0.068, 0), _estop_cap, Vector3.ZERO, "Cap")
-	_label(pod, "急停 E-STOP", Vector3(0, 0.002, 0.085), 18, Vector3(-90, 0, 0), Color(1, 0.8, 0.3))
+	_wave_cap = mat(Color(0.85, 0.07, 0.05), 0.1, 0.3, Color(0.9, 0.1, 0.05), 0.35)
+	_add(wave_button, cap, Vector3(0, 0.068, 0), _wave_cap, Vector3.ZERO, "Cap")
+	_label(pod, "挥手 WAVE", Vector3(0, 0.002, 0.085), 18, Vector3(-90, 0, 0), Color(1, 0.8, 0.3))
 
 
 func _head_look_button(pod: Node3D) -> void:
@@ -564,7 +564,7 @@ func _front_console(root: Node3D) -> void:
 	_box(root, Vector3(0.36, 0.5, 0.2), Vector3(0, 0.33, -0.78), _gunmetal)
 	_box(root, Vector3(0.38, 0.02, 0.22), Vector3(0, 0.58, -0.78), _dark)
 
-	# Centre desk, tilted toward the pilot: status display and e-stop.
+	# Centre desk, tilted toward the pilot: status display.
 	var desk := _box(root, Vector3(0.84, 0.05, 0.34), Vector3(0, 0.66, -0.78), _gunmetal,
 		Vector3(24, 0, 0))
 	desk.name = "CentreDesk"
@@ -733,7 +733,7 @@ func set_head_look_lit(on: bool) -> void:
 	_head_look_cap.emission_energy_multiplier = 1.6 if on else 0.15
 
 
-## Press feedback for [member estop] or [member head_look_button]: the cap
+## Press feedback for [member wave_button] or [member head_look_button]: the cap
 ## sinks and flashes when pressed and springs back (with a little overshoot)
 ## when released.
 func press_button(button: Node3D, pressed: bool) -> void:
@@ -741,14 +741,14 @@ func press_button(button: Node3D, pressed: bool) -> void:
 	if not cap.has_meta("rest_y"):
 		cap.set_meta("rest_y", cap.position.y)
 	var rest: float = cap.get_meta("rest_y")
-	var estop_button := button == estop
-	var material := _estop_cap if estop_button else _head_look_cap
-	var travel := 0.022 if estop_button else 0.018
+	var wave := button == wave_button
+	var material := _wave_cap if wave else _head_look_cap
+	var travel := 0.022 if wave else 0.018
 	var glow: float
 	if pressed:
-		glow = 2.5 if estop_button else 3.0
+		glow = 2.5 if wave else 3.0
 	else:
-		glow = 0.35 if estop_button else (1.6 if _head_look_on else 0.15)
+		glow = 0.35 if wave else (1.6 if _head_look_on else 0.15)
 	if _button_tweens.has(cap):
 		(_button_tweens[cap] as Tween).kill()
 	var tween := cap.create_tween().set_parallel()

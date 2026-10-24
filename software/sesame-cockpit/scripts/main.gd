@@ -3,14 +3,14 @@ extends Node3D
 ##
 ## Bare hands (hand tracking): make a fist on the throttle lever to walk
 ## forward/backward and on the turn stick to turn; open the hand to let go.
-## Poke the blue "头控" button to toggle head-look and the red button to stop.
+## Poke the blue "头控" button to toggle head-look and the red button to wave.
 ## Controllers work the same way as before:
 ## Left hand: grab the throttle lever (grip) or push the left thumbstick to
 ## walk forward/backward. Right hand: grab the turn stick or push the right
 ## thumbstick to turn. A toggles head-look (the camera gimbal follows your
 ## head and the camera screen floats in front of your eyes; off, both go
-## back to their home positions), X re-centers the view, B/Y or poking the red button stops the
-## robot. Releasing the controls always stops it: the levers spring back.
+## back to their home positions), X re-centers the view, B/Y stops the robot and poking the red
+## button makes it wave. Releasing the controls always stops it: the levers spring back.
 ##
 ## Without a headset (OpenXR not available) it runs on the desktop for
 ## testing: W/S walk, A/D turn, right mouse drag looks around, H head-look,
@@ -19,9 +19,9 @@ extends Node3D
 const GRIP_ON := 0.6
 const GRIP_OFF := 0.35
 const STICK_DEADZONE := 0.2
-## Hand distance to the e-stop cap that presses it, and to re-arm it.
-const ESTOP_REACH := 0.08
-const ESTOP_REARM := 0.16
+## Hand distance to the wave button cap that presses it, and to re-arm it.
+const WAVE_REACH := 0.08
+const WAVE_REARM := 0.16
 ## Fingertip distance to the head-look button cap that toggles it, and to
 ## re-arm it (so one poke toggles once).
 const HEAD_BUTTON_REACH := 0.045
@@ -32,7 +32,7 @@ const MOUSE_SENSITIVITY := 0.15
 ## feel attached, smooth enough to hide tracking jitter.
 const SCREEN_FOLLOW_RATE := 18.0
 
-const XR_HINT := "握拳抓推杆 前进/后退　握拳抓操纵杆 转向　松开手即停\n手指按蓝色「头控」开关头控云台　拍红色按钮急停（手柄：A 头控 X 回正 B/Y 急停）"
+const XR_HINT := "握拳抓推杆 前进/后退　握拳抓操纵杆 转向　松开手即停\n手指按蓝色「头控」开关头控云台　拍红色按钮挥手（手柄：A 头控 X 回正 B/Y 急停）"
 const DESKTOP_HINT := "W/S 前进/后退　A/D 转向　右键拖动 看四周\nH 头控云台　空格 急停（未检测到 VR 头显，桌面测试模式）"
 
 var cockpit := CockpitBuilder.new()
@@ -48,7 +48,7 @@ var _right: XRController3D
 var _left_hand: HandInput
 var _right_hand: HandInput
 var _gripping := {}
-var _estop_armed := true
+var _wave_armed := true
 var _head_button_armed := true
 var _status_timer := 0.0
 var _flash_text := ""
@@ -190,18 +190,18 @@ func _xr_input() -> void:
 	cockpit.throttle.drive_external(left_stick.y, absf(left_stick.y) > STICK_DEADZONE)
 	cockpit.stick.drive_external(right_stick.x, absf(right_stick.x) > STICK_DEADZONE)
 
-	var cap := cockpit.estop.global_transform * Vector3(0, 0.075, 0)
+	var cap := cockpit.wave_button.global_transform * Vector3(0, 0.075, 0)
 	var nearest := _nearest(pokers, cap)
 	# A poked button stays down until the finger moves away.
-	if _estop_armed and nearest < ESTOP_REACH:
-		_estop_armed = false
-		cockpit.press_button(cockpit.estop, true)
-		_emergency_stop()
+	if _wave_armed and nearest < WAVE_REACH:
+		_wave_armed = false
+		cockpit.press_button(cockpit.wave_button, true)
+		_wave()
 		for hand: XRController3D in [_left, _right]:
-			hand.trigger_haptic_pulse(&"haptic", 0.0, 1.0, 0.2, 0.0)
-	elif not _estop_armed and nearest > ESTOP_REARM:
-		_estop_armed = true
-		cockpit.press_button(cockpit.estop, false)
+			hand.trigger_haptic_pulse(&"haptic", 0.0, 0.6, 0.1, 0.0)
+	elif not _wave_armed and nearest > WAVE_REARM:
+		_wave_armed = true
+		cockpit.press_button(cockpit.wave_button, false)
 
 	nearest = _nearest(pokers, cockpit.head_look_cap())
 	if _head_button_armed and nearest < HEAD_BUTTON_REACH:
@@ -252,7 +252,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		match event.keycode:
 			KEY_SPACE:
 				_emergency_stop()
-				_click(cockpit.estop)
 			KEY_H:
 				_toggle_head_look()
 				_click(cockpit.head_look_button)
@@ -269,7 +268,6 @@ func _on_button(button: String, hand: XRController3D) -> void:
 				_flash("视角已回正")
 		"by_button":
 			_emergency_stop()
-			_click(cockpit.estop)
 
 
 ## A console button triggered from a key or controller button still
@@ -278,7 +276,7 @@ func _click(button: Node3D) -> void:
 	cockpit.press_button(button, true)
 	await get_tree().create_timer(0.15).timeout
 	# Unless a finger is holding it down meanwhile.
-	if (_estop_armed if button == cockpit.estop else _head_button_armed):
+	if (_wave_armed if button == cockpit.wave_button else _head_button_armed):
 		cockpit.press_button(button, false)
 
 
@@ -293,6 +291,11 @@ func _toggle_head_look() -> void:
 	else:
 		link.center_gimbal()
 	_flash("头控云台：开" if head_look else "头控云台：关，云台回中")
+
+
+func _wave() -> void:
+	link.run_command("wave")
+	_flash("挥手")
 
 
 func _emergency_stop() -> void:

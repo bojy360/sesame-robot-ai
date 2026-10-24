@@ -385,7 +385,7 @@ func _test_button_press() -> void:
 	var main: Node3D = load("res://main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
-	for button: Node3D in [main.cockpit.estop, main.cockpit.head_look_button]:
+	for button: Node3D in [main.cockpit.wave_button, main.cockpit.head_look_button]:
 		var cap := button.get_node("Cap") as MeshInstance3D
 		var material := cap.material_override as StandardMaterial3D
 		var rest := cap.position.y

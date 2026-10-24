@@ -108,6 +108,14 @@ func emergency_stop() -> void:
 		JSON.stringify({"command": "stop"}))
 
 
+## Runs a one-shot motion such as "wave" (`/api/command`).
+func run_command(command: String) -> void:
+	if state == State.SEARCHING:
+		return
+	_control.send("command", HTTPClient.METHOD_POST, "/api/command",
+		JSON.stringify({"command": command}))
+
+
 ## Follows a head direction (pan, tilt); sent at most every 50 ms and only
 ## when it changes.
 func aim_gimbal(target: Vector2i) -> void:
