@@ -14,6 +14,8 @@ namespace sesame {
 // OV2640 on the AI-Thinker ESP32-CAM board. The pins are fixed by the board.
 class Camera {
 public:
+    Camera();
+
     // Clean on Wi-Fi channels 1, 2, 6, 7, 11, 12 and 13 (see CleanClockHz).
     static constexpr int kDefaultClockHz = 80000000 / 3;
 
@@ -26,6 +28,15 @@ public:
     // Restarts the sensor at `xclk_hz` unless it already runs at it.
     esp_err_t SetClock(int xclk_hz);
     int clock_hz() const { return xclk_hz_; }
+
+    // Debug page (/control), until reboot: restarts the sensor with this
+    // frame size and JPEG quality (4-63, lower is better and larger).
+    esp_err_t Configure(framesize_t frame_size, int quality);
+    framesize_t frame_size() const { return frame_size_; }
+    int quality() const { return quality_; }
+    // A fixed XCLK instead of the channel's clean one; 0 = automatic.
+    void set_clock_override(int xclk_hz) { clock_override_hz_ = xclk_hz; }
+    int clock_override() const { return clock_override_hz_; }
     // Releases the sensor, its DMA and frame buffers (for a firmware update);
     // a capture waiting meanwhile fails. Initialize() starts it again.
     void Stop();
@@ -44,6 +55,9 @@ private:
     SemaphoreHandle_t mutex_ = nullptr;
     bool ready_ = false;
     int xclk_hz_ = kDefaultClockHz;
+    framesize_t frame_size_;
+    int quality_ = CONFIG_SESAME_CAM_JPEG_QUALITY;
+    int clock_override_hz_ = 0;
     bool flash_on_ = false;
 };
 

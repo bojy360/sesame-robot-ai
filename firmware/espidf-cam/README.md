@@ -89,11 +89,12 @@ idf.py -p PORT flash monitor
 - 使用 USB-TTL 时：`U0R`↔TX、`U0T`↔RX、GND 共地，烧录前把 **`IO0` 接 GND** 再上电；烧完后断开 `IO0`，然后重新上电运行。
 - 固件使用两个 1.9 MB 的 OTA 分区和一个 64 KB 的崩溃转储（core dump）分区（`partitions.csv`），并开启了启动回滚。**分区表变化时（从单分区固件，或从没有 `coredump` 分区的 1.0.2 及更早版本升级），必须先用线完整烧录一次**（上面的 `flash` 命令会同时写入 bootloader 和新分区表），之后才能在 App 里无线升级。已有的 `sdkconfig` 仍保留旧的分区设置：在 `menuconfig` 中改为 *Partition Table → Custom partition table CSV*（文件 `partitions.csv`）并打开 *Bootloader config → Enable app rollback support*，或者删除 `sdkconfig` 后重新配置（配对密钥要重新填）。
 - *Sesame camera module* 菜单可以设置分辨率、JPEG 质量和画面翻转。JPEG 输出时 OV2640 直接用 20 MHz XCLK：**400×296（CIF，默认）及以下**走传感器的 CIF 模式（传感器约 50 fps），实际 30 fps 以上；**640×480（VGA）**走 SVGA 模式，传感器最多约 25 fps，无论网络多好都到不了 30；320×240（QVGA）更快、延迟更低。已有的 `sdkconfig` 保留原来选的分辨率。
-- **摄像头时钟（XCLK）按 Wi-Fi 信道自动选择**：传感器时钟和 8 位数据线会在整数倍频率上辐射谐波，板载天线就在几毫米外，谐波一旦落进 Wi-Fi 信道，模块自己的接收机就被干扰，收不到路由器的帧和 ACK，大包反复重传——信号明明很好（-50 dBm 左右），画面却只有个位数帧率。实测信道 1：XCLK 20 MHz（谐波 2420 MHz）只有 3～4 fps、1400 字节 ping 平均 130 ms 并丢包；10 MHz 更差；关掉摄像头则完全正常；改用 80/3 = 26.67 MHz（谐波 2400.0 与 2426.7 MHz，都在 2401～2423 MHz 之外）后 30～45 fps、0 丢包。固件只用 80 MHz 能整除出来的时钟（26.67、20、16 MHz，24 MHz 这类除不尽的时钟会抖动，传感器出不了图），连上 Wi-Fi 后按信道选谐波离信道中心最远的一个，路由器换信道时自动切换（画面会断一下再自动重连）。信道 1、2、6、7、11、12、13 用 26.67 MHz，谐波离中心 8 MHz 以上；信道 3、4、5、8、9、10 最好也只有 6～8 MHz，帧率可能偏低，**建议把路由器 2.4 GHz 固定在 1、6 或 11 信道**。`/status` 的 `channel` 和 `xclk`（kHz）显示当前选择（模块倒装时把两个翻转选项都打开，相当于旋转 180°）。
+- **摄像头时钟（XCLK）按 Wi-Fi 信道自动选择**：传感器时钟和 8 位数据线会在整数倍频率上辐射谐波，板载天线就在几毫米外，谐波一旦落进 Wi-Fi 信道，模块自己的接收机就被干扰，收不到路由器的帧和 ACK，大包反复重传——信号明明很好（-50 dBm 左右），画面却只有个位数帧率。实测信道 1：XCLK 20 MHz（谐波 2420 MHz）只有 3～4 fps、1400 字节 ping 平均 130 ms 并丢包；10 MHz 更差；关掉摄像头则完全正常；改用 80/3 = 26.67 MHz（谐波 2400.0 与 2426.7 MHz，都在 2401～2423 MHz 之外）后 30～45 fps、0 丢包。固件只用 80 MHz 能整除出来的时钟（26.67、20、16 MHz，24 MHz 这类除不尽的时钟会抖动，传感器出不了图），连上 Wi-Fi 后按信道选谐波离信道中心最远的一个，路由器换信道时自动切换（画面会断一下再自动重连）。信道 1、2、6、7、11、12、13 用 26.67 MHz，谐波离中心 8 MHz 以上；信道 3、4、5、8、9、10 最好也只有 6～8 MHz，帧率可能偏低，**建议把路由器 2.4 GHz 固定在 1、6 或 11 信道**。`/status` 的 `channel` 和 `xclk`（kHz）显示当前选择。
+- **连接信号最强的接入点**：Mesh 或多频路由器会让多个接入点用同一个名字，常常还在同一信道。ESP32 默认连第一个听到的，实测 6 次开机有 5 次连到了 -60 dBm 的远端节点，而旁边就有 -50 dBm 的节点，结果是几 fps、卡顿、断流。固件现在扫描全部信道并连信号最强的；信号掉到 -67 dBm 以下时，再找强 8 dB 以上的接入点自动切换过去。`/status` 的 `bssid` 是当前接入点，`diag.roams` 是切换次数，`rssi` 是实时值（模块倒装时把两个翻转选项都打开，相当于旋转 180°）。
 
 ## 固件版本与无线升级（OTA）
 
-版本号在 [`CMakeLists.txt`](CMakeLists.txt) 的 `PROJECT_VER` 中（当前 `1.0.4`），每次发布新固件前都要调高。它会写进固件文件，开机日志打印 `firmware <版本号>`，`/status` 返回 `version`。
+版本号在 [`CMakeLists.txt`](CMakeLists.txt) 的 `PROJECT_VER` 中（当前 `1.0.6`），每次发布新固件前都要调高。它会写进固件文件，开机日志打印 `firmware <版本号>`，`/status` 返回 `version`。
 
 升级流程：
 
@@ -130,6 +131,8 @@ idf.py -p PORT flash monitor
 | `http://<模块IP>/capture` | 拍一张 JPEG；加 `?flash=1` 时点亮闪光灯拍照 |
 | `http://<模块IP>:81/stream` | MJPEG 视频流，同一时间只服务一个观看者 |
 | `http://<模块IP>/status` | 模块的摄像头和 Wi-Fi 状态（JSON），含 `version`（固件版本）、`uptime`（开机秒数）、`reset`（上次重启原因：`brownout` 供电跌落，`int_wdt`/`task_wdt`/`watchdog` 看门狗），`stream`：视频流最近一个完整 5 秒在模块上测得的 `fps`、`kb`（每帧 KB）、`capture`（每帧等传感器的毫秒数）和 `send`（每帧发送的毫秒数），观看者离开后保留，`active` 表示现在是否有人在看；`crash`：上一次运行崩溃时保存到 flash 的转储摘要（崩溃的任务、`pc`、异常原因 `cause`、回溯地址 `bt`），没有崩溃时为 `null`；开机读出后就擦除，所以只反映最近一次。用崩溃那个版本的 ELF 解析地址：`xtensa-esp32-elf-addr2line -pfiaC -e build/sesame_cam.elf <pc> <bt…>`；`diag`：开机以来的计数——`streams`（视频连接次数，持续增长说明画面在反复断开重连）、`robotLink`/`linkLosses`（与机器人的 ESP-NOW 链路及断开次数）、`wifiDrops`/`lastDropReason`（Wi-Fi 掉线次数和最近原因码）、`wifiSuspends`（为寻找机器人主动断开 Wi-Fi 的次数） |
+| `http://<模块IP>/debug` | **调试网页**：实时画面（浏览器自己拆 MJPEG 帧，所以能按秒统计帧率和卡顿）、浏览器 fps / 模块 fps / 每帧发送耗时 / 信号的 2 分钟曲线、接入点和信道、事件记录（卡顿起止、重连、换接入点、漫游、Wi-Fi 掉线、模块重启及原因、上次崩溃），以及分辨率、画质、摄像头时钟的临时设置。打开它会占用唯一的视频观看名额，App 的画面会暂停 |
+| `GET http://<模块IP>/control` | 调试网页的设置接口，重启前有效：`frame=qvga\|cif\|vga`、`quality=4..63`、`xclk=auto\|26666\|20000\|16000`（kHz）。只改画面参数，不涉及网络和固件 |
 | `POST http://<模块IP>/ota` | 无线升级：请求体为 `.bin`，请求头 `X-Ota-Token` 为机器人授权的一次性令牌；未授权返回 403 |
 | `http://<机器人IP>/capture` | 机器人返回 307 重定向到模块，兼容旧客户端 |
 

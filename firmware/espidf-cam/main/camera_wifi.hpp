@@ -19,6 +19,7 @@ struct CameraWifiStatus {
     char ip[16] = {};
     int8_t rssi = 0;
     uint8_t channel = 0;  // while connected
+    char bssid[18] = {};  // the access point joined, "aa:bb:cc:dd:ee:ff"
 };
 
 // Station-only Wi-Fi. The robot pushes credentials over the camera link; the
@@ -41,6 +42,8 @@ private:
     static void OnRetryTimer(void* context);
     void Retry();
     void HandleEvent(esp_event_base_t base, int32_t id, void* data);
+    void OnSignalLow();
+    void OnScanDone();
 
     mutable std::mutex mutex_;
     CameraWifiStatus status_;
@@ -48,6 +51,11 @@ private:
     uint8_t attempts_ = 0;
     bool ever_connected_ = false;  // with the current credentials
     bool suspended_ = false;
+    // Roaming (event task only): a scan for a stronger access point runs,
+    // or a reconnection to one is under way.
+    bool roam_scanning_ = false;
+    bool roaming_ = false;
+    int64_t last_roam_scan_us_ = 0;
 };
 
 }  // namespace sesame

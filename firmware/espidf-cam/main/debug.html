@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>摄像头调试</title>
+<style>
+:root{--bg:#141210;--card:#1f1c19;--line:#34302b;--text:#ece6df;--dim:#9a9187;--accent:#ffb07a;--ok:#5fc78a;--bad:#ef6b6b;--warn:#e8c25a;--blue:#6aa8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,system-ui,"PingFang SC",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:18px;margin:0 0 4px}.sub{color:var(--dim);font-size:13px;margin-bottom:12px;word-break:break-all}
+.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.card h2{font-size:13px;color:var(--dim);font-weight:600;margin:0 0 8px}
+#video{width:100%;aspect-ratio:4/3;background:#000;border-radius:8px;display:block}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:#191714;border-radius:8px;padding:8px}.tile b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.tile span{font-size:12px;color:var(--dim)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+canvas.chart{width:100%;height:120px;display:block}
+.legend{font-size:12px;color:var(--dim);margin-top:4px}.legend i{display:inline-block;width:10px;height:3px;margin:0 4px 2px 10px;vertical-align:middle}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+select,button,input{background:#191714;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit}
+button.primary{background:var(--accent);color:#2a1a0e;border-color:var(--accent);font-weight:600}
+#log{height:220px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,monospace;background:#191714;border-radius:8px;padding:8px;white-space:pre-wrap}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0;font-size:13px}dt{color:var(--dim)}dd{margin:0;word-break:break-all}
+</style>
+</head>
+<body>
+<main>
+<h1>摄像头调试</h1>
+<div class="sub" id="sub">连接中…</div>
+<div class="grid">
+  <div>
+    <div class="card"><canvas id="video" width="640" height="480"></canvas>
+      <div class="row"><button class="primary" id="toggle">停止视频</button>
+        <label><input type="checkbox" id="auto" checked> 卡住 5 秒自动重连</label></div>
+    </div>
+    <div class="card" style="margin-top:12px"><h2>最近 2 分钟</h2>
+      <canvas class="chart" id="c1"></canvas>
+      <div class="legend"><i style="background:var(--ok)"></i>浏览器收到 fps<i style="background:var(--accent)"></i>模块发出 fps</div>
+      <canvas class="chart" id="c2" style="margin-top:8px"></canvas>
+      <div class="legend"><i style="background:var(--bad)"></i>每帧发送 ms（0–600）<i style="background:var(--blue)"></i>信号 dBm（-90～-30）</div>
+    </div>
+  </div>
+  <div>
+    <div class="card"><h2>实时</h2>
+      <div class="tiles">
+        <div class="tile"><b id="t-fps">–</b><span>浏览器 fps</span></div>
+        <div class="tile"><b id="t-mfps">–</b><span>模块 fps</span></div>
+        <div class="tile"><b id="t-send">–</b><span>发送 ms/帧</span></div>
+        <div class="tile"><b id="t-rssi">–</b><span>信号 dBm</span></div>
+        <div class="tile"><b id="t-kb">–</b><span>KB/帧</span></div>
+        <div class="tile"><b id="t-stall">0</b><span>卡顿次数</span></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px"><h2>设置（重启前有效）</h2>
+      <div class="row">分辨率 <select id="frame"><option value="qvga">320×240</option><option value="cif">400×296</option><option value="vga">640×480</option></select>
+        画质 <input id="quality" type="number" min="4" max="63" style="width:70px"></div>
+      <div class="row">时钟 <select id="xclk"><option value="auto">按信道自动</option><option value="26666">26.67 MHz</option><option value="20000">20 MHz</option><option value="16000">16 MHz</option></select>
+        <button id="apply">应用</button></div>
+    </div>
+    <div class="card" style="margin-top:12px"><h2>模块</h2><dl id="info"></dl></div>
+  </div>
+</div>
+<div class="card" style="margin-top:12px"><h2>事件</h2><div id="log"></div></div>
+</main>
+<script>
+const host = location.hostname;
+const $ = id => document.getElementById(id);
+const logEl = $('log');
+function log(msg, cls) {
+  const t = new Date().toTimeString().slice(0, 8);
+  const line = document.createElement('div');
+  line.textContent = `${t}  ${msg}`;
+  if (cls) line.className = cls;
+  logEl.prepend(line);
+  while (logEl.childNodes.length > 300) logEl.lastChild.remove();
+}
+
+// ---- Video: fetch the MJPEG stream and split frames on FF D8 ... FF D9 ----
+const video = $('video'), ctx = video.getContext('2d');
+let running = true, abort = null, frames = 0, lastFrameAt = 0, stalls = 0, stallFrom = 0;
+let pending = null, drawing = false;
+async function draw() {
+  if (drawing || !pending) return;
+  drawing = true;
+  const jpeg = pending; pending = null;
+  try {
+    const bmp = await createImageBitmap(new Blob([jpeg], {type: 'image/jpeg'}));
+    if (video.width !== bmp.width) { video.width = bmp.width; video.height = bmp.height; }
+    ctx.drawImage(bmp, 0, 0); bmp.close();
+  } catch (e) {}
+  drawing = false;
+  draw();
+}
+async function stream() {
+  abort = new AbortController();
+  log('连接视频流');
+  try {
+    const res = await fetch(`http://${host}:81/stream`, {signal: abort.signal, cache: 'no-store'});
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const reader = res.body.getReader();
+    let buf = new Uint8Array(256 * 1024), len = 0, start = -1, scan = 0;
+    lastFrameAt = performance.now();
+    for (;;) {
+      const {value, done} = await reader.read();
+      if (done) throw new Error('连接关闭');
+      if (len + value.length > buf.length) {
+        const bigger = new Uint8Array(Math.max(buf.length * 2, len + value.length));
+        bigger.set(buf.subarray(0, len)); buf = bigger;
+      }
+      buf.set(value, len); len += value.length;
+      for (;;) {
+        if (start < 0) {
+          let i = scan; while (i + 1 < len && !(buf[i] === 0xff && buf[i + 1] === 0xd8)) i++;
+          if (i + 1 >= len) { scan = Math.max(0, len - 1); break; }
+          start = i; scan = i + 2;
+        }
+        let j = scan; while (j + 1 < len && !(buf[j] === 0xff && buf[j + 1] === 0xd9)) j++;
+        if (j + 1 >= len) { scan = Math.max(start, len - 1); break; }
+        pending = buf.slice(start, j + 2); frames++; draw();
+        const now = performance.now();
+        if (stallFrom) { log(`卡顿结束，持续 ${((now - stallFrom) / 1000).toFixed(1)} 秒`, 'warn'); stallFrom = 0; }
+        lastFrameAt = now;
+        buf.copyWithin(0, j + 2, len); len -= j + 2; start = -1; scan = 0;
+      }
+    }
+  } catch (e) {
+    if (running) log('视频流中断：' + (e.name === 'AbortError' ? '超时重连' : e.message), 'bad');
+  }
+  if (running) setTimeout(stream, 1000);
+}
+$('toggle').onclick = () => {
+  running = !running;
+  $('toggle').textContent = running ? '停止视频' : '开始视频';
+  if (running) stream(); else { abort && abort.abort(); log('已停止视频'); }
+};
+
+// ---- Once a second: client fps, stalls, module status ----
+const hist = {fps: [], mfps: [], send: [], rssi: []};
+const N = 120;
+let prev = null;
+function push(k, v) { hist[k].push(v); if (hist[k].length > N) hist[k].shift(); }
+function setTile(id, v, cls) { const el = $(id); el.textContent = v; el.className = cls || ''; }
+
+async function tick() {
+  const fps = frames; frames = 0;
+  const gap = running ? performance.now() - lastFrameAt : 0;
+  if (running && gap > 1000 && !stallFrom) { stallFrom = lastFrameAt; stalls++; log('卡顿：超过 1 秒没有画面', 'bad'); }
+  if (running && $('auto').checked && gap > 5000 && abort) { abort.abort(); lastFrameAt = performance.now(); }
+  push('fps', running ? fps : null);
+  setTile('t-fps', running ? fps : '–', fps >= 25 ? 'ok' : fps >= 10 ? 'warn' : 'bad');
+  setTile('t-stall', stalls, stalls ? 'warn' : '');
+  let s = null;
+  try {
+    const c = new AbortController(); const t = setTimeout(() => c.abort(), 2000);
+    s = await (await fetch('/status', {signal: c.signal, cache: 'no-store'})).json();
+    clearTimeout(t);
+  } catch (e) { log('状态无响应', 'bad'); }
+  if (s) show(s);
+  push('mfps', s && s.stream.active ? s.stream.fps : null);
+  push('send', s && s.stream.active ? s.stream.send : null);
+  push('rssi', s ? s.rssi : null);
+  chart($('c1'), [[hist.fps, '#5fc78a', 0, 60], [hist.mfps, '#ffb07a', 0, 60]]);
+  chart($('c2'), [[hist.send, '#ef6b6b', 0, 600], [hist.rssi, '#6aa8ff', -90, -30]]);
+}
+
+function show(s) {
+  if (prev) {
+    if (s.uptime < prev.uptime) log(`模块重启了，原因：${s.reset}`, 'bad');
+    if (s.bssid !== prev.bssid && s.bssid) log(`切换接入点：${prev.bssid || '无'} → ${s.bssid}`, 'warn');
+    if (s.diag.roams > prev.diag.roams) log('漫游到更强的接入点', 'warn');
+    if (s.diag.wifiDrops > prev.diag.wifiDrops) log(`Wi-Fi 掉线，原因码 ${s.diag.lastDropReason}`, 'bad');
+    if (s.diag.linkLosses > prev.diag.linkLosses) log('和机器人的 ESP-NOW 链路断开', 'warn');
+    if (s.xclk !== prev.xclk) log(`摄像头时钟 ${prev.xclk} → ${s.xclk} kHz`);
+    if (s.channel !== prev.channel) log(`Wi-Fi 信道 ${prev.channel} → ${s.channel}`, 'warn');
+  } else {
+    log(`模块 ${s.version}，开机 ${s.uptime} 秒，上次重启：${s.reset}`);
+    if (s.crash) log('上次崩溃：' + JSON.stringify(s.crash), 'bad');
+    $('frame').value = s.frame; $('quality').value = s.quality;
+    $('xclk').value = s.xclkAuto ? 'auto' : String(s.xclk);
+  }
+  prev = s;
+  $('sub').textContent = `${s.version} · ${s.ip} · 接入点 ${s.bssid} · 信道 ${s.channel}`;
+  setTile('t-mfps', s.stream.active ? s.stream.fps : '–');
+  setTile('t-send', s.stream.active ? s.stream.send : '–', s.stream.send > 100 ? 'bad' : s.stream.send > 40 ? 'warn' : 'ok');
+  setTile('t-rssi', s.rssi, s.rssi > -60 ? 'ok' : s.rssi > -70 ? 'warn' : 'bad');
+  setTile('t-kb', s.stream.active ? s.stream.kb : '–');
+  const rows = [['版本', s.version], ['开机', s.uptime + ' 秒'], ['上次重启', s.reset], ['接入点', s.bssid], ['信道', s.channel],
+    ['摄像头时钟', `${(s.xclk / 1000).toFixed(2)} MHz${s.xclkAuto ? '（自动）' : '（手动）'}`], ['分辨率 / 画质', `${s.frame} / ${s.quality}`],
+    ['抓帧', s.stream.capture + ' ms'], ['视频连接次数', s.diag.streams], ['Wi-Fi 掉线', s.diag.wifiDrops], ['漫游', s.diag.roams],
+    ['机器人链路', s.diag.robotLink ? '已建立' : '断开'], ['崩溃记录', s.crash ? '有（见事件）' : '无']];
+  $('info').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+}
+
+function chart(cv, series) {
+  const r = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== w * r) { cv.width = w * r; cv.height = h * r; }
+  const g = cv.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h);
+  g.strokeStyle = '#34302b'; g.lineWidth = 1;
+  for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(0, h * i / 4); g.lineTo(w, h * i / 4); g.stroke(); }
+  for (const [data, color, lo, hi] of series) {
+    g.strokeStyle = color; g.lineWidth = 1.8; g.beginPath(); let pen = false;
+    data.forEach((v, i) => {
+      if (v === null || v === undefined) { pen = false; return; }
+      const x = w - (data.length - 1 - i) * (w / (N - 1));
+      const y = h - Math.max(0, Math.min(1, (v - lo) / (hi - lo))) * (h - 4) - 2;
+      pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true;
+    });
+    g.stroke();
+  }
+}
+
+$('apply').onclick = async () => {
+  const q = new URLSearchParams({frame: $('frame').value, quality: $('quality').value, xclk: $('xclk').value});
+  log('应用设置：' + q.toString().replaceAll('&', ' '));
+  try {
+    const r = await (await fetch('/control?' + q)).json();
+    log(r.ok ? '设置已生效（视频会断开一下再重连）' : '设置失败：' + r.error, r.ok ? 'ok' : 'bad');
+  } catch (e) { log('设置失败：' + e.message, 'bad'); }
+};
+
+setInterval(tick, 1000);
+stream();
+</script>
+</body>
+</html>

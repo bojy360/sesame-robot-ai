@@ -63,6 +63,15 @@ int Camera::CleanClockHz(uint8_t channel) {
     return best_hz;
 }
 
+Camera::Camera() : frame_size_(kFrameSize) {}
+
+esp_err_t Camera::Configure(framesize_t frame_size, int quality) {
+    Stop();
+    frame_size_ = frame_size;
+    quality_ = quality;
+    return Initialize(xclk_hz_);
+}
+
 esp_err_t Camera::SetClock(int xclk_hz) {
     if (xclk_hz == xclk_hz_ && ready_) return ESP_OK;
     Stop();
@@ -104,8 +113,8 @@ esp_err_t Camera::Initialize(int xclk_hz) {
     config.ledc_timer = LEDC_TIMER_0;
     config.ledc_channel = LEDC_CHANNEL_0;
     config.pixel_format = PIXFORMAT_JPEG;
-    config.frame_size = psram ? kFrameSize : FRAMESIZE_QVGA;
-    config.jpeg_quality = CONFIG_SESAME_CAM_JPEG_QUALITY;
+    config.frame_size = psram ? frame_size_ : FRAMESIZE_QVGA;
+    config.jpeg_quality = quality_;
     config.fb_count = psram ? 2 : 1;
     config.fb_location = psram ? CAMERA_FB_IN_PSRAM : CAMERA_FB_IN_DRAM;
     config.grab_mode = psram ? CAMERA_GRAB_LATEST : CAMERA_GRAB_WHEN_EMPTY;

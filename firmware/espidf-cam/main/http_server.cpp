@@ -4,6 +4,7 @@
 #include "diagnostics.hpp"
 
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 
 extern "C" {
@@ -38,6 +39,15 @@ bool QueryValue(httpd_req_t* request, const char* key, char* output, size_t outp
     return httpd_query_key_value(query, key, output, output_size) == ESP_OK;
 }
 
+const char* FrameName(framesize_t frame) {
+    switch (frame) {
+        case FRAMESIZE_QVGA: return "qvga";
+        case FRAMESIZE_CIF: return "cif";
+        case FRAMESIZE_VGA: return "vga";
+        default: return "other";
+    }
+}
+
 }  // namespace
 
 const char* ResetReasonName(esp_reset_reason_t reason) {
@@ -62,12 +72,14 @@ HttpServer* HttpServer::Self(httpd_req_t* request) {
 
 esp_err_t HttpServer::Start() {
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
-    config.max_uri_handlers = 4;
+    config.max_uri_handlers = 8;
     ESP_RETURN_ON_ERROR(httpd_start(&server_, &config), kLogTag, "start httpd");
     const httpd_uri_t routes[] = {
         {.uri = "/capture", .method = HTTP_GET, .handler = CaptureHandler, .user_ctx = this},
         {.uri = "/status", .method = HTTP_GET, .handler = StatusHandler, .user_ctx = this},
         {.uri = "/ota", .method = HTTP_POST, .handler = OtaHandler, .user_ctx = this},
+        {.uri = "/debug", .method = HTTP_GET, .handler = DebugPageHandler, .user_ctx = this},
+        {.uri = "/control", .method = HTTP_GET, .handler = ControlHandler, .user_ctx = this},
     };
     for (const httpd_uri_t& route : routes) {
         ESP_RETURN_ON_ERROR(httpd_register_uri_handler(server_, &route), kLogTag,
@@ -137,14 +149,18 @@ esp_err_t HttpServer::StatusHandler(httpd_req_t* request) {
     char json[896];
     snprintf(json, sizeof(json),
              "{\"version\":\"%s\",\"camera\":%s,\"wifi\":\"%s\",\"ip\":\"%s\","
-             "\"rssi\":%d,\"channel\":%u,\"xclk\":%d,\"uptime\":%lld,\"reset\":\"%s\","
+             "\"rssi\":%d,\"bssid\":\"%s\",\"channel\":%u,\"xclk\":%d,\"xclkAuto\":%s,"
+             "\"frame\":\"%s\",\"quality\":%d,\"uptime\":%lld,\"reset\":\"%s\","
              "\"stream\":{\"active\":%s,"
              "\"fps\":%.1f,\"kb\":%u,\"capture\":%u,\"send\":%u},\"diag\":{"
              "\"streams\":%lu,\"robotLink\":%s,\"linkLosses\":%lu,\"wifiDrops\":%lu,"
-             "\"lastDropReason\":%u,\"wifiSuspends\":%lu},\"crash\":%s}",
+             "\"lastDropReason\":%u,\"wifiSuspends\":%lu,\"roams\":%lu},\"crash\":%s}",
              esp_app_get_description()->version, self->camera_.ready() ? "true" : "false",
-             camlink::CameraWifiStateName(wifi.state), wifi.ip, wifi.rssi, wifi.channel,
-             self->camera_.clock_hz() / 1000, esp_timer_get_time() / 1000000,
+             camlink::CameraWifiStateName(wifi.state), wifi.ip, wifi.rssi, wifi.bssid, wifi.channel,
+             self->camera_.clock_hz() / 1000,
+             self->camera_.clock_override() == 0 ? "true" : "false",
+             FrameName(self->camera_.frame_size()), self->camera_.quality(),
+             esp_timer_get_time() / 1000000,
              ResetReasonName(esp_reset_reason()), diag.streaming ? "true" : "false", stream.fps, stream.kb_per_frame,
              stream.capture_ms, stream.send_ms,
              static_cast<unsigned long>(diag.stream_sessions.load()),
@@ -152,8 +168,55 @@ esp_err_t HttpServer::StatusHandler(httpd_req_t* request) {
              static_cast<unsigned long>(diag.robot_link_losses.load()),
              static_cast<unsigned long>(diag.wifi_drops.load()),
              static_cast<unsigned>(diag.last_drop_reason.load()),
-             static_cast<unsigned long>(diag.wifi_suspends.load()), CrashReportJson());
+             static_cast<unsigned long>(diag.wifi_suspends.load()),
+             static_cast<unsigned long>(diag.roams.load()), CrashReportJson());
     return SendJson(request, json);
+}
+
+// Debug page: GET /debug serves main/debug.html (embedded at build time).
+esp_err_t HttpServer::DebugPageHandler(httpd_req_t* request) {
+    extern const char page_start[] asm("_binary_debug_html_start");
+    extern const char page_end[] asm("_binary_debug_html_end");
+    httpd_resp_set_type(request, "text/html; charset=utf-8");
+    httpd_resp_set_hdr(request, "Cache-Control", "no-store");
+    return httpd_resp_send(request, page_start, page_end - page_start);
+}
+
+// Debug page settings, kept until reboot: GET /control?frame=qvga|cif|vga,
+// &quality=4..63, &xclk=auto|26666|20000|16000 (kHz). Anyone on the LAN can
+// call it, but it only changes the picture, never the network or firmware.
+esp_err_t HttpServer::ControlHandler(httpd_req_t* request) {
+    Camera& camera = Self(request)->camera_;
+    char value[12];
+    framesize_t frame = camera.frame_size();
+    int quality = camera.quality();
+    bool restart = false;
+    if (QueryValue(request, "frame", value, sizeof(value))) {
+        if (strcmp(value, "qvga") == 0) frame = FRAMESIZE_QVGA;
+        else if (strcmp(value, "cif") == 0) frame = FRAMESIZE_CIF;
+        else if (strcmp(value, "vga") == 0) frame = FRAMESIZE_VGA;
+        else return SendJson(request, "{\"error\":\"frame\"}", "400 Bad Request");
+        restart = true;
+    }
+    if (QueryValue(request, "quality", value, sizeof(value))) {
+        quality = atoi(value);
+        if (quality < 4 || quality > 63) {
+            return SendJson(request, "{\"error\":\"quality\"}", "400 Bad Request");
+        }
+        restart = true;
+    }
+    if (QueryValue(request, "xclk", value, sizeof(value))) {
+        const int khz = strcmp(value, "auto") == 0 ? 0 : atoi(value);
+        if (khz != 0 && khz != 26666 && khz != 20000 && khz != 16000) {
+            return SendJson(request, "{\"error\":\"xclk\"}", "400 Bad Request");
+        }
+        // The clock task applies it within a second (80 MHz / 3, 4 or 5).
+        camera.set_clock_override(khz == 26666 ? 80000000 / 3 : khz * 1000);
+    }
+    if (restart && camera.Configure(frame, quality) != ESP_OK) {
+        return SendJson(request, "{\"error\":\"camera\"}", "500 Internal Server Error");
+    }
+    return SendJson(request, "{\"ok\":true}");
 }
 
 void HttpServer::SetStreamStats(const StreamStats& stats) {

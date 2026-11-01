@@ -18,6 +18,8 @@ struct Diagnostics {
     // Times the module left its network to search for the robot (at boot
     // only, so at most one per boot).
     std::atomic<uint32_t> wifi_suspends{0};
+    // Times the module moved to a stronger access point of its network.
+    std::atomic<uint32_t> roams{0};
 };
 
 extern Diagnostics g_diagnostics;

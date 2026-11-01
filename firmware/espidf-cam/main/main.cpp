@@ -38,7 +38,9 @@ void ClockTask(void*) {
     while (true) {
         const uint8_t channel = wifi.status().channel;
         if (channel != 0 && camera.ready()) {
-            const int clock_hz = sesame::Camera::CleanClockHz(channel);
+            const int clock_hz = camera.clock_override() != 0
+                                     ? camera.clock_override()
+                                     : sesame::Camera::CleanClockHz(channel);
             if (clock_hz != camera.clock_hz()) {
                 ESP_LOGI(kLogTag, "Wi-Fi channel %u: camera clock %d -> %d kHz", channel,
                          camera.clock_hz() / 1000, clock_hz / 1000);

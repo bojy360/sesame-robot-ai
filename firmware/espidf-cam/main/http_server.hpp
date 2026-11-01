@@ -32,6 +32,8 @@ private:
     static esp_err_t StatusHandler(httpd_req_t* request);
     static esp_err_t StreamHandler(httpd_req_t* request);
     static esp_err_t OtaHandler(httpd_req_t* request);
+    static esp_err_t DebugPageHandler(httpd_req_t* request);
+    static esp_err_t ControlHandler(httpd_req_t* request);
 
     // The last 5 s of the running stream, for /status; zeros without one.
     struct StreamStats {
