@@ -605,6 +605,8 @@ void BleController::HandleCanvas(const char* op, const char* request, bool has_i
             duration_ms = std::clamp<uint32_t>(duration_ms, kMinNoticeMs, kMaxNoticeMs);
         }
         if (faces_.ShowCanvas(duration_ms) != ESP_OK) error = "display_unavailable";
+    } else if (strcmp(op, "canvas.close") == 0) {
+        if (faces_.CloseCanvas() != ESP_OK) error = "display_unavailable";
     } else {
         error = "unsupported_op";
     }

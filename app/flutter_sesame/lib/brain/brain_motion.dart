@@ -47,7 +47,8 @@ String? motionForMood(
 /// - no motion from anyone else (buttons, gestures, games, notices, servo
 ///   tests) was sent for [ownerQuiet];
 /// - its own previous motion has ended, plus [gap];
-/// - the robot is not drawing a picture (its screen shows it);
+/// - the robot's screen is not showing a picture (until the home page's
+///   picture bubble is closed);
 /// - the robot reports no motion running (`status`), which also covers
 ///   the H5 page.
 /// A wish that waited longer than [expiry] is dropped. Which motion to do,
@@ -170,7 +171,7 @@ class BrainMotion extends ChangeNotifier {
     final owner = ble.lastMotionAt;
     if (owner != null && now.difference(owner) < ownerQuiet) return '主人在操作';
     // A motion's face would cover the picture on the robot's screen.
-    if (brain.isDrawing) return '在画画';
+    if (brain.showsDoodle && ble.supportsCanvas) return '屏幕在显示画';
     final until = _runningUntil;
     if (until != null && now.isBefore(until.add(gap))) return '刚动过';
     return null;

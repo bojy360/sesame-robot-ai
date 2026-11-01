@@ -45,6 +45,9 @@ public:
     esp_err_t ClearCanvas(uint32_t background);
     esp_err_t PaintCanvas(uint32_t rgb, const uint8_t* cells, size_t count);
     esp_err_t ShowCanvas(uint32_t duration_ms);
+    // Returns to idle if the canvas is (or is about to be) on screen; leaves
+    // any other face alone.
+    esp_err_t CloseCanvas();
     bool HasFace(const char* name) const;
     const char* CurrentFaceName() const;
     bool ready() const { return display_.ready() && queue_ != nullptr; }
@@ -66,6 +69,8 @@ private:
     QueueHandle_t queue_ = nullptr;
     TaskHandle_t task_ = nullptr;
     std::atomic<const char*> current_name_{"off"};
+    // The last request queued was a canvas, and no timeout has ended it.
+    std::atomic<bool> canvas_active_{false};
     // Written by ShowNotice, drawn by the face task.
     std::mutex notice_mutex_;
     std::array<uint8_t, OledDisplay::kBufferSize> notice_{};

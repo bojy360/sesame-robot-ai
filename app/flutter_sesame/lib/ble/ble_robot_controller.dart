@@ -293,10 +293,9 @@ class BleRobotController extends ChangeNotifier {
     }
   }
 
-  /// Keeps the finished picture up for [duration], then the robot returns
-  /// to its idle face.
-  Future<void> canvasShow({Duration duration = const Duration(seconds: 10)}) =>
-      request('canvas.show', {'ms': duration.inMilliseconds});
+  /// Takes the picture off the robot's screen (back to its idle face);
+  /// any other face on it stays.
+  Future<void> canvasClose() => request('canvas.close');
 
   /// Swings one joint briefly so the user can confirm it moves.
   Future<void> wiggle(String joint) {

@@ -215,8 +215,8 @@ class _HomePageState extends State<HomePage> {
   void _showBrainFace(String face) {
     if (!mounted) return;
     setState(() => _face = face);
-    // While drawing, the robot's screen shows the picture instead.
-    if (_ble.connected && !_brain.isDrawing) {
+    // The robot's screen shows the picture until the bubble is closed.
+    if (_ble.connected && !(_brain.showsDoodle && _ble.supportsCanvas)) {
       _ble.control(face: face).catchError((_) {});
     }
   }

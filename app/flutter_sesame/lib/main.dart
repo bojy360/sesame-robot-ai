@@ -62,7 +62,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   final _brain = ShallowBrain();
   late final _eyes = RobotEyes(ble: _ble, brain: _brain);
   late final _motions = BrainMotion(ble: _ble, brain: _brain);
-  late final _doodleMirror = DoodleMirror(ble: _ble, artist: _brain.artist);
+  late final _doodleMirror = DoodleMirror(
+    ble: _ble,
+    artist: _brain.artist,
+    store: _brain.store,
+  );
   late final _desk = DeskPetLink(brain: _brain);
   NoticeForwarder? _notices;
   NoticeForwarder? _deskNotices;

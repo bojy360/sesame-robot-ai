@@ -112,6 +112,7 @@ esp_err_t FaceController::SetFace(const char* name, FaceAnimationMode mode) {
     request.type = RequestType::SetFace;
     request.mode = mode;
     strlcpy(request.name, face->name, sizeof(request.name));
+    canvas_active_ = false;
     return xQueueOverwrite(queue_, &request) == pdTRUE ? ESP_OK : ESP_FAIL;
 }
 
@@ -119,6 +120,7 @@ esp_err_t FaceController::EnterIdle() {
     if (queue_ == nullptr) return ESP_ERR_INVALID_STATE;
     Request request = {};
     request.type = RequestType::Idle;
+    canvas_active_ = false;
     return xQueueOverwrite(queue_, &request) == pdTRUE ? ESP_OK : ESP_FAIL;
 }
 
@@ -128,6 +130,7 @@ esp_err_t FaceController::ShowPasskey(uint32_t passkey) {
     request.type = RequestType::Passkey;
     snprintf(request.name, sizeof(request.name), "%06lu",
              static_cast<unsigned long>(passkey % 1000000));
+    canvas_active_ = false;
     return xQueueOverwrite(queue_, &request) == pdTRUE ? ESP_OK : ESP_FAIL;
 }
 
@@ -141,6 +144,7 @@ esp_err_t FaceController::ShowNotice(const uint8_t* bitmap, uint32_t duration_ms
     Request request = {};
     request.type = RequestType::Notice;
     request.duration_ms = duration_ms;
+    canvas_active_ = false;
     return xQueueOverwrite(queue_, &request) == pdTRUE ? ESP_OK : ESP_FAIL;
 }
 
@@ -166,12 +170,18 @@ esp_err_t FaceController::ShowCanvas(uint32_t duration_ms) {
     return RequestCanvas(duration_ms);
 }
 
+esp_err_t FaceController::CloseCanvas() {
+    if (queue_ == nullptr) return ESP_ERR_INVALID_STATE;
+    return canvas_active_ ? EnterIdle() : ESP_OK;
+}
+
 // duration_ms 0 holds the canvas until the next request.
 esp_err_t FaceController::RequestCanvas(uint32_t duration_ms) {
     if (queue_ == nullptr) return ESP_ERR_INVALID_STATE;
     Request request = {};
     request.type = RequestType::Canvas;
     request.duration_ms = duration_ms;
+    canvas_active_ = true;
     return xQueueOverwrite(queue_, &request) == pdTRUE ? ESP_OK : ESP_FAIL;
 }
 
@@ -258,6 +268,7 @@ void FaceController::TaskLoop() {
 
         if (notice && static_cast<int32_t>(xTaskGetTickCount() - notice_end) >= 0) {
             notice = false;
+            canvas_active_ = false;
             idle = true;
             face = FindFace("idle");
             if (face == nullptr) face = FallbackFace();
