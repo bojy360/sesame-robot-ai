@@ -461,7 +461,7 @@ void BleController::BuildInfo(char* output, size_t output_size) const {
     snprintf(output, output_size,
              "{\"v\":%u,\"name\":\"%s\",\"model\":\"sesame\",\"fw\":\"%.24s\","
              "\"caps\":[\"control\",\"status\",\"selftest\",\"joints\",\"wifi\",\"notice\","
-             "\"gimbal\"]}",
+             "\"gimbal\",\"canvas\"]}",
              kProtocolVersion, g_device_name, esp_app_get_description()->version);
 }
 
@@ -522,6 +522,10 @@ void BleController::HandleRequest(const char* request, char* response, size_t re
         HandleNotice(op, request, has_id, id, response, response_size);
         return;
     }
+    if (strncmp(op, "canvas", 6) == 0) {
+        HandleCanvas(op, request, has_id, id, response, response_size);
+        return;
+    }
     if (strcmp(op, "gimbal") == 0) {
         HandleGimbal(request, has_id, id, response, response_size);
         return;
@@ -551,6 +555,58 @@ void BleController::HandleRequest(const char* request, char* response, size_t re
         if (motion_.Submit(motion) != ESP_OK) error = "busy";
     } else if (faces_.SetFace(face) != ESP_OK) {
         error = "display_unavailable";
+    }
+    WriteResponse(response, response_size, has_id, id, error == nullptr, error);
+}
+
+void BleController::HandleCanvas(const char* op, const char* request, bool has_id, uint32_t id,
+                                 char* response, size_t response_size) {
+    const char* error = nullptr;
+    if (!faces_.ready()) {
+        error = "display_unavailable";
+    } else if (strcmp(op, "canvas.clear") == 0) {
+        uint32_t background = 0;
+        ExtractJsonUint(request, "bg", &background);
+        if (background > 0xFFFFFF) {
+            error = "bad_request";
+        } else if (faces_.ClearCanvas(background) != ESP_OK) {
+            error = "display_unavailable";
+        }
+    } else if (strcmp(op, "canvas") == 0) {
+        // `p` lists cell indexes (y * 16 + x) as two hex digits each.
+        char cells_hex[kMaxRequestLength] = {};
+        uint8_t cells[kMaxRequestLength / 2];
+        uint32_t rgb = 0;
+        size_t count = 0;
+        bool valid = ExtractJsonUint(request, "rgb", &rgb) && rgb <= 0xFFFFFF &&
+                     ExtractJsonString(request, "p", cells_hex, sizeof(cells_hex));
+        const size_t length = valid ? strlen(cells_hex) : 0;
+        valid = valid && length > 0 && length % 2 == 0;
+        auto nibble = [](char c) -> int {
+            if (c >= '0' && c <= '9') return c - '0';
+            if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+            if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+            return -1;
+        };
+        for (size_t i = 0; valid && i < length; i += 2) {
+            const int high = nibble(cells_hex[i]);
+            const int low = nibble(cells_hex[i + 1]);
+            valid = high >= 0 && low >= 0;
+            cells[count++] = static_cast<uint8_t>(high * 16 + low);
+        }
+        if (!valid) {
+            error = "bad_request";
+        } else if (faces_.PaintCanvas(rgb, cells, count) != ESP_OK) {
+            error = "display_unavailable";
+        }
+    } else if (strcmp(op, "canvas.show") == 0) {
+        uint32_t duration_ms = kDefaultNoticeMs;
+        if (ExtractJsonUint(request, "ms", &duration_ms)) {
+            duration_ms = std::clamp<uint32_t>(duration_ms, kMinNoticeMs, kMaxNoticeMs);
+        }
+        if (faces_.ShowCanvas(duration_ms) != ESP_OK) error = "display_unavailable";
+    } else {
+        error = "unsupported_op";
     }
     WriteResponse(response, response_size, has_id, id, error == nullptr, error);
 }

@@ -19,6 +19,21 @@ void main() {
     expect(bytes.length, lessThanOrEqualTo(180));
   });
 
+  test('splits canvas cells into hex requests that fit one packet', () {
+    final chunks = SesameBle.canvasChunks(
+      0xffe53935,
+      List.generate(256, (i) => i),
+    );
+    expect(chunks, hasLength(5));
+    expect(chunks.first['rgb'], 0xe53935);
+    expect((chunks.first['p'] as String).substring(0, 8), '00010203');
+    expect(chunks.last['p'], endsWith('feff'));
+    for (final chunk in chunks) {
+      final bytes = SesameBle.encodeRequest(0x7fffffff, 'canvas', chunk);
+      expect(bytes.length, lessThanOrEqualTo(180));
+    }
+  });
+
   test('decodes an error response', () {
     final response = BleResponse(
       SesameBle.decode(

@@ -56,6 +56,9 @@ Wi-Fi 配网是**独立的 GATT 服务**（见下文「Wi-Fi 配网服务」）�
 | `wiggle` | `joint`（`R1`…`L4`） | 让单个舵机在当前角度（未使能时为 90°）附近 ±20° 摆动两次（约 2 秒）后停在原角度，其他舵机不动；立即返回，动作异步执行，可被任何新命令打断 |
 | `notice` | `at`、`data` | 写入提示位图的一段：`data` 为 base64（解码后 1–90 字节），写到字节偏移 `at`（0–1023）处；`at` 为 0 时先清空位图。位图为 128×64 单色，image2cpp 格式（逐行、每字节 8 个水平像素、高位在左，1 为点亮），共 1024 字节，按 90 字节分 12 段发送 |
 | `notice.show` | `ms`、`command`（均可选） | 在 OLED 上显示已写入的位图 `ms` 毫秒（默认 10000，限定在 1000–60000）后回到待机表情；期间任何表情请求都会替换它。给出 `command` 时同时执行该运动命令且不改变屏幕，但机器人正在执行其他动作时跳过运动 |
+| `canvas.clear` | `bg`（可选，默认 0） | 开始一幅 16×16 像素画：画布全部填成背景色 `bg`（RGB 整数 0–16777215，如 `2763306` 即 `#2A2A2A`），屏幕切到画布并一直保持，直到 `canvas.show` 到时或任何表情请求 |
+| `canvas` | `rgb`、`p` | 把 `p` 列出的格子涂成 `rgb`（RGB 整数）。`p` 为十六进制字符串，每格两位、为格子序号 `y*16+x`（如 `"0011ff"` 为 (0,0)、(1,1)、(15,15)），1–56 格；擦除时涂背景色。屏幕被表情替换后，下一次 `canvas` 会重画整幅 |
+| `canvas.show` | `ms`（可选） | 画完后再显示画布 `ms` 毫秒（默认 10000，限定在 1000–60000），然后回到待机表情 |
 | `gimbal` | `pan`、`tilt`、`dpan`、`dtilt`、`vpan`、`vtilt`、`track`（均可选） | 摄像头云台，见下文 |
 | `ping` | — | 连通性测试 |
 
@@ -71,11 +74,11 @@ Wi-Fi 配网是**独立的 GATT 服务**（见下文「Wi-Fi 配网服务」）�
 
 | `error` | 含义 |
 |---|---|
-| `bad_request` | JSON 缺少 `op`，或 `control` 缺少 `command`/`face`，或 `notice` 的 `at`/`data` 无效 |
+| `bad_request` | JSON 缺少 `op`，或 `control` 缺少 `command`/`face`，或 `notice` 的 `at`/`data` 无效，或 `canvas` 的 `rgb`/`p` 无效 |
 | `unsupported_op` | 固件不支持该 `op` |
 | `unknown_command` | 运动命令名无效 |
 | `unknown_face` | 表情不存在 |
-| `display_unavailable` | OLED 不可用 |
+| `display_unavailable` | 屏幕不可用 |
 | `busy` | 运动队列不可用 |
 | `unknown_joint` | `joint` 不是 `R1`…`L4` 或 0–7 |
 | `driver_unavailable` | PCA9685 初始化失败，舵机驱动不可用 |
@@ -128,10 +131,10 @@ SG90 舵机没有反馈信号，`selftest` **无法判断舵机是否插好或�
 ## 设备信息（读取 `0004`）
 
 ```json
-{"v":1,"name":"Sesame-A1B2","model":"sesame","fw":"589da6a","caps":["control","status","selftest","joints","wifi","notice","gimbal"]}
+{"v":1,"name":"Sesame-A1B2","model":"sesame","fw":"589da6a","caps":["control","status","selftest","joints","wifi","notice","gimbal","canvas"]}
 ```
 
-`caps` 列出固件支持的能力，App 据此决定显示哪些功能（`notice`：支持 `notice` / `notice.show` 提示屏；`gimbal`：支持摄像头云台）。
+`caps` 列出固件支持的能力，App 据此决定显示哪些功能（`notice`：支持 `notice` / `notice.show` 提示屏；`gimbal`：支持摄像头云台；`canvas`：屏幕可同步显示 16×16 像素画，240×240 彩屏铺满整屏显示原色，128×64 OLED 居中显示 64×64 单色版）。
 
 ## Wi-Fi 配网服务
 

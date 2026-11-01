@@ -47,6 +47,9 @@ public:
     static constexpr int kWidth = 128;
     static constexpr int kHeight = 64;
     static constexpr size_t kBufferSize = kWidth * kHeight / 8;
+    // The App's 16x16 pixel drawings (DoodleArtist).
+    static constexpr int kCanvasSize = 16;
+    static constexpr int kCanvasCells = kCanvasSize * kCanvasSize;
 
     explicit OledDisplay(OledPins pins = {}) : pins_(pins) {}
 
@@ -56,11 +59,19 @@ public:
     // Draws a row of large digits (0-9 only) centred on the screen, e.g. a
     // BLE pairing passkey.
     esp_err_t DrawDigits(const char* digits);
+    // Draws a kCanvasSize x kCanvasSize picture, one RGB888 colour per cell
+    // in row-major order. The TFT fills the screen with 15x15-pixel cells;
+    // the OLED shows a centred 64x64 image with cells unlike `background` lit.
+    esp_err_t DrawCanvas(const uint32_t* cells, uint32_t background);
     bool ready() const { return ready_; }
     const OledPins& pins() const { return pins_; }
 
 private:
     esp_err_t InitializePanel();
+    // ST7789 only: opens a full-width write window over visible rows
+    // first_row..last_row, and blanks the whole panel.
+    esp_err_t SetWindow(int first_row, int last_row);
+    esp_err_t BlankPanel();
     esp_err_t SendCommand(uint8_t command);
     esp_err_t SendCommands(const uint8_t* commands, size_t length);
     esp_err_t SendData(const uint8_t* data, size_t length);
@@ -72,6 +83,8 @@ private:
     std::array<uint8_t, kBufferSize> framebuffer_{};
     // ST7789 only: DMA-capable RGB565 buffer for a band of panel rows.
     uint8_t* line_buffer_ = nullptr;
+    // ST7789 only: a canvas covered the rows outside the face band.
+    bool panel_dirty_ = false;
     bool ready_ = false;
 };
 

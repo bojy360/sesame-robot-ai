@@ -36,12 +36,21 @@ public:
     // row-major, MSB first) for `duration_ms`, then returns to idle. Any
     // face request made meanwhile replaces it.
     esp_err_t ShowNotice(const uint8_t* bitmap, uint32_t duration_ms);
+    // The App's live pixel drawing (OledDisplay::kCanvasSize squared cells,
+    // RGB888). ClearCanvas fills it with `background`, PaintCanvas sets
+    // `count` cells (indexes y * 16 + x) to `rgb`; both show the canvas until
+    // ShowCanvas or a face request. ShowCanvas keeps it for `duration_ms`,
+    // then returns to idle. A face request meanwhile replaces it; the next
+    // paint shows the whole canvas again.
+    esp_err_t ClearCanvas(uint32_t background);
+    esp_err_t PaintCanvas(uint32_t rgb, const uint8_t* cells, size_t count);
+    esp_err_t ShowCanvas(uint32_t duration_ms);
     bool HasFace(const char* name) const;
     const char* CurrentFaceName() const;
     bool ready() const { return display_.ready() && queue_ != nullptr; }
 
 private:
-    enum class RequestType : uint8_t { SetFace, Idle, Passkey, Notice };
+    enum class RequestType : uint8_t { SetFace, Idle, Passkey, Notice, Canvas };
     struct Request {
         RequestType type = RequestType::SetFace;
         FaceAnimationMode mode = FaceAnimationMode::Loop;
@@ -51,6 +60,7 @@ private:
 
     static void TaskEntry(void* context);
     void TaskLoop();
+    esp_err_t RequestCanvas(uint32_t duration_ms);
 
     OledDisplay& display_;
     QueueHandle_t queue_ = nullptr;
@@ -59,6 +69,10 @@ private:
     // Written by ShowNotice, drawn by the face task.
     std::mutex notice_mutex_;
     std::array<uint8_t, OledDisplay::kBufferSize> notice_{};
+    // Written by the canvas calls, drawn by the face task.
+    std::mutex canvas_mutex_;
+    std::array<uint32_t, OledDisplay::kCanvasCells> canvas_{};
+    uint32_t canvas_background_ = 0;
 };
 
 }  // namespace sesame

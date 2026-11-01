@@ -215,7 +215,10 @@ class _HomePageState extends State<HomePage> {
   void _showBrainFace(String face) {
     if (!mounted) return;
     setState(() => _face = face);
-    if (_ble.connected) _ble.control(face: face).catchError((_) {});
+    // While drawing, the robot's screen shows the picture instead.
+    if (_ble.connected && !_brain.isDrawing) {
+      _ble.control(face: face).catchError((_) {});
+    }
   }
 
   int _brainTaps = 0;

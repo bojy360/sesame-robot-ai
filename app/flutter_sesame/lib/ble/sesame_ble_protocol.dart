@@ -63,6 +63,23 @@ class SesameBle {
     ];
   }
 
+  /// Cells per `canvas` request: two hex digits each keeps the largest
+  /// request under 180 bytes.
+  static const canvasChunkCells = 56;
+
+  /// Splits painting [cells] (`y * 16 + x`) with [rgb] into `canvas`
+  /// request fields (`rgb`, `p`).
+  static List<Map<String, Object>> canvasChunks(int rgb, List<int> cells) => [
+    for (var at = 0; at < cells.length; at += canvasChunkCells)
+      {
+        'rgb': rgb & 0xffffff,
+        'p': cells
+            .sublist(at, min(at + canvasChunkCells, cells.length))
+            .map((c) => c.toRadixString(16).padLeft(2, '0'))
+            .join(),
+      },
+  ];
+
   static Map<String, dynamic> decode(List<int> value) {
     final decoded = jsonDecode(utf8.decode(value));
     if (decoded is! Map<String, dynamic>) {

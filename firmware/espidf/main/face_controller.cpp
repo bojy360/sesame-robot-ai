@@ -92,7 +92,7 @@ esp_err_t FaceController::Start() {
     }
     queue_ = xQueueCreate(1, sizeof(Request));
     if (queue_ == nullptr) return ESP_ERR_NO_MEM;
-    if (xTaskCreate(TaskEntry, "sesame_face", 4096, this, 5, &task_) != pdPASS) {
+    if (xTaskCreate(TaskEntry, "sesame_face", 6144, this, 5, &task_) != pdPASS) {
         vQueueDelete(queue_);
         queue_ = nullptr;
         return ESP_ERR_NO_MEM;
@@ -144,6 +144,37 @@ esp_err_t FaceController::ShowNotice(const uint8_t* bitmap, uint32_t duration_ms
     return xQueueOverwrite(queue_, &request) == pdTRUE ? ESP_OK : ESP_FAIL;
 }
 
+esp_err_t FaceController::ClearCanvas(uint32_t background) {
+    {
+        std::lock_guard<std::mutex> lock(canvas_mutex_);
+        canvas_.fill(background);
+        canvas_background_ = background;
+    }
+    return RequestCanvas(0);
+}
+
+esp_err_t FaceController::PaintCanvas(uint32_t rgb, const uint8_t* cells, size_t count) {
+    if (cells == nullptr) return ESP_ERR_INVALID_ARG;
+    {
+        std::lock_guard<std::mutex> lock(canvas_mutex_);
+        for (size_t i = 0; i < count; ++i) canvas_[cells[i]] = rgb;
+    }
+    return RequestCanvas(0);
+}
+
+esp_err_t FaceController::ShowCanvas(uint32_t duration_ms) {
+    return RequestCanvas(duration_ms);
+}
+
+// duration_ms 0 holds the canvas until the next request.
+esp_err_t FaceController::RequestCanvas(uint32_t duration_ms) {
+    if (queue_ == nullptr) return ESP_ERR_INVALID_STATE;
+    Request request = {};
+    request.type = RequestType::Canvas;
+    request.duration_ms = duration_ms;
+    return xQueueOverwrite(queue_, &request) == pdTRUE ? ESP_OK : ESP_FAIL;
+}
+
 const char* FaceController::CurrentFaceName() const {
     return current_name_.load();
 }
@@ -183,6 +214,25 @@ void FaceController::TaskLoop() {
                 idle = false;
                 idle_blink = false;
                 notice = true;
+                notice_end = xTaskGetTickCount() + pdMS_TO_TICKS(request.duration_ms);
+                continue;
+            }
+            if (request.type == RequestType::Canvas) {
+                // Copied first so the BLE task can paint while this draws.
+                std::array<uint32_t, OledDisplay::kCanvasCells> cells;
+                uint32_t background;
+                {
+                    std::lock_guard<std::mutex> lock(canvas_mutex_);
+                    cells = canvas_;
+                    background = canvas_background_;
+                }
+                ESP_ERROR_CHECK_WITHOUT_ABORT(display_.DrawCanvas(cells.data(), background));
+                current_name_.store("canvas");
+                face = nullptr;
+                idle = false;
+                idle_blink = false;
+                // Timed like a notice once the drawing is finished.
+                notice = request.duration_ms > 0;
                 notice_end = xTaskGetTickCount() + pdMS_TO_TICKS(request.duration_ms);
                 continue;
             }

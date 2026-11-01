@@ -43,6 +43,8 @@ public:
     // (or unconditionally when `force`). Called from the joint timer task.
     void PublishJoints(bool force);
     // Notice screen: `notice` writes bitmap chunks, `notice.show` displays them.
+    void HandleCanvas(const char* op, const char* request, bool has_id, uint32_t id,
+                      char* response, size_t response_size);
     void HandleNotice(const char* op, const char* request, bool has_id, uint32_t id,
                       char* response, size_t response_size);
 

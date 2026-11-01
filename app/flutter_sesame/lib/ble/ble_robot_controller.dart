@@ -36,6 +36,11 @@ class BleRobotController extends ChangeNotifier {
   bool get supportsNotice =>
       (_info['caps'] as List<dynamic>? ?? const []).contains('notice');
 
+  /// Whether the robot's screen can mirror the 16x16 pixel drawings
+  /// (`canvas` capability).
+  bool get supportsCanvas =>
+      (_info['caps'] as List<dynamic>? ?? const []).contains('canvas');
+
   /// Whether the firmware drives a camera gimbal (`gimbal` capability).
   bool get supportsGimbal =>
       (_info['caps'] as List<dynamic>? ?? const []).contains('gimbal');
@@ -275,6 +280,23 @@ class BleRobotController extends ChangeNotifier {
       'command': command,
     });
   }
+
+  /// Starts a new picture on the robot's screen, filled with [background]
+  /// (RGB, no alpha). The canvas stays up while it is painted.
+  Future<void> canvasClear(int background) =>
+      request('canvas.clear', {'bg': background & 0xffffff});
+
+  /// Paints [cells] (`y * 16 + x`) of the robot's canvas with [rgb].
+  Future<void> canvasPaint(int rgb, List<int> cells) async {
+    for (final chunk in SesameBle.canvasChunks(rgb, cells)) {
+      await request('canvas', chunk);
+    }
+  }
+
+  /// Keeps the finished picture up for [duration], then the robot returns
+  /// to its idle face.
+  Future<void> canvasShow({Duration duration = const Duration(seconds: 10)}) =>
+      request('canvas.show', {'ms': duration.inMilliseconds});
 
   /// Swings one joint briefly so the user can confirm it moves.
   Future<void> wiggle(String joint) {

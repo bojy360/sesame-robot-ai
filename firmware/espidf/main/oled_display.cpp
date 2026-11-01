@@ -157,15 +157,20 @@ esp_err_t OledDisplay::SendData(const uint8_t* data, size_t length) {
 
 namespace {
 
-// Converts the menuconfig RGB888 colour to big-endian RGB565 at
-// `level`/4 brightness over a black background.
-uint16_t FaceColor(int level) {
-    constexpr uint32_t kRgb = CONFIG_SESAME_TFT_FACE_COLOR;
-    const uint32_t r = ((kRgb >> 16) & 0xff) * level / 4;
-    const uint32_t g = ((kRgb >> 8) & 0xff) * level / 4;
-    const uint32_t b = (kRgb & 0xff) * level / 4;
+// RGB888 to the panel's big-endian RGB565.
+uint16_t Rgb565(uint32_t rgb) {
+    const uint32_t r = (rgb >> 16) & 0xff;
+    const uint32_t g = (rgb >> 8) & 0xff;
+    const uint32_t b = rgb & 0xff;
     const uint16_t rgb565 = static_cast<uint16_t>(((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3));
     return static_cast<uint16_t>((rgb565 >> 8) | (rgb565 << 8));
+}
+
+// The menuconfig face colour at `level`/4 brightness over black.
+uint16_t FaceColor(int level) {
+    constexpr uint32_t kRgb = CONFIG_SESAME_TFT_FACE_COLOR;
+    return Rgb565(((((kRgb >> 16) & 0xff) * level / 4) << 16) |
+                  ((((kRgb >> 8) & 0xff) * level / 4) << 8) | ((kRgb & 0xff) * level / 4));
 }
 
 }  // namespace
@@ -191,17 +196,49 @@ esp_err_t OledDisplay::InitializePanel() {
     vTaskDelay(pdMS_TO_TICKS(20));
 
     // Blank the whole panel once; Flush only redraws the face band.
-    memset(line_buffer_, 0, kBandBytes);
-    const uint8_t window[] = {0, 0, 0, kPanelSize - 1};
-    const uint8_t rows[] = {0, kRowOffset, static_cast<uint8_t>((kRowOffset + kPanelSize - 1) >> 8),
-                            static_cast<uint8_t>(kRowOffset + kPanelSize - 1)};
+    return BlankPanel();
+}
+
+esp_err_t OledDisplay::SetWindow(int first_row, int last_row) {
+    first_row += kRowOffset;
+    last_row += kRowOffset;
+    const uint8_t columns[] = {0, 0, 0, kPanelSize - 1};
+    const uint8_t rows[] = {static_cast<uint8_t>(first_row >> 8), static_cast<uint8_t>(first_row),
+                            static_cast<uint8_t>(last_row >> 8), static_cast<uint8_t>(last_row)};
     ESP_RETURN_ON_ERROR(SendCommand(0x2A), kLogTag, "CASET");
-    ESP_RETURN_ON_ERROR(SendData(window, sizeof(window)), kLogTag, "CASET");
+    ESP_RETURN_ON_ERROR(SendData(columns, sizeof(columns)), kLogTag, "CASET");
     ESP_RETURN_ON_ERROR(SendCommand(0x2B), kLogTag, "RASET");
     ESP_RETURN_ON_ERROR(SendData(rows, sizeof(rows)), kLogTag, "RASET");
-    ESP_RETURN_ON_ERROR(SendCommand(0x2C), kLogTag, "RAMWR");
+    return SendCommand(0x2C);  // RAMWR
+}
+
+esp_err_t OledDisplay::BlankPanel() {
+    ESP_RETURN_ON_ERROR(SetWindow(0, kPanelSize - 1), kLogTag, "blank window");
+    memset(line_buffer_, 0, kBandBytes);
     for (int row = 0; row < kPanelSize; row += kBandRows) {
         ESP_RETURN_ON_ERROR(SendData(line_buffer_, kBandBytes), kLogTag, "blank");
+    }
+    panel_dirty_ = false;
+    return ESP_OK;
+}
+
+esp_err_t OledDisplay::DrawCanvas(const uint32_t* cells, uint32_t background) {
+    (void)background;  // Every cell carries its own colour on the TFT.
+    if (!ready_) return ESP_ERR_INVALID_STATE;
+    if (cells == nullptr) return ESP_ERR_INVALID_ARG;
+    constexpr int kCell = kPanelSize / kCanvasSize;
+    ESP_RETURN_ON_ERROR(SetWindow(0, kPanelSize - 1), kLogTag, "canvas window");
+    panel_dirty_ = true;
+    auto* pixels = reinterpret_cast<uint16_t*>(line_buffer_);
+    for (int band = 0; band < kPanelSize; band += kBandRows) {
+        for (int dy = 0; dy < kBandRows; ++dy) {
+            const uint32_t* row = cells + ((band + dy) / kCell) * kCanvasSize;
+            uint16_t* out = pixels + dy * kPanelSize;
+            for (int x = 0; x < kCanvasSize; ++x) {
+                std::fill_n(out + x * kCell, kCell, Rgb565(row[x]));
+            }
+        }
+        ESP_RETURN_ON_ERROR(SendData(line_buffer_, kBandBytes), kLogTag, "canvas band");
     }
     return ESP_OK;
 }
@@ -229,16 +266,9 @@ esp_err_t OledDisplay::Flush() {
         return (framebuffer_[(y / 8) * kWidth + x] >> (y & 7)) & 1;
     };
 
-    const int first_row = kRowOffset + kFaceTop;
-    const int last_row = first_row + kFaceHeight - 1;
-    const uint8_t columns[] = {0, 0, 0, kPanelSize - 1};
-    const uint8_t rows[] = {static_cast<uint8_t>(first_row >> 8), static_cast<uint8_t>(first_row),
-                            static_cast<uint8_t>(last_row >> 8), static_cast<uint8_t>(last_row)};
-    ESP_RETURN_ON_ERROR(SendCommand(0x2A), kLogTag, "CASET");
-    ESP_RETURN_ON_ERROR(SendData(columns, sizeof(columns)), kLogTag, "CASET");
-    ESP_RETURN_ON_ERROR(SendCommand(0x2B), kLogTag, "RASET");
-    ESP_RETURN_ON_ERROR(SendData(rows, sizeof(rows)), kLogTag, "RASET");
-    ESP_RETURN_ON_ERROR(SendCommand(0x2C), kLogTag, "RAMWR");
+    // A canvas left pixels above and below the face band.
+    if (panel_dirty_) ESP_RETURN_ON_ERROR(BlankPanel(), kLogTag, "blank after canvas");
+    ESP_RETURN_ON_ERROR(SetWindow(kFaceTop, kFaceTop + kFaceHeight - 1), kLogTag, "face window");
 
     auto* pixels = reinterpret_cast<uint16_t*>(line_buffer_);
     for (int band = 0; band < kFaceHeight; band += kBandRows) {
@@ -282,6 +312,25 @@ esp_err_t OledDisplay::InitializePanel() {
         0xAF,
     };
     return SendCommands(kInitCommands, sizeof(kInitCommands));
+}
+
+esp_err_t OledDisplay::DrawCanvas(const uint32_t* cells, uint32_t background) {
+    if (!ready_) return ESP_ERR_INVALID_STATE;
+    if (cells == nullptr) return ESP_ERR_INVALID_ARG;
+    constexpr int kCell = kHeight / kCanvasSize;
+    constexpr int kLeft = (kWidth - kHeight) / 2;
+    framebuffer_.fill(0);
+    for (int i = 0; i < kCanvasCells; ++i) {
+        if (cells[i] == background) continue;
+        for (int dy = 0; dy < kCell; ++dy) {
+            const int y = (i / kCanvasSize) * kCell + dy;
+            for (int dx = 0; dx < kCell; ++dx) {
+                const int x = kLeft + (i % kCanvasSize) * kCell + dx;
+                framebuffer_[(y / 8) * kWidth + x] |= static_cast<uint8_t>(1U << (y & 7));
+            }
+        }
+    }
+    return Flush();
 }
 
 esp_err_t OledDisplay::Flush() {

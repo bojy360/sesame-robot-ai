@@ -61,6 +61,8 @@ On the SuperMini every display and PCA9685 pin is on the two edge rows; GPIO 14-
 
 The 128x64 faces are drawn unchanged on the OLED. On the 240x240 TFT they are scaled to 240x120 with 2x2 supersampling (smooth edges) and centred vertically. The TFT runs in SPI mode 3, because modules without a CS pin need it. Its options are in `idf.py menuconfig` → *Sesame robot* → *Display (ST7789 TFT)*: face colour (RGB888, default white), 180-degree rotation, colour inversion (on for IPS panels; turn it off if the background shows white) and SPI clock (default 40 MHz; lower it if long wires cause noise). The boot log shows `ST7789 SPI ready: CLK=11 DATA=12 RES=10 DC=13 CS/BLK=7` (SuperMini), or `SSD1306 SPI ready: ...` for the OLED.
 
+While the App's robot draws a 16x16 pixel picture, the BLE `canvas.clear` / `canvas` / `canvas.show` operations mirror it on the display (`canvas` capability, see [docs/ble-protocol.md](../../docs/ble-protocol.md)). The TFT fills the screen with 15x15-pixel cells in their colours; the OLED shows a centred 64x64 monochrome version, with every cell not in the background colour lit. The picture stays up while it is painted, and for `ms` (default 10 s) after `canvas.show`; any face request replaces it, and the next `canvas` paint redraws the whole picture.
+
 ### OV2640 parallel camera
 
 The firmware targets the 18-pin **BYDZ OV2640** breakout. It carries its own oscillator and has no `XCLK` pin, so the driver runs with `pin_xclk = -1`. SCCB uses I2C1 on its own pins; the PCA9685 keeps I2C0.
