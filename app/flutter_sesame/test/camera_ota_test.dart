@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -32,6 +33,10 @@ class _Module implements HttpClientAdapter {
   int received = 0;
   int otaStatus = 200;
 
+  /// Drops the upload connection without answering, like a module that
+  /// crashed mid-upload.
+  bool dropUpload = false;
+
   ResponseBody _json(Object body, int status) => ResponseBody.fromString(
     jsonEncode(body),
     status,
@@ -51,6 +56,7 @@ class _Module implements HttpClientAdapter {
       await for (final chunk in requestStream!) {
         received += chunk.length;
       }
+      if (dropUpload) throw const SocketException('Connection reset by peer');
       return otaStatus == 200
           ? _json({'ok': true}, 200)
           : _json({'error': '未授权'}, otaStatus);
@@ -129,6 +135,27 @@ void main() {
       ),
       throwsA(
         isA<StateError>().having((e) => e.message, 'message', contains('已恢复')),
+      ),
+    );
+  });
+
+  test('says when the module restarted during the upload', () async {
+    final module = _Module([
+      {'version': '1.0.0', 'uptime': 0, 'reset': 'int_wdt'},
+    ])..dropUpload = true;
+    expect(
+      updater(module).run(
+        host: 'cam',
+        firmware: CameraFirmware.parse(image()),
+        grant: () async => 'ab' * 16,
+        onProgress: (_, _) {},
+      ),
+      throwsA(
+        isA<StateError>().having(
+          (e) => e.message,
+          'message',
+          '模块在上传时重启了（int_wdt）',
+        ),
       ),
     );
   });

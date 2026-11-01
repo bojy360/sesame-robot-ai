@@ -87,12 +87,13 @@ idf.py -p PORT flash monitor
 
 - 使用 ESP32-CAM-MB 底板时，大多数情况下可以自动进入下载模式；如果提示 `Failed to connect`，按住底板上的 `IO0` 键，再按一下 `RST`，然后松开 `IO0`。
 - 使用 USB-TTL 时：`U0R`↔TX、`U0T`↔RX、GND 共地，烧录前把 **`IO0` 接 GND** 再上电；烧完后断开 `IO0`，然后重新上电运行。
-- 固件使用两个 1.9 MB 的 OTA 分区（`partitions.csv`），并开启了启动回滚。**从旧版（单分区）固件升级时，必须先用线完整烧录一次**（上面的 `flash` 命令会同时写入 bootloader 和新分区表），之后才能在 App 里无线升级。已有的 `sdkconfig` 仍保留旧的分区设置：在 `menuconfig` 中改为 *Partition Table → Custom partition table CSV*（文件 `partitions.csv`）并打开 *Bootloader config → Enable app rollback support*，或者删除 `sdkconfig` 后重新配置（配对密钥要重新填）。
-- *Sesame camera module* 菜单可以设置分辨率（VGA 640×480 约 15～25 fps；QVGA 320×240 约 30 fps、延迟更低）、JPEG 质量和画面翻转（模块倒装时把两个翻转选项都打开，相当于旋转 180°）。
+- 固件使用两个 1.9 MB 的 OTA 分区和一个 64 KB 的崩溃转储（core dump）分区（`partitions.csv`），并开启了启动回滚。**分区表变化时（从单分区固件，或从没有 `coredump` 分区的 1.0.2 及更早版本升级），必须先用线完整烧录一次**（上面的 `flash` 命令会同时写入 bootloader 和新分区表），之后才能在 App 里无线升级。已有的 `sdkconfig` 仍保留旧的分区设置：在 `menuconfig` 中改为 *Partition Table → Custom partition table CSV*（文件 `partitions.csv`）并打开 *Bootloader config → Enable app rollback support*，或者删除 `sdkconfig` 后重新配置（配对密钥要重新填）。
+- *Sesame camera module* 菜单可以设置分辨率、JPEG 质量和画面翻转。JPEG 输出时 OV2640 直接用 20 MHz XCLK：**400×296（CIF，默认）及以下**走传感器的 CIF 模式（传感器约 50 fps），实际 30 fps 以上；**640×480（VGA）**走 SVGA 模式，传感器最多约 25 fps，无论网络多好都到不了 30；320×240（QVGA）更快、延迟更低。已有的 `sdkconfig` 保留原来选的分辨率。
+- **摄像头时钟（XCLK）按 Wi-Fi 信道自动选择**：传感器时钟和 8 位数据线会在整数倍频率上辐射谐波，板载天线就在几毫米外，谐波一旦落进 Wi-Fi 信道，模块自己的接收机就被干扰，收不到路由器的帧和 ACK，大包反复重传——信号明明很好（-50 dBm 左右），画面却只有个位数帧率。实测信道 1：XCLK 20 MHz（谐波 2420 MHz）只有 3～4 fps、1400 字节 ping 平均 130 ms 并丢包；10 MHz 更差；关掉摄像头则完全正常；改用 80/3 = 26.67 MHz（谐波 2400.0 与 2426.7 MHz，都在 2401～2423 MHz 之外）后 30～45 fps、0 丢包。固件只用 80 MHz 能整除出来的时钟（26.67、20、16 MHz，24 MHz 这类除不尽的时钟会抖动，传感器出不了图），连上 Wi-Fi 后按信道选谐波离信道中心最远的一个，路由器换信道时自动切换（画面会断一下再自动重连）。信道 1、2、6、7、11、12、13 用 26.67 MHz，谐波离中心 8 MHz 以上；信道 3、4、5、8、9、10 最好也只有 6～8 MHz，帧率可能偏低，**建议把路由器 2.4 GHz 固定在 1、6 或 11 信道**。`/status` 的 `channel` 和 `xclk`（kHz）显示当前选择（模块倒装时把两个翻转选项都打开，相当于旋转 180°）。
 
 ## 固件版本与无线升级（OTA）
 
-版本号在 [`CMakeLists.txt`](CMakeLists.txt) 的 `PROJECT_VER` 中（当前 `1.0.0`），每次发布新固件前都要调高。它会写进固件文件，开机日志打印 `firmware 1.0.0`，`/status` 返回 `version`。
+版本号在 [`CMakeLists.txt`](CMakeLists.txt) 的 `PROJECT_VER` 中（当前 `1.0.4`），每次发布新固件前都要调高。它会写进固件文件，开机日志打印 `firmware <版本号>`，`/status` 返回 `version`。
 
 升级流程：
 
@@ -117,7 +118,8 @@ idf.py -p PORT flash monitor
 3. **机器人连上 Wi-Fi 以后**，把同一组凭据加密下发给模块；模块保存凭据并连接路由器，之后重启也会自动重连。机器人只下发它自己成功连上过的网络。
 4. 模块每 2 秒向机器人报告一次自己的 IP。App 通过蓝牙读取 `wifi.status` 时会多一个 `camIp` 字段（见 [`docs/ble-protocol.md`](../../docs/ble-protocol.md)），摄像头画面、VR 和"让浅脑用眼睛"都会自动改用这个地址；Quest 3 VR 驾驶舱（[`software/sesame-cockpit`](../../software/sesame-cockpit/README.md)）从 `/api/status` 读到同一个 `camIp`，大屏画面也会自动改连模块。
 5. 在 App 里"忘记网络"时，机器人也会通知模块删除保存的网络。
-6. 给机器人**重新配网**（例如从家里 Wi-Fi 换到手机热点）后，两块板会处在不同信道上。模块和机器人失联 20 秒后会断开旧网络，回到第 2 步轮询信道；找到机器人后，机器人把新网络下发给模块。整个过程一般在 1 分钟内完成，不用重启模块。
+6. **配网成功后，模块的 Wi-Fi 和视频不再依赖机器人**：和机器人失联（机器人关机、信号弱）时，模块留在自己的网络上照常出画面，ESP-NOW 只在当前信道上等机器人回来，不会断开 Wi-Fi 去找。只有模块自己的 Wi-Fi 连不上时（网络消失、密码改了）才在重连间隙轮询信道找机器人。
+7. 给机器人**重新配网**（例如从家里 Wi-Fi 换到手机热点）后，两块板会处在不同信道上，模块收不到机器人。此时**重启一次模块**：开机 10 秒内在原网络上听不到机器人，模块就离开原网络、轮询信道找机器人（最多到开机后 40 秒），找到后机器人下发新网络；40 秒内没找到就回到原网络。正常开机时机器人在同一网络上，10 秒内就能听到，不会离开网络。
 
 模块背面的**红色 LED 常亮**，表示已经和机器人建立链路并连上了 Wi-Fi。App 的「机器人信息」页有「ESP32-CAM 摄像头」一组，分别显示主从连接、模块 Wi-Fi、模块 IP，以及手机能否直接访问模块。
 
@@ -127,7 +129,7 @@ idf.py -p PORT flash monitor
 | --- | --- |
 | `http://<模块IP>/capture` | 拍一张 JPEG；加 `?flash=1` 时点亮闪光灯拍照 |
 | `http://<模块IP>:81/stream` | MJPEG 视频流，同一时间只服务一个观看者 |
-| `http://<模块IP>/status` | 模块的摄像头和 Wi-Fi 状态（JSON），含 `version`（固件版本）、`uptime`（开机秒数）和 `reset`（上次重启原因，`brownout` 表示供电跌落） |
+| `http://<模块IP>/status` | 模块的摄像头和 Wi-Fi 状态（JSON），含 `version`（固件版本）、`uptime`（开机秒数）、`reset`（上次重启原因：`brownout` 供电跌落，`int_wdt`/`task_wdt`/`watchdog` 看门狗），`stream`：视频流最近一个完整 5 秒在模块上测得的 `fps`、`kb`（每帧 KB）、`capture`（每帧等传感器的毫秒数）和 `send`（每帧发送的毫秒数），观看者离开后保留，`active` 表示现在是否有人在看；`crash`：上一次运行崩溃时保存到 flash 的转储摘要（崩溃的任务、`pc`、异常原因 `cause`、回溯地址 `bt`），没有崩溃时为 `null`；开机读出后就擦除，所以只反映最近一次。用崩溃那个版本的 ELF 解析地址：`xtensa-esp32-elf-addr2line -pfiaC -e build/sesame_cam.elf <pc> <bt…>`；`diag`：开机以来的计数——`streams`（视频连接次数，持续增长说明画面在反复断开重连）、`robotLink`/`linkLosses`（与机器人的 ESP-NOW 链路及断开次数）、`wifiDrops`/`lastDropReason`（Wi-Fi 掉线次数和最近原因码）、`wifiSuspends`（为寻找机器人主动断开 Wi-Fi 的次数） |
 | `POST http://<模块IP>/ota` | 无线升级：请求体为 `.bin`，请求头 `X-Ota-Token` 为机器人授权的一次性令牌；未授权返回 403 |
 | `http://<机器人IP>/capture` | 机器人返回 307 重定向到模块，兼容旧客户端 |
 
@@ -151,15 +153,18 @@ idf.py -p PORT flash monitor
 | 两边都没有 `paired` 日志 | 配对密钥不一致或为空；两块板距离太远 |
 | `paired` 后一直没有 `sent Wi-Fi` | 机器人自己还没连上 Wi-Fi（只下发已经成功连上的网络） |
 | 模块 `connecting` 后变为 `failed` | 路由器只有 5 GHz（ESP32 只支持 2.4 GHz）或信号太弱 |
-| 模块日志反复出现 `robot not reachable; leaving ...` | 两块板连到了 Mesh 路由器的不同节点，处在不同信道上，ESP-NOW 收不到，模块会断开并重新寻找机器人；让两者连接同一个 AP，或固定路由器的 2.4 GHz 信道 |
+| 「主从连接」显示未建立，但画面正常 | 两块板连到了 Mesh 路由器的不同节点（不同信道），或机器人信号弱，ESP-NOW 收不到。不影响视频；但 App 要靠这条链路拿到模块地址和升级授权，让两者连接同一个 AP，或固定路由器的 2.4 GHz 信道 |
+| 开机日志出现 `robot not heard at boot; leaving ...` | 开机 10 秒内没听到机器人：机器人没开机、换了网络或信号弱。模块会找到开机后 40 秒，找不到就回到原网络 |
 | 画面卡顿、模块反复重启 | 供电不足：检查独立降压模块、电容和导线；查看日志中有没有 `Brownout` |
 | 机器人一走路，画面先出条纹再卡住 | 模块和舵机共用 5V：舵机启动时电压被拉低，OV2640 数据出错（条纹），接着模块欠压重启。访问 `/status`，`uptime` 很小且 `reset` 为 `brownout` 即可确认。改用独立的 5V 降压模块并加电容（见上文"供电接线"）。App 会在画面中断 3 秒后自动重连，但只要共用电源，每次走路都会中断 |
+| 帧率低（App 画面左下角的 fps 远低于 30） | App 正在播放时，用电脑浏览器打开 `http://<模块IP>/status` 看 `stream`。先看 `channel`：在 3、4、5、8、9、10 信道时，摄像头时钟的谐波离信道较近（见上文"摄像头时钟"），把路由器 2.4 GHz 固定到 1、6 或 11。① `fps` 也低、`capture` 大（超过 30 ms）：传感器出帧慢——分辨率是 VGA（上限约 25 fps，改成 CIF），或光线太暗、自动曝光拉长了曝光时间。② `fps` 低、`send` 大：Wi-Fi 慢——信号弱（看 `rssi`，低于 -70 dBm 就要靠近路由器或换位置），或路由器拥塞；`kb` 太大时调高 JPEG 质量数值（画质略降、每帧更小）。③ 模块 `fps` 正常但 App 显示的低：问题在手机端，例如手机连的是另一个 AP 或 5 GHz 与 2.4 GHz 之间转发慢 |
 | 拍照或视频提示"摄像头不可用" | 摄像头排线没有插紧，或镜头模组损坏（日志：`OV2640 unavailable`） |
 
 ## 安全说明
 
 - Wi-Fi 凭据只在加密的 ESP-NOW 单播中传输（CCMP，密钥为配对密钥），每条消息还带 HMAC-SHA256 认证标签。凭据和"忘记网络"命令都必须回显模块当前的随机挑战值，模块接受一次后就更换挑战值，因此录下来的旧命令无法重放。
 - 凭据只来自机器人，而机器人的凭据只能经由要求配对码认证的蓝牙配网服务获得，和 [`docs/ble-protocol.md`](../../docs/ble-protocol.md) 的约定一致。
+- 上传开始写 flash 前，模块会先停掉摄像头（传感器 DMA、中断和视频流会和 flash 写入抢占），升级失败时再重新启动摄像头；成功时模块本来就会重启。
 - 无线升级的令牌同样只经由配对码认证的蓝牙服务和加密的 ESP-NOW 链路传给 App 与模块，见上文「固件版本与无线升级」。
 - 与机器人一样，Wi-Fi 密码以明文保存在模块的 NVS 中；对外发布的设备应启用 flash 与 NVS 加密。
 - 视频和拍照端点与机器人原来的一样，没有鉴权，局域网内任何设备都能访问。

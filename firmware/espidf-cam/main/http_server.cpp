@@ -1,9 +1,13 @@
 #include "http_server.hpp"
 
+#include "crash_report.hpp"
+#include "diagnostics.hpp"
+
 #include <cstdio>
 #include <cstring>
 
 extern "C" {
+#include "lwip/sockets.h"
 #include "esp_app_desc.h"
 #include "esp_check.h"
 #include "esp_log.h"
@@ -42,9 +46,9 @@ const char* ResetReasonName(esp_reset_reason_t reason) {
         case ESP_RST_EXT: return "external";
         case ESP_RST_SW: return "software";
         case ESP_RST_PANIC: return "panic";
-        case ESP_RST_INT_WDT:
-        case ESP_RST_TASK_WDT:
-        case ESP_RST_WDT: return "watchdog";
+        case ESP_RST_INT_WDT: return "int_wdt";    // interrupts blocked too long
+        case ESP_RST_TASK_WDT: return "task_wdt";  // a task never yielded
+        case ESP_RST_WDT: return "watchdog";       // other (RTC) watchdog
         case ESP_RST_DEEPSLEEP: return "deepsleep";
         // The 5V supply dipped, typically when servos on the same supply start.
         case ESP_RST_BROWNOUT: return "brownout";
@@ -119,14 +123,42 @@ esp_err_t HttpServer::StatusHandler(httpd_req_t* request) {
     const CameraWifiStatus wifi = self->wifi_.status();
     // `uptime` (s) and `reset` tell a reboot apart from a network stall:
     // "brownout" means the module's supply dipped.
-    char json[288];
+    StreamStats stream;
+    {
+        std::lock_guard<std::mutex> lock(self->stats_mutex_);
+        stream = self->stream_stats_;
+    }
+    // `stream`: the last complete 5 s of video measured on the module (fps
+    // sent, KB per frame, ms waiting for the sensor, ms sending), kept after
+    // the viewer leaves; `active` says whether one is watching now.
+    // `diag`: counters since boot, see Diagnostics. `crash`: the core dump
+    // summary of the run before this one, or null (see crash_report.hpp).
+    const Diagnostics& diag = g_diagnostics;
+    char json[896];
     snprintf(json, sizeof(json),
              "{\"version\":\"%s\",\"camera\":%s,\"wifi\":\"%s\",\"ip\":\"%s\","
-             "\"rssi\":%d,\"uptime\":%lld,\"reset\":\"%s\"}",
+             "\"rssi\":%d,\"channel\":%u,\"xclk\":%d,\"uptime\":%lld,\"reset\":\"%s\","
+             "\"stream\":{\"active\":%s,"
+             "\"fps\":%.1f,\"kb\":%u,\"capture\":%u,\"send\":%u},\"diag\":{"
+             "\"streams\":%lu,\"robotLink\":%s,\"linkLosses\":%lu,\"wifiDrops\":%lu,"
+             "\"lastDropReason\":%u,\"wifiSuspends\":%lu},\"crash\":%s}",
              esp_app_get_description()->version, self->camera_.ready() ? "true" : "false",
-             camlink::CameraWifiStateName(wifi.state), wifi.ip, wifi.rssi,
-             esp_timer_get_time() / 1000000, ResetReasonName(esp_reset_reason()));
+             camlink::CameraWifiStateName(wifi.state), wifi.ip, wifi.rssi, wifi.channel,
+             self->camera_.clock_hz() / 1000, esp_timer_get_time() / 1000000,
+             ResetReasonName(esp_reset_reason()), diag.streaming ? "true" : "false", stream.fps, stream.kb_per_frame,
+             stream.capture_ms, stream.send_ms,
+             static_cast<unsigned long>(diag.stream_sessions.load()),
+             diag.robot_linked ? "true" : "false",
+             static_cast<unsigned long>(diag.robot_link_losses.load()),
+             static_cast<unsigned long>(diag.wifi_drops.load()),
+             static_cast<unsigned>(diag.last_drop_reason.load()),
+             static_cast<unsigned long>(diag.wifi_suspends.load()), CrashReportJson());
     return SendJson(request, json);
+}
+
+void HttpServer::SetStreamStats(const StreamStats& stats) {
+    std::lock_guard<std::mutex> lock(stats_mutex_);
+    stream_stats_ = stats;
 }
 
 esp_err_t HttpServer::OtaHandler(httpd_req_t* request) {
@@ -136,10 +168,17 @@ esp_err_t HttpServer::OtaHandler(httpd_req_t* request) {
 // MJPEG (multipart/x-mixed-replace) until the viewer disconnects. The
 // server has one worker task, so a second viewer waits for the first.
 esp_err_t HttpServer::StreamHandler(httpd_req_t* request) {
-    Camera& camera = Self(request)->camera_;
+    HttpServer* self = Self(request);
+    Camera& camera = self->camera_;
     if (!camera.ready()) {
         return SendJson(request, "{\"error\":\"摄像头不可用\"}", "503 Service Unavailable");
     }
+    // Every frame ends in small writes (chunk trailer, next part header).
+    // With Nagle on they wait for the phone's delayed ACK, up to 200 ms
+    // per frame, so send each write at once.
+    const int nodelay = 1;
+    setsockopt(httpd_req_to_sockfd(request), IPPROTO_TCP, TCP_NODELAY, &nodelay,
+               sizeof(nodelay));
     char content_type[64];
     snprintf(content_type, sizeof(content_type), "multipart/x-mixed-replace;boundary=%s",
              kStreamBoundary);
@@ -147,6 +186,8 @@ esp_err_t HttpServer::StreamHandler(httpd_req_t* request) {
     httpd_resp_set_hdr(request, "Cache-Control", "no-store");
     httpd_resp_set_hdr(request, "Access-Control-Allow-Origin", "*");
     ESP_LOGI(kLogTag, "camera stream started");
+    ++g_diagnostics.stream_sessions;
+    g_diagnostics.streaming = true;
     // Logged every 5 s to tell a slow sensor (capture) from a slow link (send).
     struct Stats {
         httpd_req_t* request;
@@ -186,14 +227,19 @@ esp_err_t HttpServer::StreamHandler(httpd_req_t* request) {
         stats.capture_us += stats.frame_ready_us - capture_start_us;
         const int64_t elapsed_us = esp_timer_get_time() - stats.window_start_us;
         if (elapsed_us >= 5 * 1000 * 1000 && stats.frames > 0) {
-            ESP_LOGI(kLogTag, "stream: %.1f fps, %u KB/frame, capture %lld ms, send %lld ms",
-                     stats.frames * 1e6 / elapsed_us,
-                     static_cast<unsigned>(stats.bytes / stats.frames / 1024),
-                     stats.capture_us / stats.frames / 1000, stats.send_us / stats.frames / 1000);
+            const StreamStats window = {
+                .fps = static_cast<float>(stats.frames * 1e6 / elapsed_us),
+                .kb_per_frame = static_cast<unsigned>(stats.bytes / stats.frames / 1024),
+                .capture_ms = static_cast<unsigned>(stats.capture_us / stats.frames / 1000),
+                .send_ms = static_cast<unsigned>(stats.send_us / stats.frames / 1000)};
+            self->SetStreamStats(window);
+            ESP_LOGI(kLogTag, "stream: %.1f fps, %u KB/frame, capture %u ms, send %u ms",
+                     window.fps, window.kb_per_frame, window.capture_ms, window.send_ms);
             stats = {request, esp_timer_get_time(), 0, 0, 0, 0, 0};
         }
     }
     ESP_LOGI(kLogTag, "camera stream stopped: %s", esp_err_to_name(error));
+    g_diagnostics.streaming = false;
     // The connection is broken or the camera failed; close the socket.
     return ESP_FAIL;
 }

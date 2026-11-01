@@ -13,6 +13,7 @@ extern "C" {
 #include "esp_check.h"
 #include "esp_log.h"
 #include "esp_timer.h"
+#include "lwip/sockets.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 }
@@ -414,6 +415,12 @@ esp_err_t WebController::StreamHandler(httpd_req_t* request) {
     httpd_resp_set_type(request, content_type);
     httpd_resp_set_hdr(request, "Cache-Control", "no-store");
     httpd_resp_set_hdr(request, "Access-Control-Allow-Origin", "*");
+    // Every frame ends in small writes (chunk trailer, next part header).
+    // With Nagle on they wait for the viewer's delayed ACK, up to 200 ms
+    // per frame, so send each write at once.
+    const int nodelay = 1;
+    setsockopt(httpd_req_to_sockfd(request), IPPROTO_TCP, TCP_NODELAY, &nodelay,
+               sizeof(nodelay));
     ESP_LOGI(kLogTag, "camera stream started");
     // Logged every 5 s to tell a slow sensor (capture) from a slow link (send).
     struct Stats {

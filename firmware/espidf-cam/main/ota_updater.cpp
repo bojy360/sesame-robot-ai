@@ -140,6 +140,10 @@ esp_err_t OtaUpdater::HandleUpload(httpd_req_t* request) {
             error = CheckImage(buffer.get(), &description);
             if (error != nullptr) break;
             strlcpy(version, description->version, sizeof(version));
+            // The sensor's DMA, its interrupts and the stream compete with
+            // the flash writes, which stall both cores; the module restarts
+            // after the update anyway.
+            camera_.Stop();
             if (esp_ota_begin(slot, OTA_WITH_SEQUENTIAL_WRITES, &handle) != ESP_OK) {
                 error = "无法开始写入";
                 status = "500 Internal Server Error";
@@ -167,6 +171,9 @@ esp_err_t OtaUpdater::HandleUpload(httpd_req_t* request) {
     if (begun) esp_ota_abort(handle);
     if (error != nullptr) {
         busy_ = false;
+        if (!camera_.ready() && camera_.Initialize() != ESP_OK) {
+            ESP_LOGE(kLogTag, "camera did not restart after the failed update");
+        }
         return Fail(request, status, error);
     }
 

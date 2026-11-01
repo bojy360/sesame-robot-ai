@@ -1,5 +1,7 @@
 #pragma once
 
+#include <mutex>
+
 #include "camera.hpp"
 #include "camera_wifi.hpp"
 #include "ota_updater.hpp"
@@ -31,8 +33,19 @@ private:
     static esp_err_t StreamHandler(httpd_req_t* request);
     static esp_err_t OtaHandler(httpd_req_t* request);
 
+    // The last 5 s of the running stream, for /status; zeros without one.
+    struct StreamStats {
+        float fps = 0;
+        unsigned kb_per_frame = 0;
+        unsigned capture_ms = 0;
+        unsigned send_ms = 0;
+    };
+    void SetStreamStats(const StreamStats& stats);
+
     Camera& camera_;
     CameraWifi& wifi_;
+    std::mutex stats_mutex_;
+    StreamStats stream_stats_;
     OtaUpdater& ota_;
     httpd_handle_t server_ = nullptr;
     // MJPEG runs on its own server so a long-lived stream never blocks

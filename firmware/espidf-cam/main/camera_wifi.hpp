@@ -18,6 +18,7 @@ struct CameraWifiStatus {
     char ssid[33] = {};
     char ip[16] = {};
     int8_t rssi = 0;
+    uint8_t channel = 0;  // while connected
 };
 
 // Station-only Wi-Fi. The robot pushes credentials over the camera link; the
@@ -27,10 +28,12 @@ public:
     esp_err_t Start();
     esp_err_t Connect(const char* ssid, const char* password);
     esp_err_t Forget();
-    // Drops the stored network until the robot sends credentials again, so
-    // the camera link can hop channels to find a robot that moved to another
-    // network. Reports Failed, which makes the robot push its network.
+    // Leaves the stored network (kept in NVS) so the camera link can hop
+    // channels to find a robot that moved to another network. Reports
+    // Failed, which makes the robot push its network. Only at boot.
     esp_err_t Suspend();
+    // Rejoins the stored network after Suspend() found no robot.
+    esp_err_t Resume();
     CameraWifiStatus status() const;
 
 private:

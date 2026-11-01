@@ -1,5 +1,7 @@
 #include "camera.hpp"
 
+#include <algorithm>
+
 extern "C" {
 #include "driver/gpio.h"
 #include "esp_check.h"
@@ -13,10 +15,12 @@ namespace {
 constexpr char kLogTag[] = "sesame_cam";
 constexpr gpio_num_t kFlashGpio = GPIO_NUM_4;
 
-#ifdef CONFIG_SESAME_CAM_FRAME_QVGA
+#if defined(CONFIG_SESAME_CAM_FRAME_QVGA)
 constexpr framesize_t kFrameSize = FRAMESIZE_QVGA;
-#else
+#elif defined(CONFIG_SESAME_CAM_FRAME_VGA)
 constexpr framesize_t kFrameSize = FRAMESIZE_VGA;
+#else
+constexpr framesize_t kFrameSize = FRAMESIZE_CIF;
 #endif
 #ifdef CONFIG_SESAME_CAM_VFLIP
 constexpr int kVflip = 1;
@@ -31,8 +35,43 @@ constexpr int kHmirror = 0;
 
 }  // namespace
 
-esp_err_t Camera::Initialize() {
+// The sensor clock and the DVP bus it drives radiate harmonics at whole
+// multiples of XCLK. With the PCB antenna millimetres away, a harmonic
+// inside the Wi-Fi channel deafens the module's own receiver: it misses the
+// router's frames and ACKs, retries every large packet and the stream drops
+// to a few fps although the signal is strong. Measured on channel 1: 20 MHz
+// (harmonic 2420 MHz, 8 MHz from the centre) gave 3-4 fps and lost 2.5% of
+// 1400-byte pings at 130 ms; 10 MHz (2410/2420 MHz) was worse; 80/3 MHz
+// (2400.0 and 2426.7 MHz, both outside 2401-2423 MHz) gave 40-45 fps, 0%
+// loss at 29 ms. A clock the LEDC cannot divide exactly from 80 MHz
+// (24 MHz) jitters and breaks the sensor, so only 80/n is used.
+int Camera::CleanClockHz(uint8_t channel) {
+    if (channel < 1 || channel > 14) return kDefaultClockHz;
+    const int centre_khz = channel == 14 ? 2484000 : 2407000 + 5000 * channel;
+    int best_hz = kDefaultClockHz;
+    int best_gap_khz = -1;
+    for (int divider = 3; divider <= 5; ++divider) {  // 26.67, 20, 16 MHz
+        const int clock_khz = 80000 / divider;
+        const int remainder = centre_khz % clock_khz;
+        const int gap_khz = std::min(remainder, clock_khz - remainder);
+        // Ties keep the faster clock (more frames from the sensor).
+        if (gap_khz > best_gap_khz) {
+            best_gap_khz = gap_khz;
+            best_hz = 80000000 / divider;
+        }
+    }
+    return best_hz;
+}
+
+esp_err_t Camera::SetClock(int xclk_hz) {
+    if (xclk_hz == xclk_hz_ && ready_) return ESP_OK;
+    Stop();
+    return Initialize(xclk_hz);
+}
+
+esp_err_t Camera::Initialize(int xclk_hz) {
     if (ready_) return ESP_OK;
+    xclk_hz_ = xclk_hz;
     if (mutex_ == nullptr) {
         mutex_ = xSemaphoreCreateMutex();
         ESP_RETURN_ON_FALSE(mutex_ != nullptr, ESP_ERR_NO_MEM, kLogTag, "create mutex");
@@ -61,7 +100,7 @@ esp_err_t Camera::Initialize() {
     config.pin_vsync = 25;
     config.pin_href = 23;
     config.pin_pclk = 22;
-    config.xclk_freq_hz = 20000000;
+    config.xclk_freq_hz = xclk_hz_;
     config.ledc_timer = LEDC_TIMER_0;
     config.ledc_channel = LEDC_CHANNEL_0;
     config.pixel_format = PIXFORMAT_JPEG;
@@ -78,15 +117,32 @@ esp_err_t Camera::Initialize() {
         sensor->set_vflip(sensor, kVflip);
         sensor->set_hmirror(sensor, kHmirror);
     }
-    ESP_LOGI(kLogTag, "camera ready: PID 0x%02x, frame buffers in %s",
-             sensor != nullptr ? sensor->id.PID : 0, psram ? "PSRAM" : "internal RAM");
+    ESP_LOGI(kLogTag, "camera ready: PID 0x%02x, XCLK %d kHz, frame buffers in %s",
+             sensor != nullptr ? sensor->id.PID : 0, xclk_hz_ / 1000,
+             psram ? "PSRAM" : "internal RAM");
     ready_ = true;
     return ESP_OK;
+}
+
+void Camera::Stop() {
+    if (mutex_ == nullptr) return;
+    xSemaphoreTake(mutex_, portMAX_DELAY);
+    if (ready_) {
+        ready_ = false;
+        esp_camera_deinit();
+        ESP_LOGI(kLogTag, "camera stopped");
+    }
+    xSemaphoreGive(mutex_);
 }
 
 esp_err_t Camera::CaptureJpeg(FrameSink sink, void* context) {
     ESP_RETURN_ON_FALSE(ready_, ESP_ERR_INVALID_STATE, kLogTag, "camera not ready");
     xSemaphoreTake(mutex_, portMAX_DELAY);
+    // Stop() may have run while this waited.
+    if (!ready_) {
+        xSemaphoreGive(mutex_);
+        return ESP_ERR_INVALID_STATE;
+    }
     camera_fb_t* frame = esp_camera_fb_get();
     esp_err_t error = ESP_FAIL;
     if (frame != nullptr) {

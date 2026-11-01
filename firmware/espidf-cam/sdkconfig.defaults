@@ -8,6 +8,8 @@ CONFIG_PARTITION_TABLE_CUSTOM=y
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
 # A new image that fails before marking itself valid is rolled back.
 CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+# Crashes save a core dump to flash; GET /status reports its summary.
+CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH=y
 # PSRAM holds the OV2640 JPEG frame buffers.
 CONFIG_SPIRAM=y
 # MJPEG stream throughput, same as the robot firmware: the default 5760-byte

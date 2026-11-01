@@ -61,13 +61,17 @@ class CameraFirmware {
 class CameraModuleStatus {
   CameraModuleStatus.fromJson(Map<String, dynamic> json)
     : version = json['version'] as String?,
-      uptime = json['uptime'] as int? ?? 0;
+      uptime = json['uptime'] as int? ?? 0,
+      reset = json['reset'] as String? ?? '';
 
   /// Null on firmware from before version numbers (and OTA).
   final String? version;
 
   /// Seconds since the module started.
   final int uptime;
+
+  /// Why it last restarted: `poweron`, `software`, `brownout`, `int_wdt`…
+  final String reset;
 }
 
 /// Reads the module's status, or null when it does not answer.
@@ -126,6 +130,7 @@ class CameraOtaUpdater {
 
     onProgress(CameraOtaPhase.uploading, 0);
     final bytes = firmware.bytes;
+    final started = DateTime.now();
     try {
       await _dio.post<Object?>(
         'http://$host/ota',
@@ -153,8 +158,13 @@ class CameraOtaUpdater {
       );
     } on DioException catch (e) {
       final data = e.response?.data;
-      final reason = data is Map ? data['error'] as String? : null;
-      throw StateError(reason ?? '上传失败：${e.message ?? e.type.name}');
+      if (data is Map && data['error'] is String) {
+        throw StateError(data['error'] as String);
+      }
+      // No answer: the module may have crashed and restarted mid-upload.
+      final restarted = await _restartedSince(host, started);
+      if (restarted != null) throw StateError('模块在上传时重启了（$restarted）');
+      throw StateError('上传失败：${e.error ?? e.message ?? e.type.name}');
     }
 
     onProgress(CameraOtaPhase.restarting, null);
@@ -174,5 +184,20 @@ class CameraOtaUpdater {
       return;
     }
     throw StateError('模块没有重新上线');
+  }
+
+  /// The module's last reset reason if it restarted after [since], waiting
+  /// up to [restartTimeout] for it to come back; null if it did not.
+  Future<String?> _restartedSince(String host, DateTime since) async {
+    final deadline = DateTime.now().add(restartTimeout);
+    while (DateTime.now().isBefore(deadline)) {
+      final status = await fetchCameraModuleStatus(host, dio: _dio);
+      if (status != null) {
+        final elapsed = DateTime.now().difference(since).inSeconds;
+        return status.uptime <= elapsed + 1 ? status.reset : null;
+      }
+      await Future<void>.delayed(poll);
+    }
+    return null;
   }
 }

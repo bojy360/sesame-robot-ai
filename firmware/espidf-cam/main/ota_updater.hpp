@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <mutex>
 
+#include "camera.hpp"
 #include "camlink_protocol.hpp"
 
 extern "C" {
@@ -21,6 +22,8 @@ namespace sesame {
 // its first use.
 class OtaUpdater {
 public:
+    explicit OtaUpdater(Camera& camera) : camera_(camera) {}
+
     // Link task: the robot granted `token`.
     void Grant(const uint8_t token[camlink::kOtaTokenLength]);
     // HTTP handler: writes the image to the other OTA slot, checks it is a
@@ -32,6 +35,8 @@ public:
 
 private:
     bool TakeToken(const char* hex);
+
+    Camera& camera_;
 
     std::mutex mutex_;
     uint8_t token_[camlink::kOtaTokenLength] = {};

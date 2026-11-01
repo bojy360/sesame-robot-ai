@@ -1,5 +1,7 @@
 #include "master_link.hpp"
 
+#include "diagnostics.hpp"
+
 #include <cstring>
 
 extern "C" {
@@ -29,6 +31,14 @@ constexpr int64_t kStatusIntervalUs = 2 * 1000 * 1000;
 constexpr int64_t kKeepAliveIntervalUs = 5 * 1000 * 1000;
 constexpr int64_t kSearchIntervalUs = 300 * 1000;
 constexpr int64_t kLinkTimeoutUs = 20 * 1000 * 1000;
+// Once provisioned, the module's Wi-Fi and video do not depend on the
+// robot: a lost link never makes it leave a working network. Only right
+// after boot, if the robot is not heard on the stored network within
+// kBootListenUs, does it leave that network and hop channels, because the
+// robot may have moved to another network meanwhile. At kBootSearchEndUs it
+// rejoins its stored network, unless the robot has pushed a new one.
+constexpr int64_t kBootListenUs = 10 * 1000 * 1000;
+constexpr int64_t kBootSearchEndUs = 40 * 1000 * 1000;
 // Without Wi-Fi the robot's channel is unknown: try each for ~1 s.
 constexpr int kHellosPerChannel = 3;
 constexpr uint8_t kMaxChannel = 13;
@@ -81,6 +91,7 @@ void MasterLink::Run() {
     int64_t next_hello_us = 0;
     int64_t next_status_us = 0;
     int hellos_on_channel = 0;
+    bool boot_search_done = false;
     while (true) {
         Frame frame;
         if (xQueueReceive(frames_, &frame, pdMS_TO_TICKS(100)) == pdTRUE) {
@@ -89,11 +100,18 @@ void MasterLink::Run() {
         }
         const int64_t now = esp_timer_get_time();
         const bool linked = have_master_ && now - last_ack_us_ < kLinkTimeoutUs;
-        if (!linked && now >= kLinkTimeoutUs) {
-            // The robot was reprovisioned onto another network (and channel),
-            // or our network keeps the radio off its channel: leave it so the
-            // search below can hop until the robot answers and pushes its own.
-            wifi_.Suspend();
+        if (g_diagnostics.robot_linked.exchange(linked) && !linked) {
+            ++g_diagnostics.robot_link_losses;
+            ESP_LOGW(kLogTag, "robot link lost");
+        }
+        if (!boot_search_done) {
+            if (now >= kBootSearchEndUs) {
+                boot_search_done = true;
+                wifi_.Resume();  // no-op if the robot pushed a network
+            } else if (!linked && now >= kBootListenUs && !g_diagnostics.streaming) {
+                // Not on our network's channel: the search below hops.
+                wifi_.Suspend();
+            }
         }
         const bool wifi_connected = wifi_.status().state == CameraWifiState::Connected;
         SetLed(linked && wifi_connected);

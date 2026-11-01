@@ -1,5 +1,7 @@
 #include "camera_wifi.hpp"
 
+#include "diagnostics.hpp"
+
 #include <cstring>
 
 extern "C" {
@@ -90,6 +92,7 @@ esp_err_t CameraWifi::Connect(const char* ssid, const char* password) {
         strlcpy(status_.ssid, ssid, sizeof(status_.ssid));
         status_.state = CameraWifiState::Connecting;
         status_.ip[0] = '\0';
+        status_.channel = 0;
         status_.rssi = 0;
         attempts_ = 0;
         ever_connected_ = false;
@@ -126,10 +129,23 @@ esp_err_t CameraWifi::Suspend() {
         suspended_ = true;
         status_.state = CameraWifiState::Failed;
         status_.ip[0] = '\0';
+        status_.channel = 0;
         status_.rssi = 0;
-        ESP_LOGW(kLogTag, "robot not reachable; leaving '%s' to look for it", status_.ssid);
+        ++g_diagnostics.wifi_suspends;
+        ESP_LOGW(kLogTag, "robot not heard at boot; leaving '%s' to look for it", status_.ssid);
     }
     return esp_wifi_disconnect();
+}
+
+esp_err_t CameraWifi::Resume() {
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (!suspended_) return ESP_OK;
+        suspended_ = false;
+        status_.state = CameraWifiState::Connecting;
+        ESP_LOGI(kLogTag, "robot not found; rejoining '%s'", status_.ssid);
+    }
+    return esp_wifi_connect();
 }
 
 CameraWifiStatus CameraWifi::status() const {
@@ -160,8 +176,11 @@ void CameraWifi::HandleEvent(esp_event_base_t base, int32_t id, void* data) {
         // Forget() or Suspend() disconnected on purpose.
         if (status_.ssid[0] == '\0' || suspended_) return;
         status_.ip[0] = '\0';
+        status_.channel = 0;
         status_.rssi = 0;
         ++attempts_;
+        ++g_diagnostics.wifi_drops;
+        g_diagnostics.last_drop_reason = event->reason;
         ESP_LOGW(kLogTag, "disconnected (reason %u, attempt %u)", event->reason, attempts_);
         if (ever_connected_) {
             status_.state = CameraWifiState::Connecting;
@@ -181,6 +200,7 @@ void CameraWifi::HandleEvent(esp_event_base_t base, int32_t id, void* data) {
         if (suspended_) return;  // joined just before Suspend() disconnected
         snprintf(status_.ip, sizeof(status_.ip), IPSTR, IP2STR(&event->ip_info.ip));
         status_.rssi = have_ap ? ap.rssi : 0;
+        status_.channel = have_ap ? ap.primary : 0;
         status_.state = CameraWifiState::Connected;
         attempts_ = 0;
         ever_connected_ = true;
