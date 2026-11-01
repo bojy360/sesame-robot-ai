@@ -162,4 +162,37 @@ menu "Sesame robot"
                 grows; disable if the App's up arrow points the camera down.
     endmenu
 
+    menu "Display (ST7789 TFT)"
+        comment "Used only when SESAME_DISPLAY is st7789 in CMakeLists.txt"
+
+        config SESAME_TFT_FACE_COLOR
+            hex "Face colour (RGB888)"
+            range 0x000000 0xFFFFFF
+            default 0xFFFFFF
+            help
+                Colour of the monochrome faces on the black background, for
+                example 0x00E5FF for cyan.
+
+        config SESAME_TFT_ROTATE_180
+            bool "Rotate the TFT by 180 degrees"
+            default n
+            help
+                Enable if the faces appear upside down for the way the module
+                is mounted.
+
+        config SESAME_TFT_INVERT
+            bool "Colour inversion (IPS panels)"
+            default y
+            help
+                IPS ST7789 panels show a negative image without it. Disable
+                if the background is white and the faces are dark.
+
+        config SESAME_TFT_SPI_MHZ
+            int "SPI clock (MHz)"
+            range 1 80
+            default 40
+            help
+                Lower it if the image shows noise with long wires.
+    endmenu
+
 endmenu

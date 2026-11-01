@@ -6,6 +6,25 @@ This is the replacement firmware path for the Arduino sketch. It targets the ESP
 
 The project initializes I2C on GPIO 8 (SDA) and GPIO 9 (SCL), configures a PCA9685 at address `0x40` for 50 Hz PWM, and provides the complete eight-servo motion layer. It includes the fixed V3.1 behavior mapping (`R1`, `R2`, `L1`, `L2`, `R4`, `R3`, `L3`, `L4` on the even channels 0, 2, ... 14), per-joint trim/direction/soft limits, staggered output, an interruptible FreeRTOS motion task, safe disabled startup, four-direction locomotion, and all legacy pose sequences. The robot is controlled over BLE by the Sesame App; Wi-Fi is station-only and provisioned from the App over an encrypted BLE service, after which the original H5 controller is served at the robot's LAN address and submits commands through the same motion queue as the serial console. A separate FreeRTOS task drives the legacy 128x64 face assets on a four-wire SPI SSD1306 and synchronizes faces with motion commands.
 
+## Board and display selection
+
+The board and the face display are chosen at the top of [`CMakeLists.txt`](CMakeLists.txt), or per build on the command line:
+
+| Switch | Value | Hardware |
+|---|---|---|
+| `SESAME_BOARD` | `n16r8` | ESP32-S3 N16R8 carrier: 16 MB flash, 8 MB octal PSRAM, console on the USB-UART port |
+| | `supermini` (default) | ESP32-S3 SuperMini (ESP32-S3FH4R2): 4 MB flash, 2 MB quad PSRAM, console on the native USB port |
+| `SESAME_DISPLAY` | `ssd1306` | 0.96-inch 128x64 SSD1306 OLED, seven-pin 4SPI |
+| | `st7789` (default) | 1.3-inch 240x240 ST7789 IPS TFT, seven-pin SPI without CS |
+
+```sh
+idf.py -DSESAME_BOARD=n16r8 -DSESAME_DISPLAY=ssd1306 build
+```
+
+Each board keeps its own configuration file, `sdkconfig.<board>`, seeded from `sdkconfig.defaults` plus `sdkconfig.defaults.<board>` (flash size, PSRAM mode, partition table and console), so switching boards never inherits stale flash or PSRAM settings. `menuconfig` edits the file of the selected board. Run `idf.py fullclean` after switching the board. Do not run `idf.py set-target` (or the IDE's *Set Target* action) again: it renames `sdkconfig.<board>` to `.old` and recreates it from the defaults, dropping menuconfig settings such as the camera pairing key. If that happened, rename the `.old` file back and run `idf.py reconfigure build`. The SuperMini uses `partitions_4mb.csv` (a single 3 MB application slot; the firmware has no OTA yet). The firmware logs `board <name>` at boot.
+
+The SuperMini only supports the ESP32-CAM camera module (*Camera* → *ESP32-CAM camera module*): its edge pins cannot carry the 15-wire DVP bus, and its display uses GPIO 7 and 10. Selecting the local OV2640 with this board stops the build with an error.
+
 ## Wiring: PCA9685, OLED and camera
 
 Power the system off before changing any wiring. The PCA9685, OLED and camera use separate buses but must share ground with the ESP32-S3 and external servo supply.
@@ -24,21 +43,23 @@ Power the system off before changing any wiring. The PCA9685, OLED and camera us
 
 Servos use every other PCA9685 header so the connectors are not packed side by side: CH0, CH2, CH4, CH6, CH8, CH10, CH12 and CH14 map to `R1`, `R2`, `L1`, `L2`, `R4`, `R3`, `L3`, and `L4`, respectively; the odd channels stay empty. The mapping is `kPcaChannels` in `main/servo_controller.cpp`. A two-servo camera gimbal uses two of the free odd channels: CH11 turns the base (pan) and CH15 tilts the camera. Its channels, angle limits (tilt defaults to 45-135 degrees so the camera clears the body) and directions are in `idf.py menuconfig` → *Sesame robot* → *Camera gimbal*. The gimbal is independent of the legs: motions, `stop` and `off` leave it where it is, and its outputs are off until the first gimbal command. `main/gimbal_controller.cpp` moves it at 50 Hz with limited acceleration and sub-degree PWM steps, so App commands only set a target or a speed; a speed command expires 500 ms after the last refresh, and a BLE disconnect stops it. The gimbal servos draw from the same 5V `V+` rail as the legs; include them in the supply current budget. Start with one unloaded servo on CH0. Do not power servos from the ESP32-S3 3.3V pin or its USB supply. Use a regulated 5V servo supply rated for the expected current; all grounds must be common.
 
-### Four-wire SPI OLED
+### Seven-pin SPI display
 
-The ESP-IDF port currently targets the seven-pin 0.96-inch 128x64 SSD1306 module configured for **4SPI**. Do not use the following table for an I2C-configured four-pin OLED.
+Both supported displays are seven-pin SPI modules whose pins come in the same order, so either one plugs into the same wires: the OLED's `CS` and the TFT's `BLK` (backlight) share a position and a GPIO. Do not use these tables for an I2C-configured four-pin OLED.
 
-| OLED pin | ESP32-S3 pin | Function |
-|---|---:|---|
-| `GND` | `GND` | Common ground |
-| `VCC` | `3.3V` | OLED logic power; do not connect to the servo `V+` rail |
-| `D0` | GPIO 11 | SPI clock |
-| `D1` | GPIO 12 | SPI MOSI |
-| `RES` | GPIO 15 | Display reset |
-| `DC` | GPIO 14 | Data/command select |
-| `CS` | GPIO 13 | SPI chip select |
+| OLED pin (`ssd1306`) | TFT pin (`st7789`) | `n16r8` | `supermini` | Function |
+|---|---|---:|---:|---|
+| `GND` | `GND` | `GND` | `GND` | Common ground |
+| `VCC` | `VCC` | `3.3V` | `3V3` | Display power; do not connect to the servo `V+` rail |
+| `D0` | `SCL` | GPIO 11 | GPIO 11 | SPI clock |
+| `D1` | `SDA` | GPIO 12 | GPIO 12 | SPI data (MOSI) |
+| `RES` | `RES` | GPIO 15 | GPIO 10 | Display reset |
+| `DC` | `DC` | GPIO 14 | GPIO 13 | Data/command select |
+| `CS` | `BLK` | GPIO 13 | GPIO 7 | OLED chip select / TFT backlight (on after the screen is cleared) |
 
-These defaults are collected in `main/oled_display.hpp`. Confirm that these GPIOs are exposed and unused on the exact ESP32-S3 carrier before wiring. Power down the robot before changing display wiring. The PCA9685 remains on GPIO 8/9 and is electrically independent from this SPI bus.
+On the SuperMini every display and PCA9685 pin is on the two edge rows; GPIO 14-18 and 21 are only pads on the back. The pins are collected in `main/oled_display.hpp`. Power down the robot before changing display wiring. The PCA9685 remains on GPIO 8/9 on both boards and is electrically independent from this SPI bus.
+
+The 128x64 faces are drawn unchanged on the OLED. On the 240x240 TFT they are scaled to 240x120 with 2x2 supersampling (smooth edges) and centred vertically. The TFT runs in SPI mode 3, because modules without a CS pin need it. Its options are in `idf.py menuconfig` → *Sesame robot* → *Display (ST7789 TFT)*: face colour (RGB888, default white), 180-degree rotation, colour inversion (on for IPS panels; turn it off if the background shows white) and SPI clock (default 40 MHz; lower it if long wires cause noise). The boot log shows `ST7789 SPI ready: CLK=11 DATA=12 RES=10 DC=13 CS/BLK=7` (SuperMini), or `SSD1306 SPI ready: ...` for the OLED.
 
 ### OV2640 parallel camera
 
@@ -57,7 +78,7 @@ The firmware targets the 18-pin **BYDZ OV2640** breakout. It carries its own osc
 
 The data and sync pins are in `main/camera_controller.hpp`; all 15 wires from `3V3` to `D7` are required, since the driver only supports the 8-bit DVP bus. `RST`, `PWDN` and `FLASH` are optional: tie `RST` to 3.3V (the driver then resets the sensor over SCCB), tie `PWDN` to GND, leave `FLASH` unconnected, and set the matching GPIO to `-1` in `idf.py menuconfig` → *Sesame robot* → *Camera optional pins*. Never tie a pin to 3.3V or GND while its GPIO is still set, since the firmware drives it. An existing `sdkconfig` keeps its previous values (defaults GPIO 1/2/47). Keep the parallel wires short (10-15 cm at most). The camera is optional: if initialization fails the log shows `OV2640 camera unavailable` and the robot keeps working. On success it logs `camera ready: PID 0x26, 640x480, frame buffers in PSRAM`.
 
-Frame buffers need the N16R8's octal PSRAM, which `sdkconfig.defaults` now enables (`CONFIG_SPIRAM`, octal mode, 80 MHz). An existing `sdkconfig` keeps `SPIRAM` disabled; enable it in `idf.py menuconfig` (Component config → ESP PSRAM → Support for external, SPI-connected RAM, mode Octal) or delete `sdkconfig` before building. Without PSRAM the firmware falls back to a single 320x240 frame in internal RAM.
+Frame buffers need PSRAM, which the board defaults enable (`CONFIG_SPIRAM` at 80 MHz, octal mode in `sdkconfig.defaults.n16r8`, quad mode in `sdkconfig.defaults.supermini`). A `sdkconfig.<board>` created before PSRAM support keeps `SPIRAM` disabled; enable it in `idf.py menuconfig` (Component config → ESP PSRAM) or delete the file before building. Without PSRAM the firmware falls back to a single 320x240 frame in internal RAM.
 
 The OV2640 can instead live on a separate AI-Thinker ESP32-CAM board on the gimbal that only needs 5V and GND. Select it in `idf.py menuconfig` → *Sesame robot* → *Camera* → *ESP32-CAM camera module*, and enter the same 32-hex-digit pairing key as the module under *Sesame camera link (ESP32-CAM slave)*. In that mode the local camera is not initialized (the DVP GPIOs stay free), `main/camera_link.cpp` pushes the robot's Wi-Fi credentials to the module over an encrypted ESP-NOW link once the robot itself has joined the network, BLE `wifi.status` and `/api/status` report the module's address as `camIp`, `/capture` answers with a 307 redirect to the module, and the serial `camera` command prints the link state. The link protocol is shared with the module firmware through `../components/sesame_camlink`. Wiring, power, pairing and flashing are in [`../espidf-cam/README.md`](../espidf-cam/README.md); this mode is not yet hardware-verified.
 
@@ -73,9 +94,9 @@ idf.py build
 idf.py -p PORT flash monitor
 ```
 
-Replace `PORT` with the serial port of the ESP32-S3. The expected log is `PCA9685 ready`; all channels remain disabled until a command is entered. If I2C initialization fails, the log shows `PCA9685 unavailable`; BLE, Wi-Fi and the face still start, but every motion command fails and the App's self-test reports `driver_unavailable`. Disconnect power and verify the four logic wires and the PCA9685 address before retrying.
+Replace `PORT` with the serial port of the ESP32-S3. The SuperMini appears as a USB-Serial-JTAG port (`/dev/cu.usbmodem*` on macOS); logs and console commands both use it. If no port appears, hold BOOT while plugging in USB to enter download mode, and press RESET after flashing to start the firmware. The expected log is `PCA9685 ready`; all channels remain disabled until a command is entered. If I2C initialization fails, the log shows `PCA9685 unavailable`; BLE, Wi-Fi and the face still start, but every motion command fails and the App's self-test reports `driver_unavailable`. Disconnect power and verify the four logic wires and the PCA9685 address before retrying.
 
-The project targets the ESP32-S3 N16R8 and uses a 16 MB flash layout with 4 MB factory and OTA application slots. Because the partition table changed, use the full `flash` command above rather than flashing only the application image.
+With `SESAME_BOARD=n16r8` the project uses a 16 MB flash layout with 4 MB factory and OTA application slots (`partitions.csv`); with `supermini` it uses the 4 MB layout in `partitions_4mb.csv`. Because the partition table differs per board, use the full `flash` command above rather than flashing only the application image.
 
 ## Servo pulse range
 
@@ -134,7 +155,7 @@ POST /api/gimbal              {"pan":90,"tilt":90} same fields as the BLE gimbal
 
 ## Wi-Fi provisioning over BLE
 
-Wi-Fi is station-only (2.4 GHz). The App provisions it through a separate BLE service (`...0010`, see [docs/ble-protocol.md](../../docs/ble-protocol.md)) whose characteristics require an encrypted, MITM-protected link: the first access starts LE Secure Connections pairing, the robot shows a random six-digit passkey on the OLED (and logs `BLE pairing passkey: NNNNNN`), and the user types it into the phone's pairing prompt. Bonds are stored in NVS (`CONFIG_BT_NIMBLE_NVS_PERSIST`), so pairing happens once per phone.
+Wi-Fi is station-only (2.4 GHz). The App provisions it through a separate BLE service (`...0010`, see [docs/ble-protocol.md](../../docs/ble-protocol.md)) whose characteristics require an encrypted, MITM-protected link: the first access starts LE Secure Connections pairing, the robot shows a random six-digit passkey on the display (and logs `BLE pairing passkey: NNNNNN`), and the user types it into the phone's pairing prompt. Bonds are stored in NVS (`CONFIG_BT_NIMBLE_NVS_PERSIST`), so pairing happens once per phone.
 
 The Wi-Fi driver stores the credentials in NVS and the robot reconnects at boot, retrying every 10 s after a working network drops. A newly provisioned network that fails three times is reported as failed (e.g. wrong password) and not retried until new credentials arrive. The control service remains unauthenticated, as before.
 

@@ -10,16 +10,38 @@ extern "C" {
 
 namespace sesame {
 
-// Four-wire SPI wiring for the 0.96-inch 128x64 SSD1306 module.
-// PCA9685 remains on the separate I2C bus at GPIO 8/9.
+// Seven-pin SPI face display, selected with SESAME_DISPLAY in the project
+// CMakeLists.txt:
+//   SESAME_DISPLAY_SSD1306  0.96-inch 128x64 SSD1306 OLED (4SPI)
+//   SESAME_DISPLAY_ST7789   1.3-inch 240x240 ST7789 IPS TFT
+// Both modules order their pins GND VCC CLK DATA RES DC CS/BLK: the OLED's CS
+// and the TFT's BLK (backlight) sit in the same place and share one GPIO, so
+// either module plugs into the same wiring. The PCA9685 stays on the separate
+// I2C bus at GPIO 8/9 on both boards.
+#if defined(SESAME_DISPLAY_ST7789) && defined(SESAME_DISPLAY_SSD1306)
+#error "Select exactly one SESAME_DISPLAY"
+#endif
+
 struct OledPins {
-    int sclk = 11;   // OLED D0
-    int mosi = 12;   // OLED D1
-    int cs = 13;
-    int dc = 14;
-    int reset = 15;
+#if defined(SESAME_BOARD_SUPERMINI)
+    // SuperMini: edge pins only (GPIO 14-18 and 21 are back-side pads).
+    int sclk = 11;      // OLED D0 / TFT SCL
+    int mosi = 12;      // OLED D1 / TFT SDA
+    int reset = 10;     // RES
+    int dc = 13;        // DC
+    int cs_or_bl = 7;   // OLED CS / TFT BLK
+#else
+    // ESP32-S3 N16R8 carrier.
+    int sclk = 11;      // OLED D0 / TFT SCL
+    int mosi = 12;      // OLED D1 / TFT SDA
+    int reset = 15;     // RES
+    int dc = 14;        // DC
+    int cs_or_bl = 13;  // OLED CS / TFT BLK
+#endif
 };
 
+// Faces are 128x64 monochrome image2cpp bitmaps on every display. The ST7789
+// path scales them to 240x120 with 2x2 supersampling, centred on the panel.
 class OledDisplay {
 public:
     static constexpr int kWidth = 128;
@@ -38,6 +60,7 @@ public:
     const OledPins& pins() const { return pins_; }
 
 private:
+    esp_err_t InitializePanel();
     esp_err_t SendCommand(uint8_t command);
     esp_err_t SendCommands(const uint8_t* commands, size_t length);
     esp_err_t SendData(const uint8_t* data, size_t length);
@@ -45,7 +68,10 @@ private:
 
     OledPins pins_;
     spi_device_handle_t device_ = nullptr;
+    // Page-major SSD1306 layout: eight vertical pixels per byte.
     std::array<uint8_t, kBufferSize> framebuffer_{};
+    // ST7789 only: DMA-capable RGB565 buffer for a band of panel rows.
+    uint8_t* line_buffer_ = nullptr;
     bool ready_ = false;
 };
 

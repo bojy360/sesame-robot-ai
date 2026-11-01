@@ -7,13 +7,26 @@
 
 | 组件 | 数量 | 说明 |
 | --- | ---: | --- |
-| ESP32-S3 N16R8 | 1 | 主控制器 |
+| ESP32-S3 N16R8 或 ESP32-S3 SuperMini | 1 | 主控制器，二选一，见下方「开发板与屏幕选择」 |
 | PCA9685 16 路 PWM 舵机驱动板（Servo LLC 接口） | 1 | I²C 地址默认 `0x40` |
-| 0.96 英寸 128×64 SSD1306 OLED（7 针、4SPI 模式） | 1 | 表情显示 |
+| 0.96 英寸 128×64 SSD1306 OLED（7 针、4SPI 模式）或 1.3 英寸 240×240 ST7789 IPS 彩屏（7 针 SPI） | 1 | 表情显示，二选一 |
 | OV2640 并口摄像头模块（BYDZ，18 针排针，板载晶振和补光灯） | 1 | 拍照；无 `XCLK` 引脚 |
 | AI-Thinker ESP32-CAM + 5V 降压模块（可选） | 1 | 替代上一行：摄像头作为从设备装在云台上，只走 5V/GND 两根线，见 [`firmware/espidf-cam`](firmware/espidf-cam/README.md) |
 | MG90S 舵机 | 1 | 单舵机测试；整机共 8 个 |
 | 稳压 5V 舵机电源 | 1 | 单舵机测试建议至少 1A；8 个舵机整机至少 3A |
+
+## 开发板与屏幕选择
+
+ESP-IDF 固件用 [`firmware/espidf/CMakeLists.txt`](firmware/espidf/CMakeLists.txt) 顶部的两个开关选择硬件，也可在命令行覆盖（切换开发板后先执行 `idf.py fullclean`）：
+
+| 开关 | 取值 | 硬件 |
+| --- | --- | --- |
+| `SESAME_BOARD` | `n16r8` | ESP32-S3 N16R8：16 MB Flash、8 MB 八线 PSRAM |
+| | `supermini`（默认） | ESP32-S3 SuperMini（ESP32-S3FH4R2）：4 MB Flash、2 MB 四线 PSRAM，日志和串口命令走板载 USB 口 |
+| `SESAME_DISPLAY` | `ssd1306` | 0.96 英寸 128×64 OLED |
+| | `st7789`（默认） | 1.3 英寸 240×240 彩屏 |
+
+每块板有自己的 `sdkconfig.<板名>`，Flash 容量、PSRAM 模式、分区表和串口控制台按板自动设置。SuperMini 只支持 ESP32-CAM 从设备摄像头（下文 OV2640 并口接线只适用于 N16R8）。详见 [`firmware/espidf/README.md`](firmware/espidf/README.md#board-and-display-selection)。
 
 ## PCA9685、OLED 与摄像头接线
 
@@ -59,21 +72,21 @@
 > [!IMPORTANT]
 > 不要用 ESP32-S3 的 `3.3V` 引脚或 USB 端口给舵机供电。PCA9685 的 `VCC` 与舵机电源 `V+` 是两条不同的电源轨：`VCC` 接 3.3V，`V+` 接外部稳压 5V。外部 5V 电源负极、PCA9685 GND、OLED GND 和 ESP32-S3 GND 必须共地。
 
-### SSD1306 OLED（四线 SPI）
+### 表情屏（SSD1306 OLED 或 ST7789 彩屏，SPI）
 
-此接线适用于当前照片中的 **7 针、128×64 SSD1306 OLED，并且背面配置为 `4SPI`**。不要把这张表用于四针 I²C OLED。
+两种屏都是 7 针 SPI 模块，引脚顺序一致：OLED 的 `CS` 与彩屏的 `BLK`（背光）位置相同、接同一个 GPIO，因此同一套线两种屏都能用。OLED 背面需配置为 `4SPI`；不要把这张表用于四针 I²C OLED。
 
-| OLED | ESP32-S3 | 说明 |
-| --- | ---: | --- |
-| `GND` | `GND` | 公共地 |
-| `VCC` | `3.3V` | OLED 逻辑电源，不接舵机 `V+` |
-| `D0` | GPIO 11 | SPI SCLK 时钟 |
-| `D1` | GPIO 12 | SPI MOSI 数据 |
-| `CS` | GPIO 13 | SPI 片选 |
-| `DC` | GPIO 14 | 数据/命令选择 |
-| `RES` | GPIO 15 | 屏幕复位 |
+| OLED | 彩屏 | N16R8 | SuperMini | 说明 |
+| --- | --- | ---: | ---: | --- |
+| `GND` | `GND` | `GND` | `GND` | 公共地 |
+| `VCC` | `VCC` | `3.3V` | `3V3` | 屏幕电源，不接舵机 `V+` |
+| `D0` | `SCL` | GPIO 11 | GPIO 11 | SPI 时钟 |
+| `D1` | `SDA` | GPIO 12 | GPIO 12 | SPI 数据 |
+| `RES` | `RES` | GPIO 15 | GPIO 10 | 屏幕复位 |
+| `DC` | `DC` | GPIO 14 | GPIO 13 | 数据/命令选择 |
+| `CS` | `BLK` | GPIO 13 | GPIO 7 | OLED 片选 / 彩屏背光 |
 
-固件默认引脚定义位于 [`firmware/espidf/main/oled_display.hpp`](firmware/espidf/main/oled_display.hpp)。
+SuperMini 的 GPIO 14～18、21 只是背面焊盘，所以屏幕改用两侧排针上的 GPIO 7、10、13；PCA9685 在两块板上都接 GPIO 8/9。彩屏把 128×64 表情平滑放大到 240×120 并垂直居中；颜色、180° 旋转、反色和 SPI 时钟在 `idf.py menuconfig` → *Sesame robot* → *Display (ST7789 TFT)* 中调整。引脚定义位于 [`firmware/espidf/main/oled_display.hpp`](firmware/espidf/main/oled_display.hpp)。
 
 ### OV2640 摄像头（DVP 并口）
 

@@ -13,6 +13,10 @@
 #include "wifi_manager.hpp"
 
 extern "C" {
+#if CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG
+#include "driver/usb_serial_jtag.h"
+#include "driver/usb_serial_jtag_vfs.h"
+#endif
 #include "esp_err.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
@@ -238,6 +242,17 @@ void HandleConsoleLine(char* line) {
 }  // namespace
 
 extern "C" void app_main(void) {
+#if CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG
+    // The SuperMini's only USB port is the chip's USB-Serial-JTAG; reading
+    // console commands from it needs the driver instead of the default VFS.
+    usb_serial_jtag_driver_config_t usb_config = USB_SERIAL_JTAG_DRIVER_CONFIG_DEFAULT();
+    if (usb_serial_jtag_driver_install(&usb_config) == ESP_OK) {
+        usb_serial_jtag_vfs_use_driver();
+    }
+#endif
+#ifdef SESAME_BOARD_NAME
+    ESP_LOGI(kLogTag, "board %s", SESAME_BOARD_NAME);
+#endif
     // Without a PCA9685 the robot cannot move, but BLE, Wi-Fi and the face
     // still start so the board can be provisioned and diagnosed.
     const esp_err_t servo_error = servo_controller.Initialize();

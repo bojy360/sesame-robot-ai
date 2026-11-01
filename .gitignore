@@ -7,6 +7,11 @@ firmware/espidf/build/
 firmware/espidf/managed_components/
 firmware/espidf/sdkconfig
 firmware/espidf/sdkconfig.old
+# One sdkconfig per board (SESAME_BOARD in firmware/espidf/CMakeLists.txt).
+firmware/espidf/sdkconfig.n16r8
+firmware/espidf/sdkconfig.n16r8.old
+firmware/espidf/sdkconfig.supermini
+firmware/espidf/sdkconfig.supermini.old
 firmware/espidf/.vscode/
 firmware/espidf-cam/build/
 firmware/espidf-cam/managed_components/

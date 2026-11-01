@@ -3,9 +3,12 @@
 #include <algorithm>
 #include <cstring>
 
+#include "sdkconfig.h"
+
 extern "C" {
 #include "driver/gpio.h"
 #include "esp_check.h"
+#include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -16,6 +19,32 @@ namespace {
 
 constexpr char kLogTag[] = "sesame_oled";
 constexpr spi_host_device_t kSpiHost = SPI2_HOST;
+
+#if defined(SESAME_DISPLAY_ST7789)
+constexpr char kPanelName[] = "ST7789";
+constexpr int kPanelSize = 240;
+// The 128x64 faces scale by 1.875 to 240x120, centred vertically.
+constexpr int kFaceHeight = OledDisplay::kHeight * kPanelSize / OledDisplay::kWidth;
+constexpr int kFaceTop = (kPanelSize - kFaceHeight) / 2;
+constexpr int kBandRows = 20;
+constexpr size_t kBandBytes = kPanelSize * kBandRows * 2;
+// The ST7789 has 240x320 RAM; turned by 180 degrees the visible rows start at 80.
+#if CONFIG_SESAME_TFT_ROTATE_180
+constexpr uint8_t kMadctl = 0xC0;  // MY | MX
+constexpr int kRowOffset = 80;
+#else
+constexpr uint8_t kMadctl = 0x00;
+constexpr int kRowOffset = 0;
+#endif
+constexpr size_t kMaxTransfer = kBandBytes;
+constexpr int kSpiMode = 3;  // Modules without CS only latch data in mode 3.
+constexpr int kSpiClockHz = CONFIG_SESAME_TFT_SPI_MHZ * 1000 * 1000;
+#else
+constexpr char kPanelName[] = "SSD1306";
+constexpr size_t kMaxTransfer = OledDisplay::kBufferSize;
+constexpr int kSpiMode = 0;
+constexpr int kSpiClockHz = 8 * 1000 * 1000;
+#endif
 
 }  // namespace
 
@@ -31,7 +60,7 @@ esp_err_t OledDisplay::Initialize() {
         .data6_io_num = -1,
         .data7_io_num = -1,
         .data_io_default_level = false,
-        .max_transfer_sz = static_cast<int>(kBufferSize),
+        .max_transfer_sz = static_cast<int>(kMaxTransfer),
         .dma_burst_size = 0,
         .flags = SPICOMMON_BUSFLAG_MASTER,
         .isr_cpu_id = ESP_INTR_CPU_AFFINITY_AUTO,
@@ -44,15 +73,19 @@ esp_err_t OledDisplay::Initialize() {
         .command_bits = 0,
         .address_bits = 0,
         .dummy_bits = 0,
-        .mode = 0,
+        .mode = kSpiMode,
         .clock_source = SPI_CLK_SRC_DEFAULT,
         .duty_cycle_pos = 128,
         .cs_ena_pretrans = 0,
         .cs_ena_posttrans = 0,
-        .clock_speed_hz = 8 * 1000 * 1000,
+        .clock_speed_hz = kSpiClockHz,
         .input_delay_ns = 0,
         .sample_point = SPI_SAMPLING_POINT_PHASE_0,
-        .spics_io_num = pins_.cs,
+#if defined(SESAME_DISPLAY_ST7789)
+        .spics_io_num = -1,  // The TFT has no CS pin; cs_or_bl drives its backlight.
+#else
+        .spics_io_num = pins_.cs_or_bl,
+#endif
         .flags = 0,
         .queue_size = 1,
         .pre_cb = nullptr,
@@ -64,8 +97,12 @@ esp_err_t OledDisplay::Initialize() {
         return error;
     }
 
+    uint64_t output_mask = (1ULL << pins_.dc) | (1ULL << pins_.reset);
+#if defined(SESAME_DISPLAY_ST7789)
+    if (pins_.cs_or_bl >= 0) output_mask |= 1ULL << pins_.cs_or_bl;
+#endif
     const gpio_config_t output_config = {
-        .pin_bit_mask = (1ULL << pins_.dc) | (1ULL << pins_.reset),
+        .pin_bit_mask = output_mask,
         .mode = GPIO_MODE_OUTPUT,
         .pull_up_en = GPIO_PULLUP_DISABLE,
         .pull_down_en = GPIO_PULLDOWN_DISABLE,
@@ -73,38 +110,24 @@ esp_err_t OledDisplay::Initialize() {
     };
     error = gpio_config(&output_config);
     if (error != ESP_OK) return error;
+#if defined(SESAME_DISPLAY_ST7789)
+    // Keep the backlight off until the panel RAM is cleared.
+    if (pins_.cs_or_bl >= 0) gpio_set_level(static_cast<gpio_num_t>(pins_.cs_or_bl), 0);
+#endif
 
     gpio_set_level(static_cast<gpio_num_t>(pins_.reset), 0);
     vTaskDelay(pdMS_TO_TICKS(20));
     gpio_set_level(static_cast<gpio_num_t>(pins_.reset), 1);
-    vTaskDelay(pdMS_TO_TICKS(20));
+    vTaskDelay(pdMS_TO_TICKS(120));
 
-    // SSD1306, 128x64, internal charge pump, horizontal addressing.
-    static constexpr uint8_t kInitCommands[] = {
-        0xAE,       // display off
-        0xD5, 0x80,
-        0xA8, 0x3F,
-        0xD3, 0x00,
-        0x40,
-        0x8D, 0x14,
-        0x20, 0x00,
-        0xA1,
-        0xC8,
-        0xDA, 0x12,
-        0x81, 0xCF,
-        0xD9, 0xF1,
-        0xDB, 0x40,
-        0xA4,
-        0xA6,
-        0x2E,
-        0xAF,
-    };
-    ESP_RETURN_ON_ERROR(SendCommands(kInitCommands, sizeof(kInitCommands)),
-                        kLogTag, "initialize SSD1306");
+    ESP_RETURN_ON_ERROR(InitializePanel(), kLogTag, "initialize %s", kPanelName);
     ready_ = true;
-    ESP_RETURN_ON_ERROR(Clear(), kLogTag, "clear SSD1306");
-    ESP_LOGI(kLogTag, "SSD1306 SPI ready: D0=%d D1=%d CS=%d DC=%d RES=%d",
-             pins_.sclk, pins_.mosi, pins_.cs, pins_.dc, pins_.reset);
+    ESP_RETURN_ON_ERROR(Clear(), kLogTag, "clear %s", kPanelName);
+#if defined(SESAME_DISPLAY_ST7789)
+    if (pins_.cs_or_bl >= 0) gpio_set_level(static_cast<gpio_num_t>(pins_.cs_or_bl), 1);
+#endif
+    ESP_LOGI(kLogTag, "%s SPI ready: CLK=%d DATA=%d RES=%d DC=%d CS/BLK=%d", kPanelName,
+             pins_.sclk, pins_.mosi, pins_.reset, pins_.dc, pins_.cs_or_bl);
     return ESP_OK;
 }
 
@@ -130,12 +153,145 @@ esp_err_t OledDisplay::SendData(const uint8_t* data, size_t length) {
     return spi_device_transmit(device_, &transaction);
 }
 
+#if defined(SESAME_DISPLAY_ST7789)
+
+namespace {
+
+// Converts the menuconfig RGB888 colour to big-endian RGB565 at
+// `level`/4 brightness over a black background.
+uint16_t FaceColor(int level) {
+    constexpr uint32_t kRgb = CONFIG_SESAME_TFT_FACE_COLOR;
+    const uint32_t r = ((kRgb >> 16) & 0xff) * level / 4;
+    const uint32_t g = ((kRgb >> 8) & 0xff) * level / 4;
+    const uint32_t b = (kRgb & 0xff) * level / 4;
+    const uint16_t rgb565 = static_cast<uint16_t>(((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3));
+    return static_cast<uint16_t>((rgb565 >> 8) | (rgb565 << 8));
+}
+
+}  // namespace
+
+esp_err_t OledDisplay::InitializePanel() {
+    line_buffer_ = static_cast<uint8_t*>(heap_caps_malloc(kBandBytes, MALLOC_CAP_DMA));
+    ESP_RETURN_ON_FALSE(line_buffer_ != nullptr, ESP_ERR_NO_MEM, kLogTag, "line buffer");
+
+    ESP_RETURN_ON_ERROR(SendCommand(0x01), kLogTag, "software reset");
+    vTaskDelay(pdMS_TO_TICKS(150));
+    ESP_RETURN_ON_ERROR(SendCommand(0x11), kLogTag, "sleep out");
+    vTaskDelay(pdMS_TO_TICKS(120));
+    static constexpr uint8_t kColorMode = 0x55;  // 16-bit RGB565
+    ESP_RETURN_ON_ERROR(SendCommand(0x3A), kLogTag, "COLMOD");
+    ESP_RETURN_ON_ERROR(SendData(&kColorMode, 1), kLogTag, "COLMOD");
+    ESP_RETURN_ON_ERROR(SendCommand(0x36), kLogTag, "MADCTL");
+    ESP_RETURN_ON_ERROR(SendData(&kMadctl, 1), kLogTag, "MADCTL");
+    // IPS panels show inverted colours unless inversion is on.
+    ESP_RETURN_ON_ERROR(SendCommand(CONFIG_SESAME_TFT_INVERT ? 0x21 : 0x20), kLogTag,
+                        "inversion");
+    ESP_RETURN_ON_ERROR(SendCommand(0x13), kLogTag, "normal mode");
+    ESP_RETURN_ON_ERROR(SendCommand(0x29), kLogTag, "display on");
+    vTaskDelay(pdMS_TO_TICKS(20));
+
+    // Blank the whole panel once; Flush only redraws the face band.
+    memset(line_buffer_, 0, kBandBytes);
+    const uint8_t window[] = {0, 0, 0, kPanelSize - 1};
+    const uint8_t rows[] = {0, kRowOffset, static_cast<uint8_t>((kRowOffset + kPanelSize - 1) >> 8),
+                            static_cast<uint8_t>(kRowOffset + kPanelSize - 1)};
+    ESP_RETURN_ON_ERROR(SendCommand(0x2A), kLogTag, "CASET");
+    ESP_RETURN_ON_ERROR(SendData(window, sizeof(window)), kLogTag, "CASET");
+    ESP_RETURN_ON_ERROR(SendCommand(0x2B), kLogTag, "RASET");
+    ESP_RETURN_ON_ERROR(SendData(rows, sizeof(rows)), kLogTag, "RASET");
+    ESP_RETURN_ON_ERROR(SendCommand(0x2C), kLogTag, "RAMWR");
+    for (int row = 0; row < kPanelSize; row += kBandRows) {
+        ESP_RETURN_ON_ERROR(SendData(line_buffer_, kBandBytes), kLogTag, "blank");
+    }
+    return ESP_OK;
+}
+
+esp_err_t OledDisplay::Flush() {
+    // Two sample positions per panel pixel along each axis (2x2 supersampling)
+    // so the 1.875x scale gives even strokes instead of 1/2-pixel jitter.
+    static uint8_t sample_x[kPanelSize][2];
+    static uint8_t sample_y[kFaceHeight][2];
+    static uint16_t palette[5];
+    static bool tables_ready = false;
+    if (!tables_ready) {
+        for (int x = 0; x < kPanelSize; ++x) {
+            sample_x[x][0] = static_cast<uint8_t>((x * 4 + 1) * kWidth / (kPanelSize * 4));
+            sample_x[x][1] = static_cast<uint8_t>((x * 4 + 3) * kWidth / (kPanelSize * 4));
+        }
+        for (int y = 0; y < kFaceHeight; ++y) {
+            sample_y[y][0] = static_cast<uint8_t>((y * 4 + 1) * kHeight / (kFaceHeight * 4));
+            sample_y[y][1] = static_cast<uint8_t>((y * 4 + 3) * kHeight / (kFaceHeight * 4));
+        }
+        for (int level = 0; level <= 4; ++level) palette[level] = FaceColor(level);
+        tables_ready = true;
+    }
+    auto lit = [this](int x, int y) {
+        return (framebuffer_[(y / 8) * kWidth + x] >> (y & 7)) & 1;
+    };
+
+    const int first_row = kRowOffset + kFaceTop;
+    const int last_row = first_row + kFaceHeight - 1;
+    const uint8_t columns[] = {0, 0, 0, kPanelSize - 1};
+    const uint8_t rows[] = {static_cast<uint8_t>(first_row >> 8), static_cast<uint8_t>(first_row),
+                            static_cast<uint8_t>(last_row >> 8), static_cast<uint8_t>(last_row)};
+    ESP_RETURN_ON_ERROR(SendCommand(0x2A), kLogTag, "CASET");
+    ESP_RETURN_ON_ERROR(SendData(columns, sizeof(columns)), kLogTag, "CASET");
+    ESP_RETURN_ON_ERROR(SendCommand(0x2B), kLogTag, "RASET");
+    ESP_RETURN_ON_ERROR(SendData(rows, sizeof(rows)), kLogTag, "RASET");
+    ESP_RETURN_ON_ERROR(SendCommand(0x2C), kLogTag, "RAMWR");
+
+    auto* pixels = reinterpret_cast<uint16_t*>(line_buffer_);
+    for (int band = 0; band < kFaceHeight; band += kBandRows) {
+        const int band_rows = std::min(kBandRows, kFaceHeight - band);
+        for (int dy = 0; dy < band_rows; ++dy) {
+            const uint8_t* sy = sample_y[band + dy];
+            uint16_t* out = pixels + dy * kPanelSize;
+            for (int x = 0; x < kPanelSize; ++x) {
+                const uint8_t* sx = sample_x[x];
+                out[x] = palette[lit(sx[0], sy[0]) + lit(sx[1], sy[0]) + lit(sx[0], sy[1]) +
+                                 lit(sx[1], sy[1])];
+            }
+        }
+        ESP_RETURN_ON_ERROR(SendData(line_buffer_, band_rows * kPanelSize * 2), kLogTag,
+                            "face band");
+    }
+    return ESP_OK;
+}
+
+#else  // SSD1306
+
+esp_err_t OledDisplay::InitializePanel() {
+    // SSD1306, 128x64, internal charge pump, horizontal addressing.
+    static constexpr uint8_t kInitCommands[] = {
+        0xAE,       // display off
+        0xD5, 0x80,
+        0xA8, 0x3F,
+        0xD3, 0x00,
+        0x40,
+        0x8D, 0x14,
+        0x20, 0x00,
+        0xA1,
+        0xC8,
+        0xDA, 0x12,
+        0x81, 0xCF,
+        0xD9, 0xF1,
+        0xDB, 0x40,
+        0xA4,
+        0xA6,
+        0x2E,
+        0xAF,
+    };
+    return SendCommands(kInitCommands, sizeof(kInitCommands));
+}
+
 esp_err_t OledDisplay::Flush() {
     static constexpr uint8_t kWindow[] = {0x21, 0, 127, 0x22, 0, 7};
     ESP_RETURN_ON_ERROR(SendCommands(kWindow, sizeof(kWindow)), kLogTag,
                         "set SSD1306 window");
     return SendData(framebuffer_.data(), framebuffer_.size());
 }
+
+#endif
 
 esp_err_t OledDisplay::Clear() {
     if (!ready_) return ESP_ERR_INVALID_STATE;
