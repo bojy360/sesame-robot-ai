@@ -39,6 +39,10 @@ public:
     // Called from the link task when the camera goes online/offline or its
     // Wi-Fi state or address changes.
     void SetListener(Listener listener, void* context);
+    // Lets the camera accept one firmware upload carrying `token` (BLE
+    // `cam.ota`, paired link only). The link task sends it right away;
+    // ESP_ERR_INVALID_STATE while the camera is offline.
+    esp_err_t GrantOta(const uint8_t token[camlink::kOtaTokenLength]);
 
 private:
     struct Frame {
@@ -56,6 +60,7 @@ private:
     // Pushes credentials or Forget when the camera's network differs from ours.
     void Sync();
     void Notify();
+    void SendOtaGrant();
 
     WifiManager& wifi_;
     QueueHandle_t frames_ = nullptr;
@@ -71,6 +76,9 @@ private:
 
     mutable std::mutex mutex_;
     CameraLinkStatus status_;
+    // Written by GrantOta, sent by the link task.
+    bool ota_pending_ = false;
+    uint8_t ota_token_[camlink::kOtaTokenLength] = {};
     Listener listener_ = nullptr;
     void* listener_context_ = nullptr;
 };

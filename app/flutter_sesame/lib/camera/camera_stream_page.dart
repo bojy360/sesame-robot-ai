@@ -63,23 +63,6 @@ Uri cameraStreamUri(String ip) => Uri(
   path: cameraStreamPath,
 );
 
-/// Whether the phone reaches the ESP32-CAM module's HTTP server at [host].
-Future<bool> probeCameraModule(String host) async {
-  final client = HttpClient()..connectionTimeout = const Duration(seconds: 3);
-  try {
-    final request = await client.getUrl(
-      Uri(scheme: 'http', host: host, path: '/status'),
-    );
-    final response = await request.close().timeout(const Duration(seconds: 3));
-    await response.drain<void>();
-    return response.statusCode == HttpStatus.ok;
-  } on Exception {
-    return false;
-  } finally {
-    client.close(force: true);
-  }
-}
-
 /// Reads the camera's address (the robot, or its ESP32-CAM module) over the
 /// encrypted BLE Wi-Fi service.
 Future<String> robotCameraIp(BleRobotController ble) async {

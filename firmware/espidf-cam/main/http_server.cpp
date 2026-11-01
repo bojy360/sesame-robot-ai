@@ -4,6 +4,7 @@
 #include <cstring>
 
 extern "C" {
+#include "esp_app_desc.h"
 #include "esp_check.h"
 #include "esp_log.h"
 #include "esp_system.h"
@@ -62,6 +63,7 @@ esp_err_t HttpServer::Start() {
     const httpd_uri_t routes[] = {
         {.uri = "/capture", .method = HTTP_GET, .handler = CaptureHandler, .user_ctx = this},
         {.uri = "/status", .method = HTTP_GET, .handler = StatusHandler, .user_ctx = this},
+        {.uri = "/ota", .method = HTTP_POST, .handler = OtaHandler, .user_ctx = this},
     };
     for (const httpd_uri_t& route : routes) {
         ESP_RETURN_ON_ERROR(httpd_register_uri_handler(server_, &route), kLogTag,
@@ -117,14 +119,18 @@ esp_err_t HttpServer::StatusHandler(httpd_req_t* request) {
     const CameraWifiStatus wifi = self->wifi_.status();
     // `uptime` (s) and `reset` tell a reboot apart from a network stall:
     // "brownout" means the module's supply dipped.
-    char json[224];
+    char json[288];
     snprintf(json, sizeof(json),
-             "{\"camera\":%s,\"wifi\":\"%s\",\"ip\":\"%s\",\"rssi\":%d,"
-             "\"uptime\":%lld,\"reset\":\"%s\"}",
-             self->camera_.ready() ? "true" : "false",
+             "{\"version\":\"%s\",\"camera\":%s,\"wifi\":\"%s\",\"ip\":\"%s\","
+             "\"rssi\":%d,\"uptime\":%lld,\"reset\":\"%s\"}",
+             esp_app_get_description()->version, self->camera_.ready() ? "true" : "false",
              camlink::CameraWifiStateName(wifi.state), wifi.ip, wifi.rssi,
              esp_timer_get_time() / 1000000, ResetReasonName(esp_reset_reason()));
     return SendJson(request, json);
+}
+
+esp_err_t HttpServer::OtaHandler(httpd_req_t* request) {
+    return Self(request)->ota_.HandleUpload(request);
 }
 
 // MJPEG (multipart/x-mixed-replace) until the viewer disconnects. The

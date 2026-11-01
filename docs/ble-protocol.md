@@ -155,6 +155,7 @@ SG90 舵机没有反馈信号，`selftest` **无法判断舵机是否插好或�
 | `wifi.scan` | — | 立即响应；随后逐个推送 `wifi.ap` 事件，最后推送 `wifi.scan` |
 | `wifi.connect` | `ssid`（1–32 字节）、`password`（开放网络省略或留空，否则 8–64 字节） | 保存并连接；立即响应，结果通过 `wifi.status` 事件推送 |
 | `wifi.forget` | — | 删除保存的网络并断开 |
+| `cam.ota` | — | 仅 ESP32-CAM 摄像头模块配置（有 `camIp`）。机器人生成一次性 32 位十六进制令牌，经加密的 ESP-NOW 链路授权模块接受一次固件上传（2 分钟内有效），并在响应中返回：`{"v":1,"id":7,"ok":true,"token":"9f…"}`。App 随后把固件 `POST` 到 `http://<camIp>/ota`，请求头 `X-Ota-Token` 带上令牌，见 [`firmware/espidf-cam/README.md`](../firmware/espidf-cam/README.md)。令牌只经过这条要求配对码认证的链路 |
 
 状态字段（响应与 `wifi.status` 事件相同）：
 
@@ -182,6 +183,7 @@ SG90 舵机没有反馈信号，`selftest` **无法判断舵机是否插好或�
 | 新增 `error` | 含义 |
 |---|---|
 | `invalid_credentials` | `ssid` 或 `password` 长度不合法 |
+| `camera_offline` | `cam.ota`：摄像头模块未和机器人建立链路 |
 
 ## 安全
 

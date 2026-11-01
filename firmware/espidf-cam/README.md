@@ -87,7 +87,28 @@ idf.py -p PORT flash monitor
 
 - 使用 ESP32-CAM-MB 底板时，大多数情况下可以自动进入下载模式；如果提示 `Failed to connect`，按住底板上的 `IO0` 键，再按一下 `RST`，然后松开 `IO0`。
 - 使用 USB-TTL 时：`U0R`↔TX、`U0T`↔RX、GND 共地，烧录前把 **`IO0` 接 GND** 再上电；烧完后断开 `IO0`，然后重新上电运行。
+- 固件使用两个 1.9 MB 的 OTA 分区（`partitions.csv`），并开启了启动回滚。**从旧版（单分区）固件升级时，必须先用线完整烧录一次**（上面的 `flash` 命令会同时写入 bootloader 和新分区表），之后才能在 App 里无线升级。已有的 `sdkconfig` 仍保留旧的分区设置：在 `menuconfig` 中改为 *Partition Table → Custom partition table CSV*（文件 `partitions.csv`）并打开 *Bootloader config → Enable app rollback support*，或者删除 `sdkconfig` 后重新配置（配对密钥要重新填）。
 - *Sesame camera module* 菜单可以设置分辨率（VGA 640×480 约 15～25 fps；QVGA 320×240 约 30 fps、延迟更低）、JPEG 质量和画面翻转（模块倒装时把两个翻转选项都打开，相当于旋转 180°）。
+
+## 固件版本与无线升级（OTA）
+
+版本号在 [`CMakeLists.txt`](CMakeLists.txt) 的 `PROJECT_VER` 中（当前 `1.0.0`），每次发布新固件前都要调高。它会写进固件文件，开机日志打印 `firmware 1.0.0`，`/status` 返回 `version`。
+
+升级流程：
+
+1. 用新的 `PROJECT_VER` 构建，把 `build/sesame_cam.bin` 传到手机上。
+2. App「机器人信息」→「ESP32-CAM 摄像头」→「固件升级」（显示当前版本），选择这个 `.bin`。App 会先读出文件里的项目名、芯片型号和版本号，不是摄像头模块固件就拒绝。
+3. 点「开始升级」，进度条依次显示：
+   - **授权中**：App 经过要求配对码的蓝牙配网服务，请机器人授权（`cam.ota`）。
+   - **上传中 N%**：机器人生成一次性随机令牌，经加密的 ESP-NOW 链路发给模块；App 带着这个令牌把固件 `POST` 到 `http://<模块IP>/ota`。
+   - **重启中**：模块校验整个镜像（校验和与 SHA-256），切换启动分区，然后重启。
+   - **升级完成**：App 轮询 `/status`，直到模块用新版本号重新上线。
+
+手机要和模块连同一个 Wi-Fi，机器人要保持蓝牙连接，并且已经和模块建立主从链路。升级约需 1 分钟，期间画面会中断，不要断电。
+
+**安全**：`/ota` 只接受机器人授权的令牌。令牌 2 分钟后过期，用一次就作废，因此局域网里的其他设备无法刷写模块。令牌本身用 HTTP 明文发给模块，有效期短且只能用一次。模块只接受 `project_name` 为 `sesame_cam`、芯片为 ESP32 的镜像。
+
+**回滚**：新固件启动后，HTTP 服务起来才会把自己标记为有效。如果新固件在这之前崩溃或重启，bootloader 会自动回到旧固件，App 会提示「新固件没能启动，已恢复 x.y.z」。万一无线升级不可用，仍可按上一节用线烧录。
 
 ## 工作流程
 
@@ -106,7 +127,8 @@ idf.py -p PORT flash monitor
 | --- | --- |
 | `http://<模块IP>/capture` | 拍一张 JPEG；加 `?flash=1` 时点亮闪光灯拍照 |
 | `http://<模块IP>:81/stream` | MJPEG 视频流，同一时间只服务一个观看者 |
-| `http://<模块IP>/status` | 模块的摄像头和 Wi-Fi 状态（JSON），含 `uptime`（开机秒数）和 `reset`（上次重启原因，`brownout` 表示供电跌落） |
+| `http://<模块IP>/status` | 模块的摄像头和 Wi-Fi 状态（JSON），含 `version`（固件版本）、`uptime`（开机秒数）和 `reset`（上次重启原因，`brownout` 表示供电跌落） |
+| `POST http://<模块IP>/ota` | 无线升级：请求体为 `.bin`，请求头 `X-Ota-Token` 为机器人授权的一次性令牌；未授权返回 403 |
 | `http://<机器人IP>/capture` | 机器人返回 307 重定向到模块，兼容旧客户端 |
 
 ## 验证步骤
@@ -138,6 +160,7 @@ idf.py -p PORT flash monitor
 
 - Wi-Fi 凭据只在加密的 ESP-NOW 单播中传输（CCMP，密钥为配对密钥），每条消息还带 HMAC-SHA256 认证标签。凭据和"忘记网络"命令都必须回显模块当前的随机挑战值，模块接受一次后就更换挑战值，因此录下来的旧命令无法重放。
 - 凭据只来自机器人，而机器人的凭据只能经由要求配对码认证的蓝牙配网服务获得，和 [`docs/ble-protocol.md`](../../docs/ble-protocol.md) 的约定一致。
+- 无线升级的令牌同样只经由配对码认证的蓝牙服务和加密的 ESP-NOW 链路传给 App 与模块，见上文「固件版本与无线升级」。
 - 与机器人一样，Wi-Fi 密码以明文保存在模块的 NVS 中；对外发布的设备应启用 flash 与 NVS 加密。
 - 视频和拍照端点与机器人原来的一样，没有鉴权，局域网内任何设备都能访问。
 

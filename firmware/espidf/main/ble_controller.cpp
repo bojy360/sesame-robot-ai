@@ -730,6 +730,23 @@ void BleController::HandleWifiRequest(const char* request, char* response, size_
     } else if (strcmp(op, "wifi.forget") == 0) {
         const bool ok = wifi_.Forget() == ESP_OK;
         WriteResponse(response, response_size, has_id, id, ok, ok ? nullptr : "busy");
+    } else if (strcmp(op, "cam.ota") == 0 && camera_link_ != nullptr) {
+        // A one-time token for one ESP32-CAM firmware upload; it only leaves
+        // the robot over this paired link and the encrypted camera link.
+        uint8_t token[camlink::kOtaTokenLength];
+        esp_fill_random(token, sizeof(token));
+        if (camera_link_->GrantOta(token) != ESP_OK) {
+            WriteResponse(response, response_size, has_id, id, false, "camera_offline");
+            return;
+        }
+        char extra[64] = ",\"token\":\"";
+        for (uint8_t byte : token) {
+            snprintf(extra + strlen(extra), sizeof(extra) - strlen(extra), "%02x", byte);
+        }
+        strlcat(extra, "\"", sizeof(extra));
+        memset(token, 0, sizeof(token));
+        WriteResponse(response, response_size, has_id, id, true, nullptr, extra);
+        memset(extra, 0, sizeof(extra));
     } else {
         WriteResponse(response, response_size, has_id, id, false, "unsupported_op");
     }

@@ -392,6 +392,17 @@ class BleRobotController extends ChangeNotifier {
     );
   }
 
+  /// Asks the robot to let its ESP32-CAM module accept one firmware upload
+  /// and returns the one-time token for it (`X-Ota-Token`). Goes over the
+  /// paired provisioning link only.
+  Future<String> cameraOtaToken() async {
+    final token = (await _wifiSend('cam.ota')).data['token'];
+    if (token is! String || token.length != 32) {
+      throw StateError('机器人未返回授权');
+    }
+    return token;
+  }
+
   /// Networks the robot can see, strongest first.
   Future<List<WifiNetwork>> wifiScan() async {
     await unlockWifi();

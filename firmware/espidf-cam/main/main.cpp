@@ -2,8 +2,10 @@
 #include "camera_wifi.hpp"
 #include "http_server.hpp"
 #include "master_link.hpp"
+#include "ota_updater.hpp"
 
 extern "C" {
+#include "esp_app_desc.h"
 #include "esp_err.h"
 #include "esp_log.h"
 }
@@ -17,8 +19,9 @@ constexpr char kLogTag[] = "sesame_cam";
 
 sesame::Camera camera;
 sesame::CameraWifi wifi;
-sesame::MasterLink master_link(wifi);
-sesame::HttpServer http_server(camera, wifi);
+sesame::OtaUpdater ota;
+sesame::MasterLink master_link(wifi, ota);
+sesame::HttpServer http_server(camera, wifi, ota);
 
 }  // namespace
 
@@ -30,6 +33,7 @@ extern "C" void app_main(void) {
     } else {
         ESP_LOGI(kLogTag, "reset reason: %s", sesame::ResetReasonName(reset));
     }
+    ESP_LOGI(kLogTag, "firmware %s", esp_app_get_description()->version);
     // Without the sensor the link still runs, so the robot can report that
     // the module is online and the log explains what failed.
     const esp_err_t camera_error = camera.Initialize();
@@ -42,5 +46,8 @@ extern "C" void app_main(void) {
     if (link_error != ESP_OK) {
         ESP_LOGE(kLogTag, "robot link unavailable: %s", esp_err_to_name(link_error));
     }
-    ESP_ERROR_CHECK_WITHOUT_ABORT(http_server.Start());
+    // Reachable for the next update: keep this image if it was just installed.
+    if (ESP_ERROR_CHECK_WITHOUT_ABORT(http_server.Start()) == ESP_OK) {
+        sesame::OtaUpdater::ConfirmRunningImage();
+    }
 }

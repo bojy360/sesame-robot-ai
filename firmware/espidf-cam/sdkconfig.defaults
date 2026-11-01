@@ -3,8 +3,11 @@ CONFIG_IDF_TARGET="esp32"
 CONFIG_FREERTOS_HZ=1000
 CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
 CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
-# Wi-Fi + camera + HTTP do not fit the default 1 MB app partition.
-CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y
+# Two 1.9 MB OTA slots: the App updates the firmware over Wi-Fi.
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+# A new image that fails before marking itself valid is rolled back.
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
 # PSRAM holds the OV2640 JPEG frame buffers.
 CONFIG_SPIRAM=y
 # MJPEG stream throughput, same as the robot firmware: the default 5760-byte

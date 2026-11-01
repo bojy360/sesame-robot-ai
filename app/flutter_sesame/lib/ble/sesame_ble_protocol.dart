@@ -113,6 +113,7 @@ class SesameBle {
     'busy' => '机器人忙，请稍后重试',
     'unknown_joint' => '关节名称无效',
     'driver_unavailable' => '舵机驱动板未就绪',
+    'camera_offline' => '摄像头模块未上线',
     'invalid_credentials' => 'Wi-Fi 名称或密码格式不正确（密码需 8–63 位，开放网络留空）',
     _ => '未知错误：$code',
   };

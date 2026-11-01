@@ -118,7 +118,8 @@ void MasterLink::Handle(const Frame& frame) {
     if (!camlink::Open(frame.data, frame.size, key_, frame.sender, &type)) return;
     if (type == MessageType::HelloAck) {
         HandleHelloAck(frame);
-    } else if (type == MessageType::Credentials || type == MessageType::Forget) {
+    } else if (type == MessageType::Credentials || type == MessageType::Forget ||
+               type == MessageType::OtaGrant) {
         HandleCommand(frame, type);
     }
 }
@@ -145,13 +146,15 @@ void MasterLink::HandleHelloAck(const Frame& frame) {
 
 void MasterLink::HandleCommand(const Frame& frame, MessageType type) {
     if (!have_master_ || memcmp(master_mac_, frame.sender, camlink::kMacLength) != 0) return;
-    // Credentials and Forget share the challenge position relative to the tag.
+    // Every command keeps the challenge just before the tag.
     const uint8_t* challenge =
         frame.data + frame.size - camlink::kTagLength - camlink::kChallengeLength;
     if (memcmp(challenge, challenge_, camlink::kChallengeLength) != 0) return;  // replay
     NewChallenge();
     if (type == MessageType::Forget) {
         wifi_.Forget();
+    } else if (type == MessageType::OtaGrant) {
+        ota_.Grant(reinterpret_cast<const camlink::OtaGrant*>(frame.data)->token);
     } else {
         camlink::Credentials credentials;
         memcpy(&credentials, frame.data, sizeof(credentials));

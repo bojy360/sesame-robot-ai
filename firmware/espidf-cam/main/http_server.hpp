@@ -2,6 +2,7 @@
 
 #include "camera.hpp"
 #include "camera_wifi.hpp"
+#include "ota_updater.hpp"
 
 extern "C" {
 #include "esp_err.h"
@@ -15,10 +16,12 @@ namespace sesame {
 const char* ResetReasonName(esp_reset_reason_t reason);
 
 // Same endpoints as the robot firmware's local camera, so clients only swap
-// the host: GET /capture[?flash=1] on port 80, MJPEG on :81/stream.
+// the host: GET /capture[?flash=1] on port 80, MJPEG on :81/stream. Also
+// GET /status and the token-gated POST /ota (see OtaUpdater).
 class HttpServer {
 public:
-    HttpServer(Camera& camera, CameraWifi& wifi) : camera_(camera), wifi_(wifi) {}
+    HttpServer(Camera& camera, CameraWifi& wifi, OtaUpdater& ota)
+        : camera_(camera), wifi_(wifi), ota_(ota) {}
     esp_err_t Start();
 
 private:
@@ -26,9 +29,11 @@ private:
     static esp_err_t CaptureHandler(httpd_req_t* request);
     static esp_err_t StatusHandler(httpd_req_t* request);
     static esp_err_t StreamHandler(httpd_req_t* request);
+    static esp_err_t OtaHandler(httpd_req_t* request);
 
     Camera& camera_;
     CameraWifi& wifi_;
+    OtaUpdater& ota_;
     httpd_handle_t server_ = nullptr;
     // MJPEG runs on its own server so a long-lived stream never blocks
     // /capture on port 80.

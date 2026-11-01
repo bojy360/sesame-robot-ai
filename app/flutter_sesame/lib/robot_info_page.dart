@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'ble/ble_connect_page.dart';
 import 'ble/ble_robot_controller.dart';
 import 'ble/sesame_ble_protocol.dart';
+import 'camera/camera_ota.dart';
+import 'camera/camera_ota_page.dart';
 import 'camera/camera_stream_page.dart';
 import 'notice/wechat_notice.dart';
 import 'ui/ui.dart';
@@ -168,7 +170,11 @@ class _RobotInfoPageState extends State<RobotInfoPage>
               valueListenable: _ble.wifiStatus,
               builder: (context, status, _) => status?.cameraIp == null
                   ? const SizedBox.shrink()
-                  : _CameraModuleDetails(status: status!, onCopyIp: _copyIp),
+                  : _CameraModuleDetails(
+                      ble: _ble,
+                      status: status!,
+                      onCopyIp: _copyIp,
+                    ),
             ),
             if (_loading && _ble.wifiStatus.value == null)
               const ListTile(
@@ -248,8 +254,13 @@ class _WifiDetails extends StatelessWidget {
 /// ESP32-CAM camera module (firmware with `camIp`): whether the robot hears
 /// it, whether it joined Wi-Fi, and whether this phone can reach it.
 class _CameraModuleDetails extends StatefulWidget {
-  const _CameraModuleDetails({required this.status, required this.onCopyIp});
+  const _CameraModuleDetails({
+    required this.ble,
+    required this.status,
+    required this.onCopyIp,
+  });
 
+  final BleRobotController ble;
   final WifiStatus status;
   final ValueChanged<String> onCopyIp;
 
@@ -262,6 +273,9 @@ enum _Reach { unknown, checking, ok, failed }
 class _CameraModuleDetailsState extends State<_CameraModuleDetails> {
   _Reach _reach = _Reach.unknown;
   int _probe = 0;
+
+  /// The module's firmware version once it answered `/status`.
+  String? _version;
 
   String get _ip => widget.status.cameraIp ?? '';
 
@@ -286,10 +300,23 @@ class _CameraModuleDetailsState extends State<_CameraModuleDetails> {
       return;
     }
     setState(() => _reach = _Reach.checking);
-    final ok = await probeCameraModule(ip);
+    final status = await fetchCameraModuleStatus(ip);
     if (mounted && probe == _probe) {
-      setState(() => _reach = ok ? _Reach.ok : _Reach.failed);
+      setState(() {
+        _reach = status != null ? _Reach.ok : _Reach.failed;
+        _version = status?.version ?? _version;
+      });
     }
+  }
+
+  Future<void> _openUpdate() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            CameraOtaPage(ble: widget.ble, host: _ip, currentVersion: _version),
+      ),
+    );
+    if (mounted) _check();
   }
 
   @override
@@ -358,6 +385,16 @@ class _CameraModuleDetailsState extends State<_CameraModuleDetails> {
             _Reach.unknown => const Text('—'),
           },
           onTap: _ip.isNotEmpty && _reach != _Reach.checking ? _check : null,
+        ),
+        ListTile(
+          leading: const Icon(Icons.system_update_outlined),
+          title: const Text('固件升级'),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [Text(_version ?? '—'), chevron],
+          ),
+          // Needs the module on the LAN; its old firmware has no /ota yet.
+          onTap: _reach == _Reach.ok ? _openUpdate : null,
         ),
       ],
     );

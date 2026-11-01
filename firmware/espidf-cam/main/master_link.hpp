@@ -4,6 +4,7 @@
 
 #include "camera_wifi.hpp"
 #include "camlink_protocol.hpp"
+#include "ota_updater.hpp"
 
 extern "C" {
 #include "esp_err.h"
@@ -16,10 +17,10 @@ namespace sesame {
 
 // Camera side of the ESP-NOW link to the robot (see camlink_protocol.hpp):
 // finds the robot, reports this module's address and applies the Wi-Fi
-// credentials the robot pushes.
+// credentials the robot pushes, and its firmware update grants.
 class MasterLink {
 public:
-    explicit MasterLink(CameraWifi& wifi) : wifi_(wifi) {}
+    MasterLink(CameraWifi& wifi, OtaUpdater& ota) : wifi_(wifi), ota_(ota) {}
 
     // Call after CameraWifi::Start(); ESP-NOW runs on the station interface.
     esp_err_t Start();
@@ -43,6 +44,7 @@ private:
     void SetLed(bool on);
 
     CameraWifi& wifi_;
+    OtaUpdater& ota_;
     QueueHandle_t frames_ = nullptr;
     uint8_t key_[camlink::kKeyLength] = {};
     uint8_t own_mac_[camlink::kMacLength] = {};
