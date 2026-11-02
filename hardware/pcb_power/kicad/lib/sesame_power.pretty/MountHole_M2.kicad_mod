@@ -1,0 +1,6 @@
+(footprint "MountHole_M2" (version 20240108) (generator "pcb_power") (layer "F.Cu")
+  (property "Reference" "REF**" (at 0 -1) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))))
+  (property "Value" "MountHole_M2" (at 0 1) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))
+  (attr through_hole exclude_from_pos_files)
+  (pad "" np_thru_hole circle (at 0 0) (size 2.2 2.2) (drill 2.2) (layers "*.Cu" "*.Mask"))
+)

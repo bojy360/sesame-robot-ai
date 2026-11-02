@@ -1,0 +1,2692 @@
+(kicad_sch
+	(version 20250114)
+	(generator "sesame_gen")
+	(generator_version "9.0")
+	(uuid "37ba8128-8502-5b27-a1e7-b898ffa494e7")
+	(paper "A1")
+	(title_block
+		(title "Sesame Power Board")
+		(rev "A")
+		(comment 1 "2S battery + charger, servo and logic 5V modules + ESP32-S3 SuperMini")
+		(comment 2 "由 scripts/gen_schematic.py 生成；改连接请改 scripts/design.py")
+	)
+	(lib_symbols
+		(symbol "Connector:TestPoint"
+				(pin_numbers
+					(hide yes)
+				)
+				(pin_names
+					(offset 0.762)
+					(hide yes)
+				)
+				(exclude_from_sim no)
+				(in_bom yes)
+				(on_board yes)
+				(in_pos_files yes)
+				(duplicate_pin_numbers_are_jumpers no)
+				(property "Reference" "TP"
+					(at 0 6.858 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Value" "TestPoint"
+					(at 0 5.08 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Footprint" ""
+					(at 5.08 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Datasheet" ""
+					(at 5.08 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Description" "test point"
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "ki_keywords" "test point tp"
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "ki_fp_filters" "Pin* Test*"
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(symbol "TestPoint_0_1"
+					(circle
+						(center 0 3.302)
+						(radius 0.762)
+						(stroke
+							(width 0)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+				)
+				(symbol "TestPoint_1_1"
+					(pin passive line
+						(at 0 0 90)
+						(length 2.54)
+						(name "1"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "1"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+				)
+				(embedded_fonts no)
+			)
+		(symbol "Connector_Generic:Conn_01x02"
+				(pin_names
+					(offset 1.016)
+					(hide yes)
+				)
+				(exclude_from_sim no)
+				(in_bom yes)
+				(on_board yes)
+				(in_pos_files yes)
+				(duplicate_pin_numbers_are_jumpers no)
+				(property "Reference" "J"
+					(at 0 2.54 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Value" "Conn_01x02"
+					(at 0 -5.08 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Footprint" ""
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Datasheet" ""
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "ki_keywords" "connector"
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "ki_fp_filters" "Connector*:*_1x??_*"
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(symbol "Conn_01x02_1_1"
+					(rectangle
+						(start -1.27 1.27)
+						(end 1.27 -3.81)
+						(stroke
+							(width 0.254)
+							(type default)
+						)
+						(fill
+							(type background)
+						)
+					)
+					(rectangle
+						(start -1.27 0.127)
+						(end 0 -0.127)
+						(stroke
+							(width 0.1524)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+					(rectangle
+						(start -1.27 -2.413)
+						(end 0 -2.667)
+						(stroke
+							(width 0.1524)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+					(pin passive line
+						(at -5.08 0 0)
+						(length 3.81)
+						(name "Pin_1"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "1"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin passive line
+						(at -5.08 -2.54 0)
+						(length 3.81)
+						(name "Pin_2"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "2"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+				)
+				(embedded_fonts no)
+			)
+		(symbol "Connector_Generic:Conn_01x18"
+				(pin_names
+					(offset 1.016)
+					(hide yes)
+				)
+				(exclude_from_sim no)
+				(in_bom yes)
+				(on_board yes)
+				(in_pos_files yes)
+				(duplicate_pin_numbers_are_jumpers no)
+				(property "Reference" "J"
+					(at 0 22.86 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Value" "Conn_01x18"
+					(at 0 -25.4 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Footprint" ""
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Datasheet" ""
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Description" "Generic connector, single row, 01x18, script generated (kicad-library-utils/schlib/autogen/connector/)"
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "ki_keywords" "connector"
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "ki_fp_filters" "Connector*:*_1x??_*"
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(symbol "Conn_01x18_1_1"
+					(rectangle
+						(start -1.27 21.59)
+						(end 1.27 -24.13)
+						(stroke
+							(width 0.254)
+							(type default)
+						)
+						(fill
+							(type background)
+						)
+					)
+					(rectangle
+						(start -1.27 20.447)
+						(end 0 20.193)
+						(stroke
+							(width 0.1524)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+					(rectangle
+						(start -1.27 17.907)
+						(end 0 17.653)
+						(stroke
+							(width 0.1524)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+					(rectangle
+						(start -1.27 15.367)
+						(end 0 15.113)
+						(stroke
+							(width 0.1524)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+					(rectangle
+						(start -1.27 12.827)
+						(end 0 12.573)
+						(stroke
+							(width 0.1524)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+					(rectangle
+						(start -1.27 10.287)
+						(end 0 10.033)
+						(stroke
+							(width 0.1524)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+					(rectangle
+						(start -1.27 7.747)
+						(end 0 7.493)
+						(stroke
+							(width 0.1524)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+					(rectangle
+						(start -1.27 5.207)
+						(end 0 4.953)
+						(stroke
+							(width 0.1524)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+					(rectangle
+						(start -1.27 2.667)
+						(end 0 2.413)
+						(stroke
+							(width 0.1524)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+					(rectangle
+						(start -1.27 0.127)
+						(end 0 -0.127)
+						(stroke
+							(width 0.1524)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+					(rectangle
+						(start -1.27 -2.413)
+						(end 0 -2.667)
+						(stroke
+							(width 0.1524)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+					(rectangle
+						(start -1.27 -4.953)
+						(end 0 -5.207)
+						(stroke
+							(width 0.1524)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+					(rectangle
+						(start -1.27 -7.493)
+						(end 0 -7.747)
+						(stroke
+							(width 0.1524)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+					(rectangle
+						(start -1.27 -10.033)
+						(end 0 -10.287)
+						(stroke
+							(width 0.1524)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+					(rectangle
+						(start -1.27 -12.573)
+						(end 0 -12.827)
+						(stroke
+							(width 0.1524)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+					(rectangle
+						(start -1.27 -15.113)
+						(end 0 -15.367)
+						(stroke
+							(width 0.1524)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+					(rectangle
+						(start -1.27 -17.653)
+						(end 0 -17.907)
+						(stroke
+							(width 0.1524)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+					(rectangle
+						(start -1.27 -20.193)
+						(end 0 -20.447)
+						(stroke
+							(width 0.1524)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+					(rectangle
+						(start -1.27 -22.733)
+						(end 0 -22.987)
+						(stroke
+							(width 0.1524)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+					(pin passive line
+						(at -5.08 20.32 0)
+						(length 3.81)
+						(name "Pin_1"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "1"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin passive line
+						(at -5.08 17.78 0)
+						(length 3.81)
+						(name "Pin_2"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "2"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin passive line
+						(at -5.08 15.24 0)
+						(length 3.81)
+						(name "Pin_3"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "3"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin passive line
+						(at -5.08 12.7 0)
+						(length 3.81)
+						(name "Pin_4"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "4"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin passive line
+						(at -5.08 10.16 0)
+						(length 3.81)
+						(name "Pin_5"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "5"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin passive line
+						(at -5.08 7.62 0)
+						(length 3.81)
+						(name "Pin_6"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "6"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin passive line
+						(at -5.08 5.08 0)
+						(length 3.81)
+						(name "Pin_7"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "7"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin passive line
+						(at -5.08 2.54 0)
+						(length 3.81)
+						(name "Pin_8"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "8"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin passive line
+						(at -5.08 0 0)
+						(length 3.81)
+						(name "Pin_9"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "9"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin passive line
+						(at -5.08 -2.54 0)
+						(length 3.81)
+						(name "Pin_10"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "10"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin passive line
+						(at -5.08 -5.08 0)
+						(length 3.81)
+						(name "Pin_11"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "11"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin passive line
+						(at -5.08 -7.62 0)
+						(length 3.81)
+						(name "Pin_12"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "12"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin passive line
+						(at -5.08 -10.16 0)
+						(length 3.81)
+						(name "Pin_13"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "13"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin passive line
+						(at -5.08 -12.7 0)
+						(length 3.81)
+						(name "Pin_14"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "14"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin passive line
+						(at -5.08 -15.24 0)
+						(length 3.81)
+						(name "Pin_15"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "15"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin passive line
+						(at -5.08 -17.78 0)
+						(length 3.81)
+						(name "Pin_16"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "16"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin passive line
+						(at -5.08 -20.32 0)
+						(length 3.81)
+						(name "Pin_17"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "17"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin passive line
+						(at -5.08 -22.86 0)
+						(length 3.81)
+						(name "Pin_18"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "18"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+				)
+				(embedded_fonts no)
+			)
+		(symbol "Device:C"
+				(pin_numbers
+					(hide yes)
+				)
+				(pin_names
+					(offset 0.254)
+				)
+				(exclude_from_sim no)
+				(in_bom yes)
+				(on_board yes)
+				(in_pos_files yes)
+				(duplicate_pin_numbers_are_jumpers no)
+				(property "Reference" "C"
+					(at 0.635 2.54 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+						(justify left)
+					)
+				)
+				(property "Value" "C"
+					(at 0.635 -2.54 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+						(justify left)
+					)
+				)
+				(property "Footprint" ""
+					(at 0.9652 -3.81 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Datasheet" ""
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Description" "Unpolarized capacitor"
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "ki_keywords" "cap capacitor"
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "ki_fp_filters" "C_*"
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(symbol "C_0_1"
+					(polyline
+						(pts
+							(xy -2.032 0.762) (xy 2.032 0.762)
+						)
+						(stroke
+							(width 0.508)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+					(polyline
+						(pts
+							(xy -2.032 -0.762) (xy 2.032 -0.762)
+						)
+						(stroke
+							(width 0.508)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+				)
+				(symbol "C_1_1"
+					(pin passive line
+						(at 0 3.81 270)
+						(length 2.794)
+						(name ""
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "1"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin passive line
+						(at 0 -3.81 90)
+						(length 2.794)
+						(name ""
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "2"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+				)
+				(embedded_fonts no)
+			)
+		(symbol "Device:C_Polarized"
+				(pin_numbers
+					(hide yes)
+				)
+				(pin_names
+					(offset 0.254)
+				)
+				(exclude_from_sim no)
+				(in_bom yes)
+				(on_board yes)
+				(in_pos_files yes)
+				(duplicate_pin_numbers_are_jumpers no)
+				(property "Reference" "C"
+					(at 0.635 2.54 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+						(justify left)
+					)
+				)
+				(property "Value" "C_Polarized"
+					(at 0.635 -2.54 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+						(justify left)
+					)
+				)
+				(property "Footprint" ""
+					(at 0.9652 -3.81 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Datasheet" ""
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Description" "Polarized capacitor"
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "ki_keywords" "cap capacitor"
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "ki_fp_filters" "CP_*"
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(symbol "C_Polarized_0_1"
+					(rectangle
+						(start -2.286 0.508)
+						(end 2.286 1.016)
+						(stroke
+							(width 0)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+					(polyline
+						(pts
+							(xy -1.778 2.286) (xy -0.762 2.286)
+						)
+						(stroke
+							(width 0)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+					(polyline
+						(pts
+							(xy -1.27 2.794) (xy -1.27 1.778)
+						)
+						(stroke
+							(width 0)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+					(rectangle
+						(start 2.286 -0.508)
+						(end -2.286 -1.016)
+						(stroke
+							(width 0)
+							(type default)
+						)
+						(fill
+							(type outline)
+						)
+					)
+				)
+				(symbol "C_Polarized_1_1"
+					(pin passive line
+						(at 0 3.81 270)
+						(length 2.794)
+						(name ""
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "1"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin passive line
+						(at 0 -3.81 90)
+						(length 2.794)
+						(name ""
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "2"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+				)
+				(embedded_fonts no)
+			)
+		(symbol "Device:D_Schottky"
+				(pin_numbers
+					(hide yes)
+				)
+				(pin_names
+					(offset 1.016)
+					(hide yes)
+				)
+				(exclude_from_sim no)
+				(in_bom yes)
+				(on_board yes)
+				(in_pos_files yes)
+				(duplicate_pin_numbers_are_jumpers no)
+				(property "Reference" "D"
+					(at 0 2.54 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Value" "D_Schottky"
+					(at 0 -2.54 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Footprint" ""
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Datasheet" ""
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Description" "Schottky diode"
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "ki_keywords" "diode Schottky"
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "ki_fp_filters" "TO-???* *_Diode_* *SingleDiode* D_*"
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(symbol "D_Schottky_0_1"
+					(polyline
+						(pts
+							(xy -1.905 0.635) (xy -1.905 1.27) (xy -1.27 1.27) (xy -1.27 -1.27) (xy -0.635 -1.27) (xy -0.635 -0.635)
+						)
+						(stroke
+							(width 0.254)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+					(polyline
+						(pts
+							(xy 1.27 1.27) (xy 1.27 -1.27) (xy -1.27 0) (xy 1.27 1.27)
+						)
+						(stroke
+							(width 0.254)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+					(polyline
+						(pts
+							(xy 1.27 0) (xy -1.27 0)
+						)
+						(stroke
+							(width 0)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+				)
+				(symbol "D_Schottky_1_1"
+					(pin passive line
+						(at -3.81 0 0)
+						(length 2.54)
+						(name "K"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "1"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin passive line
+						(at 3.81 0 180)
+						(length 2.54)
+						(name "A"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "2"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+				)
+				(embedded_fonts no)
+			)
+		(symbol "Device:Fuse"
+				(pin_numbers
+					(hide yes)
+				)
+				(pin_names
+					(offset 0)
+				)
+				(exclude_from_sim no)
+				(in_bom yes)
+				(on_board yes)
+				(in_pos_files yes)
+				(duplicate_pin_numbers_are_jumpers no)
+				(property "Reference" "F"
+					(at 2.032 0 90)
+					(show_name no)
+					(do_not_autoplace no)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Value" "Fuse"
+					(at -1.905 0 90)
+					(show_name no)
+					(do_not_autoplace no)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Footprint" ""
+					(at -1.778 0 90)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Datasheet" ""
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Description" "Fuse"
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "ki_keywords" "fuse"
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "ki_fp_filters" "*Fuse*"
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(symbol "Fuse_0_1"
+					(rectangle
+						(start -0.762 -2.54)
+						(end 0.762 2.54)
+						(stroke
+							(width 0.254)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+					(polyline
+						(pts
+							(xy 0 2.54) (xy 0 -2.54)
+						)
+						(stroke
+							(width 0)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+				)
+				(symbol "Fuse_1_1"
+					(pin passive line
+						(at 0 3.81 270)
+						(length 1.27)
+						(name ""
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "1"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin passive line
+						(at 0 -3.81 90)
+						(length 1.27)
+						(name ""
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "2"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+				)
+				(embedded_fonts no)
+			)
+		(symbol "Device:R"
+				(pin_numbers
+					(hide yes)
+				)
+				(pin_names
+					(offset 0)
+				)
+				(exclude_from_sim no)
+				(in_bom yes)
+				(on_board yes)
+				(in_pos_files yes)
+				(duplicate_pin_numbers_are_jumpers no)
+				(property "Reference" "R"
+					(at 2.032 0 90)
+					(show_name no)
+					(do_not_autoplace no)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Value" "R"
+					(at 0 0 90)
+					(show_name no)
+					(do_not_autoplace no)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Footprint" ""
+					(at -1.778 0 90)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Datasheet" ""
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Description" "Resistor"
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "ki_keywords" "R res resistor"
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "ki_fp_filters" "R_*"
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(symbol "R_0_1"
+					(rectangle
+						(start -1.016 -2.54)
+						(end 1.016 2.54)
+						(stroke
+							(width 0.254)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+				)
+				(symbol "R_1_1"
+					(pin passive line
+						(at 0 3.81 270)
+						(length 1.27)
+						(name ""
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "1"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin passive line
+						(at 0 -3.81 90)
+						(length 1.27)
+						(name ""
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "2"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+				)
+				(embedded_fonts no)
+			)
+		(symbol "Mechanical:MountingHole"
+				(pin_names
+					(offset 1.016)
+				)
+				(exclude_from_sim no)
+				(in_bom no)
+				(on_board yes)
+				(in_pos_files yes)
+				(duplicate_pin_numbers_are_jumpers no)
+				(property "Reference" "H"
+					(at 0 5.08 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Value" "MountingHole"
+					(at 0 3.175 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Footprint" ""
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Datasheet" ""
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Description" "Mounting Hole without connection"
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "ki_keywords" "mounting hole"
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "ki_fp_filters" "MountingHole*"
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(symbol "MountingHole_0_1"
+					(circle
+						(center 0 0)
+						(radius 1.27)
+						(stroke
+							(width 1.27)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+				)
+				(embedded_fonts no)
+			)
+		(symbol "power:PWR_FLAG"
+				(power global)
+				(pin_numbers
+					(hide yes)
+				)
+				(pin_names
+					(offset 0)
+					(hide yes)
+				)
+				(exclude_from_sim no)
+				(in_bom yes)
+				(on_board yes)
+				(in_pos_files yes)
+				(duplicate_pin_numbers_are_jumpers no)
+				(property "Reference" "#FLG"
+					(at 0 1.905 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Value" "PWR_FLAG"
+					(at 0 3.81 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Footprint" ""
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Datasheet" ""
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "Description" "Special symbol for telling ERC where power comes from"
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(property "ki_keywords" "flag power"
+					(at 0 0 0)
+					(show_name no)
+					(do_not_autoplace no)
+					(hide yes)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(symbol "PWR_FLAG_0_0"
+					(pin power_out line
+						(at 0 0 90)
+						(length 0)
+						(name ""
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "1"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+				)
+				(symbol "PWR_FLAG_0_1"
+					(polyline
+						(pts
+							(xy 0 0) (xy 0 1.27) (xy -1.016 1.905) (xy 0 2.54) (xy 1.016 1.905) (xy 0 1.27)
+						)
+						(stroke
+							(width 0)
+							(type default)
+						)
+						(fill
+							(type none)
+						)
+					)
+				)
+				(embedded_fonts no)
+			)
+		(symbol "sesame_power:AO4407A"
+		    (in_bom yes)
+		    (on_board yes)
+		    (property
+		      "Reference"
+		      "Q"
+		      (id 0)
+		      (at 0 8.89 0)
+		      (effects (font (size 1.27 1.27) ) )
+		    )
+		    (property
+		      "Value"
+		      "AO4407A_C2841482"
+		      (id 1)
+		      (at 0 -8.89 0)
+		      (effects (font (size 1.27 1.27) ) )
+		    )
+		    (property
+		      "Footprint"
+		      "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
+		      (id 2)
+		      (at 0 -11.43 0)
+		      (effects (font (size 1.27 1.27) ) hide)
+		    )
+		    (property
+		      "Datasheet"
+		      "https://www.lcsc.com/datasheet/C2841482.pdf"
+		      (id 3)
+		      (at 0 -13.97 0)
+		      (effects (font (size 1.27 1.27) ) hide)
+		    )
+		    (property
+		      "Manufacturer"
+		      "UMW(友台半导体)"
+		      (id 4)
+		      (at 0 -16.51 0)
+		      (effects (font (size 1.27 1.27) ) hide)
+		    )
+		    (property
+		      "MPN"
+		      "AO4407A"
+		      (id 5)
+		      (at 0 -19.05 0)
+		      (effects (font (size 1.27 1.27) ) hide)
+		    )
+		    (property
+		      "LCSC Part"
+		      "C2841482"
+		      (id 6)
+		      (at 0 -21.59 0)
+		      (effects (font (size 1.27 1.27) ) hide)
+		    )
+		    (property
+		      "ki_keywords"
+		      "MOSFETs"
+		      (id 8)
+		      (at 0 -24.13 0)
+		      (effects (font (size 1.27 1.27) ) hide)
+		    )
+		    (symbol "AO4407A_0_1"
+		      (rectangle
+		        (start -5.08 6.35)
+		        (end 5.08 -6.35)
+		        (stroke (width 0) (type default))
+		        (fill (type background))
+		      )
+		      (circle
+		        (center -3.81 5.08)
+		        (radius 0.38)
+		        (stroke (width 0) (type default))
+		        (fill (type none))
+		      )
+		      (pin passive line
+		        (at -7.62 3.81 0)
+		        (length 2.54)
+		        (name "S" (effects (font (size 1.27 1.27))))
+		        (number "1" (effects (font (size 1.27 1.27))))
+		      )
+		      (pin passive line
+		        (at -7.62 1.27 0)
+		        (length 2.54)
+		        (name "S" (effects (font (size 1.27 1.27))))
+		        (number "2" (effects (font (size 1.27 1.27))))
+		      )
+		      (pin passive line
+		        (at -7.62 -1.27 0)
+		        (length 2.54)
+		        (name "S" (effects (font (size 1.27 1.27))))
+		        (number "3" (effects (font (size 1.27 1.27))))
+		      )
+		      (pin passive line
+		        (at -7.62 -3.81 0)
+		        (length 2.54)
+		        (name "G" (effects (font (size 1.27 1.27))))
+		        (number "4" (effects (font (size 1.27 1.27))))
+		      )
+		      (pin passive line
+		        (at 7.62 -3.81 180)
+		        (length 2.54)
+		        (name "D" (effects (font (size 1.27 1.27))))
+		        (number "5" (effects (font (size 1.27 1.27))))
+		      )
+		      (pin passive line
+		        (at 7.62 -1.27 180)
+		        (length 2.54)
+		        (name "D" (effects (font (size 1.27 1.27))))
+		        (number "6" (effects (font (size 1.27 1.27))))
+		      )
+		      (pin passive line
+		        (at 7.62 1.27 180)
+		        (length 2.54)
+		        (name "D" (effects (font (size 1.27 1.27))))
+		        (number "7" (effects (font (size 1.27 1.27))))
+		      )
+		      (pin passive line
+		        (at 7.62 3.81 180)
+		        (length 2.54)
+		        (name "D" (effects (font (size 1.27 1.27))))
+		        (number "8" (effects (font (size 1.27 1.27))))
+		      )
+		    )
+		  )
+	)
+	(text "电池 / 保险丝 / 防反接 / 开关 / 电压检测" (exclude_from_sim no) (at 22 36 0) (effects (font (size 3 3) (bold yes)) (justify left bottom)) (uuid "399b5541-b523-53d7-be36-63076b61b9f1"))
+	(symbol (lib_id "Connector_Generic:Conn_01x02") (at 43.18 48.26 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "d4c05e35-0076-5196-a56b-83c59daf3d92")
+		(property "Reference" "J1" (at 43.18 45.49 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "BAT 2S 7.4V" (at 43.18 54.27 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical" (at 43.18 56.57 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 43.18 56.57 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 43.18 56.57 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Note" "1 脚正极，接线前用万用表确认电池插头极性" (at 43.18 56.57 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "627d3394-fe2c-5457-8fe7-d998e21bf47f"))
+		(pin "2" (uuid "ee09db11-9ac6-5b92-a3d1-41a6f46bb7d5"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "J1") (unit 1))))
+	)
+	(wire (pts (xy 38.1 48.26) (xy 35.56 48.26)) (stroke (width 0) (type default)) (uuid "23154f4b-af72-59a8-80f7-6c93179c2b49"))
+	(global_label "BAT_RAW" (shape passive) (at 35.56 48.26 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "f664490e-7cca-5556-b872-239a20bffee0") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 35.56 48.26 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 38.1 50.8) (xy 35.56 50.8)) (stroke (width 0) (type default)) (uuid "8a617f93-ddd9-5af8-9537-340cfff872d1"))
+	(global_label "GND" (shape passive) (at 35.56 50.8 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "07d64999-64d1-53e6-8240-e908a6b79946") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 35.56 50.8 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Device:Fuse") (at 66.04 60.96 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "e733c8f0-067c-540f-bbd7-ba0a8d47429b")
+		(property "Reference" "F1" (at 66.04 55.65 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "7A" (at 66.04 66.97 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal" (at 66.04 69.27 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 66.04 69.27 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 66.04 69.27 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "439e0666-b9b5-5ea6-9211-f3db2d7ec9ce"))
+		(pin "2" (uuid "8b1d21c8-b627-5b2a-add6-fd201d9f5442"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "F1") (unit 1))))
+	)
+	(wire (pts (xy 66.04 57.15) (xy 66.04 54.61)) (stroke (width 0) (type default)) (uuid "c800687c-c9e5-5ea3-a042-dfe915813ef4"))
+	(global_label "BAT_RAW" (shape passive) (at 66.04 54.61 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "df476910-59f0-5dd6-a0a8-d3a19007d7f7") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 66.04 54.61 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 66.04 64.77) (xy 66.04 67.31)) (stroke (width 0) (type default)) (uuid "4a6ff459-7e3a-50e1-bdac-4cf500fce2d1"))
+	(global_label "BAT_F" (shape passive) (at 66.04 67.31 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "20c46ce0-196c-544f-8b35-9ea4ee01fb6e") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 66.04 67.31 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "sesame_power:AO4407A") (at 91.44 53.34 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "39e73ed0-5955-5b7c-9c03-399e3361764a")
+		(property "Reference" "Q1" (at 91.44 45.49 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "AO4407A" (at 91.44 61.89 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm" (at 91.44 64.19 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 91.44 64.19 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 91.44 64.19 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Note" "P-MOS 防反接：电池接反时关断" (at 91.44 64.19 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "4bb28a0f-2965-57bf-8923-4e64edd2389d"))
+		(pin "2" (uuid "79b799b8-277e-511f-9f02-614294c2dc6d"))
+		(pin "3" (uuid "cfb979a4-2973-5031-8d9f-2d38f1f00046"))
+		(pin "4" (uuid "ef31ea29-cd01-539c-a6f9-ca58bc2c7930"))
+		(pin "5" (uuid "5e3b48ce-09bc-5327-84e8-438f01579e91"))
+		(pin "6" (uuid "e85d6a4d-85e9-51aa-b577-b407cfc4c96b"))
+		(pin "7" (uuid "fbc3bb31-2b1e-5b07-89fa-a91b40b2a40a"))
+		(pin "8" (uuid "28a83bc0-094e-54e1-960b-eb71b7ba6c60"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "Q1") (unit 1))))
+	)
+	(wire (pts (xy 83.82 49.53) (xy 81.28 49.53)) (stroke (width 0) (type default)) (uuid "d6a0339e-0d77-5322-ba00-f796dc978737"))
+	(global_label "VBAT" (shape passive) (at 81.28 49.53 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "09e3ed78-9a92-5084-849b-f4799b573965") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 81.28 49.53 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 83.82 52.07) (xy 81.28 52.07)) (stroke (width 0) (type default)) (uuid "7199a52b-33f8-5a5c-9580-a563aa052360"))
+	(global_label "VBAT" (shape passive) (at 81.28 52.07 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "16dd0b90-6689-5044-9883-131b11335031") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 81.28 52.07 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 83.82 54.61) (xy 81.28 54.61)) (stroke (width 0) (type default)) (uuid "02cc40a5-9bbf-51bc-9fca-cfbdab5f9356"))
+	(global_label "VBAT" (shape passive) (at 81.28 54.61 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "2612fb9c-ba33-5042-9ee9-0ccaf7d85eb9") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 81.28 54.61 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 83.82 57.15) (xy 81.28 57.15)) (stroke (width 0) (type default)) (uuid "74896591-d4ee-52d1-b37a-ce3668bc7956"))
+	(global_label "Q1_G" (shape passive) (at 81.28 57.15 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "198331d2-475c-5ff5-97f4-dd32ab43ab55") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 81.28 57.15 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 99.06 57.15) (xy 101.6 57.15)) (stroke (width 0) (type default)) (uuid "ccd805b6-e870-50ce-979e-ee720459a8a4"))
+	(global_label "BAT_F" (shape passive) (at 101.6 57.15 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "1435445f-85b7-5c91-a40c-97535ff472fe") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 101.6 57.15 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 99.06 54.61) (xy 101.6 54.61)) (stroke (width 0) (type default)) (uuid "0dd0bbfa-d16e-540e-9632-619af3f0a164"))
+	(global_label "BAT_F" (shape passive) (at 101.6 54.61 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "435be9d9-ffb1-5181-aed1-aee23adc1edb") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 101.6 54.61 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 99.06 52.07) (xy 101.6 52.07)) (stroke (width 0) (type default)) (uuid "be1a6839-4d3a-56a0-aa04-8348f9dbd1e4"))
+	(global_label "BAT_F" (shape passive) (at 101.6 52.07 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "2f6e0535-87de-553d-a617-2b3bcaada2df") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 101.6 52.07 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 99.06 49.53) (xy 101.6 49.53)) (stroke (width 0) (type default)) (uuid "1f16e65e-fa66-5f80-a7f7-78938e3391d7"))
+	(global_label "BAT_F" (shape passive) (at 101.6 49.53 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "4b64fe31-eba0-5c73-9a86-babf1f5b5b27") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 101.6 49.53 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Device:R") (at 119.38 58.42 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "7af00299-a28a-582e-9e8a-d021546e96e4")
+		(property "Reference" "R3" (at 119.38 53.11 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "10k" (at 119.38 64.43 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical" (at 119.38 66.73 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 119.38 66.73 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 119.38 66.73 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "beb0a854-9f6d-5e2c-a970-63a719fa94a5"))
+		(pin "2" (uuid "b5d90154-0172-5a97-a888-f6901fd58a6e"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "R3") (unit 1))))
+	)
+	(wire (pts (xy 119.38 54.61) (xy 119.38 52.07)) (stroke (width 0) (type default)) (uuid "72a21bd4-be2b-5396-b9dc-368de91d4d63"))
+	(global_label "Q1_G" (shape passive) (at 119.38 52.07 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "ffa58c3a-cca5-546a-9ab6-f258b6de31cd") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 119.38 52.07 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 119.38 62.23) (xy 119.38 64.77)) (stroke (width 0) (type default)) (uuid "d6ddf025-6ef6-56c1-94a2-cdb0a90b4c1f"))
+	(global_label "GND" (shape passive) (at 119.38 64.77 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "3ceb677f-e8f6-585c-811d-aa6a25217797") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 119.38 64.77 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Connector:TestPoint") (at 134.62 58.42 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "56e9c80e-e655-5467-892a-5a305e95bec5")
+		(property "Reference" "J2" (at 134.62 53.618 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "SW1" (at 134.62 60.62 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:Wire_D1.4" (at 134.62 62.92 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 134.62 62.92 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 134.62 62.92 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "96ac3ed6-708e-5f9f-93a8-9b764131476c"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "J2") (unit 1))))
+	)
+	(wire (pts (xy 134.62 58.42) (xy 134.62 60.96)) (stroke (width 0) (type default)) (uuid "e3fae055-0762-5f65-8d40-d96d027fcdaa"))
+	(global_label "VBAT" (shape passive) (at 134.62 60.96 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "972f71f3-f997-5186-9217-c2669757d0f4") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 134.62 60.96 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Connector:TestPoint") (at 149.86 58.42 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "2f92b54d-7c6a-528a-9d7c-ec12e69a1466")
+		(property "Reference" "J3" (at 149.86 53.618 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "SW2" (at 149.86 60.62 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:Wire_D1.4" (at 149.86 62.92 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 149.86 62.92 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 149.86 62.92 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "8dcb4f08-b2e2-5e47-99aa-346359588240"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "J3") (unit 1))))
+	)
+	(wire (pts (xy 149.86 58.42) (xy 149.86 60.96)) (stroke (width 0) (type default)) (uuid "7d3204e6-0353-5c2b-96a9-068bde75f14c"))
+	(global_label "VSW" (shape passive) (at 149.86 60.96 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "fdeb3ac8-e299-5006-bb08-84128602ba80") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 149.86 60.96 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Device:R") (at 33.02 101.6 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "87e675d6-fc46-5077-9fb0-8f50727a8a46")
+		(property "Reference" "R1" (at 33.02 96.29 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "100k" (at 33.02 107.61 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical" (at 33.02 109.91 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 33.02 109.91 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 33.02 109.91 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "e797b55c-831b-5c81-9102-0736e1ee63de"))
+		(pin "2" (uuid "c900f5ac-3741-590c-a9d7-ee95a187f3cc"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "R1") (unit 1))))
+	)
+	(wire (pts (xy 33.02 97.79) (xy 33.02 95.25)) (stroke (width 0) (type default)) (uuid "48c364ab-5ce4-5584-ae0b-e8a72272d6ab"))
+	(global_label "VSW" (shape passive) (at 33.02 95.25 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "8b99e5bb-4eab-5d9f-9cc1-b0fa5d48db32") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 33.02 95.25 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 33.02 105.41) (xy 33.02 107.95)) (stroke (width 0) (type default)) (uuid "ebe9e18f-2559-5515-b50a-885b5a4d6cfc"))
+	(global_label "VBAT_ADC" (shape passive) (at 33.02 107.95 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "9158a57f-6d17-52ed-89ee-e5fc1625a409") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 33.02 107.95 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Device:R") (at 48.26 101.6 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "bffdb277-f9bc-53df-ab87-52a00f8b4154")
+		(property "Reference" "R2" (at 48.26 96.29 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "33k" (at 48.26 107.61 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical" (at 48.26 109.91 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 48.26 109.91 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 48.26 109.91 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "4735559b-a8bd-5517-8d26-5c402d11db36"))
+		(pin "2" (uuid "0af732ae-08da-5f41-bd82-1d8b2c9d78c0"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "R2") (unit 1))))
+	)
+	(wire (pts (xy 48.26 97.79) (xy 48.26 95.25)) (stroke (width 0) (type default)) (uuid "18eae2be-19f5-55a6-9b38-8771675d266e"))
+	(global_label "VBAT_ADC" (shape passive) (at 48.26 95.25 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "cb2ad65b-0433-57dc-9515-18b6621499b5") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 48.26 95.25 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 48.26 105.41) (xy 48.26 107.95)) (stroke (width 0) (type default)) (uuid "4dfe51e8-6b9d-5485-a5ea-1dd461edd1a0"))
+	(global_label "GND" (shape passive) (at 48.26 107.95 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "c3d1569e-dc13-538f-a540-a2bac86655a2") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 48.26 107.95 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Device:C") (at 66.04 101.6 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "429cfdba-7176-5d8f-8206-47b44a40299d")
+		(property "Reference" "C2" (at 66.04 96.29 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "100nF" (at 66.04 107.61 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm" (at 66.04 109.91 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 66.04 109.91 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 66.04 109.91 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "1ac90d91-21ec-5ded-b820-7501372818b9"))
+		(pin "2" (uuid "b3dfc7ec-4317-555f-843e-8afc30cb69ba"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "C2") (unit 1))))
+	)
+	(wire (pts (xy 66.04 97.79) (xy 66.04 95.25)) (stroke (width 0) (type default)) (uuid "c2c81e1b-026d-5b6a-81e1-1e0d3542f3f4"))
+	(global_label "VBAT_ADC" (shape passive) (at 66.04 95.25 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "8b2ff8da-1a94-5f49-bda8-3c9d69ae330d") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 66.04 95.25 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 66.04 105.41) (xy 66.04 107.95)) (stroke (width 0) (type default)) (uuid "0b60f7da-8876-5325-b797-3000f077c98b"))
+	(global_label "GND" (shape passive) (at 66.04 107.95 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "ae8dff07-47b8-57e5-9534-9fc63a5605ef") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 66.04 107.95 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(rectangle (start 20 30) (end 170 124.9) (stroke (width 0.3) (type dash)) (fill (type none)) (uuid "754e3506-5e81-5e94-b50b-680dabf35cd2"))
+	(text "充电模块 IP2326 2S（成品）" (exclude_from_sim no) (at 22 142.9 0) (effects (font (size 3 3) (bold yes)) (justify left bottom)) (uuid "dbc54d41-39ec-5500-8515-6eac4d30fcb1"))
+	(text "模块电池输出接 CHG+ / CHG-。按电池容量改 RISET：ICHG = 90000 / RISET" (exclude_from_sim no) (at 22 147.9 0) (effects (font (size 2 2)) (justify left bottom)) (uuid "14272a39-aff5-52d6-9461-aa7c7722a555"))
+	(symbol (lib_id "Connector:TestPoint") (at 30.48 170.18 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "dea5235e-3dd4-5aa4-a859-4b7ba6549834")
+		(property "Reference" "TC1" (at 30.48 165.378 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "CHG+" (at 30.48 172.38 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:Wire_D1.0" (at 30.48 174.68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 30.48 174.68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 30.48 174.68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "3e567e19-1b4c-508a-b468-eacd137b588d"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "TC1") (unit 1))))
+	)
+	(wire (pts (xy 30.48 170.18) (xy 30.48 172.72)) (stroke (width 0) (type default)) (uuid "06edcbef-f45e-5d1a-b0a3-036320fd7474"))
+	(global_label "VBAT" (shape passive) (at 30.48 172.72 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "aac8416d-552a-506b-b56c-b59952e6a942") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 30.48 172.72 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Connector:TestPoint") (at 45.72 170.18 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "6c96d0b6-58a6-5323-af6f-1566cd3d91bf")
+		(property "Reference" "TC2" (at 45.72 165.378 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "CHG-" (at 45.72 172.38 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:Wire_D1.0" (at 45.72 174.68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 45.72 174.68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 45.72 174.68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "6e1492e6-3c4b-5cbf-8484-06d01db386a1"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "TC2") (unit 1))))
+	)
+	(wire (pts (xy 45.72 170.18) (xy 45.72 172.72)) (stroke (width 0) (type default)) (uuid "38c655cb-8bb8-560a-b001-aee5958bf845"))
+	(global_label "GND" (shape passive) (at 45.72 172.72 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "b5a2406b-ee69-5646-85ac-3cc429b307b0") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 45.72 172.72 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(rectangle (start 20 136.9) (end 170 186.082) (stroke (width 0.3) (type dash)) (fill (type none)) (uuid "987ce063-b06d-5f98-990b-8c687d585038"))
+	(text "舵机 5V：Mini560 5V 5A（成品）" (exclude_from_sim no) (at 184 36 0) (effects (font (size 3 3) (bold yes)) (justify left bottom)) (uuid "7a9e5cf8-df9a-5a58-b4a6-7e143a73bd06"))
+	(text "模块 IN 接 TB1/TB2，OUT 接 TB3/TB4；J6/J7 接 PCA9685 V+ / GND" (exclude_from_sim no) (at 184 41 0) (effects (font (size 2 2)) (justify left bottom)) (uuid "5e5c6991-72c2-5f1c-ba4b-b847cda43332"))
+	(symbol (lib_id "Connector:TestPoint") (at 193.04 63.5 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "7485f72d-0574-5324-860e-30ffefdb4057")
+		(property "Reference" "TB1" (at 193.04 58.698 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "SERVO IN+" (at 193.04 65.7 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:Wire_D1.0" (at 193.04 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 193.04 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 193.04 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "5e892de0-5352-55da-b9e2-02a90a8f06c7"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "TB1") (unit 1))))
+	)
+	(wire (pts (xy 193.04 63.5) (xy 193.04 66.04)) (stroke (width 0) (type default)) (uuid "185e9238-3704-524b-83f8-41d740d1fb01"))
+	(global_label "VSW" (shape passive) (at 193.04 66.04 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "72aca5ca-735b-5209-89f6-dea163f7f83d") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 193.04 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Connector:TestPoint") (at 205.74 63.5 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "9f5e61a6-b5e1-5734-8023-059a4b4392f2")
+		(property "Reference" "TB2" (at 205.74 58.698 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "SERVO IN-" (at 205.74 65.7 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:Wire_D1.0" (at 205.74 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 205.74 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 205.74 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "ded171bf-a085-5576-af49-521e3b9f82b8"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "TB2") (unit 1))))
+	)
+	(wire (pts (xy 205.74 63.5) (xy 205.74 66.04)) (stroke (width 0) (type default)) (uuid "c8bf3a0f-17c6-5c1a-9b2e-59906205a23e"))
+	(global_label "GND" (shape passive) (at 205.74 66.04 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "05dfea01-12eb-542e-b1da-150552ceaad6") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 205.74 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Connector:TestPoint") (at 220.98 66.04 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "3df3aa96-1121-5886-ada7-f82652523031")
+		(property "Reference" "TB3" (at 220.98 61.238 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "SERVO OUT+" (at 220.98 68.24 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:Wire_D1.4" (at 220.98 70.54 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 220.98 70.54 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 220.98 70.54 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "eee86a03-c03b-5ab0-a4af-97f868ddd1c7"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "TB3") (unit 1))))
+	)
+	(wire (pts (xy 220.98 66.04) (xy 220.98 68.58)) (stroke (width 0) (type default)) (uuid "928fec9a-53f7-57b1-9582-a69e3a65dbf9"))
+	(global_label "+5V_SERVO" (shape passive) (at 220.98 68.58 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "9b7ec9cf-188e-5816-8a78-247ec76ce45c") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 220.98 68.58 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Connector:TestPoint") (at 236.22 63.5 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "7cc6612c-383c-52f4-bd9f-67beda7beae2")
+		(property "Reference" "TB4" (at 236.22 58.698 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "SERVO OUT-" (at 236.22 65.7 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:Wire_D1.4" (at 236.22 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 236.22 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 236.22 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "1d86fdca-ff11-544b-a6da-658ebff0f536"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "TB4") (unit 1))))
+	)
+	(wire (pts (xy 236.22 63.5) (xy 236.22 66.04)) (stroke (width 0) (type default)) (uuid "6f1e8d47-5fc1-54dc-b39d-d99600a91c43"))
+	(global_label "GND" (shape passive) (at 236.22 66.04 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "0e48ecb1-04a7-5f86-ad9e-6d6ecf5e6109") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 236.22 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Device:C_Polarized") (at 251.46 66.04 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "876ed67c-3020-5c3f-89d5-76c61e580167")
+		(property "Reference" "C1" (at 251.46 60.73 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "1000uF 10V" (at 251.46 72.05 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm" (at 251.46 74.35 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 251.46 74.35 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 251.46 74.35 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Note" "舵机 5V 储能" (at 251.46 74.35 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "0a6b2843-ec41-5702-aa04-86681bdf3e4f"))
+		(pin "2" (uuid "2be232bc-5ed3-5ca4-87dc-0e3bb5e2fea5"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "C1") (unit 1))))
+	)
+	(wire (pts (xy 251.46 62.23) (xy 251.46 59.69)) (stroke (width 0) (type default)) (uuid "f1dec67e-f5dd-5105-b5a8-e0378c8745e8"))
+	(global_label "+5V_SERVO" (shape passive) (at 251.46 59.69 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "2def59dc-8808-5658-ace1-70f2a2e8d8f2") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 251.46 59.69 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 251.46 69.85) (xy 251.46 72.39)) (stroke (width 0) (type default)) (uuid "966d0d69-ef3d-56e1-a58c-0550c296dad1"))
+	(global_label "GND" (shape passive) (at 251.46 72.39 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "88fb254f-62ec-57b5-9b06-2c75220bbc2b") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 251.46 72.39 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Connector:TestPoint") (at 266.7 66.04 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "d6c1393a-c75d-5fe6-8676-6104432b1215")
+		(property "Reference" "J6" (at 266.7 61.238 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "V+" (at 266.7 68.24 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:Wire_D1.4" (at 266.7 70.54 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 266.7 70.54 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 266.7 70.54 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "a2381883-2e63-559b-9da6-89d43b25112d"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "J6") (unit 1))))
+	)
+	(wire (pts (xy 266.7 66.04) (xy 266.7 68.58)) (stroke (width 0) (type default)) (uuid "ef4cdf8b-bd79-5d4e-8d05-6d86381c64ac"))
+	(global_label "+5V_SERVO" (shape passive) (at 266.7 68.58 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "606b29a2-5628-5f53-8dc7-49968eb5b02a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 266.7 68.58 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Connector:TestPoint") (at 281.94 63.5 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "c2a10dad-4a33-5c2c-8a40-9bebd86b5b40")
+		(property "Reference" "J7" (at 281.94 58.698 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "V-" (at 281.94 65.7 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:Wire_D1.4" (at 281.94 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 281.94 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 281.94 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "b95a95e5-a549-502e-b06e-9754a880dcca"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "J7") (unit 1))))
+	)
+	(wire (pts (xy 281.94 63.5) (xy 281.94 66.04)) (stroke (width 0) (type default)) (uuid "98998bac-a083-5140-b2ef-acae24d744ef"))
+	(global_label "GND" (shape passive) (at 281.94 66.04 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "07487638-59fa-58fd-a9b2-040d1188ffae") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 281.94 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(rectangle (start 182 30) (end 332 92) (stroke (width 0.3) (type dash)) (fill (type none)) (uuid "f4b7d2e0-b5a7-5adb-bb60-27430c65e61f"))
+	(text "逻辑 5V：MP1584 调到 5.0V（成品）" (exclude_from_sim no) (at 184 110 0) (effects (font (size 3 3) (bold yes)) (justify left bottom)) (uuid "0859ecea-fb8f-5669-9a2d-6bf7544f73dc"))
+	(text "模块 IN 接 TA3/TA2，OUT+ 接 TA1，OUT- 接任一 GND；J4/J5 接 ESP32-CAM" (exclude_from_sim no) (at 184 115 0) (effects (font (size 2 2)) (justify left bottom)) (uuid "cb23c772-dd17-5a60-b9e2-06d0a6774cf9"))
+	(symbol (lib_id "Connector:TestPoint") (at 193.04 139.7 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "6d427c45-e1df-5c9d-8e04-c045020b279e")
+		(property "Reference" "TA1" (at 193.04 134.898 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "LOGIC OUT+" (at 193.04 141.9 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:Wire_D1.0" (at 193.04 144.2 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 193.04 144.2 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 193.04 144.2 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "1dbc21e1-914c-5558-93f5-a111b294f53a"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "TA1") (unit 1))))
+	)
+	(wire (pts (xy 193.04 139.7) (xy 193.04 142.24)) (stroke (width 0) (type default)) (uuid "f871cf29-6ffe-5819-9ff2-4c67f435e055"))
+	(global_label "+5V_LOGIC" (shape passive) (at 193.04 142.24 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "ef8c9fe5-8673-5d98-9a18-4ee21d5cf592") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 193.04 142.24 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Connector:TestPoint") (at 205.74 137.16 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "de592841-a032-535a-a0cf-46b7fb4d3c3e")
+		(property "Reference" "TA2" (at 205.74 132.358 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "LOGIC IN-" (at 205.74 139.36 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:Wire_D1.0" (at 205.74 141.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 205.74 141.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 205.74 141.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "3e8fd7e7-31d2-5a1f-acf1-90ce4b102bb3"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "TA2") (unit 1))))
+	)
+	(wire (pts (xy 205.74 137.16) (xy 205.74 139.7)) (stroke (width 0) (type default)) (uuid "472b6a99-332a-51a1-8799-5fa3e6c1c4fe"))
+	(global_label "GND" (shape passive) (at 205.74 139.7 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "be6e607a-5e30-5b8c-9f67-dcae79c2d6b0") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 205.74 139.7 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Connector:TestPoint") (at 220.98 137.16 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "a702b45e-8f4d-50c3-9d86-f5c2c1a499fe")
+		(property "Reference" "TA3" (at 220.98 132.358 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "LOGIC IN+" (at 220.98 139.36 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:Wire_D1.0" (at 220.98 141.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 220.98 141.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 220.98 141.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "5710e51d-e061-512a-9379-521dd311e859"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "TA3") (unit 1))))
+	)
+	(wire (pts (xy 220.98 137.16) (xy 220.98 139.7)) (stroke (width 0) (type default)) (uuid "15bb7068-fe2d-5bdc-9607-17a82d195b83"))
+	(global_label "VSW" (shape passive) (at 220.98 139.7 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "08393eea-3667-5455-a33d-f1825d5f4a4a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 220.98 139.7 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Device:C_Polarized") (at 236.22 142.24 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "9092ab13-c665-5a61-8fd9-90454c86f615")
+		(property "Reference" "C3" (at 236.22 136.93 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "220uF 10V" (at 236.22 148.25 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm" (at 236.22 150.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 236.22 150.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 236.22 150.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "1aa5716c-04b7-5ff0-8a80-d9af2b9f0401"))
+		(pin "2" (uuid "839c4ec6-1b1e-5167-adb8-3889a70d17e3"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "C3") (unit 1))))
+	)
+	(wire (pts (xy 236.22 138.43) (xy 236.22 135.89)) (stroke (width 0) (type default)) (uuid "7df34a7d-b4f9-51f8-bb3b-af8aefc57f28"))
+	(global_label "+5V_LOGIC" (shape passive) (at 236.22 135.89 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "69add503-6d07-56de-afbd-53093191f738") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 236.22 135.89 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 236.22 146.05) (xy 236.22 148.59)) (stroke (width 0) (type default)) (uuid "7ca69a59-8d8a-5c90-9989-0e7451fb8b22"))
+	(global_label "GND" (shape passive) (at 236.22 148.59 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "6471d73e-1d65-5378-903c-55da066ddc84") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 236.22 148.59 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Device:D_Schottky") (at 266.7 127 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "0cbc5b13-17ee-5fb3-b193-09d408c1164d")
+		(property "Reference" "D1" (at 266.7 124.23 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "1N5819" (at 266.7 130.47 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal" (at 266.7 132.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 266.7 132.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 266.7 132.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "9e0e7c03-8dea-5a0a-ae95-c69f9431f4d0"))
+		(pin "2" (uuid "5fa83043-f6eb-5be4-90bd-cf8bad5df99d"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "D1") (unit 1))))
+	)
+	(wire (pts (xy 262.89 127) (xy 260.35 127)) (stroke (width 0) (type default)) (uuid "8eb31c43-77e8-5cbd-8a63-94663649c403"))
+	(global_label "5V_MCU" (shape passive) (at 260.35 127 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "a363b52f-aba6-5100-b8fd-9b1fa25a1ae5") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 260.35 127 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 270.51 127) (xy 273.05 127)) (stroke (width 0) (type default)) (uuid "61732f0b-6695-54e5-8b6d-4c5262908a25"))
+	(global_label "+5V_LOGIC" (shape passive) (at 273.05 127 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "6232ef58-2330-5ea4-9c72-ce61138733ba") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 273.05 127 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Device:C_Polarized") (at 294.64 139.7 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "29d76066-f5a8-50af-a155-4a2c4b0e0e31")
+		(property "Reference" "C5" (at 294.64 134.39 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "47uF 10V" (at 294.64 145.71 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Capacitor_THT:CP_Radial_D4.0mm_P1.50mm" (at 294.64 148.01 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 294.64 148.01 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 294.64 148.01 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Note" "二极管之后的储能，应付 Wi-Fi 发射电流" (at 294.64 148.01 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "7601c630-0cfa-5364-91ee-dd838446dacc"))
+		(pin "2" (uuid "b6a6b5b6-64c8-53bd-81b8-39b87d6ce49c"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "C5") (unit 1))))
+	)
+	(wire (pts (xy 294.64 135.89) (xy 294.64 133.35)) (stroke (width 0) (type default)) (uuid "c119bae7-8e94-5f80-96d7-471166a91333"))
+	(global_label "5V_MCU" (shape passive) (at 294.64 133.35 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "f40bb974-f082-5978-8753-7d59ef728a6a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 294.64 133.35 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 294.64 143.51) (xy 294.64 146.05)) (stroke (width 0) (type default)) (uuid "94e4e873-32ce-5711-8054-31fa7df2aa7c"))
+	(global_label "GND" (shape passive) (at 294.64 146.05 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "f74b6d9a-c3c0-5d6e-a7b0-3d9608008edb") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 294.64 146.05 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Connector:TestPoint") (at 309.88 139.7 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "48637b76-f49c-5457-8807-8b4d69e9b28a")
+		(property "Reference" "J4" (at 309.88 134.898 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "CAM+" (at 309.88 141.9 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:Wire_D1.0" (at 309.88 144.2 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 309.88 144.2 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 309.88 144.2 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "aad5b07d-bfe5-581a-a259-928772f1c402"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "J4") (unit 1))))
+	)
+	(wire (pts (xy 309.88 139.7) (xy 309.88 142.24)) (stroke (width 0) (type default)) (uuid "e174375a-3426-5e8c-a56a-150c9e1fa5eb"))
+	(global_label "+5V_LOGIC" (shape passive) (at 309.88 142.24 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "42e0cb26-6fd2-56e0-999d-c1dc471ddcd2") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 309.88 142.24 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Connector:TestPoint") (at 325.12 137.16 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "b88f7210-35be-5719-bfd4-0b6f8019072c")
+		(property "Reference" "J5" (at 325.12 132.358 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "CAM-" (at 325.12 139.36 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:Wire_D1.0" (at 325.12 141.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 325.12 141.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 325.12 141.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "7b6bc984-8bbe-5465-8e31-6686e86f9815"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "J5") (unit 1))))
+	)
+	(wire (pts (xy 325.12 137.16) (xy 325.12 139.7)) (stroke (width 0) (type default)) (uuid "bd4c2f99-4a3c-564b-b0e2-8f9f1edf7660"))
+	(global_label "GND" (shape passive) (at 325.12 139.7 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "e21c26d4-81c8-52b6-b316-bc479347e59a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 325.12 139.7 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(rectangle (start 182 104) (end 332 166) (stroke (width 0.3) (type dash)) (fill (type none)) (uuid "37ee3933-b6c2-5ee2-9904-d9aacb5bc67d"))
+	(text "ESP32-S3 SuperMini（成品）" (exclude_from_sim no) (at 346 36 0) (effects (font (size 3 3) (bold yes)) (justify left bottom)) (uuid "9d01b4e1-1130-5274-90d5-2394782e737b"))
+	(text "不要给 B+ / B- 焊盘接 2S 电池" (exclude_from_sim no) (at 346 41 0) (effects (font (size 2 2)) (justify left bottom)) (uuid "0b71882b-96b7-53bc-b80c-d48cff973b89"))
+	(symbol (lib_id "Connector_Generic:Conn_01x18") (at 368.3 73.66 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "e197dfd2-d209-53b6-bd56-31e7673833a1")
+		(property "Reference" "U1" (at 368.3 50.57 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "ESP32-S3 SuperMini" (at 368.3 99.99 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:SuperMini_S3_THT" (at 368.3 102.29 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 368.3 102.29 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 368.3 102.29 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "e9b80402-adc7-5fae-8b2a-849ebbdebbb5"))
+		(pin "2" (uuid "5e91f9d0-5198-56ba-9c09-75f84d4174d5"))
+		(pin "3" (uuid "c57a7ad2-8bdc-5b10-8d12-b4b59725bee6"))
+		(pin "4" (uuid "bc58b381-b8d7-5e09-8455-a5f5be54d484"))
+		(pin "5" (uuid "87c2fa91-edef-55ab-88bb-71e435a0c21c"))
+		(pin "6" (uuid "36b56822-5fb9-586f-a63a-3948c67c77a0"))
+		(pin "7" (uuid "650d3f77-be09-538a-81c9-4b4568baafd1"))
+		(pin "8" (uuid "f57c9fa3-b0d0-517b-85f0-9d8b14d523ca"))
+		(pin "9" (uuid "a86bc7a8-150b-50df-a7bd-131345d81971"))
+		(pin "10" (uuid "4c36b30e-2957-5150-92f3-8cd6b7f21634"))
+		(pin "11" (uuid "2791b3da-3d5c-529c-a547-4def6853f2c9"))
+		(pin "12" (uuid "6270cde2-ec03-517b-9f34-0322a0466eaf"))
+		(pin "13" (uuid "eb3d1271-017e-5de0-9939-c4872a47d600"))
+		(pin "14" (uuid "e600f933-6e23-5b87-bbb1-e8a6751ca4b7"))
+		(pin "15" (uuid "9137fbc4-520c-5496-b3c0-b9309f27a492"))
+		(pin "16" (uuid "1945c03c-e193-5b1e-ad02-7d41b04f49c4"))
+		(pin "17" (uuid "d979e888-378f-51ff-a8ce-b35712122a84"))
+		(pin "18" (uuid "321f8870-352a-5e1b-afd8-c8f1944ffb2c"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "U1") (unit 1))))
+	)
+	(wire (pts (xy 363.22 53.34) (xy 360.68 53.34)) (stroke (width 0) (type default)) (uuid "8b8eae19-a234-5bcb-bd62-114c58df9b23"))
+	(global_label "5V_MCU" (shape passive) (at 360.68 53.34 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "eddf652e-024f-5b1d-84c4-6d7dd89a91dc") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 360.68 53.34 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 363.22 55.88) (xy 360.68 55.88)) (stroke (width 0) (type default)) (uuid "ca622833-8799-5147-b0a2-c89a00ddaff5"))
+	(global_label "GND" (shape passive) (at 360.68 55.88 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "7a767145-37d2-57e8-8334-7a9807418edd") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 360.68 55.88 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 363.22 58.42) (xy 360.68 58.42)) (stroke (width 0) (type default)) (uuid "359550ad-f880-5ae9-be2d-9c0833033d5f"))
+	(global_label "3V3" (shape passive) (at 360.68 58.42 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "47dee2ca-bd9e-5df6-a7fa-13991552b4fb") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 360.68 58.42 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 363.22 60.96) (xy 360.68 60.96)) (stroke (width 0) (type default)) (uuid "d7bcd419-8f20-51b3-8f65-3c03b114882f"))
+	(global_label "GP13" (shape passive) (at 360.68 60.96 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "47d202ec-8ce1-549d-84f2-b9ad5089e8e6") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 360.68 60.96 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 363.22 63.5) (xy 360.68 63.5)) (stroke (width 0) (type default)) (uuid "d0f84c65-084a-5a10-9b48-863e05e345b8"))
+	(global_label "GP12" (shape passive) (at 360.68 63.5 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "600499ee-ea98-5720-a8ce-6c00055d7fbd") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 360.68 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 363.22 66.04) (xy 360.68 66.04)) (stroke (width 0) (type default)) (uuid "0cfa4116-a522-5297-b327-e9b799a85e7d"))
+	(global_label "GP11" (shape passive) (at 360.68 66.04 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "11e7b171-6729-5aa9-8c26-6ebb1c844b89") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 360.68 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 363.22 68.58) (xy 360.68 68.58)) (stroke (width 0) (type default)) (uuid "6877a375-81a4-516b-9970-8d6462d2f94d"))
+	(global_label "GP10" (shape passive) (at 360.68 68.58 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "8c93ff00-e825-578f-8419-0091e8e872bf") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 360.68 68.58 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 363.22 71.12) (xy 360.68 71.12)) (stroke (width 0) (type default)) (uuid "0b218091-eafc-506a-8a8b-7caee8f24eaf"))
+	(global_label "GP9" (shape passive) (at 360.68 71.12 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "d3a4e6b5-db20-5e2e-96b6-7c4c84ba3467") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 360.68 71.12 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 363.22 73.66) (xy 360.68 73.66)) (stroke (width 0) (type default)) (uuid "d31f0181-41ca-59f2-a31c-532a82cfee28"))
+	(global_label "GP8" (shape passive) (at 360.68 73.66 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "278eb3fd-cd13-5682-b73d-5b1f0a04f6bf") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 360.68 73.66 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(no_connect (at 363.22 76.2) (uuid "33a95e30-90eb-5178-851c-5c1e5e959229"))
+	(no_connect (at 363.22 78.74) (uuid "964f2042-76ea-5d33-9ef0-99287ba34024"))
+	(wire (pts (xy 363.22 81.28) (xy 360.68 81.28)) (stroke (width 0) (type default)) (uuid "b140af0c-04be-5257-937b-5fe19f68ddb6"))
+	(global_label "VBAT_ADC" (shape passive) (at 360.68 81.28 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "c5d65eec-caa6-585d-8d97-c416cf4a0bf2") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 360.68 81.28 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(no_connect (at 363.22 83.82) (uuid "c7cf0fe7-e2dd-5bdb-a2cb-eab5a68f7d7a"))
+	(no_connect (at 363.22 86.36) (uuid "28a6a504-9d06-53bc-bb6c-a27a35836c5e"))
+	(no_connect (at 363.22 88.9) (uuid "e21e51c9-ee9e-57e5-a1a9-ba07e39119ab"))
+	(no_connect (at 363.22 91.44) (uuid "3eb506e0-f17b-5436-bd38-14406e4c3ef7"))
+	(no_connect (at 363.22 93.98) (uuid "436ed998-9366-5f17-9d72-19c7fa02728e"))
+	(wire (pts (xy 363.22 96.52) (xy 360.68 96.52)) (stroke (width 0) (type default)) (uuid "fda29a92-ce19-53b8-abe8-f98d5c92aa3d"))
+	(global_label "GP7" (shape passive) (at 360.68 96.52 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "8894b252-39f0-5595-bbdb-d1a73ed67379") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 360.68 96.52 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(rectangle (start 344 30) (end 454 105.72) (stroke (width 0.3) (type dash)) (fill (type none)) (uuid "71759d5c-1c70-5f18-a02a-c5bc3b2746fb"))
+	(text "彩屏和 PCA9685 信号线孔" (exclude_from_sim no) (at 468 36 0) (effects (font (size 3 3) (bold yes)) (justify left bottom)) (uuid "8981e9d2-58c1-57c5-ac2f-8a9209ae6d51"))
+	(text "屏幕 7 线：GND 3V3 SCL SDA RES DC BLK；PCA9685：GND 3V3 SDA SCL" (exclude_from_sim no) (at 468 41 0) (effects (font (size 2 2)) (justify left bottom)) (uuid "015c8300-995b-5a64-9a7f-a445bb5c0537"))
+	(symbol (lib_id "Connector:TestPoint") (at 477.52 63.5 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "17d192e7-7d0a-57a5-86d4-5b5bf3eea002")
+		(property "Reference" "TG1" (at 477.52 58.698 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 477.52 65.7 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:Wire_D1.0" (at 477.52 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 477.52 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 477.52 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "dd7bf34d-5709-5ae2-9b77-fc3fbea79d60"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "TG1") (unit 1))))
+	)
+	(wire (pts (xy 477.52 63.5) (xy 477.52 66.04)) (stroke (width 0) (type default)) (uuid "de66d746-b327-5010-88d9-6ae4ed23de48"))
+	(global_label "GND" (shape passive) (at 477.52 66.04 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "d64d0327-078c-5357-a737-0bdd1e24043c") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 477.52 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Connector:TestPoint") (at 490.22 63.5 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "0ab52e4b-7111-50d8-9215-5f7043730047")
+		(property "Reference" "TV1" (at 490.22 58.698 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "3V3" (at 490.22 65.7 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:Wire_D1.0" (at 490.22 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 490.22 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 490.22 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "300eaa6e-116e-5805-8fca-0725ab401ec6"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "TV1") (unit 1))))
+	)
+	(wire (pts (xy 490.22 63.5) (xy 490.22 66.04)) (stroke (width 0) (type default)) (uuid "759e9f43-adf5-5acc-8af1-088a2916842a"))
+	(global_label "3V3" (shape passive) (at 490.22 66.04 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "19d59664-6a37-5e08-a913-5c266bd4ac27") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 490.22 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Connector:TestPoint") (at 505.46 63.5 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "1e5ddde6-282b-51c0-89d4-1185a3d36559")
+		(property "Reference" "T13" (at 505.46 58.698 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "DC" (at 505.46 65.7 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:Wire_D1.0" (at 505.46 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 505.46 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 505.46 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "3de8c940-f2bc-56ed-8cb0-44574cb25d3c"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "T13") (unit 1))))
+	)
+	(wire (pts (xy 505.46 63.5) (xy 505.46 66.04)) (stroke (width 0) (type default)) (uuid "de2d406a-18de-5c6f-aaaa-7a90a194a0ee"))
+	(global_label "GP13" (shape passive) (at 505.46 66.04 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "22e10b90-afd0-5400-800d-f8bfd843aa6d") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 505.46 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Connector:TestPoint") (at 518.16 63.5 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "75a56e5a-5d20-540a-b0cc-db67621b9ae0")
+		(property "Reference" "T12" (at 518.16 58.698 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "SDA" (at 518.16 65.7 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:Wire_D1.0" (at 518.16 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 518.16 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 518.16 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "c3b84eca-3f45-55c3-a0af-669c57e1f957"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "T12") (unit 1))))
+	)
+	(wire (pts (xy 518.16 63.5) (xy 518.16 66.04)) (stroke (width 0) (type default)) (uuid "c1a1620f-0e4d-5228-9ef6-240f11327c8f"))
+	(global_label "GP12" (shape passive) (at 518.16 66.04 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "439be3c5-7f28-5315-9fa4-0c713b31e1a2") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 518.16 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Connector:TestPoint") (at 533.4 63.5 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "863b9bda-5a51-5536-bf7e-bfde8360b7e9")
+		(property "Reference" "T11" (at 533.4 58.698 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "SCL" (at 533.4 65.7 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:Wire_D1.0" (at 533.4 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 533.4 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 533.4 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "23c3c526-3df1-549e-9502-d6dadb355df2"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "T11") (unit 1))))
+	)
+	(wire (pts (xy 533.4 63.5) (xy 533.4 66.04)) (stroke (width 0) (type default)) (uuid "ddbc06fc-3175-5e7a-beae-af0653a7a5ee"))
+	(global_label "GP11" (shape passive) (at 533.4 66.04 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "823d12bf-468b-5c6e-93e8-94b58ae0bdfc") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 533.4 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Connector:TestPoint") (at 546.1 63.5 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "6780b312-cde2-5c45-85cf-9141ac2b3295")
+		(property "Reference" "T10" (at 546.1 58.698 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "RES" (at 546.1 65.7 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:Wire_D1.0" (at 546.1 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 546.1 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 546.1 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "85a3356e-03a5-5fb2-a990-daafff5b42d8"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "T10") (unit 1))))
+	)
+	(wire (pts (xy 546.1 63.5) (xy 546.1 66.04)) (stroke (width 0) (type default)) (uuid "855878a1-95e0-5423-a95c-a9d4b0a023ca"))
+	(global_label "GP10" (shape passive) (at 546.1 66.04 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "7a97979e-60a9-5df0-9118-a161b713da6a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 546.1 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Connector:TestPoint") (at 561.34 63.5 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "daee6e7b-9dee-578a-9675-36a4636441d6")
+		(property "Reference" "T9" (at 561.34 58.698 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "PCA SCL" (at 561.34 65.7 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:Wire_D1.0" (at 561.34 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 561.34 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 561.34 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "a97d60ac-4c65-5be9-88f6-40659f628324"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "T9") (unit 1))))
+	)
+	(wire (pts (xy 561.34 63.5) (xy 561.34 66.04)) (stroke (width 0) (type default)) (uuid "7664f32a-baac-524a-853c-01f8643a78fc"))
+	(global_label "GP9" (shape passive) (at 561.34 66.04 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "acfe5199-ce35-5a8e-8236-88ba46ba0abb") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 561.34 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Connector:TestPoint") (at 574.04 63.5 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "7f1a2110-7ae1-591f-8a95-e16b0586dd85")
+		(property "Reference" "T8" (at 574.04 58.698 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "PCA SDA" (at 574.04 65.7 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:Wire_D1.0" (at 574.04 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 574.04 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 574.04 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "3e7fd55f-4d5a-5f0c-b7f1-54f95b51546d"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "T8") (unit 1))))
+	)
+	(wire (pts (xy 574.04 63.5) (xy 574.04 66.04)) (stroke (width 0) (type default)) (uuid "9c9e3f14-ef81-5dbf-adc7-667a9ebc1cd0"))
+	(global_label "GP8" (shape passive) (at 574.04 66.04 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "82d9adc2-18aa-5c57-9817-29898abe1d73") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 574.04 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Connector:TestPoint") (at 589.28 63.5 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "14185f4b-68b5-5ceb-923e-1a97da398eef")
+		(property "Reference" "T7" (at 589.28 58.698 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "BLK" (at 589.28 65.7 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:Wire_D1.0" (at 589.28 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 589.28 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 589.28 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "edf1860d-3fea-5fdd-948b-afe7d26d15dd"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "T7") (unit 1))))
+	)
+	(wire (pts (xy 589.28 63.5) (xy 589.28 66.04)) (stroke (width 0) (type default)) (uuid "588b8f8f-9239-510b-86e8-901511ea813a"))
+	(global_label "GP7" (shape passive) (at 589.28 66.04 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "1b4aae36-17bd-579f-ae9a-958ade65ad22") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 589.28 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Connector:TestPoint") (at 601.98 63.5 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "5389ff59-edb7-5315-8dce-9d97058a0112")
+		(property "Reference" "TV2" (at 601.98 58.698 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "3V3" (at 601.98 65.7 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:Wire_D1.0" (at 601.98 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 601.98 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 601.98 68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "ea9e294c-8a60-51a7-8994-9981d804a26b"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "TV2") (unit 1))))
+	)
+	(wire (pts (xy 601.98 63.5) (xy 601.98 66.04)) (stroke (width 0) (type default)) (uuid "654a2903-0149-5f5e-a1b3-1c6329c8444f"))
+	(global_label "3V3" (shape passive) (at 601.98 66.04 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "5bbb1db2-0bc7-52f4-b44a-608704fb535f") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 601.98 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Connector:TestPoint") (at 477.52 91.44 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "eb937474-e243-558f-9d76-ea19bbfce795")
+		(property "Reference" "TG2" (at 477.52 86.638 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 477.52 93.64 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:Wire_D1.0" (at 477.52 95.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 477.52 95.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 477.52 95.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "ed2d959c-c725-508f-892d-8aace82101fe"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "TG2") (unit 1))))
+	)
+	(wire (pts (xy 477.52 91.44) (xy 477.52 93.98)) (stroke (width 0) (type default)) (uuid "d02a0344-1adf-5768-9847-adb64dbd82d8"))
+	(global_label "GND" (shape passive) (at 477.52 93.98 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "acbefa85-0598-5031-b6b7-707cfcf3de63") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 477.52 93.98 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(rectangle (start 466 30) (end 616 108.364) (stroke (width 0.3) (type dash)) (fill (type none)) (uuid "2ffdc709-8fa3-5759-9654-326a4da1e5a9"))
+	(text "安装孔" (exclude_from_sim no) (at 468 126.364 0) (effects (font (size 3 3) (bold yes)) (justify left bottom)) (uuid "9d3ff943-830b-50b8-94af-0d43ff17d8da"))
+	(symbol (lib_id "Mechanical:MountingHole") (at 477.52 137.16 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "f47e96b5-d028-52d7-a338-2fb2ea5b8897")
+		(property "Reference" "H1" (at 477.52 135.66 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "M2" (at 477.52 139.36 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:MountHole_M2" (at 477.52 141.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 477.52 141.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 477.52 141.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "H1") (unit 1))))
+	)
+	(symbol (lib_id "Mechanical:MountingHole") (at 490.22 137.16 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "2a6cf26c-0649-5afe-9fab-2721201ae758")
+		(property "Reference" "H2" (at 490.22 135.66 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "M2" (at 490.22 139.36 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:MountHole_M2" (at 490.22 141.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 490.22 141.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 490.22 141.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "H2") (unit 1))))
+	)
+	(symbol (lib_id "Mechanical:MountingHole") (at 505.46 137.16 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "eebe1aa8-dd27-50fe-98da-8364636eb5de")
+		(property "Reference" "H3" (at 505.46 135.66 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "M2" (at 505.46 139.36 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:MountHole_M2" (at 505.46 141.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 505.46 141.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 505.46 141.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "H3") (unit 1))))
+	)
+	(symbol (lib_id "Mechanical:MountingHole") (at 518.16 137.16 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "6d80c42a-32a9-5b00-956b-4583c3480aaa")
+		(property "Reference" "H4" (at 518.16 135.66 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "M2" (at 518.16 139.36 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_power:MountHole_M2" (at 518.16 141.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 518.16 141.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 518.16 141.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "H4") (unit 1))))
+	)
+	(rectangle (start 466 120.364) (end 616 146.364) (stroke (width 0.3) (type dash)) (fill (type none)) (uuid "a6e2d40a-302e-512c-b9cd-024ab73abae9"))
+	(text "PWR_FLAG：告诉 ERC 这些电源网络由外部/稳压器供电" (exclude_from_sim no) (at 20 208.082 0) (effects (font (size 2 2)) (justify left bottom)) (uuid "08ae4a24-68e3-5453-8b59-c87033a6f63c"))
+	(symbol (lib_id "power:PWR_FLAG") (at 30.48 220.98 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board no) (dnp no) (fields_autoplaced yes) (uuid "dd28834c-bf80-5e86-bd09-543d1be03b93")
+		(property "Reference" "#FLG01" (at 30.48 216.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "PWR_FLAG" (at 30.48 223.18 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 30.48 225.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 30.48 225.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 30.48 225.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "05e9d61d-77df-5efa-8d22-d8dcf9559712"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "#FLG01") (unit 1))))
+	)
+	(wire (pts (xy 30.48 220.98) (xy 30.48 223.52)) (stroke (width 0) (type default)) (uuid "e3db2895-261c-54c9-a136-48bcb7d10d23"))
+	(global_label "GND" (shape passive) (at 30.48 223.52 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "ae057713-58ee-5c26-b219-652c3cf4ab8e") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 30.48 223.52 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "power:PWR_FLAG") (at 58.42 220.98 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board no) (dnp no) (fields_autoplaced yes) (uuid "3fe30bb9-2cc0-5ea5-9331-3c9203cd3577")
+		(property "Reference" "#FLG02" (at 58.42 216.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "PWR_FLAG" (at 58.42 223.18 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 58.42 225.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 58.42 225.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 58.42 225.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "b70cbd37-1572-5f36-a611-99580a5f7e82"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "#FLG02") (unit 1))))
+	)
+	(wire (pts (xy 58.42 220.98) (xy 58.42 223.52)) (stroke (width 0) (type default)) (uuid "1ad95261-cbd8-54d2-8fd9-2ce9647ff5cb"))
+	(global_label "BAT_RAW" (shape passive) (at 58.42 223.52 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "c8a4de96-7d54-5b2e-aecc-df6d61934cef") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 58.42 223.52 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "power:PWR_FLAG") (at 86.36 220.98 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board no) (dnp no) (fields_autoplaced yes) (uuid "4dcbd8d0-ad8c-5705-ba35-fd2ed337503d")
+		(property "Reference" "#FLG03" (at 86.36 216.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "PWR_FLAG" (at 86.36 223.18 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 86.36 225.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 86.36 225.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 86.36 225.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "383057e8-2aa5-5de0-b1b2-deabb1c421c5"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "#FLG03") (unit 1))))
+	)
+	(wire (pts (xy 86.36 220.98) (xy 86.36 223.52)) (stroke (width 0) (type default)) (uuid "b38e8112-b5ce-53d9-ae22-e152229410e0"))
+	(global_label "VBAT" (shape passive) (at 86.36 223.52 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "563f07c2-b11d-5991-a080-082b599bffe5") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 86.36 223.52 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "power:PWR_FLAG") (at 114.3 220.98 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board no) (dnp no) (fields_autoplaced yes) (uuid "e4829082-c700-5d3f-a7bf-f08ad36a56fe")
+		(property "Reference" "#FLG04" (at 114.3 216.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "PWR_FLAG" (at 114.3 223.18 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 114.3 225.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 114.3 225.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 114.3 225.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "af759892-b6b0-5177-94ea-9636931403a1"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "#FLG04") (unit 1))))
+	)
+	(wire (pts (xy 114.3 220.98) (xy 114.3 223.52)) (stroke (width 0) (type default)) (uuid "3f23ee2d-44e2-5ba6-b87a-f485b3d9259b"))
+	(global_label "VSW" (shape passive) (at 114.3 223.52 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "5c501ca8-f396-5718-a7bf-24f636fb3dfe") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 114.3 223.52 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "power:PWR_FLAG") (at 142.24 220.98 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board no) (dnp no) (fields_autoplaced yes) (uuid "959acca6-f65d-5499-bc48-4b3af7b0646e")
+		(property "Reference" "#FLG05" (at 142.24 216.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "PWR_FLAG" (at 142.24 223.18 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 142.24 225.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 142.24 225.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 142.24 225.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "11c5e295-89a0-5155-aedb-67ec4d611c2d"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "#FLG05") (unit 1))))
+	)
+	(wire (pts (xy 142.24 220.98) (xy 142.24 223.52)) (stroke (width 0) (type default)) (uuid "08db599a-992b-59bb-9511-78e69f86e21e"))
+	(global_label "+5V_SERVO" (shape passive) (at 142.24 223.52 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "717ffc02-5ded-52e6-8a83-a73a81fc3eab") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 142.24 223.52 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "power:PWR_FLAG") (at 170.18 220.98 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board no) (dnp no) (fields_autoplaced yes) (uuid "7ca5dfce-e18e-5789-9ed2-24f4cc56fe0e")
+		(property "Reference" "#FLG06" (at 170.18 216.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "PWR_FLAG" (at 170.18 223.18 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 170.18 225.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 170.18 225.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 170.18 225.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "169dcbae-8335-56c3-9229-5e4a627ce935"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "#FLG06") (unit 1))))
+	)
+	(wire (pts (xy 170.18 220.98) (xy 170.18 223.52)) (stroke (width 0) (type default)) (uuid "839b602b-beb6-50a3-a11c-1f99e5cf18a9"))
+	(global_label "+5V_LOGIC" (shape passive) (at 170.18 223.52 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "2213d466-8197-5938-8184-566ea3a6aefa") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 170.18 223.52 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "power:PWR_FLAG") (at 198.12 220.98 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board no) (dnp no) (fields_autoplaced yes) (uuid "990b9629-b365-5144-97c2-8671ce2ebb6a")
+		(property "Reference" "#FLG07" (at 198.12 216.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "PWR_FLAG" (at 198.12 223.18 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 198.12 225.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 198.12 225.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 198.12 225.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "57993a4e-5bbf-5b1a-9612-78d85ba60d6e"))
+		(instances (project "sesame-power-board" (path "/37ba8128-8502-5b27-a1e7-b898ffa494e7" (reference "#FLG07") (unit 1))))
+	)
+	(wire (pts (xy 198.12 220.98) (xy 198.12 223.52)) (stroke (width 0) (type default)) (uuid "45e4923c-5994-5fb1-8c56-77857ce68d58"))
+	(global_label "3V3" (shape passive) (at 198.12 223.52 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "acc3df6c-50e5-5a58-856e-641f5e064ae3") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 198.12 223.52 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(sheet_instances (path "/" (page "1")))
+	(embedded_fonts no)
+)

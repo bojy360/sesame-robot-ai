@@ -1,0 +1,7 @@
+(footprint "Mini560_Outline" (version 20240108) (generator "pcb_power") (layer "F.Cu")
+  (property "Reference" "REF**" (at 0 -1) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))))
+  (property "Value" "Mini560_Outline" (at 0 1) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))
+  (attr board_only exclude_from_pos_files)
+  (fp_rect (start -14.5 -9) (end 14.5 9) (stroke (width 0.12) (type solid)) (fill no) (layer "F.SilkS"))
+  (model "${KIPRJMOD}/lib/sesame_power.3dshapes/Mini560.wrl" (at (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+)
