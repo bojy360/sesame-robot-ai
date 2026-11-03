@@ -82,9 +82,11 @@ void main() {
       expect(robot.sent, ['left', 'stop', 'wave']);
     });
 
-    test('the default limit only shortens the turn', () {
-      expect(programLimits.keys, ['left']);
-      expect(programLimits['left'], const Duration(milliseconds: 6600));
+    test('forward and the turn are cut to 4 s, the wave is not', () {
+      expect(programLimits, {
+        'forward': const Duration(seconds: 4),
+        'left': const Duration(seconds: 4),
+      });
     });
 
     test('keeps the shallow brain away during a long motion', () async {

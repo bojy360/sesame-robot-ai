@@ -4,12 +4,14 @@ import 'package:flutter/foundation.dart';
 
 import '../ble/ble_robot_controller.dart';
 
-/// How long a motion may run in a program before it is stopped. The firmware's
-/// default turn is 10 cycles (about 22 s, far more than one bend); this ends
-/// it after 3 cycles at the default timing, with all feet down. At most 40
-/// degrees of hip travel per cycle, so about a quarter turn after slip;
-/// tune it on the robot.
-const programLimits = {'left': Duration(milliseconds: 6600)};
+/// How long a motion may run in a program before it is stopped, so a child
+/// is not kept waiting; the firmware's defaults are about 9 s for 10 walking
+/// steps and 22 s for a turn. A stop can land mid-step; the robot then eases
+/// back to stand.
+const programLimits = {
+  'forward': Duration(seconds: 4),
+  'left': Duration(seconds: 4),
+};
 
 /// Plays firmware motions one after another. A new command interrupts the
 /// running motion, so each next one waits for the robot to report that it is
