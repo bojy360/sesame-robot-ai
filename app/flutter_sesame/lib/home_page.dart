@@ -18,6 +18,7 @@ import 'face_library.dart';
 import 'data/app_database.dart';
 import 'house/robot_house.dart';
 import 'pose_preview_page.dart';
+import 'program/program_page.dart';
 import 'robot_info_page.dart';
 import 'robot_model_view.dart';
 import 'robot_pose.dart';
@@ -500,6 +501,14 @@ class _HomePageState extends State<HomePage> {
             tooltip: '视觉世界',
             icon: const Icon(Icons.view_in_ar),
             onPressed: _openVisionWorld,
+          ),
+          IconButton(
+            tooltip: '积木编程',
+            icon: const Icon(Icons.extension_outlined),
+            onPressed: () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(builder: (_) => ProgramPage(ble: _ble)),
+            ),
           ),
           // Rock-paper-scissors (lib/rps/) is hidden for now; its entry
           // used this slot.

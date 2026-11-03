@@ -56,6 +56,16 @@ void main() {
     expect(find.text('连接蓝牙后可查看'), findsOneWidget);
   });
 
+  testWidgets('top entry opens block programming', (tester) async {
+    await tester.pumpWidget(const SesameApp(showModel: false));
+    await tester.tap(find.byTooltip('积木编程'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(AppBar, '积木编程'), findsOneWidget);
+    for (final label in ['前进', '转弯', '挥手', '运行']) {
+      expect(find.text(label), findsOneWidget);
+    }
+  });
+
   testWidgets('camera icon opens a non-modal popover instead of a page', (
     tester,
   ) async {
