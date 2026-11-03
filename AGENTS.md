@@ -3,7 +3,7 @@
 ## 仓库结构
 
 - `firmware/`：机器人的 Arduino/ESP32 固件。
-- `firmware/espidf-cam/`：可选的 ESP32-CAM 摄像头从设备固件；与 `firmware/espidf/` 通过 `firmware/components/sesame_camlink/` 共用 ESP-NOW 链路协议，修改协议时两边要一起编译。
+- `firmware/espidf-cam/`：可选的摄像头从设备固件（ESP32S3-CAM 或 ESP32-CAM，按 `idf.py set-target` 选择）；与 `firmware/espidf/` 通过 `firmware/components/sesame_camlink/` 共用 ESP-NOW 链路协议，修改协议时两边要一起编译。
 - `hardware/`：CAD、PCB、BOM 和可打印部件的源文件。
 - `docs/`：装配与接线文档及其图片资源。
 - `docs/sesame-robot-reference.md`：原始 Sesame Robot 项目说明的参考归档；用于了解历史设计和资料位置，当前硬件配置仍以根目录 `README.md` 为准。

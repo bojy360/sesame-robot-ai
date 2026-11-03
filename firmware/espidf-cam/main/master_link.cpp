@@ -4,6 +4,8 @@
 
 #include <cstring>
 
+#include "sdkconfig.h"
+
 extern "C" {
 #include "driver/gpio.h"
 #include "esp_check.h"
@@ -22,9 +24,16 @@ using camlink::CameraWifiState;
 using camlink::MessageType;
 
 constexpr char kLogTag[] = "sesame_cam_link";
-// Red LED on the back of the board, active low: lit while the robot is
-// linked and Wi-Fi is connected.
+// Status LED: lit while the robot is linked and Wi-Fi is connected.
+#if CONFIG_IDF_TARGET_ESP32S3
+// Yellow-green, active high. GPIO 33-37 belong to the octal PSRAM here.
+constexpr gpio_num_t kLedGpio = GPIO_NUM_2;
+constexpr int kLedOnLevel = 1;
+#else
+// Red, on the back of the board, active low.
 constexpr gpio_num_t kLedGpio = GPIO_NUM_33;
+constexpr int kLedOnLevel = 0;
+#endif
 constexpr int64_t kStatusIntervalUs = 2 * 1000 * 1000;
 // While linked, Hello doubles as a keep-alive: a robot that rebooted has
 // forgotten us and must answer it before it can decrypt our Status again.
@@ -213,6 +222,6 @@ void MasterLink::SendStatus() {
 
 void MasterLink::NewChallenge() { esp_fill_random(challenge_, sizeof(challenge_)); }
 
-void MasterLink::SetLed(bool on) { gpio_set_level(kLedGpio, on ? 0 : 1); }
+void MasterLink::SetLed(bool on) { gpio_set_level(kLedGpio, on ? kLedOnLevel : !kLedOnLevel); }
 
 }  // namespace sesame

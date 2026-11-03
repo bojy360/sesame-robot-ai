@@ -1,8 +1,7 @@
-# AI-Thinker ESP32-CAM: ESP32 with 4 MB flash and 4 MB quad PSRAM.
-CONFIG_IDF_TARGET="esp32"
+# Settings shared by both boards; choose one with `idf.py set-target`. Flash
+# size, PSRAM mode and console are in sdkconfig.defaults.<target>.
 CONFIG_FREERTOS_HZ=1000
 CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
-CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
 # Two 1.9 MB OTA slots: the App updates the firmware over Wi-Fi.
 CONFIG_PARTITION_TABLE_CUSTOM=y
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"

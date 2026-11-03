@@ -11,7 +11,8 @@ void LoadCrashReport();
 // `{"task":..,"pc":..,"cause":..,"vaddr":..,"bt":[..],"corrupted":..}`,
 // or `null` when the previous run did not crash. Decode the addresses with
 // `xtensa-esp32-elf-addr2line -pfiaC -e build/sesame_cam.elf <pc> <bt...>`
-// against the ELF of the firmware that crashed.
+// (`xtensa-esp32s3-elf-addr2line` on the ESP32S3-CAM) against the ELF of the
+// firmware that crashed.
 const char* CrashReportJson();
 
 }  // namespace sesame

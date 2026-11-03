@@ -23,6 +23,9 @@ namespace {
 
 constexpr char kLogTag[] = "sesame_cam_http";
 constexpr uint16_t kStreamPort = 81;
+// Double the default: the handlers run the software JPEG encoder for a GC2145,
+// whose state alone takes over 1 KB of stack.
+constexpr size_t kHandlerStackBytes = 8192;
 constexpr char kStreamBoundary[] = "sesameframe";
 
 esp_err_t SendJson(httpd_req_t* request, const char* json, const char* status = nullptr) {
@@ -73,6 +76,7 @@ HttpServer* HttpServer::Self(httpd_req_t* request) {
 esp_err_t HttpServer::Start() {
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
     config.max_uri_handlers = 8;
+    config.stack_size = kHandlerStackBytes;
     ESP_RETURN_ON_ERROR(httpd_start(&server_, &config), kLogTag, "start httpd");
     const httpd_uri_t routes[] = {
         {.uri = "/capture", .method = HTTP_GET, .handler = CaptureHandler, .user_ctx = this},
@@ -91,6 +95,7 @@ esp_err_t HttpServer::Start() {
     stream_config.ctrl_port = stream_config.ctrl_port + 1;
     stream_config.max_uri_handlers = 1;
     stream_config.max_open_sockets = 2;
+    stream_config.stack_size = kHandlerStackBytes;
     // Drop the viewer if Wi-Fi stalls instead of blocking the task forever.
     stream_config.send_wait_timeout = 3;
     stream_config.lru_purge_enable = true;

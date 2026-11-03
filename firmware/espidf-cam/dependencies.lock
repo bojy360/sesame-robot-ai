@@ -31,5 +31,5 @@ direct_dependencies:
 - espressif/esp32-camera
 - idf
 manifest_hash: a540c1440f8e91ba1476e98a5b37599ea4f74540b7ef85bd09ce0b0111bee954
-target: esp32
+target: esp32s3
 version: 3.0.0

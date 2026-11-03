@@ -14,7 +14,7 @@ extern "C" {
 #include "esp_log.h"
 }
 
-// Sesame camera module: an AI-Thinker ESP32-CAM on the robot's gimbal that
+// Sesame camera module: an ESP32-CAM or ESP32S3-CAM on the robot's gimbal that
 // only needs 5V and GND. It gets the robot's Wi-Fi over the ESP-NOW camera
 // link and serves the camera to the App directly.
 namespace sesame {
@@ -67,7 +67,7 @@ extern "C" void app_main(void) {
     // the module is online and the log explains what failed.
     const esp_err_t camera_error = camera.Initialize();
     if (camera_error != ESP_OK) {
-        ESP_LOGE(kLogTag, "OV2640 unavailable: %s; check the ribbon cable",
+        ESP_LOGE(kLogTag, "camera unavailable: %s; check the ribbon cable",
                  esp_err_to_name(camera_error));
     }
     ESP_ERROR_CHECK(wifi.Start());

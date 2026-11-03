@@ -1,6 +1,6 @@
 # Sesame 摄像头模块（ESP32-CAM 从设备）
 
-把摄像头从 ESP32-S3 主板上拆出来，换成一块 **AI-Thinker ESP32-CAM**（板载 OV2640）装到云台上。云台上只需要走 **5V 和 GND 两根线**，原来的 15～18 根 DVP 并口线全部取消。
+把摄像头从 ESP32-S3 主板上拆出来，换成一块 **emakefun ESP32S3-CAM** 或 **AI-Thinker ESP32-CAM**（OV2640）装到云台上，构建时按 `idf.py set-target` 选择。下文的“ESP32-CAM”和“模块”泛指这两种板，有差别的地方会单独说明。云台上只需要走 **5V 和 GND 两根线**，原来的 15～18 根 DVP 并口线全部取消。
 
 - **ESP32-S3（主设备）**：继续负责舵机、云台、OLED、蓝牙和配网；通过加密的 ESP-NOW 把 Wi-Fi 凭据下发给摄像头模块，并把模块的 IP 报告给 App。
 - **ESP32-CAM（从设备，本固件）**：连接同一个路由器，自己提供 `/capture` 和 `:81/stream`，视频直接从模块发到手机，不经过 S3 转发。
@@ -8,14 +8,14 @@
 原来的"OV2640 直接接 S3"方案保留不变，仍然是 S3 固件的默认选项；两种方案二选一。
 
 > [!WARNING]
-> 本方案已在 ESP-IDF 6.1 上编译通过，**尚未在实际硬件上验证**。首次使用时请按下文的"验证步骤"逐项检查。
+> 本方案已在 ESP-IDF 6.1 上编译通过，**尚未在实际硬件上验证**，ESP32S3-CAM 版本同样只验证过编译。首次使用时请按下文的"验证步骤"逐项检查。
 
 ## 硬件
 
 | 组件 | 说明 |
 | --- | --- |
-| AI-Thinker ESP32-CAM（OV2640，4 MB PSRAM） | 其他厂家的 ESP32-CAM 引脚可能不同，固件按 AI-Thinker 引脚编写 |
-| ESP32-CAM-MB 烧录底板或 USB-TTL（3.3V 电平） | ESP32-CAM 没有 USB 口，烧录必须用它 |
+| emakefun ESP32S3-CAM（ESP32-S3R8，8 MB Flash，8 MB PSRAM，配 OV2640 或 GC2145）或 AI-Thinker ESP32-CAM（OV2640，4 MB PSRAM） | 其他厂家的板子引脚可能不同。OV2640 自己输出 JPEG；GC2145 没有 JPEG 输出，固件开机时自动识别，改由芯片软件压缩，帧率会明显降低，分辨率优先用 QVGA |
+| USB-C 数据线（ESP32S3-CAM），或 ESP32-CAM-MB 烧录底板 / USB-TTL（3.3V 电平，ESP32-CAM） | ESP32S3-CAM 用板载 Type-C 烧录和看日志；ESP32-CAM 没有 USB 口，烧录必须用底板或 USB-TTL |
 | 5V 降压模块（如 MP1584，≥2A，可调） | 摄像头专用，从电池开关后取电 |
 | 470 µF 电解电容（耐压 ≥10V）+ 0.1 µF 瓷片电容 | 焊在 ESP32-CAM 的 5V/GND 旁边 |
 | 24～26 AWG 硅胶线 | 穿过云台的 5V、GND |
@@ -34,8 +34,9 @@
 > - 接 ESP32-CAM 的 **`5V` 引脚**，不要接它的 `3.3V` 引脚：板载 LDO 需要 5V 输入，直接喂 3.3V 容易欠压重启。
 > - **不要和舵机共用一个 5V 降压**：舵机启停时的电压跌落会让 ESP32-CAM 欠压复位（串口日志出现 `Brownout detector was triggered`）。
 > - 电解电容有极性：有色带的一侧是负极，接 GND。
-> - 接线前关掉开关并拔掉电池。ESP32-CAM 放在烧录底板上用 USB 供电时，不要同时接外部 5V。
-> - Wi-Fi 发射加摄像头的峰值电流约 500 mA 以上；GPIO 4 的白色闪光灯还要再加上百 mA，只在拍照时短暂点亮。
+> - 接线前关掉开关并拔掉电池。ESP32-CAM 放在烧录底板上、或 ESP32S3-CAM 插着 Type-C 时，不要同时接外部 5V。
+> - Wi-Fi 发射加摄像头的峰值电流约 500 mA 以上。ESP32-CAM 的白色闪光灯（GPIO 4）还要再加上百 mA，只在拍照时短暂点亮；ESP32S3-CAM 的两颗闪光灯在 GPIO 3，每颗只串 2 kΩ 限流，亮度和电流都小得多。
+> - ESP32S3-CAM 背面的 3.7V 电池焊点在本方案中不使用，不要把 2S 电池接到这里，也不要接到 `5V` 排针。
 
 ## 配对密钥
 
@@ -70,7 +71,7 @@ idf.py menuconfig
 需要 ESP-IDF 6.1 或更高版本。在本目录执行：
 
 ```bash
-idf.py set-target esp32
+idf.py set-target esp32s3
 ```
 
 ```bash
@@ -85,21 +86,23 @@ idf.py build
 idf.py -p PORT flash monitor
 ```
 
+- **选择板子**：上面的 `set-target` 用 `esp32s3` 表示 ESP32S3-CAM，用 `esp32` 表示 AI-Thinker ESP32-CAM。引脚由 `CONFIG_IDF_TARGET_ESP32S3` 切换，Flash、PSRAM 和控制台配置来自 `sdkconfig.defaults.<target>`。`set-target` 会重新生成 `sdkconfig`，**先把里面的配对密钥（`CONFIG_SESAME_CAMLINK_KEY`）记下来**，之后到 `menuconfig` 重新填。
+- ESP32S3-CAM 用 Type-C 连接电脑，通常可以直接烧录，日志也走这个口；如果提示 `Failed to connect`，按住 `BOOT`，再按一下 `RESET`，然后松开 `BOOT`。
 - 使用 ESP32-CAM-MB 底板时，大多数情况下可以自动进入下载模式；如果提示 `Failed to connect`，按住底板上的 `IO0` 键，再按一下 `RST`，然后松开 `IO0`。
 - 使用 USB-TTL 时：`U0R`↔TX、`U0T`↔RX、GND 共地，烧录前把 **`IO0` 接 GND** 再上电；烧完后断开 `IO0`，然后重新上电运行。
 - 固件使用两个 1.9 MB 的 OTA 分区和一个 64 KB 的崩溃转储（core dump）分区（`partitions.csv`），并开启了启动回滚。**分区表变化时（从单分区固件，或从没有 `coredump` 分区的 1.0.2 及更早版本升级），必须先用线完整烧录一次**（上面的 `flash` 命令会同时写入 bootloader 和新分区表），之后才能在 App 里无线升级。已有的 `sdkconfig` 仍保留旧的分区设置：在 `menuconfig` 中改为 *Partition Table → Custom partition table CSV*（文件 `partitions.csv`）并打开 *Bootloader config → Enable app rollback support*，或者删除 `sdkconfig` 后重新配置（配对密钥要重新填）。
 - *Sesame camera module* 菜单可以设置分辨率、JPEG 质量和画面翻转。JPEG 输出时 OV2640 直接用 20 MHz XCLK：**400×296（CIF，默认）及以下**走传感器的 CIF 模式（传感器约 50 fps），实际 30 fps 以上；**640×480（VGA）**走 SVGA 模式，传感器最多约 25 fps，无论网络多好都到不了 30；320×240（QVGA）更快、延迟更低。已有的 `sdkconfig` 保留原来选的分辨率。
-- **摄像头时钟（XCLK）按 Wi-Fi 信道自动选择**：传感器时钟和 8 位数据线会在整数倍频率上辐射谐波，板载天线就在几毫米外，谐波一旦落进 Wi-Fi 信道，模块自己的接收机就被干扰，收不到路由器的帧和 ACK，大包反复重传——信号明明很好（-50 dBm 左右），画面却只有个位数帧率。实测信道 1：XCLK 20 MHz（谐波 2420 MHz）只有 3～4 fps、1400 字节 ping 平均 130 ms 并丢包；10 MHz 更差；关掉摄像头则完全正常；改用 80/3 = 26.67 MHz（谐波 2400.0 与 2426.7 MHz，都在 2401～2423 MHz 之外）后 30～45 fps、0 丢包。固件只用 80 MHz 能整除出来的时钟（26.67、20、16 MHz，24 MHz 这类除不尽的时钟会抖动，传感器出不了图），连上 Wi-Fi 后按信道选谐波离信道中心最远的一个，路由器换信道时自动切换（画面会断一下再自动重连）。信道 1、2、6、7、11、12、13 用 26.67 MHz，谐波离中心 8 MHz 以上；信道 3、4、5、8、9、10 最好也只有 6～8 MHz，帧率可能偏低，**建议把路由器 2.4 GHz 固定在 1、6 或 11 信道**。`/status` 的 `channel` 和 `xclk`（kHz）显示当前选择。
+- **摄像头时钟（XCLK）按 Wi-Fi 信道自动选择**：传感器时钟和 8 位数据线会在整数倍频率上辐射谐波，板载天线就在几毫米外，谐波一旦落进 Wi-Fi 信道，模块自己的接收机就被干扰，收不到路由器的帧和 ACK，大包反复重传——信号明明很好（-50 dBm 左右），画面却只有个位数帧率。以下数据在 AI-Thinker ESP32-CAM 上测得，ESP32S3-CAM 的天线和布线不同，要重新测。实测信道 1：XCLK 20 MHz（谐波 2420 MHz）只有 3～4 fps、1400 字节 ping 平均 130 ms 并丢包；10 MHz 更差；关掉摄像头则完全正常；改用 80/3 = 26.67 MHz（谐波 2400.0 与 2426.7 MHz，都在 2401～2423 MHz 之外）后 30～45 fps、0 丢包。固件只用 80 MHz 能整除出来的时钟（26.67、20、16 MHz，24 MHz 这类除不尽的时钟会抖动，传感器出不了图），连上 Wi-Fi 后按信道选谐波离信道中心最远的一个，路由器换信道时自动切换（画面会断一下再自动重连）。信道 1、2、6、7、11、12、13 用 26.67 MHz，谐波离中心 8 MHz 以上；信道 3、4、5、8、9、10 最好也只有 6～8 MHz，帧率可能偏低，**建议把路由器 2.4 GHz 固定在 1、6 或 11 信道**。`/status` 的 `channel` 和 `xclk`（kHz）显示当前选择。
 - **连接信号最强的接入点**：Mesh 或多频路由器会让多个接入点用同一个名字，常常还在同一信道。ESP32 默认连第一个听到的，实测 6 次开机有 5 次连到了 -60 dBm 的远端节点，而旁边就有 -50 dBm 的节点，结果是几 fps、卡顿、断流。固件现在扫描全部信道并连信号最强的；信号掉到 -67 dBm 以下时，再找强 8 dB 以上的接入点自动切换过去。`/status` 的 `bssid` 是当前接入点，`diag.roams` 是切换次数，`rssi` 是实时值（模块倒装时把两个翻转选项都打开，相当于旋转 180°）。
 
 ## 固件版本与无线升级（OTA）
 
-版本号在 [`CMakeLists.txt`](CMakeLists.txt) 的 `PROJECT_VER` 中（当前 `1.0.6`），每次发布新固件前都要调高。它会写进固件文件，开机日志打印 `firmware <版本号>`，`/status` 返回 `version`。
+版本号在 [`CMakeLists.txt`](CMakeLists.txt) 的 `PROJECT_VER` 中（当前 `1.0.8`），每次发布新固件前都要调高。它会写进固件文件，开机日志打印 `firmware <版本号>`，`/status` 返回 `version`。
 
 升级流程：
 
 1. 用新的 `PROJECT_VER` 构建，把 `build/sesame_cam.bin` 传到手机上。
-2. App「机器人信息」→「ESP32-CAM 摄像头」→「固件升级」（显示当前版本），选择这个 `.bin`。App 会先读出文件里的项目名、芯片型号和版本号，不是摄像头模块固件就拒绝。
+2. App「机器人信息」→「ESP32-CAM 摄像头」→「固件升级」（显示当前版本），选择这个 `.bin`。App 会先读出文件里的项目名、芯片型号和版本号，不是摄像头模块固件就拒绝；固件和模块的芯片不一致时，由模块拒绝。
 3. 点「开始升级」，进度条依次显示：
    - **授权中**：App 经过要求配对码的蓝牙配网服务，请机器人授权（`cam.ota`）。
    - **上传中 N%**：机器人生成一次性随机令牌，经加密的 ESP-NOW 链路发给模块；App 带着这个令牌把固件 `POST` 到 `http://<模块IP>/ota`。
@@ -108,7 +111,7 @@ idf.py -p PORT flash monitor
 
 手机要和模块连同一个 Wi-Fi，机器人要保持蓝牙连接，并且已经和模块建立主从链路。升级约需 1 分钟，期间画面会中断，不要断电。
 
-**安全**：`/ota` 只接受机器人授权的令牌。令牌 2 分钟后过期，用一次就作废，因此局域网里的其他设备无法刷写模块。令牌本身用 HTTP 明文发给模块，有效期短且只能用一次。模块只接受 `project_name` 为 `sesame_cam`、芯片为 ESP32 的镜像。
+**安全**：`/ota` 只接受机器人授权的令牌。令牌 2 分钟后过期，用一次就作废，因此局域网里的其他设备无法刷写模块。令牌本身用 HTTP 明文发给模块，有效期短且只能用一次。模块只接受 `project_name` 为 `sesame_cam`、芯片与自身相同的镜像，所以从 ESP32-CAM 换到 ESP32S3-CAM 后，要用对应目标重新构建的固件。
 
 **回滚**：新固件启动后，HTTP 服务起来才会把自己标记为有效。如果新固件在这之前崩溃或重启，bootloader 会自动回到旧固件，App 会提示「新固件没能启动，已恢复 x.y.z」。万一无线升级不可用，仍可按上一节用线烧录。
 
@@ -122,7 +125,7 @@ idf.py -p PORT flash monitor
 6. **配网成功后，模块的 Wi-Fi 和视频不再依赖机器人**：和机器人失联（机器人关机、信号弱）时，模块留在自己的网络上照常出画面，ESP-NOW 只在当前信道上等机器人回来，不会断开 Wi-Fi 去找。只有模块自己的 Wi-Fi 连不上时（网络消失、密码改了）才在重连间隙轮询信道找机器人。
 7. 给机器人**重新配网**（例如从家里 Wi-Fi 换到手机热点）后，两块板会处在不同信道上，模块收不到机器人。此时**重启一次模块**：开机 10 秒内在原网络上听不到机器人，模块就离开原网络、轮询信道找机器人（最多到开机后 40 秒），找到后机器人下发新网络；40 秒内没找到就回到原网络。正常开机时机器人在同一网络上，10 秒内就能听到，不会离开网络。
 
-模块背面的**红色 LED 常亮**，表示已经和机器人建立链路并连上了 Wi-Fi。App 的「机器人信息」页有「ESP32-CAM 摄像头」一组，分别显示主从连接、模块 Wi-Fi、模块 IP，以及手机能否直接访问模块。
+模块的状态灯**常亮**（ESP32S3-CAM 是 GPIO 2 的黄绿色 LED，ESP32-CAM 是背面的红色 LED），表示已经和机器人建立链路并连上了 Wi-Fi。App 的「机器人信息」页有「ESP32-CAM 摄像头」一组，分别显示主从连接、模块 Wi-Fi、模块 IP，以及手机能否直接访问模块。
 
 ### 端点
 
@@ -130,7 +133,7 @@ idf.py -p PORT flash monitor
 | --- | --- |
 | `http://<模块IP>/capture` | 拍一张 JPEG；加 `?flash=1` 时点亮闪光灯拍照 |
 | `http://<模块IP>:81/stream` | MJPEG 视频流，同一时间只服务一个观看者 |
-| `http://<模块IP>/status` | 模块的摄像头和 Wi-Fi 状态（JSON），含 `version`（固件版本）、`uptime`（开机秒数）、`reset`（上次重启原因：`brownout` 供电跌落，`int_wdt`/`task_wdt`/`watchdog` 看门狗），`stream`：视频流最近一个完整 5 秒在模块上测得的 `fps`、`kb`（每帧 KB）、`capture`（每帧等传感器的毫秒数）和 `send`（每帧发送的毫秒数），观看者离开后保留，`active` 表示现在是否有人在看；`crash`：上一次运行崩溃时保存到 flash 的转储摘要（崩溃的任务、`pc`、异常原因 `cause`、回溯地址 `bt`），没有崩溃时为 `null`；开机读出后就擦除，所以只反映最近一次。用崩溃那个版本的 ELF 解析地址：`xtensa-esp32-elf-addr2line -pfiaC -e build/sesame_cam.elf <pc> <bt…>`；`diag`：开机以来的计数——`streams`（视频连接次数，持续增长说明画面在反复断开重连）、`robotLink`/`linkLosses`（与机器人的 ESP-NOW 链路及断开次数）、`wifiDrops`/`lastDropReason`（Wi-Fi 掉线次数和最近原因码）、`wifiSuspends`（为寻找机器人主动断开 Wi-Fi 的次数） |
+| `http://<模块IP>/status` | 模块的摄像头和 Wi-Fi 状态（JSON），含 `version`（固件版本）、`uptime`（开机秒数）、`reset`（上次重启原因：`brownout` 供电跌落，`int_wdt`/`task_wdt`/`watchdog` 看门狗），`stream`：视频流最近一个完整 5 秒在模块上测得的 `fps`、`kb`（每帧 KB）、`capture`（每帧等传感器的毫秒数）和 `send`（每帧发送的毫秒数），观看者离开后保留，`active` 表示现在是否有人在看；`crash`：上一次运行崩溃时保存到 flash 的转储摘要（崩溃的任务、`pc`、异常原因 `cause`、回溯地址 `bt`），没有崩溃时为 `null`；开机读出后就擦除，所以只反映最近一次。用崩溃那个版本的 ELF 解析地址：`xtensa-esp32-elf-addr2line -pfiaC -e build/sesame_cam.elf <pc> <bt…>`（ESP32S3-CAM 用 `xtensa-esp32s3-elf-addr2line`）；`diag`：开机以来的计数——`streams`（视频连接次数，持续增长说明画面在反复断开重连）、`robotLink`/`linkLosses`（与机器人的 ESP-NOW 链路及断开次数）、`wifiDrops`/`lastDropReason`（Wi-Fi 掉线次数和最近原因码）、`wifiSuspends`（为寻找机器人主动断开 Wi-Fi 的次数） |
 | `http://<模块IP>/debug` | **调试网页**：实时画面（浏览器自己拆 MJPEG 帧，所以能按秒统计帧率和卡顿）、浏览器 fps / 模块 fps / 每帧发送耗时 / 信号的 2 分钟曲线、接入点和信道、事件记录（卡顿起止、重连、换接入点、漫游、Wi-Fi 掉线、模块重启及原因、上次崩溃），以及分辨率、画质、摄像头时钟的临时设置。打开它会占用唯一的视频观看名额，App 的画面会暂停 |
 | `GET http://<模块IP>/control` | 调试网页的设置接口，重启前有效：`frame=qvga\|cif\|vga`、`quality=4..63`、`xclk=auto\|26666\|20000\|16000`（kHz）。只改画面参数，不涉及网络和固件 |
 | `POST http://<模块IP>/ota` | 无线升级：请求体为 `.bin`，请求头 `X-Ota-Token` 为机器人授权的一次性令牌；未授权返回 403 |
@@ -138,7 +141,7 @@ idf.py -p PORT flash monitor
 
 ## 验证步骤
 
-1. **只接模块**（用烧录底板供电），打开 `monitor`，应能看到 `camera ready: PID 0x26` 和 `looking for the robot (xx:xx:...)`。
+1. **只接模块**（用 Type-C 或烧录底板供电），打开 `monitor`，应能看到 `camera ready: PID 0x26`（OV2640；GC2145 先有 `sensor without JPEG output` 和 `JPEG format is not supported` 两条提示，属于正常识别过程，随后是 `camera ready: PID 0x2145`）和 `looking for the robot (xx:xx:...)`。
 2. **启动机器人**（已配好网），S3 的串口日志应依次出现：
    - `camera module xx:xx:... paired`
    - `sent Wi-Fi '<SSID>' to the camera module`
@@ -161,7 +164,9 @@ idf.py -p PORT flash monitor
 | 画面卡顿、模块反复重启 | 供电不足：检查独立降压模块、电容和导线；查看日志中有没有 `Brownout` |
 | 机器人一走路，画面先出条纹再卡住 | 模块和舵机共用 5V：舵机启动时电压被拉低，OV2640 数据出错（条纹），接着模块欠压重启。访问 `/status`，`uptime` 很小且 `reset` 为 `brownout` 即可确认。改用独立的 5V 降压模块并加电容（见上文"供电接线"）。App 会在画面中断 3 秒后自动重连，但只要共用电源，每次走路都会中断 |
 | 帧率低（App 画面左下角的 fps 远低于 30） | App 正在播放时，用电脑浏览器打开 `http://<模块IP>/status` 看 `stream`。先看 `channel`：在 3、4、5、8、9、10 信道时，摄像头时钟的谐波离信道较近（见上文"摄像头时钟"），把路由器 2.4 GHz 固定到 1、6 或 11。① `fps` 也低、`capture` 大（超过 30 ms）：传感器出帧慢——分辨率是 VGA（上限约 25 fps，改成 CIF），或光线太暗、自动曝光拉长了曝光时间。② `fps` 低、`send` 大：Wi-Fi 慢——信号弱（看 `rssi`，低于 -70 dBm 就要靠近路由器或换位置），或路由器拥塞；`kb` 太大时调高 JPEG 质量数值（画质略降、每帧更小）。③ 模块 `fps` 正常但 App 显示的低：问题在手机端，例如手机连的是另一个 AP 或 5 GHz 与 2.4 GHz 之间转发慢 |
-| 拍照或视频提示"摄像头不可用" | 摄像头排线没有插紧，或镜头模组损坏（日志：`OV2640 unavailable`） |
+| GC2145 帧率低，`/status` 的 `capture` 很大 | `capture` 包含软件压缩 JPEG 的时间。在 `/debug` 把分辨率改成 QVGA，或调大 JPEG 质量数值 |
+| GC2145 画面颜色明显不对 | RGB565 字节序可能不符，把现象和 `/capture` 的照片反馈出来再调整 |
+| 拍照或视频提示"摄像头不可用" | 摄像头排线没有插紧，或镜头模组损坏（日志：`camera unavailable`） |
 
 ## 安全说明
 
@@ -174,7 +179,7 @@ idf.py -p PORT flash monitor
 
 ## 代码结构
 
-- `main/camera.cpp`：OV2640 初始化（AI-Thinker 引脚）和闪光灯。
+- `main/camera.cpp`：摄像头初始化（两种板的引脚）、GC2145 的软件 JPEG 压缩和闪光灯。
 - `main/camera_wifi.cpp`：Wi-Fi 站点模式，凭据保存在 NVS，重连策略与机器人一致。
 - `main/master_link.cpp`：ESP-NOW 从机，负责寻找机器人、上报状态、接收凭据。
 - `main/http_server.cpp`：`/capture`、`/status`、`:81/stream`。

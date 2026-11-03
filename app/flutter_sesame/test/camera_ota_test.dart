@@ -74,13 +74,17 @@ void main() {
     expect(CameraFirmware.parse(image()).version, '1.0.1');
   });
 
+  test('accepts the ESP32S3-CAM chip', () {
+    expect(CameraFirmware.parse(image(chip: 9)).version, isNotEmpty);
+  });
+
   test('rejects other images', () {
     expect(
       () => CameraFirmware.parse(image(project: 'sesame_robot')),
       throwsA(isA<FormatException>()),
     );
     expect(
-      () => CameraFirmware.parse(image(chip: 9)),
+      () => CameraFirmware.parse(image(chip: 5)),
       throwsA(isA<FormatException>()),
     );
     expect(

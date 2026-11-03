@@ -12,8 +12,10 @@ class CameraFirmware {
   /// `project_name` of the camera module firmware.
   static const project = 'sesame_cam';
 
-  /// ESP32 in the image header's `chip_id` (the robot's ESP32-S3 is 9).
-  static const _chipEsp32 = 0;
+  /// `chip_id` values in the image header: ESP32-CAM (0) and ESP32S3-CAM (9).
+  /// The robot is also an ESP32-S3, so [project] tells its firmware apart; the
+  /// module itself rejects an image for the other chip.
+  static const _cameraChips = {0, 9};
   static const _appDescMagic = 0xabcd5432;
 
   // esp_image_header_t (24 bytes) and the first segment header (8 bytes)
@@ -32,9 +34,10 @@ class CameraFirmware {
             _appDescMagic) {
       throw const FormatException('不是固件文件');
     }
-    if (ByteData.sublistView(bytes).getUint16(12, Endian.little) !=
-        _chipEsp32) {
-      throw const FormatException('不是 ESP32-CAM 的固件');
+    if (!_cameraChips.contains(
+      ByteData.sublistView(bytes).getUint16(12, Endian.little),
+    )) {
+      throw const FormatException('不是摄像头模块固件');
     }
     if (_text(bytes, _projectOffset) != project) {
       throw const FormatException('不是摄像头模块固件');

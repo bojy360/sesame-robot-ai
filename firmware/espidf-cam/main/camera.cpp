@@ -1,19 +1,27 @@
 #include "camera.hpp"
 
 #include <algorithm>
+#include <cstdlib>
 
 extern "C" {
 #include "driver/gpio.h"
 #include "esp_check.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
+#include "img_converters.h"
 }
 
 namespace sesame {
 namespace {
 
 constexpr char kLogTag[] = "sesame_cam";
+#if CONFIG_IDF_TARGET_ESP32S3
+// emakefun ESP32S3-CAM: both white LEDs share one transistor driver.
+constexpr gpio_num_t kFlashGpio = GPIO_NUM_3;
+#else
+// AI-Thinker ESP32-CAM.
 constexpr gpio_num_t kFlashGpio = GPIO_NUM_4;
+#endif
 
 #if defined(CONFIG_SESAME_CAM_FRAME_QVGA)
 constexpr framesize_t kFrameSize = FRAMESIZE_QVGA;
@@ -32,6 +40,13 @@ constexpr int kHmirror = 1;
 #else
 constexpr int kHmirror = 0;
 #endif
+
+// The software encoder's quality for a sensor-style one: the encoder runs
+// 1-100 with higher better, the OV2640 4-63 with lower better. The default
+// 12 becomes 80.
+int EncoderQuality(int sensor_quality) {
+    return std::clamp(100 - sensor_quality * 5 / 3, 10, 95);
+}
 
 }  // namespace
 
@@ -93,6 +108,24 @@ esp_err_t Camera::Initialize(int xclk_hz) {
 
     const bool psram = heap_caps_get_total_size(MALLOC_CAP_SPIRAM) > 0;
     camera_config_t config = {};
+#if CONFIG_IDF_TARGET_ESP32S3
+    config.pin_pwdn = -1;
+    config.pin_reset = -1;
+    config.pin_xclk = 15;
+    config.pin_sccb_sda = 4;
+    config.pin_sccb_scl = 5;
+    config.pin_d7 = 16;
+    config.pin_d6 = 17;
+    config.pin_d5 = 18;
+    config.pin_d4 = 12;
+    config.pin_d3 = 10;
+    config.pin_d2 = 8;
+    config.pin_d1 = 9;
+    config.pin_d0 = 11;
+    config.pin_vsync = 6;
+    config.pin_href = 7;
+    config.pin_pclk = 13;
+#else
     config.pin_pwdn = 32;
     config.pin_reset = -1;
     config.pin_xclk = 0;
@@ -109,6 +142,7 @@ esp_err_t Camera::Initialize(int xclk_hz) {
     config.pin_vsync = 25;
     config.pin_href = 23;
     config.pin_pclk = 22;
+#endif
     config.xclk_freq_hz = xclk_hz_;
     config.ledc_timer = LEDC_TIMER_0;
     config.ledc_channel = LEDC_CHANNEL_0;
@@ -120,7 +154,17 @@ esp_err_t Camera::Initialize(int xclk_hz) {
     config.grab_mode = psram ? CAMERA_GRAB_LATEST : CAMERA_GRAB_WHEN_EMPTY;
     config.sccb_i2c_port = 0;
 
-    ESP_RETURN_ON_ERROR(esp_camera_init(&config), kLogTag, "initialize OV2640");
+    if (software_jpeg_) config.pixel_format = PIXFORMAT_RGB565;
+    esp_err_t error = esp_camera_init(&config);
+    if (error == ESP_ERR_NOT_SUPPORTED && !software_jpeg_) {
+        // A GC2145 has no JPEG output, or no known sensor answered: in that
+        // case this attempt fails the same way.
+        ESP_LOGW(kLogTag, "sensor without JPEG output: encoding frames in software");
+        config.pixel_format = PIXFORMAT_RGB565;
+        error = esp_camera_init(&config);
+        software_jpeg_ = error == ESP_OK;
+    }
+    ESP_RETURN_ON_ERROR(error, kLogTag, "initialize camera");
     sensor_t* sensor = esp_camera_sensor_get();
     if (sensor != nullptr) {
         sensor->set_vflip(sensor, kVflip);
@@ -154,11 +198,23 @@ esp_err_t Camera::CaptureJpeg(FrameSink sink, void* context) {
     }
     camera_fb_t* frame = esp_camera_fb_get();
     esp_err_t error = ESP_FAIL;
-    if (frame != nullptr) {
+    if (frame == nullptr) {
+        ESP_LOGW(kLogTag, "frame capture timed out");
+    } else if (frame->format == PIXFORMAT_JPEG) {
         error = sink(*frame, context);
         esp_camera_fb_return(frame);
     } else {
-        ESP_LOGW(kLogTag, "frame capture timed out");
+        camera_fb_t encoded = *frame;
+        encoded.format = PIXFORMAT_JPEG;
+        const bool ok = frame2jpg(frame, EncoderQuality(quality_), &encoded.buf, &encoded.len);
+        // Free the sensor's buffer before the slow part, sending.
+        esp_camera_fb_return(frame);
+        if (ok) {
+            error = sink(encoded, context);
+            free(encoded.buf);
+        } else {
+            ESP_LOGW(kLogTag, "JPEG encoding failed");
+        }
     }
     xSemaphoreGive(mutex_);
     return error;

@@ -1,5 +1,6 @@
-# AI-Thinker ESP32-CAM, 4 MB flash: two OTA slots for updates over Wi-Fi
-# (POST /ota), no factory image, and the last crash's core dump (GET /status).
+# Fits the 4 MB flash of the ESP32-CAM; the ESP32S3-CAM's other 4 MB stay unused.
+# Two OTA slots for updates over Wi-Fi (POST /ota), no factory image, and the
+# last crash's core dump (GET /status).
 # Name,   Type, SubType,  Offset,   Size,     Flags
 nvs,      data, nvs,      0x9000,   0x4000,
 otadata,  data, ota,      0xd000,   0x2000,

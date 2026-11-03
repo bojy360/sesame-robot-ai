@@ -11,7 +11,9 @@ extern "C" {
 
 namespace sesame {
 
-// OV2640 on the AI-Thinker ESP32-CAM board. The pins are fixed by the board.
+// Camera on the AI-Thinker ESP32-CAM or emakefun ESP32S3-CAM board, chosen by
+// the build target. The pins are fixed by the board. An OV2640 makes JPEG
+// itself; a GC2145 is found at start-up and encoded in software.
 class Camera {
 public:
     Camera();
@@ -47,7 +49,8 @@ public:
     using FrameSink = esp_err_t (*)(const camera_fb_t& frame, void* context);
     esp_err_t CaptureJpeg(FrameSink sink, void* context);
 
-    // White flash LED on GPIO 4. Very bright and power hungry: photos only.
+    // White flash LED (GPIO 4 on the ESP32-CAM, where it is very bright and
+    // power hungry; GPIO 3 on the ESP32S3-CAM). Photos only.
     esp_err_t SetFlash(bool on);
     bool flash_on() const { return flash_on_; }
 
@@ -59,6 +62,8 @@ private:
     int quality_ = CONFIG_SESAME_CAM_JPEG_QUALITY;
     int clock_override_hz_ = 0;
     bool flash_on_ = false;
+    // Set once the sensor turned out to have no JPEG output.
+    bool software_jpeg_ = false;
 };
 
 }  // namespace sesame
