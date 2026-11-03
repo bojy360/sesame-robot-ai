@@ -70,6 +70,23 @@ void main() {
       expect(runner.running, isFalse);
     });
 
+    test('a limited motion is stopped, then the next one runs', () async {
+      runner = ProgramRunner(robot, poll: poll, limits: {'left': poll * 3});
+      final done = runner.run(['left', 'wave']);
+      await Future<void>.delayed(poll);
+      expect(robot.sent, ['left']);
+      await Future<void>.delayed(poll * 6);
+      expect(robot.sent, ['left', 'stop', 'wave']);
+      robot.current = 'stop';
+      await done;
+      expect(robot.sent, ['left', 'stop', 'wave']);
+    });
+
+    test('the default limit only shortens the turn', () {
+      expect(programLimits.keys, ['left']);
+      expect(programLimits['left'], const Duration(milliseconds: 6600));
+    });
+
     test('keeps the shallow brain away during a long motion', () async {
       final done = runner.run(['left']);
       robot.lastMotionAt = DateTime(2000);
