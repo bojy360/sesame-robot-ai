@@ -1,0 +1,369 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sesame 电源板元件图鉴</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* 版式：上面是一张可点的电路板，下面左边是元件说明，右边是全部元件清单。手机上依次堆叠。 */
+:root {
+  --bg: #eef1ee; --panel: #fbfcfa; --ink: #18211d; --muted: #58655e; --line: #cfd7d1;
+  --mask: #17493a; --mask-edge: #0d3026; --trace: #236350; --pad: #c9a44c; --pad-dim: #8d8250;
+  --hot: #ff5a36; --pin1: #fff06a; --same-net: #62d6ff; --focus: #0b6e57; --chip: #e2e8e3;
+  --warn-bg: #fff3d6; --warn-ink: #6c4a00;
+  --g-power_in: #d6503f; --g-servo: #d98a1f; --g-logic: #2f8f5b; --g-charge: #c0437f;
+  --g-sense: #7a5fc4; --g-mcu: #2277b8; --g-signal: #5c6d75; --g-mech: #8b7c62;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121815; --panel: #1a221e; --ink: #e8eee9; --muted: #a0ada5; --line: #33413a; --chip: #28332d;
+  --focus: #5fd0b3; --warn-bg: #3a2e12; --warn-ink: #f2d690; color-scheme: dark;
+  --g-power_in: #ee7565; --g-servo: #eba544; --g-logic: #55b984; --g-charge: #e06ea6;
+  --g-sense: #a08bea; --g-mcu: #55a6e4; --g-signal: #8fa2ab; --g-mech: #b5a585;
+} }
+:root[data-theme="dark"] {
+  --bg: #121815; --panel: #1a221e; --ink: #e8eee9; --muted: #a0ada5; --line: #33413a; --chip: #28332d;
+  --focus: #5fd0b3; --warn-bg: #3a2e12; --warn-ink: #f2d690; color-scheme: dark;
+  --g-power_in: #ee7565; --g-servo: #eba544; --g-logic: #55b984; --g-charge: #e06ea6;
+  --g-sense: #a08bea; --g-mcu: #55a6e4; --g-signal: #8fa2ab; --g-mech: #b5a585;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.65 var(--sans); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 20px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 14px; }
+h1 { font-size: 24px; line-height: 1.25; margin: 0; text-wrap: balance; }
+.lede { margin: 4px 0 0; color: var(--muted); max-width: 62ch; }
+h2 { font-size: 15px; margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 3px 11px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+.chip i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); display: inline-block; }
+.chip[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+
+.board { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+.board-tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 8px; align-items: center; }
+.hint { font-size: 13px; color: var(--muted); }
+.tools { display: flex; gap: 6px; }
+.tool { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 2px 10px; font-size: 13px; min-height: 30px; }
+svg#map { display: block; width: 100%; max-width: 100%; height: auto; touch-action: manipulation; cursor: pointer; border-radius: 6px; background: var(--mask-edge); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; background: var(--s); vertical-align: -1px; }
+
+.cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.detail, .list { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
+.dhead { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; align-items: center; }
+.art { width: 76px; height: 76px; }
+.ref { font: 600 26px/1.1 var(--mono); }
+.dkind { color: var(--muted); font-size: 14px; }
+.role { font-size: 17px; font-weight: 600; line-height: 1.45; margin: 14px 0 4px; }
+.why { margin: 0; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tag { background: var(--chip); border-radius: 4px; padding: 1px 8px; font-size: 12px; }
+.tag.g { background: none; border: 1px solid var(--c); color: var(--c); font-weight: 600; }
+.sec { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; }
+.sec h2 { margin-bottom: 6px; }
+.orient { background: var(--warn-bg); color: var(--warn-ink); border-radius: 6px; padding: 8px 11px; margin-top: 12px; font-size: 14px; }
+.kv { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 3px 10px; margin: 0; font-size: 14px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; overflow-wrap: anywhere; }
+.code { font-family: var(--mono); }
+.net { margin-bottom: 9px; font-size: 14px; }
+.netname { display: block; }
+.peers { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.peer { font: 12px var(--mono); border: 1px solid var(--line); background: var(--panel); border-radius: 4px; padding: 2px 6px; min-height: 26px; }
+.muted { color: var(--muted); font-size: 13px; }
+
+.search { width: 100%; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; margin-bottom: 8px; }
+.gtitle { font-size: 13px; font-weight: 600; margin: 12px 0 3px; color: var(--c); }
+.gtext { font-size: 12px; color: var(--muted); margin: 0 0 3px; }
+.row { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; width: 100%; text-align: left; border: 0; background: none; padding: 6px 5px; border-radius: 5px; font-size: 13px; line-height: 1.4; }
+.row b { font: 600 13px var(--mono); }
+.row[aria-current="true"] { background: var(--chip); }
+.items { max-height: 620px; overflow-y: auto; overscroll-behavior: contain; }
+
+.keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px 18px; font-size: 13px; }
+.keys b { font-family: var(--mono); }
+details.primer { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 11px 16px; }
+details.primer summary { cursor: pointer; font-weight: 600; }
+details.primer .keys { margin-top: 10px; }
+
+@media (max-width: 760px) {
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  .items { max-height: none; }
+  h1 { font-size: 21px; }
+}
+@media (prefers-reduced-motion: no-preference) { .row, .chip { transition: background .12s; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Sesame 电源板元件图鉴</h1>
+    <p class="lede">点板子上的任意元件，看它是什么、为什么需要、怎么摆放、连到哪里。板上没有印 R12 这类编号，要靠这张图找位置。</p>
+  </header>
+
+  <div class="chips" id="groups" role="group" aria-label="按电路区域筛选"></div>
+
+  <section class="board" aria-label="电路板地图">
+    <div class="board-tools">
+      <span class="hint" id="hint">正面视图，USB 一端在右边。</span>
+      <div class="tools">
+        <button class="tool" id="zoomPart" type="button">放大当前元件</button>
+        <button class="tool" id="zoomAll" type="button">看全板</button>
+      </div>
+    </div>
+    <svg id="map" role="img" aria-label="电路板正面元件位置图"></svg>
+    <div class="legend">
+      <span style="--s:var(--hot)">当前元件</span>
+      <span style="--s:var(--pin1)">1 脚（方向参考）</span>
+      <span style="--s:var(--same-net)">直接连在一起的焊盘（地线除外）</span>
+    </div>
+  </section>
+
+  <div class="cols">
+    <article class="detail" id="detail" aria-live="polite"></article>
+    <aside class="list">
+      <input class="search" id="q" type="search" placeholder="搜编号或功能，比如 R12、充电、缓启动" aria-label="搜索元件">
+      <div class="items" id="items"></div>
+    </aside>
+  </div>
+
+  <details class="primer">
+    <summary>编号第一个字母是什么意思</summary>
+    <div class="keys">
+      <div><b>R</b> 电阻：限流、分压，不分方向</div>
+      <div><b>C</b> 电容：储能、滤波。陶瓷电容不分方向，电解电容分</div>
+      <div><b>L</b> 电感：配合电源芯片储能，不分方向</div>
+      <div><b>D</b> 二极管、LED：单向导电，要分方向</div>
+      <div><b>F</b> 保险丝：电流过大时断开，不分方向</div>
+      <div><b>Q</b> MOS 管：电子开关，引脚要对准</div>
+      <div><b>U</b> 芯片：主要功能都在这里，要对准 1 脚</div>
+      <div><b>J / T</b> 接插件、接线孔：接电池、接线的地方</div>
+    </div>
+  </details>
+</div>
+
+<script>
+const DATA = /*DATA*/null;
+const $ = (id) => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const O = DATA.outline, M = 1.2;
+const FULL = [O.x - M, O.y - M, O.w + 2 * M, O.h + 2 * M];
+const byRef = Object.fromEntries(DATA.parts.map((p) => [p.ref, p]));
+const netParts = {};
+DATA.parts.forEach((p) => p.nets.forEach((n) => (netParts[n] = netParts[n] || []).push(p.ref)));
+const state = { ref: "Q3", group: null, query: "", view: FULL.slice() };
+
+const map = $("map");
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  (parent || map).appendChild(e);
+  return e;
+}
+function setView(v) {
+  state.view = v;
+  map.setAttribute("viewBox", v.join(" "));
+  const z = FULL[2] / v[2];
+  labelLayer.setAttribute("display", z >= 1.7 ? "inline" : "none");
+  labelLayer.querySelectorAll("text").forEach((t) => t.setAttribute("font-size", Math.max(0.62, 1.05 / Math.sqrt(z))));
+}
+function viewFor(x, y, w, h, pad) {
+  const aspect = FULL[3] / FULL[2];
+  let vw = Math.max(w + 2 * pad, 14), vh = vw * aspect;
+  if (vh < h + 2 * pad) { vh = h + 2 * pad; vw = vh / aspect; }
+  vw = Math.min(vw, FULL[2]); vh = vw * aspect;
+  const vx = Math.min(Math.max(x + w / 2 - vw / 2, FULL[0]), FULL[0] + FULL[2] - vw);
+  const vy = Math.min(Math.max(y + h / 2 - vh / 2, FULL[1]), FULL[1] + FULL[3] - vh);
+  return [vx, vy, vw, vh];
+}
+
+// 画板子：底色、走线、背面主控的虚线框、焊盘、编号
+el("rect", { x: O.x, y: O.y, width: O.w, height: O.h, rx: 1, fill: "var(--mask)" });
+const traces = el("g", { stroke: "var(--trace)", "stroke-linecap": "round", fill: "none" });
+DATA.tracks.forEach((t) => el("line", { x1: t[0], y1: t[1], x2: t[2], y2: t[3], "stroke-width": t[4] }, traces));
+const outlines = el("g", {});
+const padLayer = el("g", {});
+const padEls = [];
+function drawPad(p, pad) {
+  const fill = pad.th ? "var(--pad-dim)" : "var(--pad)";
+  let e;
+  if (pad.s === "c") {
+    e = el("ellipse", { cx: pad.x, cy: pad.y, rx: pad.w / 2, ry: pad.h / 2, fill }, padLayer);
+    if (pad.a) e.setAttribute("transform", `rotate(${-pad.a} ${pad.x} ${pad.y})`);
+  } else {
+    e = el("rect", { x: pad.x - pad.w / 2, y: pad.y - pad.h / 2, width: pad.w, height: pad.h, rx: 0.08, fill }, padLayer);
+    if (pad.a) e.setAttribute("transform", `rotate(${-pad.a} ${pad.x} ${pad.y})`);
+  }
+  padEls.push({ e, part: p, pad, fill });
+}
+DATA.parts.forEach((p) => {
+  if (p.back) {
+    el("rect", { x: p.bx, y: p.by, width: p.bw, height: p.bh, rx: 0.8, fill: "none", stroke: "var(--pad-dim)", "stroke-width": 0.18, "stroke-dasharray": "0.8 0.6" }, outlines);
+  }
+  p.pads.forEach((pad) => drawPad(p, pad));
+});
+const labelLayer = el("g", { "pointer-events": "none" });
+DATA.parts.forEach((p) => {
+  if (p.ref === "U1") return;
+  const t = el("text", { x: p.x, y: p.y, "text-anchor": "middle", "dominant-baseline": "central", "font-family": "var(--mono)", fill: "#ffffff", stroke: "#0d3026", "stroke-width": 0.22, "paint-order": "stroke" }, labelLayer);
+  t.textContent = p.ref;
+});
+const boxLayer = el("g", { "pointer-events": "none" });
+const box = el("rect", { fill: "none", stroke: "var(--hot)", "stroke-width": 0.32, rx: 0.3 }, boxLayer);
+setView(FULL);
+
+function pickAt(evt) {
+  const pt = map.createSVGPoint();
+  pt.x = evt.clientX; pt.y = evt.clientY;
+  const q = pt.matrixTransform(map.getScreenCTM().inverse());
+  let best = null, bestD = Infinity;
+  // 手机上元件很小，所以选最近的焊盘或元件中心，而不要求点得很准
+  DATA.parts.forEach((p) => {
+    if (state.group && p.group !== state.group) return;
+    const targets = p.back ? p.pads : [{ x: p.x, y: p.y }, ...p.pads];
+    targets.forEach((t) => {
+      const d = Math.hypot(t.x - q.x, t.y - q.y) + (p.back ? 0.6 : 0);
+      if (d < bestD) { bestD = d; best = p; }
+    });
+  });
+  const limit = 3.5 * (state.view[2] / FULL[2]) + 1;
+  return bestD <= limit ? best : null;
+}
+map.addEventListener("click", (e) => { const p = pickAt(e); if (p) select(p.ref); });
+
+// 元件外观示意，只表示形状和标记，不按比例
+const ARTS = {
+  "chip-r": `<rect x="14" y="26" width="48" height="24" fill="#222"/><rect x="14" y="26" width="9" height="24" fill="#c8c8c8"/><rect x="53" y="26" width="9" height="24" fill="#c8c8c8"/><text x="38" y="43" font-size="12" fill="#fff" text-anchor="middle" font-family="monospace">104</text>`,
+  "chip-c": `<rect x="14" y="26" width="48" height="24" fill="#b58a5e"/><rect x="14" y="26" width="9" height="24" fill="#c8c8c8"/><rect x="53" y="26" width="9" height="24" fill="#c8c8c8"/>`,
+  "chip-f": `<rect x="10" y="26" width="56" height="24" fill="#e4dfd2"/><rect x="10" y="26" width="9" height="24" fill="#c8c8c8"/><rect x="57" y="26" width="9" height="24" fill="#c8c8c8"/><path d="M22 38 q8 -10 16 0 t16 0" fill="none" stroke="#555" stroke-width="2"/>`,
+  "led": `<rect x="14" y="26" width="48" height="24" fill="#f4f0dc"/><rect x="14" y="26" width="9" height="24" fill="#c8c8c8"/><rect x="53" y="26" width="9" height="24" fill="#c8c8c8"/><rect x="30" y="30" width="16" height="16" rx="3" fill="#f7d76b"/>`,
+  "sod": `<rect x="18" y="26" width="40" height="24" fill="#222"/><rect x="8" y="33" width="10" height="10" fill="#c8c8c8"/><rect x="58" y="33" width="10" height="10" fill="#c8c8c8"/><rect x="22" y="26" width="6" height="24" fill="#ddd"/>`,
+  "sma": `<rect x="16" y="22" width="44" height="32" fill="#222"/><rect x="6" y="31" width="10" height="14" fill="#c8c8c8"/><rect x="60" y="31" width="10" height="14" fill="#c8c8c8"/><rect x="20" y="22" width="7" height="32" fill="#ddd"/>`,
+  "sot23": `<rect x="20" y="24" width="36" height="28" fill="#222"/><rect x="25" y="52" width="8" height="10" fill="#c8c8c8"/><rect x="43" y="52" width="8" height="10" fill="#c8c8c8"/><rect x="34" y="14" width="8" height="10" fill="#c8c8c8"/>`,
+  "sot26": `<rect x="20" y="24" width="36" height="28" fill="#222"/><g fill="#c8c8c8"><rect x="23" y="52" width="6" height="9"/><rect x="35" y="52" width="6" height="9"/><rect x="47" y="52" width="6" height="9"/><rect x="23" y="15" width="6" height="9"/><rect x="35" y="15" width="6" height="9"/><rect x="47" y="15" width="6" height="9"/></g><circle cx="26" cy="45" r="2.5" fill="#fff"/>`,
+  "soic": `<rect x="18" y="18" width="40" height="40" fill="#222"/><g fill="#c8c8c8"><rect x="8" y="21" width="10" height="5"/><rect x="8" y="30" width="10" height="5"/><rect x="8" y="41" width="10" height="5"/><rect x="8" y="50" width="10" height="5"/><rect x="58" y="21" width="10" height="5"/><rect x="58" y="30" width="10" height="5"/><rect x="58" y="41" width="10" height="5"/><rect x="58" y="50" width="10" height="5"/></g><circle cx="25" cy="25" r="3" fill="#fff"/>`,
+  "qfn": `<rect x="14" y="14" width="48" height="48" fill="#222"/><g fill="#c8c8c8"><rect x="22" y="12" width="4" height="4"/><rect x="31" y="12" width="4" height="4"/><rect x="40" y="12" width="4" height="4"/><rect x="49" y="12" width="4" height="4"/><rect x="22" y="60" width="4" height="4"/><rect x="31" y="60" width="4" height="4"/><rect x="40" y="60" width="4" height="4"/><rect x="49" y="60" width="4" height="4"/><rect x="12" y="22" width="4" height="4"/><rect x="12" y="31" width="4" height="4"/><rect x="12" y="40" width="4" height="4"/><rect x="12" y="49" width="4" height="4"/><rect x="60" y="22" width="4" height="4"/><rect x="60" y="31" width="4" height="4"/><rect x="60" y="40" width="4" height="4"/><rect x="60" y="49" width="4" height="4"/></g><circle cx="22" cy="22" r="3" fill="#fff"/>`,
+  "ind": `<rect x="14" y="14" width="48" height="48" rx="7" fill="#4a4d50"/><circle cx="38" cy="38" r="16" fill="#65696d"/><path d="M28 38 h20" stroke="#999" stroke-width="2"/>`,
+  "ecap": `<rect x="14" y="14" width="48" height="48" rx="4" fill="#3a3a3a"/><circle cx="38" cy="38" r="20" fill="#d9dcdf"/><path d="M38 18 a20 20 0 0 1 0 40 z" fill="#222"/>`,
+  "xh": `<rect x="14" y="20" width="48" height="36" fill="#f0ece0" stroke="#999"/><rect x="20" y="28" width="36" height="20" fill="#d8d3c4"/><rect x="28" y="33" width="5" height="10" fill="#c7a33d"/><rect x="43" y="33" width="5" height="10" fill="#c7a33d"/>`,
+  "module": `<rect x="18" y="8" width="40" height="60" rx="3" fill="#123"/><rect x="29" y="4" width="18" height="12" rx="2" fill="#c8c8c8"/><rect x="28" y="30" width="20" height="20" fill="#222"/><g fill="#c7a33d"><circle cx="22" cy="24" r="2"/><circle cx="22" cy="34" r="2"/><circle cx="22" cy="44" r="2"/><circle cx="22" cy="54" r="2"/><circle cx="54" cy="24" r="2"/><circle cx="54" cy="34" r="2"/><circle cx="54" cy="44" r="2"/><circle cx="54" cy="54" r="2"/></g>`,
+  "hole": `<circle cx="38" cy="38" r="20" fill="#c7a33d"/><circle cx="38" cy="38" r="9" fill="#fff" stroke="#888"/>`,
+  "tp": `<circle cx="38" cy="38" r="17" fill="#c7a33d"/>`,
+  "mount": `<circle cx="38" cy="38" r="20" fill="#888"/><circle cx="38" cy="38" r="11" fill="#fff"/>`,
+  "jumper": `<path d="M36 22 h-12 a16 16 0 0 0 0 32 h12 z" fill="#c7a33d"/><path d="M40 22 h12 a16 16 0 0 1 0 32 h-12 z" fill="#c7a33d"/>`,
+};
+const artSvg = (a) => `<svg class="art" viewBox="0 0 76 76" role="img" aria-label="元件外观示意"><rect x="0" y="0" width="76" height="76" rx="6" fill="#dfe6e0"/>${ARTS[a] || ""}</svg>`;
+
+function renderDetail() {
+  const p = byRef[state.ref], g = DATA.groups[p.group];
+  const nets = p.nets.map((n) => {
+    const peers = (netParts[n] || []).filter((r) => r !== p.ref);
+    if (n === "GND") return `<div class="net"><span class="netname">${esc(DATA.nets[n])}</span><span class="muted">和板上其他 ${peers.length} 个元件相连</span></div>`;
+    const btn = peers.map((r) => `<button class="peer" type="button" data-ref="${r}">${r}</button>`).join("");
+    return `<div class="net"><span class="netname">${esc(DATA.nets[n])}</span>${peers.length ? `<div class="peers">${btn}</div>` : '<span class="muted">这里连到板外的线</span>'}</div>`;
+  }).join("");
+  const buy = [];
+  if (p.spec) buy.push(`<dt>规格</dt><dd>${esc(p.spec)}</dd>`);
+  else buy.push(`<dt>标注</dt><dd>${esc(p.value)}</dd>`);
+  if (p.lcsc) buy.push(`<dt>立创编号</dt><dd class="code">${esc(p.lcsc)}</dd>`);
+  if (p.note) buy.push(`<dt>备注</dt><dd>${esc(p.note)}</dd>`);
+  $("detail").innerHTML = `
+    <div class="dhead">${artSvg(p.art)}<div>
+      <div class="ref">${esc(p.ref)}</div>
+      <div class="dkind">${esc(p.kind)}${p.value && p.kind !== "接线孔" ? " · " + esc(p.value) : ""}</div>
+      <div class="tags"><span class="tag g" style="--c:var(--g-${p.group})">${esc(g.title)}</span><span class="tag">${esc(p.how)}</span><span class="tag">${p.orient ? "要看方向" : "不分方向"}</span></div>
+    </div></div>
+    <p class="role">${esc(p.role)}</p>
+    <p class="why">${esc(p.why)}</p>
+    ${p.orient ? `<div class="orient"><strong>方向：</strong>${esc(p.orient)}</div>` : ""}
+    <div class="sec"><h2>买什么</h2><dl class="kv">${buy.join("")}</dl></div>
+    ${nets ? `<div class="sec"><h2>它连到哪里</h2>${nets}<p class="muted">点编号可以跳到那个元件。</p></div>` : ""}
+    <p class="muted">外观是示意图，不同厂家的标记可能不同，以实物和卖家资料为准。</p>`;
+}
+
+function renderMap() {
+  const p = byRef[state.ref];
+  const netSet = new Set(p.nets.filter((n) => n !== "GND"));
+  padEls.forEach(({ e, part, pad, fill }) => {
+    let f = fill, o = 1;
+    if (state.group && part.group !== state.group) o = 0.28;
+    if (part.ref !== p.ref && netSet.has(pad.net)) { f = "var(--same-net)"; o = 1; }
+    if (part.ref === p.ref) f = pad.n === "1" ? "var(--pin1)" : "var(--hot)";
+    e.setAttribute("fill", f);
+    e.setAttribute("opacity", o);
+  });
+  box.setAttribute("x", p.bx - 0.3); box.setAttribute("y", p.by - 0.3);
+  box.setAttribute("width", p.bw + 0.6); box.setAttribute("height", p.bh + 0.6);
+  $("hint").textContent = p.back ? "U1 在背面，这里只显示穿过板子的焊盘。" : "正面视图，USB 一端在右边。";
+}
+
+function matches(p) {
+  if (state.group && p.group !== state.group) return false;
+  const q = state.query.trim().toLowerCase();
+  if (!q) return true;
+  return [p.ref, p.kind, p.value, p.role, p.why, DATA.groups[p.group].title].join(" ").toLowerCase().includes(q);
+}
+function renderList() {
+  const html = Object.keys(DATA.groups).map((k) => {
+    const items = DATA.parts.filter((p) => p.group === k && matches(p));
+    if (!items.length) return "";
+    const rows = items.map((p) => `<button class="row" type="button" data-ref="${p.ref}" aria-current="${p.ref === state.ref}"><b>${esc(p.ref)}</b><span>${esc(p.role)}</span></button>`).join("");
+    return `<div class="gtitle" style="--c:var(--g-${k})">${esc(DATA.groups[k].title)}（${items.length}）</div><p class="gtext">${esc(DATA.groups[k].text)}</p>${rows}`;
+  }).join("");
+  $("items").innerHTML = html || '<p class="muted">没有找到。可以试试编号，比如 R12，或者功能，比如 充电。</p>';
+}
+
+function select(ref) {
+  state.ref = ref;
+  renderDetail(); renderMap(); renderList();
+  const p = byRef[ref];
+  // 已经放大时保持缩放比例；元件不在画面里才移动视图
+  const [vx, vy, vw, vh] = state.view;
+  const visible = p.bx >= vx && p.by >= vy && p.bx + p.bw <= vx + vw && p.by + p.bh <= vy + vh;
+  if (vw < FULL[2] && !visible) {
+    const cx = Math.min(Math.max(p.bx + p.bw / 2 - vw / 2, FULL[0]), FULL[0] + FULL[2] - vw);
+    const cy = Math.min(Math.max(p.by + p.bh / 2 - vh / 2, FULL[1]), FULL[1] + FULL[3] - vh);
+    setView([cx, cy, vw, vh]);
+  }
+  try { history.replaceState(null, "", "#" + ref.replace(/[^A-Za-z0-9-]/g, "")); } catch (e) {}
+}
+
+function renderGroups() {
+  const all = `<button class="chip" type="button" data-g="" aria-pressed="${!state.group}">全部（${DATA.parts.length}）</button>`;
+  $("groups").innerHTML = all + Object.keys(DATA.groups).map((k) => {
+    const n = DATA.parts.filter((p) => p.group === k).length;
+    return `<button class="chip" type="button" data-g="${k}" aria-pressed="${state.group === k}" style="--c:var(--g-${k})"><i></i>${esc(DATA.groups[k].title)} ${n}</button>`;
+  }).join("");
+}
+$("groups").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-g]"); if (!b) return;
+  state.group = b.dataset.g || null;
+  renderGroups();
+  if (state.group) {
+    const ps = DATA.parts.filter((p) => p.group === state.group);
+    const x0 = Math.min(...ps.map((p) => p.bx)), y0 = Math.min(...ps.map((p) => p.by));
+    const x1 = Math.max(...ps.map((p) => p.bx + p.bw)), y1 = Math.max(...ps.map((p) => p.by + p.bh));
+    setView(viewFor(x0, y0, x1 - x0, y1 - y0, 1));
+    if (byRef[state.ref].group !== state.group) state.ref = ps[0].ref;
+  } else setView(FULL);
+  renderDetail(); renderMap(); renderList();
+});
+$("items").addEventListener("click", (e) => { const b = e.target.closest("[data-ref]"); if (b) select(b.dataset.ref); });
+$("detail").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-ref]");
+  if (!b) return;
+  if (state.group && byRef[b.dataset.ref].group !== state.group) { state.group = null; renderGroups(); }
+  select(b.dataset.ref);
+});
+$("q").addEventListener("input", (e) => { state.query = e.target.value; renderList(); });
+$("zoomAll").addEventListener("click", () => setView(FULL));
+$("zoomPart").addEventListener("click", () => { const p = byRef[state.ref]; setView(viewFor(p.bx, p.by, p.bw, p.bh, 4)); });
+
+function fromHash() {
+  const r = (location.hash || "").slice(1);
+  if (byRef[r]) { state.ref = r; renderDetail(); renderMap(); renderList(); }
+}
+window.addEventListener("hashchange", fromHash);
+renderGroups(); renderDetail(); renderMap(); renderList(); fromHash();
+</script>

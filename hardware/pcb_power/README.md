@@ -9,7 +9,7 @@
 | --- | --- |
 | <img src="docs/render-top.png" alt="电源板正面" width="100%"> | <img src="docs/render-bottom.png" alt="电源板背面" width="100%"> |
 
-原理图见 [docs/schematic.pdf](docs/schematic.pdf)，采购清单见 [bom.csv](bom.csv)，打板文件在 [production/](production/)。
+原理图见 [docs/schematic.pdf](docs/schematic.pdf)，采购清单见 [bom.csv](bom.csv)，打板文件在 [production/](production/)。每个元件的作用和位置见[元件图鉴](docs/parts-guide.html)（下载后用浏览器打开）；改设计后用 KiCad 自带的 Python 运行 `scripts/gen_parts_guide.py` 重新生成。
 
 ## 电源结构
 
