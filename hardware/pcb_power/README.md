@@ -9,7 +9,7 @@
 | --- | --- |
 | <img src="docs/render-top.png" alt="电源板正面" width="100%"> | <img src="docs/render-bottom.png" alt="电源板背面" width="100%"> |
 
-原理图见 [docs/schematic.pdf](docs/schematic.pdf)，采购清单见 [bom.csv](bom.csv)，立创下单表见 [bom_lcsc.csv](bom_lcsc.csv)（按 3 块板算，2026-11-05 查的库存），打板文件在 [production/](production/)。每个元件的作用和位置见[元件图鉴](docs/parts-guide.html)（下载后用浏览器打开）；改设计后用 KiCad 自带的 Python 运行 `scripts/gen_parts_guide.py` 重新生成。
+原理图见 [docs/schematic.pdf](docs/schematic.pdf)，采购清单见 [bom.csv](bom.csv)，立创下单表见 [bom_lcsc.xlsx](bom_lcsc.xlsx)（按 3 块板算，2026-11-05 查的库存；上传配单用这个，不要传 bom.csv），打板文件在 [production/](production/)。每个元件的作用和位置见[元件图鉴](docs/parts-guide.html)（下载后用浏览器打开）；改设计后用 KiCad 自带的 Python 运行 `scripts/gen_parts_guide.py` 重新生成。
 
 ## 电源结构
 
@@ -110,7 +110,7 @@ PCA9685 板的大电容直接挂在降压输出上时，上电瞬间相当于短
 ```text
 pcb_power/
 ├── bom.csv            元件清单
-├── bom_lcsc.csv       立创下单表
+├── bom_lcsc.xlsx      立创下单表（配单上传用，bom_lcsc.csv 内容相同）
 ├── production/        Gerber 压缩包（嘉立创 4 层板，贴片自己做）
 ├── docs/              原理图 PDF、渲染图
 ├── kicad/             KiCad 10 工程
