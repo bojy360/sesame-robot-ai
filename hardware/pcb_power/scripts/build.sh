@@ -1,5 +1,5 @@
 #!/bin/bash
-# 一键重新生成：模块封装和模型 -> PCB 摆放 -> 规则 -> 自动布线 + DRC -> 渲染图
+# 一键重新生成：封装和符号 -> PCB 摆放 -> 规则 -> 自动布线 + DRC -> 渲染图
 set -e
 cd "$(dirname "$0")"
 KP=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3

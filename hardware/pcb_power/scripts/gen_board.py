@@ -1,6 +1,6 @@
-"""生成电源板 PCB（元件摆放、网络、丝印、禁布区）。用 KiCad 自带 Python 运行，之后由 route.py 布线。
+"""生成电源板 PCB（元件摆放、网络、丝印、禁布区、内层 GND）。用 KiCad 自带 Python 运行，之后由 route.py 布线。
 
-板子 65x29mm，双层，外形和四个安装孔与原主板一致。顶面：SuperMini、充电模块、插件元件；底面：两块降压模块。
+板子 65x29mm，4 层（两层内层整层 GND）。贴片全部在正面，SuperMini 倒装在背面。外形和三个安装孔与原主板一致。
 坐标以板子左上角为原点，y 向下，单位 mm。
 """
 import os
@@ -8,8 +8,7 @@ import os
 import pcbnew
 
 import design
-from design import BOT, col
-from kicad_common import uid
+from kicad_common import first, parse, symbol_text, uid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KICAD_DIR = os.path.join(HERE, "..", "kicad")
@@ -19,28 +18,76 @@ PROJECT = "sesame-power-board"
 W, H = 65.0, 29.0
 OX, OY = 100.0, 100.0
 MM = pcbnew.FromMM
+TO = pcbnew.ToMM
 
+# SuperMini 陶瓷天线上方，两面都不铺铜、不走线
+ANTENNA = (40.6, 8.6, 46.2, 18.2)
+
+# (文字, x, y, 字号[, 角度])，线孔旁边印名字
+SILK = [
+    ("GND", 42.8, 0.7, 0.55), ("3V3", 45.1, 0.7, 0.55), ("DC", 47.4, 0.7, 0.55), ("SCL", 50.0, 0.7, 0.55),
+    ("RES", 52.0, 0.7, 0.55), ("SCK", 54.3, 0.7, 0.55), ("MOSI", 56.6, 0.7, 0.55), ("SDA", 42.8, 3.65, 0.5), ("3V3", 46.9, 5.0, 0.5),
+    
+    ("GND", 46.3, 28.4, 0.55), ("BLK", 48.9, 28.4, 0.55),
+    ("SW", 33.6, 14.6, 0.6), ("V+", 25.0, 24.9, 0.8), ("V-", 31.0, 24.9, 0.8), ("CAM+", 4.6, 9.4, 0.5),
+    ("CAM-", 4.6, 12.0, 0.5), ("BAT+", 33.6, 8.0, 0.5, 90),
+    ("SESAME POWER B", 37.0, 27.0, 0.6),
+]
+SILK_BACK = [("SuperMini: USB ->", 52.0, 14.77, 1.0)]
+
+
+def pin_names(lib_id):
+    names = {}
+
+    def walk(n):
+        for c in n:
+            if isinstance(c, list) and c:
+                if c[0] == "pin":
+                    names[str(first(c, "number")[1])] = str(first(c, "name")[1])
+                else:
+                    walk(c)
+    walk(parse(symbol_text(lib_id)))
+    return names
+
+
+PIN_NAMES = {p["ref"]: pin_names(p["lib_id"]) for p in design.PARTS}
+
+
+# 布线前先固定的走线：(网络, 线宽, 层, 路径)。逻辑 5V 要横穿全板，沿上沿走背面
+FIXED = [
+    ("+5V_LOGIC", 0.5, pcbnew.B_Cu, [(2.4, 9.4), (3.85, 8.2), (3.85, 5.0), (5.2, 3.4), (5.2, 0.75), (59.6, 0.75), (60.0, 1.05)]),
+    ("+5V_LOGIC", 0.4, pcbnew.F_Cu, [(60.0, 1.05), (58.6, 1.35)]),
+    # 引到 R25（开关状态检测）：从上沿穿过线孔和排针之间
+    ("+5V_LOGIC", 0.3, pcbnew.B_Cu, [(48.7, 0.75), (48.7, 3.6), (48.85, 3.8), (48.85, 8.2), (48.4, 8.6)]),
+    ("+5V_LOGIC", 0.3, pcbnew.F_Cu, [(48.4, 8.6), (47.0, 9.2)]),
+    # 逻辑 5V 从 L2 到上沿总线和 R15、R17
+    ("+5V_LOGIC", 0.5, pcbnew.B_Cu, [(3.85, 8.2), (3.85, 24.4), (5.4, 25.6), (11.6, 25.6)]),
+    ("+5V_LOGIC", 0.5, pcbnew.F_Cu, [(3.85, 19.9), (3.4, 21.0)]),
+    ("+5V_LOGIC", 0.5, pcbnew.F_Cu, [(2.6, 19.1), (3.85, 19.9), (5.4, 19.1)]),
+    ("+5V_LOGIC", 0.3, pcbnew.F_Cu, [(11.6, 25.6), (12.775, 23.6)]),
+    ("+5V_LOGIC", 0.3, pcbnew.F_Cu, [(3.85, 13.6), (4.775, 14.7)]),
+    # FB 上臂取样：从 L1 输出经背面绕回 R10
+    ("+5V_BUCK", 0.3, pcbnew.B_Cu, [(16.1, 16.2), (15.6, 16.6), (4.7, 16.6), (4.7, 7.0)]),
+    ("+5V_BUCK", 0.3, pcbnew.F_Cu, [(4.7, 7.0), (5.775, 7.0)]),
+    # 充电输出到电池端、电量采样：沿天线禁布区下方走背面
+    ("VBAT", 0.5, pcbnew.B_Cu, [(52.4, 12.6), (52.4, 18.8), (34.0, 18.8), (34.0, 13.9)]),
+    ("VBAT", 0.5, pcbnew.F_Cu, [(52.4, 12.6), (53.4, 11.75)]),
+    ("VBAT", 0.5, pcbnew.F_Cu, [(34.0, 13.9), (35.375, 13.9)]),
+    ("VBAT", 0.5, pcbnew.F_Cu, [(34.0, 13.9), (33.2, 13.0), (28.2, 13.0), (27.6, 11.6)]),
+    ("VBAT_ADC", 0.2, pcbnew.B_Cu, [(41.6, 19.7), (56.7, 19.7), (57.72, 20.7), (57.72, 22.39)]),
+    ("VBAT_ADC", 0.2, pcbnew.F_Cu, [(38.375, 13.9), (38.375, 14.6), (39.7, 15.2), (39.7, 19.7), (41.6, 19.7)]),
+    ("BAT_SENSE_EN", 0.2, pcbnew.B_Cu, [(55.18, 22.39), (53.6, 24.0), (39.8, 24.0)]),
+    ("BAT_SENSE_EN", 0.2, pcbnew.F_Cu, [(39.8, 24.0), (38.825, 24.0)]),
+    # 屏幕 DC：正面穿过两排线孔之间
+    ("GP13", 0.25, pcbnew.F_Cu, [(47.4, 2.2), (47.4, 3.6), (53.6, 3.6), (55.18, 5.2), (55.18, 7.15)]),
+]
+FIXED_VIAS = [("+5V_LOGIC", 48.4, 8.6), ("+5V_LOGIC", 60.0, 1.05), ("+5V_LOGIC", 3.85, 19.9), ("+5V_LOGIC", 11.6, 25.6),
+              ("+5V_LOGIC", 3.85, 13.6), ("+5V_BUCK", 16.1, 16.2), ("+5V_BUCK", 4.7, 7.0), ("VBAT", 52.4, 12.6),
+              ("VBAT", 34.0, 13.9), ("VBAT_ADC", 41.6, 19.7), ("BAT_SENSE_EN", 39.8, 24.0)]
 
 
 def P(x, y):
     return pcbnew.VECTOR2I(MM(OX + x), MM(OY + y))
-
-
-# (文字, x, y, 字号[, 角度])
-SILK = [
-    ("GND", col(1), 1.5, 0.7), ("3V3", col(2), 1.5, 0.7), ("13", col(3), 1.5, 0.7), ("12", col(4), 1.5, 0.7),
-    ("11", col(5), 1.5, 0.7), ("10", col(6), 1.5, 0.7), ("9", col(7), 1.5, 0.7), ("8", col(8), 1.5, 0.7),
-    ("7", col(9), 1.5, 0.7), ("3V3", col(10), 1.5, 0.7), ("GND", col(11), 1.5, 0.7), ("LO+", col(0), 1.5, 0.7),
-    ("V+", 23.8, 24.9, 0.8), ("V-", 27.0, 25.6, 0.7), ("OUT+", 34.4, 25.0, 0.7), ("OUT-", 38.0, 25.0, 0.7),
-    ("BAT", 56.2, 7.6, 0.8), ("+", 53.0, 3.0, 0.9),
-    # 手焊时看丝印就知道焊哪颗
-    ("100K", 6.9, 23.2, 0.6), ("33K", 12.5, 23.2, 0.6), ("100N", 18.0, 23.2, 0.6), ("47uF", 2.6, 23.4, 0.6),
-    ("10K", 50.6, 4.3, 0.6), ("7A", 49.5, 5.6, 0.6), ("1000uF", 39.2, 9.7, 0.7, 90), ("220uF", 28.3, 18.6, 0.6, 90), ("CAM+", 36.9, 16.8, 0.6),
-    ("USB <- SuperMini", 16.0, 13.4, 1.0),
-]
-# 这几个孔的上方被元件占了，名字印在背面
-SILK_BACK = [("LI-", 7.0, 25.7), ("LI+", 9.6, 25.7), ("CAM-", 33.6, 25.7),
-             ("CHG+", 42.0, 25.7), ("CHG-", 44.6, 25.7), ("SW", 51.3, 25.2), ("S+", 58.0, 19.6), ("S-", 60.6, 19.6)]
 
 
 def load_fp(fpid):
@@ -53,36 +100,9 @@ def load_fp(fpid):
     return fp
 
 
-# 自动布线之前先固定的走线：(网络, 线宽, 层, 路径)
-FIXED = [
-    # 舵机降压的输入走宽线，其余 VSW 分支（逻辑降压、电压检测）电流小，由布线器走细线
-    ("VSW", 2.0, (pcbnew.F_Cu, pcbnew.B_Cu), [(53.0, BOT), (58.0, 21.0)]),
-    # 舵机 5V：C1 -> 舵机模块 OUT+ -> V+ 焊盘
-    ("+5V_SERVO", 2.0, (pcbnew.B_Cu,), [(30.9, 9.7), (28.9, 11.7), (28.9, 24.5)]),
-    ("+5V_SERVO", 2.0, (pcbnew.B_Cu,), [(23.8, BOT), (26.7, 24.5), (33.2, 24.5), (34.6, 23.1), (34.6, 22.8)]),
-    # 逻辑 5V：模块 OUT+ 同时接 D1、CAM+ 和 C3。沿上沿绕开 SuperMini 两排针
-    ("+5V_LOGIC", 0.6, (pcbnew.B_Cu,), [(2.4, 16.16), (4.3, 14.26), (4.3, 5.3), (6.0, 3.6), (8.3, 1.3), (33.7, 1.3),
-                                        (38.4, 6.0), (38.4, 16.6), (36.9, 18.1), (36.9, 18.6)]),
-    ("+5V_LOGIC", 0.6, (pcbnew.B_Cu,), [(31.0, 18.6), (32.25, 20.9), (35.1, 20.9), (36.9, 18.6)]),
-    # 舵机回流和电池回流都是大电流，不只靠被走线切开的铺铜
-    ("GND", 1.6, (pcbnew.F_Cu,), [(27.9, BOT), (30.0, 25.3), (35.5, 25.3), (38.0, 22.8)]),
-    ("GND", 1.6, (pcbnew.B_Cu,), [(58.5, 3.0), (60.6, 5.1), (60.6, 21.0)]),
-    # VBAT 主路径：MOS 源极 -> 开关，中途给充电模块分一路细线
-    ("VBAT", 1.0, (pcbnew.F_Cu,), [(41.53, 1.09), (41.53, 3.64)]),
-    ("VBAT", 1.6, (pcbnew.F_Cu,), [(41.53, 2.36), (41.0, 2.4), (39.1, 4.3), (39.1, 17.2)]),
-    ("VBAT", 2.0, (pcbnew.F_Cu,), [(39.1, 17.2), (43.7, 21.8), (43.7, 25.2), (47.4, 25.2), (49.6, BOT)]),
-    ("VBAT", 0.6, (pcbnew.F_Cu,), [(43.7, 25.2), (42.0, 26.9), (42.0, BOT)]),
-    # VSW 细线分支：逻辑模块和电压检测，从下沿绕到左边
-    ("VSW", 0.6, (pcbnew.B_Cu,), [(53.0, BOT), (48.1, 22.5), (41.0, 22.5)]),
-    ("VSW", 0.6, (pcbnew.F_Cu,), [(41.0, 22.5), (39.4, 20.9), (31.4, 20.9), (28.4, 23.9), (22.6, 23.9),
-                                  (19.1, BOT), (9.6, BOT)]),
-    ("GP7", 0.3, (pcbnew.F_Cu,), [(26.32, 21.44), (27.9, 19.86), (27.9, 6.6), (28.86, 5.6), (28.86, 3.6)]),
-    ("VBAT_ADC", 0.3, (pcbnew.F_Cu,), [(11.08, 21.44), (11.2, 24.9), (12.4, 23.7), (15.6, 23.7), (16.8, 24.9)]),
-]
-
-
 def unconnected(ref, pin):
-    return f"unconnected-({ref}-Pin_{pin}-Pad{pin})"
+    name = PIN_NAMES[ref].get(pin, f"Pin_{pin}")
+    return f"unconnected-({ref}-{name}-Pad{pin})"
 
 
 def silk(board, text, x, y, size, layer=pcbnew.F_SilkS, angle=0):
@@ -100,7 +120,9 @@ def silk(board, text, x, y, size, layer=pcbnew.F_SilkS, angle=0):
 
 def build():
     board = pcbnew.BOARD()
-    board.SetCopperLayerCount(2)
+    board.SetCopperLayerCount(4)
+    board.SetLayerType(pcbnew.In1_Cu, pcbnew.LT_POWER)
+    board.SetLayerType(pcbnew.In2_Cu, pcbnew.LT_POWER)
     board.GetDesignSettings().SetBoardThickness(MM(1.6))
     for net in sorted(design.nets()):
         board.Add(pcbnew.NETINFO_ITEM(board, net))
@@ -117,64 +139,81 @@ def build():
         sh.SetStart(P(x1, y1)); sh.SetEnd(P(x2, y2))
         sh.SetLayer(pcbnew.Edge_Cuts); sh.SetWidth(MM(0.1))
         board.Add(sh)
-    notes = {p["ref"]: p["note"] for p in design.PARTS}
-    items = [(p["ref"], p["footprint"], p["value"], p["x"], p["y"], p["rot"], "F", p["pins"]) for p in design.PARTS]
-    items += [(r, f, v, x, y, 0, s, {}) for r, f, v, x, y, s in design.MODULES]
-    for ref, fpid, value, x, y, rot, side, pins in items:
-        fp = load_fp(fpid)
+    for p in design.PARTS:
+        fp = load_fp(p["footprint"])
         board.Add(fp)
+        ref = p["ref"]
         fp.SetReference(ref)
-        fp.SetValue(value)
+        fp.SetValue(p["value"])
+        fp.SetExcludedFromBOM(False)
         fp.SetPath(pcbnew.KIID_PATH("/" + uid("sym", ref)))
-        fp.SetPosition(P(x, y))
-        if side == "B":
+        fp.SetPosition(P(p["x"], p["y"]))
+        if p["side"] == "B":
             fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
-        fp.SetOrientationDegrees(rot)
-        if notes.get(ref):
-            fp.SetField("Note", notes[ref])
+        fp.SetOrientationDegrees(p["rot"])
+        if p["note"]:
+            fp.SetField("Note", p["note"])
             fp.GetField("Note").SetVisible(False)
         for pad in fp.Pads():
             num = pad.GetNumber()
-            if num in pins:
-                pad.SetNet(board.FindNet(pins[num] or unconnected(ref, num)))
+            if num in p["pins"]:
+                net = p["pins"][num]
+                pad.SetNet(board.FindNet(net or unconnected(ref, num)))
         fp.Value().SetVisible(False)
         fp.Reference().SetVisible(False)
-    # SuperMini 陶瓷天线下方两面都不铺铜、不走线
     z = pcbnew.ZONE(board)
     z.SetIsRuleArea(True)
     z.SetLayerSet(pcbnew.LSET.AllCuMask())
     z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(True); z.SetDoNotAllowZoneFills(True)
     z.SetDoNotAllowPads(False); z.SetDoNotAllowFootprints(False)
     ol = z.Outline(); ol.NewOutline()
-    for x, y in ((23.5, 7.8), (27.6, 7.8), (27.6, 19.8), (23.5, 19.8)):
+    x1, y1, x2, y2 = ANTENNA
+    for x, y in ((x1, y1), (x2, y1), (x2, y2), (x1, y2)):
         ol.Append(MM(OX + x), MM(OY + y))
     z.SetZoneName("SuperMini antenna keepout")
     board.Add(z)
-    for net, width, layers, pts in FIXED:
-        for layer in layers:
-            for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
-                tr = pcbnew.PCB_TRACK(board)
-                tr.SetStart(P(x1, y1)); tr.SetEnd(P(x2, y2))
-                tr.SetWidth(MM(width)); tr.SetLayer(layer)
-                tr.SetNet(board.FindNet(net)); tr.SetLocked(True)
-                board.Add(tr)
-    v = pcbnew.PCB_VIA(board)
-    v.SetPosition(P(41.0, 22.5))
-    v.SetWidth(MM(0.8)); v.SetDrill(MM(0.4))
-    v.SetNet(board.FindNet("VSW")); v.SetLocked(True)
-    board.Add(v)
+    # 两层内层整层 GND：回流和散热都靠它，布线器不会走这两层
+    for layer in (pcbnew.In1_Cu, pcbnew.In2_Cu):
+        gz = pcbnew.ZONE(board)
+        gz.SetLayer(layer)
+        gz.SetNet(board.FindNet("GND"))
+        ol = gz.Outline(); ol.NewOutline()
+        for x, y in ((0.3, 0.3), (W - 0.3, 0.3), (W - 0.3, H - 0.3), (0.3, H - 0.3)):
+            ol.Append(MM(OX + x), MM(OY + y))
+        gz.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
+        gz.SetThermalReliefGap(MM(0.3))
+        gz.SetThermalReliefSpokeWidth(MM(0.8))
+        gz.SetLocalClearance(MM(0.3))
+        gz.SetMinThickness(MM(0.25))
+        board.Add(gz)
+    for net, width, layer, path in FIXED:
+        for (x1, y1), (x2, y2) in zip(path, path[1:]):
+            t = pcbnew.PCB_TRACK(board)
+            t.SetStart(P(x1, y1)); t.SetEnd(P(x2, y2))
+            t.SetWidth(MM(width)); t.SetLayer(layer)
+            t.SetNet(board.FindNet(net)); t.SetLocked(True)
+            board.Add(t)
+    for net, x, y in FIXED_VIAS:
+        v = pcbnew.PCB_VIA(board)
+        v.SetPosition(P(x, y))
+        v.SetWidth(MM(0.8)); v.SetDrill(MM(0.4))
+        v.SetNet(board.FindNet(net)); v.SetLocked(True)
+        board.Add(v)
     for text, x, y, size, *angle in SILK:
         silk(board, text, x, y, size, angle=angle[0] if angle else 0)
-    for text, x, y in SILK_BACK:
-        silk(board, text, x, y, 0.7, pcbnew.B_SilkS)
-    silk(board, "SESAME POWER", 17.0, 27.6, 0.8)
-    silk(board, "SERVO Mini560", 46.5, 10.2, 1.0, pcbnew.B_SilkS)
-    silk(board, "LOGIC MP1584", 15.0, 12.0, 1.0, pcbnew.B_SilkS)
+    for text, x, y, size in SILK_BACK:
+        silk(board, text, x, y, size, pcbnew.B_SilkS)
     return board
 
 
 if __name__ == "__main__":
     os.makedirs(KICAD_DIR, exist_ok=True)
     out = os.path.join(KICAD_DIR, PROJECT + ".kicad_pcb")
-    pcbnew.SaveBoard(out, build())
+    b = build()
+    pcbnew.SaveBoard(out, b)
+    u = [f for f in b.GetFootprints() if f.GetReference() == "U1"][0]
+    for pad in u.Pads():
+        if pad.GetNumber() in ("1", "9", "10", "18"):
+            c = pad.GetCenter()
+            print("U1", pad.GetNumber(), round(TO(c.x) - OX, 2), round(TO(c.y) - OY, 2), pad.GetNetname())
     print("wrote", out)

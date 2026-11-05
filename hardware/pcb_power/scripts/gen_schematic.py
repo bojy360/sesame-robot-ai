@@ -132,7 +132,7 @@ def layout():
     groups = {}
     for p in design.PARTS:
         groups.setdefault(p["group"], []).append(p)
-    columns = [["power_in", "charge"], ["servo", "logic"], ["mcu"], ["signal", "mech"]]
+    columns = [["power_in", "sense"], ["servo", "logic"], ["charge", "mcu"], ["signal", "mech"]]
     col_w = [150, 150, 110, 150]
     x0 = 20
     max_y = 0
@@ -184,8 +184,8 @@ def main():
         f'\t(paper "{paper}")',
         "\t(title_block",
         '\t\t(title "Sesame Power Board")',
-        '\t\t(rev "A")',
-        '\t\t(comment 1 "2S battery + charger, servo and logic 5V modules + ESP32-S3 SuperMini")',
+        '\t\t(rev "B")',
+        '\t\t(comment 1 "2S battery, IP2326 charger, servo 5V with soft-start switch, logic 5V, ESP32-S3 SuperMini")',
         '\t\t(comment 2 "由 scripts/gen_schematic.py 生成；改连接请改 scripts/design.py")',
         "\t)",
         "\t(lib_symbols",

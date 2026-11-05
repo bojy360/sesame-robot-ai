@@ -17,7 +17,7 @@ Use the sections below to jump to the files that match the version you are assem
 | [cad](cad/README.md) | Parametric STEP and Fusion 360 source models for every printed part. Great for remixing joint geometry or adapting the shell—just note the caution about features that may not translate across CAD packages. |
 | [pcb](pcb/README.md) | Sesame Distro Board V3 (current), V2 (legacy), and V1 (legacy) schematics, layout files, Gerber files, BOM, and Pick-and-Place files. Includes ordering instructions for PCBway fabrication and assembly services. |
 | [pcb_ai](pcb_ai/README.md) | Sesame AI main board rev B (KiCad 10, 65×29mm, fits the stock body): ESP32-S3 + PCA9685 + 5V/6A servo buck + 3.3V buck + ESP32-CAM 5V supply + IMU on one 4-layer double-sided board. Includes JLCPCB-ready Gerber/BOM/CPL files and a step-by-step beginner guide (Chinese). Not yet hardware-verified. |
-| [pcb_power](pcb_power/README.md) | Hand-solderable power board (KiCad 10, 65×29mm): carries an ESP32-S3 SuperMini and off-the-shelf 2S charger and 5V buck modules. Passes ERC and DRC. Not hardware-verified, and does not yet fit above the PCA9685 in the stock body. |
+| [pcb_power](pcb_power/README.md) | Power board rev B (KiCad 10, 65×29mm, 4 layers, hot-plate SMD on one side): carries an ESP32-S3 SuperMini, 2S USB-C charging, battery sensing, a servo 5V rail with soft-start for large capacitors, and a separate logic and camera 5V rail. Passes ERC and DRC. Not hardware-verified, and PCA9685 placement in the body is not settled. |
 | [printing](printing/README.md) | Practical PLA print settings, support callouts, and image references for joint orientation and the top cover’s manual supports. |
 
 ## Getting Started

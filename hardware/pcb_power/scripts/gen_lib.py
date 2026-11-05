@@ -1,5 +1,9 @@
-"""生成成品模块的封装和简化 3D 模型（只用来看位置，不是厂家模型）。模块尺寸是占位值，打板前要按实物改。"""
+"""生成电源板的封装、符号和 SuperMini 简化 3D 模型。贴片封装和部分符号直接取自 ../pcb_ai 的库。"""
 import os
+import re
+import shutil
+
+from kicad_common import block_text
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIB = os.path.join(HERE, "..", "kicad", "lib")
@@ -80,58 +84,73 @@ def supermini():
     write_model("SuperMini_S3", b)
 
 
-def buck():
-    # 原点在模块中心。尺寸来自商品页，焊盘位置各家不同，所以模块不直接落在焊盘上，用短线跳到板上的孔。
-    # 背面贴约 2mm 泡棉胶，让开引脚尾巴，所以模型从 z=2 开始。
-    body = rect_lines(-14.5, -9, 14.5, 9, "F.SilkS")
-    write_fp("Mini560_Outline", body, "Mini560", board_only=True)
-    z = 2.0
-    b = [(-14.5, -9, z, 14.5, 9, z + 1.0, PCB_BLUE),
-         (-4.5, -4.5, z + 1.0, 4.5, 4.5, z + 5.4, GREY),
-         (6, -6, z + 1.0, 12, 0, z + 2.4, (0.35, 0.25, 0.15)),
-         (7, 2, z + 1.0, 11, 7, z + 1.8, BLACK),
-         (-12.5, -7, z + 1.0, -8.5, 7, z + 2.6, (0.35, 0.25, 0.15))]
-    for x in (-13.2, 13.2):
-        for y in (-6.5, 6.5):
-            b.append((x - 0.9, y - 0.9, z + 1.0, x + 0.9, y + 0.9, z + 1.05, GOLD))
-    write_model("Mini560", b)
-    body = rect_lines(-8.5, -11, 8.5, 11, "F.SilkS")
-    write_fp("MP1584_Outline", body, "MP1584", board_only=True)
-    b = [(-8.5, -11, z, 8.5, 11, z + 1.0, PCB_GREEN),
-         (-3.5, -6, z + 1.0, 3.5, 1, z + 4.0, GREY),
-         (-1.2, 3.5, z + 1.0, 1.2, 6, z + 2.0, BLACK),
-         (3.5, 6, z + 1.0, 6.5, 8.5, z + 3.5, (0.15, 0.2, 0.6)),
-         (-6.5, 7.5, z + 1.0, -3.5, 9.5, z + 2.0, (0.35, 0.25, 0.15))]
-    for x in (-7.2, 7.2):
-        for y in (-9.8, 9.8):
-            b.append((x - 0.8, y - 0.8, z + 1.0, x + 0.8, y + 0.8, z + 1.05, GOLD))
-    write_model("MP1584", b)
-
-
-def charger():
-    # 原点在模块中心。25x17mm 是占位尺寸，等选定具体模块后按实物改。
-    body = rect_lines(-12.5, -8.5, 12.5, 8.5, "F.SilkS")
-    write_fp("IP2326_Module_Outline", body, "IP2326_Module", board_only=True)
-    b = [(-12.5, -8.5, 1.0, 12.5, 8.5, 2.0, PCB_GREEN),
-         (6.0, -4.5, 2.0, 13.5, 4.5, 5.2, METAL),                              # USB-C
-         (-4.5, -3, 2.0, 1, 3, 2.9, BLACK),                                    # IP2326
-         (-11, -6.5, 2.0, -5.5, -1, 5.0, GREY),                                # 电感
-         (2, -7, 2.0, 5, -5, 2.5, RED),
-         (-11, 3, 2.0, -9, 6.5, 2.05, GOLD), (-7.5, 3, 2.0, -5.5, 6.5, 2.05, GOLD)]
-    write_model("IP2326_Module", b)
-
-
 def wire_holes():
     for name, drill, size in (("Wire_D1.0", 1.0, 1.8), ("Wire_D1.4", 1.4, 2.6)):
         write_fp(name, pad(1, 0, 0, drill, size))
     write_fp("MountHole_M2", '  (pad "" np_thru_hole circle (at 0 0) (size 2.2 2.2) (drill 2.2) (layers "*.Cu" "*.Mask"))\n')
 
 
+AI_LIB = os.path.join(HERE, "..", "..", "pcb_ai", "kicad", "lib")
+AI_FOOTPRINTS = {"VQFN-HR-10_L3.0-W3.0_RPA": "VQFN-HR-10_L3.0-W3.0_RPA",
+                 "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR": "SOT-23-6_L2.9-W1.6-H1.5-LS2.8-P0.95",
+                 "IND-SMD_ASPI-0630LR-R47M-T15": "IND-SMD_ASPI-0630LR-R47M-T15",
+                 "IND-SMD_L4.0-W4.0": "IND-SMD_L4.0-W4.0-H1.9",
+                 "CAP-SMD_BD6.3-L6.6-W6.6-FD": "CAP-SMD_BD6.3-L6.6-W6.6-FD"}
+
+
+def copy_ai():
+    for fp, model in AI_FOOTPRINTS.items():
+        text = open(os.path.join(AI_LIB, "sesame.pretty", fp + ".kicad_mod"), encoding="utf-8").read()
+        text = text.replace("/lib/sesame.3dshapes/", "/lib/sesame_power.3dshapes/")
+        open(os.path.join(FP_DIR, fp + ".kicad_mod"), "w", encoding="utf-8").write(text)
+        shutil.copy(os.path.join(AI_LIB, "sesame.3dshapes", model + ".wrl"), MODEL_DIR)
+
+
+def box_symbol(name, ref, left, right, half_w=12.7):
+    """left/right: [(号, 名字), ...]，从上往下。"""
+    n = max(len(left), len(right))
+    h = n * 2.54 / 2 + 1.27
+    pin = '      (pin passive line (at {x} {y} {a}) (length 2.54) (name "{name}" (effects (font (size 1.27 1.27)))) (number "{num}" (effects (font (size 1.27 1.27)))))\n'
+    body = ""
+    for side, a, x in ((left, 0, -half_w - 2.54), (right, 180, half_w + 2.54)):
+        for i, (num, label) in enumerate(side):
+            body += pin.format(x=x, y=round(h - 2.54 * (i + 1), 2), a=a, name=label, num=num)
+    return (f'  (symbol "{name}" (in_bom yes) (on_board yes)\n'
+            f'    (property "Reference" "{ref}" (at 0 {h + 1.27} 0) (effects (font (size 1.27 1.27))))\n'
+            f'    (property "Value" "{name}" (at 0 {-h - 1.27} 0) (effects (font (size 1.27 1.27))))\n'
+            f'    (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))\n'
+            f'    (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))\n'
+            f'    (symbol "{name}_0_1"\n'
+            f'      (rectangle (start {-half_w} {h}) (end {half_w} {-h}) (stroke (width 0.254) (type default)) (fill (type background)))\n'
+            f'    )\n    (symbol "{name}_1_1"\n{body}    )\n  )\n')
+
+
+def symbols():
+    ai = open(os.path.join(AI_LIB, "sesame.kicad_sym"), encoding="utf-8").read()
+    out = '(kicad_symbol_lib (version 20231120) (generator "pcb_power")\n'
+    for name in ("AO4407A", "TPS56637RPAR", "AP63200WU-7"):
+        out += block_text(ai, re.search(r'\(symbol "' + name + '"', ai).start()) + "\n"
+    out += box_symbol("IP2326", "U",
+                      [("1", "DM"), ("2", "DP"), ("3", "VSET"), ("4", "NTC"), ("5", "BAT_STAT"), ("6", "LED"),
+                       ("7", "TIME_SET"), ("8", "VIN_UVSET"), ("9", "VIN_OVSET"), ("10", "CON_SEL"), ("11", "ISET"),
+                       ("12", "EN"), ("25", "EP")],
+                      [("13", "VIN"), ("14", "BST"), ("15", "LX"), ("16", "LX"), ("17", "LX"), ("18", "PGND"),
+                       ("19", "VSYS"), ("20", "VSYS"), ("21", "VOUT"), ("22", "VOUT"), ("23", "VBATM"), ("24", "VBAT_GND")])
+    out += box_symbol("NMOS", "Q", [("1", "G")], [("3", "D"), ("2", "S")], 5.08)
+    out += box_symbol("PMOS", "Q", [("1", "G")], [("2", "S"), ("3", "D")], 5.08)
+    out += ")\n"
+    open(os.path.join(LIB, "sesame_power.kicad_sym"), "w", encoding="utf-8").write(out)
+
+
 if __name__ == "__main__":
     os.makedirs(FP_DIR, exist_ok=True)
     os.makedirs(MODEL_DIR, exist_ok=True)
+    for old in os.listdir(FP_DIR) + os.listdir(MODEL_DIR):
+        for d in (FP_DIR, MODEL_DIR):
+            if os.path.exists(os.path.join(d, old)):
+                os.remove(os.path.join(d, old))
     supermini()
-    buck()
-    charger()
     wire_holes()
+    copy_ai()
+    symbols()
     print("lib ok")

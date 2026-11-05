@@ -1,7 +1,0 @@
-(footprint "MP1584_Outline" (version 20240108) (generator "pcb_power") (layer "F.Cu")
-  (property "Reference" "REF**" (at 0 -1) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))))
-  (property "Value" "MP1584_Outline" (at 0 1) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))
-  (attr board_only exclude_from_pos_files)
-  (fp_rect (start -8.5 -11) (end 8.5 11) (stroke (width 0.12) (type solid)) (fill no) (layer "F.SilkS"))
-  (model "${KIPRJMOD}/lib/sesame_power.3dshapes/MP1584.wrl" (at (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
-)
