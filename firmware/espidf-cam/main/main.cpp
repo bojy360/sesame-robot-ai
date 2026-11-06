@@ -4,7 +4,6 @@
 #include "diagnostics.hpp"
 #include "http_server.hpp"
 #include "master_link.hpp"
-#include "ota_updater.hpp"
 
 extern "C" {
 #include "freertos/FreeRTOS.h"
@@ -27,9 +26,8 @@ constexpr char kLogTag[] = "sesame_cam";
 
 sesame::Camera camera;
 sesame::CameraWifi wifi;
-sesame::OtaUpdater ota(camera);
-sesame::MasterLink master_link(wifi, ota);
-sesame::HttpServer http_server(camera, wifi, ota);
+sesame::MasterLink master_link(wifi);
+sesame::HttpServer http_server(camera, wifi);
 
 // Keeps the sensor clock's harmonics off the Wi-Fi channel, also when the
 // router moves to another one (Camera::CleanClockHz). Skipped while the
@@ -37,6 +35,16 @@ sesame::HttpServer http_server(camera, wifi, ota);
 void ClockTask(void*) {
     while (true) {
         const uint8_t channel = wifi.status().channel;
+        // A sensor that failed to start (or restart at a new clock) is
+        // tried again every 5 s instead of staying off until reboot.
+        static int retry_wait = 0;
+        if (!camera.ready() && ++retry_wait >= 5) {
+            retry_wait = 0;
+            const int clock_hz = camera.clock_override() != 0 ? camera.clock_override()
+                                 : channel != 0 ? sesame::Camera::CleanClockHz(channel)
+                                                : camera.clock_hz();
+            camera.RetryIfFailed(clock_hz);
+        }
         if (channel != 0 && camera.ready()) {
             const int clock_hz = camera.clock_override() != 0
                                      ? camera.clock_override()
@@ -47,6 +55,7 @@ void ClockTask(void*) {
                 ESP_ERROR_CHECK_WITHOUT_ABORT(camera.SetClock(clock_hz));
             }
         }
+        camera.CheckTorchTimeout();
         vTaskDelay(pdMS_TO_TICKS(1000));
     }
 }
@@ -76,8 +85,5 @@ extern "C" void app_main(void) {
     if (link_error != ESP_OK) {
         ESP_LOGE(kLogTag, "robot link unavailable: %s", esp_err_to_name(link_error));
     }
-    // Reachable for the next update: keep this image if it was just installed.
-    if (ESP_ERROR_CHECK_WITHOUT_ABORT(http_server.Start()) == ESP_OK) {
-        sesame::OtaUpdater::ConfirmRunningImage();
-    }
+    ESP_ERROR_CHECK_WITHOUT_ABORT(http_server.Start());
 }

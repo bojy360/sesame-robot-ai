@@ -2,11 +2,9 @@
 # size, PSRAM mode and console are in sdkconfig.defaults.<target>.
 CONFIG_FREERTOS_HZ=1000
 CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
-# Two 1.9 MB OTA slots: the App updates the firmware over Wi-Fi.
+# One app partition, flashed by cable (no updates over Wi-Fi).
 CONFIG_PARTITION_TABLE_CUSTOM=y
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
-# A new image that fails before marking itself valid is rolled back.
-CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
 # Crashes save a core dump to flash; GET /status reports its summary.
 CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH=y
 # PSRAM holds the OV2640 JPEG frame buffers.

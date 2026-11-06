@@ -1,5 +1,48 @@
 menu "Sesame camera module"
 
+    choice SESAME_CAM_BOARD
+        prompt "ESP32-S3 camera board"
+        depends on IDF_TARGET_ESP32S3
+        default SESAME_CAM_BOARD_S3CAM_V11
+        help
+            Both boards wire the OV2640 like the ESP32-S3-EYE (XCLK 15,
+            SDA 4, SCL 5, D0-D7 11 9 8 10 12 18 17 16, VSYNC 6, HREF 7,
+            PCLK 13). They differ in the flash and status LEDs.
+
+        config SESAME_CAM_BOARD_S3CAM_V11
+            bool "ESP32-S3-CAM V1.1 (303ESPCAM01, OV2640, TF slot)"
+
+        config SESAME_CAM_BOARD_EMAKEFUN
+            bool "emakefun ESP32S3-CAM"
+    endchoice
+
+    config SESAME_CAM_FLASH_GPIO
+        int "Flash LED GPIO (-1 = none)"
+        depends on IDF_TARGET_ESP32S3
+        range -1 48
+        default 3 if SESAME_CAM_BOARD_EMAKEFUN
+        default 1
+        help
+            White flash LED, lit for /capture?flash=1. ESP32-S3-CAM V1.1:
+            GPIO 1 drives the base of an SS8550 (PNP) through 1 kOhm, so
+            the LED lights when the pin is low. emakefun: GPIO 3, high.
+
+    config SESAME_CAM_FLASH_ACTIVE_LOW
+        bool "Flash LED lights when its GPIO is low"
+        depends on IDF_TARGET_ESP32S3
+        default y if SESAME_CAM_BOARD_S3CAM_V11
+        default n
+
+    config SESAME_CAM_STATUS_LED_GPIO
+        int "Status LED GPIO (-1 = none)"
+        depends on IDF_TARGET_ESP32S3
+        range -1 48
+        default 2 if SESAME_CAM_BOARD_EMAKEFUN
+        default -1
+        help
+            Lit while linked to the robot with Wi-Fi up, active high. GPIO 2
+            is a header pin on the ESP32-S3-CAM V1.1, so it stays off there.
+
     choice SESAME_CAM_FRAME_SIZE
         prompt "Stream resolution"
         default SESAME_CAM_FRAME_CIF
@@ -19,6 +62,15 @@ menu "Sesame camera module"
         config SESAME_CAM_FRAME_QVGA
             bool "320x240 (QVGA)"
     endchoice
+
+    config SESAME_CAM_TARGET_FPS
+        int "Stream frame rate (0 = as fast as possible)"
+        range 0 60
+        default 25
+        help
+            The MJPEG stream sends at most this many frames per second, evenly
+            spaced, so the picture moves steadily instead of bursting and
+            stalling. Also lowers Wi-Fi load and heat.
 
     config SESAME_CAM_JPEG_QUALITY
         int "JPEG quality (lower is better and larger)"

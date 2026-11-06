@@ -1,6 +1,6 @@
 {
     "idf.currentSetup": "/Users/boyu/.espressif/v6.1/esp-idf",
-    "idf.port": "/dev/tty.usbmodem101",
+    "idf.port": "/dev/tty.usbmodem1101",
     "idf.flashType": "UART",
     "idf.openOcdConfigs": [
         "board/esp32s3-builtin.cfg"

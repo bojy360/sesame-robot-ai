@@ -26,12 +26,13 @@ using camlink::MessageType;
 constexpr char kLogTag[] = "sesame_cam_link";
 // Status LED: lit while the robot is linked and Wi-Fi is connected.
 #if CONFIG_IDF_TARGET_ESP32S3
-// Yellow-green, active high. GPIO 33-37 belong to the octal PSRAM here.
-constexpr gpio_num_t kLedGpio = GPIO_NUM_2;
+// emakefun: GPIO 2, yellow-green, active high. ESP32-S3-CAM V1.1: none (-1).
+// GPIO 33-37 belong to the octal PSRAM on both.
+constexpr int kLedGpio = CONFIG_SESAME_CAM_STATUS_LED_GPIO;
 constexpr int kLedOnLevel = 1;
 #else
 // Red, on the back of the board, active low.
-constexpr gpio_num_t kLedGpio = GPIO_NUM_33;
+constexpr int kLedGpio = 33;
 constexpr int kLedOnLevel = 0;
 #endif
 constexpr int64_t kStatusIntervalUs = 2 * 1000 * 1000;
@@ -63,11 +64,13 @@ esp_err_t MasterLink::Start() {
                  "robot link disabled");
         return ESP_ERR_INVALID_ARG;
     }
-    gpio_config_t led_config = {};
-    led_config.pin_bit_mask = 1ULL << kLedGpio;
-    led_config.mode = GPIO_MODE_OUTPUT;
-    ESP_RETURN_ON_ERROR(gpio_config(&led_config), kLogTag, "configure LED");
-    SetLed(false);
+    if (kLedGpio >= 0) {
+        gpio_config_t led_config = {};
+        led_config.pin_bit_mask = 1ULL << (kLedGpio >= 0 ? kLedGpio : 0);
+        led_config.mode = GPIO_MODE_OUTPUT;
+        ESP_RETURN_ON_ERROR(gpio_config(&led_config), kLogTag, "configure LED");
+        SetLed(false);
+    }
     ESP_RETURN_ON_ERROR(esp_wifi_get_mac(WIFI_IF_STA, own_mac_), kLogTag, "read MAC");
     NewChallenge();
     frames_ = xQueueCreate(8, sizeof(Frame));
@@ -181,7 +184,8 @@ void MasterLink::HandleCommand(const Frame& frame, MessageType type) {
     if (type == MessageType::Forget) {
         wifi_.Forget();
     } else if (type == MessageType::OtaGrant) {
-        ota_.Grant(reinterpret_cast<const camlink::OtaGrant*>(frame.data)->token);
+        // Updates over Wi-Fi are disabled: the module is flashed by cable.
+        ESP_LOGW(kLogTag, "robot granted a firmware update; this firmware is flashed by cable only");
     } else {
         camlink::Credentials credentials;
         memcpy(&credentials, frame.data, sizeof(credentials));
@@ -222,6 +226,9 @@ void MasterLink::SendStatus() {
 
 void MasterLink::NewChallenge() { esp_fill_random(challenge_, sizeof(challenge_)); }
 
-void MasterLink::SetLed(bool on) { gpio_set_level(kLedGpio, on ? kLedOnLevel : !kLedOnLevel); }
+void MasterLink::SetLed(bool on) {
+    if (kLedGpio < 0) return;
+    gpio_set_level(static_cast<gpio_num_t>(kLedGpio), on ? kLedOnLevel : !kLedOnLevel);
+}
 
 }  // namespace sesame

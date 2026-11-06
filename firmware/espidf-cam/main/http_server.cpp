@@ -3,6 +3,7 @@
 #include "crash_report.hpp"
 #include "diagnostics.hpp"
 
+#include <climits>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -30,14 +31,32 @@ constexpr char kStreamBoundary[] = "sesameframe";
 
 esp_err_t SendJson(httpd_req_t* request, const char* json, const char* status = nullptr) {
     if (status != nullptr) httpd_resp_set_status(request, status);
+    // The debug page fetches :81/stream from port 80: without this an error
+    // reaches it only as "Failed to fetch".
+    httpd_resp_set_hdr(request, "Access-Control-Allow-Origin", "*");
     httpd_resp_set_type(request, "application/json");
     return httpd_resp_sendstr(request, json);
 }
 
+bool QueryValue(httpd_req_t* request, const char* key, char* output, size_t output_size);
+
+bool QueryInt(httpd_req_t* request, const char* key, int low, int high, int* value) {
+    char text[8];
+    if (!QueryValue(request, key, text, sizeof(text))) return false;
+    char* end = nullptr;
+    const long parsed = strtol(text, &end, 10);
+    if (end == text || *end != '\0' || parsed < low || parsed > high) {
+        *value = INT32_MIN;  // present but invalid
+        return true;
+    }
+    *value = static_cast<int>(parsed);
+    return true;
+}
+
 bool QueryValue(httpd_req_t* request, const char* key, char* output, size_t output_size) {
     const size_t length = httpd_req_get_url_query_len(request);
-    if (length == 0 || length >= 128) return false;
-    char query[128];
+    if (length == 0 || length >= 256) return false;
+    char query[256];
     if (httpd_req_get_url_query_str(request, query, sizeof(query)) != ESP_OK) return false;
     return httpd_query_key_value(query, key, output, output_size) == ESP_OK;
 }
@@ -81,7 +100,6 @@ esp_err_t HttpServer::Start() {
     const httpd_uri_t routes[] = {
         {.uri = "/capture", .method = HTTP_GET, .handler = CaptureHandler, .user_ctx = this},
         {.uri = "/status", .method = HTTP_GET, .handler = StatusHandler, .user_ctx = this},
-        {.uri = "/ota", .method = HTTP_POST, .handler = OtaHandler, .user_ctx = this},
         {.uri = "/debug", .method = HTTP_GET, .handler = DebugPageHandler, .user_ctx = this},
         {.uri = "/control", .method = HTTP_GET, .handler = ControlHandler, .user_ctx = this},
     };
@@ -151,11 +169,15 @@ esp_err_t HttpServer::StatusHandler(httpd_req_t* request) {
     // `diag`: counters since boot, see Diagnostics. `crash`: the core dump
     // summary of the run before this one, or null (see crash_report.hpp).
     const Diagnostics& diag = g_diagnostics;
-    char json[896];
+    const Camera::Tuning tune = self->camera_.tuning();
+    char json[1280];
     snprintf(json, sizeof(json),
              "{\"version\":\"%s\",\"camera\":%s,\"wifi\":\"%s\",\"ip\":\"%s\","
              "\"rssi\":%d,\"bssid\":\"%s\",\"channel\":%u,\"xclk\":%d,\"xclkAuto\":%s,"
-             "\"frame\":\"%s\",\"quality\":%d,\"uptime\":%lld,\"reset\":\"%s\","
+             "\"frame\":\"%s\",\"quality\":%d,\"fpsTarget\":%d,\"board\":\"%s\","
+             "\"sensor\":\"%s\",\"flashGpio\":%d,\"flash\":%s,\"tune\":{\"brightness\":%d,"
+             "\"contrast\":%d,\"saturation\":%d,\"ae\":%d,\"wb\":%d,\"vflip\":%d,"
+             "\"hmirror\":%d},\"cameraError\":\"%s\",\"cameraRetries\":%lu,\"uptime\":%lld,\"reset\":\"%s\","
              "\"stream\":{\"active\":%s,"
              "\"fps\":%.1f,\"kb\":%u,\"capture\":%u,\"send\":%u},\"diag\":{"
              "\"streams\":%lu,\"robotLink\":%s,\"linkLosses\":%lu,\"wifiDrops\":%lu,"
@@ -165,6 +187,12 @@ esp_err_t HttpServer::StatusHandler(httpd_req_t* request) {
              self->camera_.clock_hz() / 1000,
              self->camera_.clock_override() == 0 ? "true" : "false",
              FrameName(self->camera_.frame_size()), self->camera_.quality(),
+             self->camera_.target_fps(), Camera::BoardName(),
+             Camera::SensorName(self->camera_.sensor_pid()), Camera::flash_gpio(),
+             self->camera_.flash_on() ? "true" : "false", tune.brightness, tune.contrast,
+             tune.saturation, tune.ae_level, tune.wb_mode, tune.vflip, tune.hmirror,
+             self->camera_.ready() ? "" : esp_err_to_name(self->camera_.last_error()),
+             self->camera_.retries(),
              esp_timer_get_time() / 1000000,
              ResetReasonName(esp_reset_reason()), diag.streaming ? "true" : "false", stream.fps, stream.kb_per_frame,
              stream.capture_ms, stream.send_ms,
@@ -188,27 +216,65 @@ esp_err_t HttpServer::DebugPageHandler(httpd_req_t* request) {
 }
 
 // Debug page settings, kept until reboot: GET /control?frame=qvga|cif|vga,
-// &quality=4..63, &xclk=auto|26666|20000|16000 (kHz). Anyone on the LAN can
-// call it, but it only changes the picture, never the network or firmware.
+// &quality=4..63, &xclk=auto|26666|20000|16000 (kHz), &fps=0..60 (0 =
+// unlimited), &brightness|contrast|saturation|ae=-2..2, &wb=0..4,
+// &vflip|hmirror=0|1, &flash=0|1 (keeps the LED lit, at most 30 s). Anyone on
+// the LAN can call it,
+// but it only changes the picture and the flash LED, never the network or
+// firmware.
 esp_err_t HttpServer::ControlHandler(httpd_req_t* request) {
     Camera& camera = Self(request)->camera_;
     char value[12];
     framesize_t frame = camera.frame_size();
     int quality = camera.quality();
-    bool restart = false;
     if (QueryValue(request, "frame", value, sizeof(value))) {
         if (strcmp(value, "qvga") == 0) frame = FRAMESIZE_QVGA;
         else if (strcmp(value, "cif") == 0) frame = FRAMESIZE_CIF;
         else if (strcmp(value, "vga") == 0) frame = FRAMESIZE_VGA;
         else return SendJson(request, "{\"error\":\"frame\"}", "400 Bad Request");
-        restart = true;
     }
-    if (QueryValue(request, "quality", value, sizeof(value))) {
-        quality = atoi(value);
-        if (quality < 4 || quality > 63) {
-            return SendJson(request, "{\"error\":\"quality\"}", "400 Bad Request");
+    if (QueryInt(request, "quality", 4, 63, &quality) && quality == INT32_MIN) {
+        return SendJson(request, "{\"error\":\"quality\"}", "400 Bad Request");
+    }
+    // Restarting the sensor breaks the stream for a moment: only on a change.
+    const bool restart = frame != camera.frame_size() || quality != camera.quality();
+    int fps = camera.target_fps();
+    if (QueryInt(request, "fps", 0, 60, &fps) && fps == INT32_MIN) {
+        return SendJson(request, "{\"error\":\"fps\"}", "400 Bad Request");
+    }
+    Camera::Tuning tune = camera.tuning();
+    struct {
+        const char* key;
+        int low, high;
+        int* field;
+    } const tune_keys[] = {
+        {"brightness", -2, 2, &tune.brightness}, {"contrast", -2, 2, &tune.contrast},
+        {"saturation", -2, 2, &tune.saturation}, {"ae", -2, 2, &tune.ae_level},
+        {"wb", 0, 4, &tune.wb_mode},             {"vflip", 0, 1, &tune.vflip},
+        {"hmirror", 0, 1, &tune.hmirror},
+    };
+    bool tuned = false;
+    for (const auto& key : tune_keys) {
+        int parsed;
+        if (!QueryInt(request, key.key, key.low, key.high, &parsed)) continue;
+        if (parsed == INT32_MIN) {
+            httpd_resp_set_status(request, "400 Bad Request");
+            httpd_resp_set_type(request, "application/json");
+            char json[48];
+            snprintf(json, sizeof(json), "{\"error\":\"%s\"}", key.key);
+            return httpd_resp_sendstr(request, json);
         }
-        restart = true;
+        *key.field = parsed;
+        tuned = true;
+    }
+    int flash = -1;
+    if (QueryInt(request, "flash", 0, 1, &flash) && flash == INT32_MIN) {
+        return SendJson(request, "{\"error\":\"flash\"}", "400 Bad Request");
+    }
+    camera.set_target_fps(fps);
+    if (tuned) camera.SetTuning(tune);
+    if (flash >= 0 && camera.SetFlash(flash == 1) != ESP_OK) {
+        return SendJson(request, "{\"error\":\"没有闪光灯 GPIO\"}", "409 Conflict");
     }
     if (QueryValue(request, "xclk", value, sizeof(value))) {
         const int khz = strcmp(value, "auto") == 0 ? 0 : atoi(value);
@@ -227,10 +293,6 @@ esp_err_t HttpServer::ControlHandler(httpd_req_t* request) {
 void HttpServer::SetStreamStats(const StreamStats& stats) {
     std::lock_guard<std::mutex> lock(stats_mutex_);
     stream_stats_ = stats;
-}
-
-esp_err_t HttpServer::OtaHandler(httpd_req_t* request) {
-    return Self(request)->ota_.HandleUpload(request);
 }
 
 // MJPEG (multipart/x-mixed-replace) until the viewer disconnects. The
@@ -267,7 +329,23 @@ esp_err_t HttpServer::StreamHandler(httpd_req_t* request) {
         unsigned frames;
     } stats = {request, esp_timer_get_time(), 0, 0, 0, 0, 0};
     esp_err_t error = ESP_OK;
+    // Frames go out on an even beat of 1/target_fps: with the driver keeping
+    // only the latest frame, each one is fresh when sent.
+    int64_t next_frame_us = esp_timer_get_time();
     while (error == ESP_OK) {
+        const int fps = camera.target_fps();
+        if (fps > 0) {
+            const int64_t interval_us = 1000000 / fps;
+            const int64_t now_us = esp_timer_get_time();
+            if (next_frame_us > now_us) {
+                vTaskDelay(pdMS_TO_TICKS((next_frame_us - now_us + 500) / 1000));
+            } else if (now_us - next_frame_us > interval_us) {
+                // Behind by more than a frame (slow Wi-Fi): restart the beat
+                // instead of sending a burst to catch up.
+                next_frame_us = now_us;
+            }
+            next_frame_us += interval_us;
+        }
         const int64_t capture_start_us = esp_timer_get_time();
         error = camera.CaptureJpeg(
             [](const camera_fb_t& frame, void* context) {
