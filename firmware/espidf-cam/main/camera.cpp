@@ -73,15 +73,28 @@ int EncoderQuality(int sensor_quality) {
 // (2400.0 and 2426.7 MHz, both outside 2401-2423 MHz) gave 40-45 fps, 0%
 // loss at 29 ms. A clock the LEDC cannot divide exactly from 80 MHz
 // (24 MHz) jitters and breaks the sensor, so only 80/n is used.
+//
+// ESP32-S3 boards keep 80/3 MHz unless a harmonic falls within 4 MHz of the
+// channel centre (channels 4, 9 and 10): at 640x480 it gives 31 fps where
+// 20 MHz stops at 25. Measured on the ESP32-S3-CAM V1.1 on channel 5 at
+// -25 dBm (harmonic 5.3 MHz from the centre): 31.5 fps at 640x480 with no
+// stall over 200 ms, against 25.0 fps at 20 MHz. The AI-Thinker ESP32-CAM
+// keeps the farthest harmonic, as measured above.
 int Camera::CleanClockHz(uint8_t channel) {
     if (channel < 1 || channel > 14) return kDefaultClockHz;
     const int centre_khz = channel == 14 ? 2484000 : 2407000 + 5000 * channel;
+    const auto gap_khz_for = [centre_khz](int clock_khz) {
+        const int remainder = centre_khz % clock_khz;
+        return std::min(remainder, clock_khz - remainder);
+    };
+#if CONFIG_IDF_TARGET_ESP32S3
+    constexpr int kFastClockMinGapKhz = 4000;
+    if (gap_khz_for(80000 / 3) >= kFastClockMinGapKhz) return kDefaultClockHz;
+#endif
     int best_hz = kDefaultClockHz;
     int best_gap_khz = -1;
     for (int divider = 3; divider <= 5; ++divider) {  // 26.67, 20, 16 MHz
-        const int clock_khz = 80000 / divider;
-        const int remainder = centre_khz % clock_khz;
-        const int gap_khz = std::min(remainder, clock_khz - remainder);
+        const int gap_khz = gap_khz_for(80000 / divider);
         // Ties keep the faster clock (more frames from the sensor).
         if (gap_khz > best_gap_khz) {
             best_gap_khz = gap_khz;

@@ -21,7 +21,8 @@ class Camera {
 public:
     Camera();
 
-    // Clean on Wi-Fi channels 1, 2, 6, 7, 11, 12 and 13 (see CleanClockHz).
+    // Used on every Wi-Fi channel except 4, 9 and 10 on ESP32-S3 boards, and
+    // on channels 1, 2, 6, 7, 11, 12 and 13 on the ESP32-CAM (CleanClockHz).
     static constexpr int kDefaultClockHz = 80000000 / 3;
 
     // The sensor clock (XCLK) for Wi-Fi `channel`: of the clocks the LEDC

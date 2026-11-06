@@ -45,32 +45,32 @@ menu "Sesame camera module"
 
     choice SESAME_CAM_FRAME_SIZE
         prompt "Stream resolution"
-        default SESAME_CAM_FRAME_CIF
+        default SESAME_CAM_FRAME_VGA
         help
-            With JPEG output the OV2640 runs straight off the 20 MHz XCLK.
-            Sizes up to 400x296 use its CIF mode (about 50 fps from the
-            sensor); larger sizes up to 800x600 use its SVGA mode, which
-            stops at about 25 fps. Wi-Fi then limits the stream further.
-            /capture uses the same size.
+            With JPEG output the OV2640 frame rate follows its XCLK. Sizes up
+            to 400x296 use its CIF mode (50-65 fps measured on the
+            ESP32-S3-CAM V1.1); larger sizes up to 800x600 use its SVGA mode:
+            31 fps at 26.67 MHz, 25 fps at 20 MHz. /capture uses the same
+            size.
+
+        config SESAME_CAM_FRAME_VGA
+            bool "640x480 (VGA, 25-31 fps)"
 
         config SESAME_CAM_FRAME_CIF
             bool "400x296 (CIF, 30 fps or more)"
-
-        config SESAME_CAM_FRAME_VGA
-            bool "640x480 (VGA, at most ~25 fps)"
 
         config SESAME_CAM_FRAME_QVGA
             bool "320x240 (QVGA)"
     endchoice
 
     config SESAME_CAM_TARGET_FPS
-        int "Stream frame rate (0 = as fast as possible)"
+        int "Stream frame rate cap (0 = as fast as the sensor)"
         range 0 60
-        default 25
+        default 0
         help
-            The MJPEG stream sends at most this many frames per second, evenly
-            spaced, so the picture moves steadily instead of bursting and
-            stalling. Also lowers Wi-Fi load and heat.
+            0 sends every frame the sensor makes. Otherwise the MJPEG stream
+            sends at most this many frames per second, evenly spaced, which
+            lowers Wi-Fi load and heat; the debug page can change it.
 
     config SESAME_CAM_JPEG_QUALITY
         int "JPEG quality (lower is better and larger)"
