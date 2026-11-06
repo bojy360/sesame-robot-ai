@@ -1,0 +1,62 @@
+[
+  {
+    "file": "sesame-power-board-B_Cu.gbr",
+    "geometry_and_attributes_match_ignoring_timestamps": true,
+    "normalized_sha256": "1cfb9896201c280eb9903a78d9c6571c461d50344a6802d090c50e202e2714de"
+  },
+  {
+    "file": "sesame-power-board-B_Mask.gbr",
+    "geometry_and_attributes_match_ignoring_timestamps": true,
+    "normalized_sha256": "789065d8b4f03ec6172fe3afa2789005abf8209ac0ff827f2b446ca2b4498314"
+  },
+  {
+    "file": "sesame-power-board-B_Silkscreen.gbr",
+    "geometry_and_attributes_match_ignoring_timestamps": true,
+    "normalized_sha256": "8f6231f2fa371d73620dc8c189f861338d26b670c7d36a08f351166a0e887c05"
+  },
+  {
+    "file": "sesame-power-board-Edge_Cuts.gbr",
+    "geometry_and_attributes_match_ignoring_timestamps": true,
+    "normalized_sha256": "a643f22b0269476f1a5b2994270194b3cf2df1f7e42922bef0905026a5899c67"
+  },
+  {
+    "file": "sesame-power-board-F_Cu.gbr",
+    "geometry_and_attributes_match_ignoring_timestamps": true,
+    "normalized_sha256": "6c06199b97a0935519b5e334b1d7d8150a625bc131712717d6f12f809a413d97"
+  },
+  {
+    "file": "sesame-power-board-F_Mask.gbr",
+    "geometry_and_attributes_match_ignoring_timestamps": true,
+    "normalized_sha256": "a0f57bbc86a62e7f1586ee69b44afdb13426f54d17cb7ef07c5fef255984c9cc"
+  },
+  {
+    "file": "sesame-power-board-F_Paste.gbr",
+    "geometry_and_attributes_match_ignoring_timestamps": true,
+    "normalized_sha256": "540636d9c52d151083b0b54520070a7d1bb73002e18a62d50d1dbd9387c96014"
+  },
+  {
+    "file": "sesame-power-board-F_Silkscreen.gbr",
+    "geometry_and_attributes_match_ignoring_timestamps": true,
+    "normalized_sha256": "9031d66aabd9c763a095499b514f96d82456e72a370546ed47626fed1145309a"
+  },
+  {
+    "file": "sesame-power-board-In1_Cu.gbr",
+    "geometry_and_attributes_match_ignoring_timestamps": true,
+    "normalized_sha256": "f4ecc58fb17e0f590b91396e1e3b59701c655d082b56d040e4ff9867acfdf558"
+  },
+  {
+    "file": "sesame-power-board-In2_Cu.gbr",
+    "geometry_and_attributes_match_ignoring_timestamps": true,
+    "normalized_sha256": "e7e32435f4d9c781893fd14d869d079457ea5b500418eb29b10b74317bd20135"
+  },
+  {
+    "file": "sesame-power-board-NPTH.drl",
+    "geometry_and_attributes_match_ignoring_timestamps": true,
+    "normalized_sha256": "0c1c10ecb0d4fbf1ef721ecd6922cc1269f85c458302160aed6f8902b4a0e9d8"
+  },
+  {
+    "file": "sesame-power-board-PTH.drl",
+    "geometry_and_attributes_match_ignoring_timestamps": true,
+    "normalized_sha256": "b5536b70cdb5ca0ad28465b425a0ccc000e749e70afe3f5846bb7bcfb4bf751e"
+  }
+]

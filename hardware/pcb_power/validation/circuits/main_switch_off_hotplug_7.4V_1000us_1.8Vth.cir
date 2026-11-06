@@ -1,0 +1,14 @@
+* main_switch_off_hotplug_7.4V_1000us_1.8Vth; switch wires open, illustrative resistive input load
+.model QP VDMOS(pchan Vto=-1.8 Kp=25 Rd=2m Rs=2m Rg=3 Cgs=1.75n Cgdmax=600p Cgdmin=100p A=1 Cjo=330p Is=1e-12 Rb=5m)
+.model QN VDMOS(Vto=2.1 Kp=0.3 Rd=1.5 Rs=0.2 Cgs=25p Cgdmax=10p Cgdmin=3p A=1 Cjo=20p)
+
+VB raw 0 PWL(0 0 1m 0 0.002 7.4)
+RB raw vbat .15
+M2 vsw gate vbat QP
+R2 vbat gate 100000.0
+C1 gate vsw 1.0000000000000001e-07
+* Approximate C2 plus local buck input capacitors; 100 ohm input load.
+CIN vsw 0 130u
+RLOAD vsw 0 100
+.tran 5u .10 0 5u uic
+.end

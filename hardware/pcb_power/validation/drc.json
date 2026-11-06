@@ -1,0 +1,577 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-05T17:37:30",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.6",
+    "schematic_parity": [],
+    "source": "sesame-power-board.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "文字高度超出范围 (<电路板配置> 中的 \"丝印文本高度\" 约束 最小高度 0.8000 mm; 实际 0.5000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'CAM+'",
+                    "pos": {
+                        "x": 104.6,
+                        "y": 109.4
+                    },
+                    "uuid": "d9d61a07-f8d9-44fe-8f4d-eaa254d0e969"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "文字高度超出范围 (<电路板配置> 中的 \"丝印文本高度\" 约束 最小高度 0.8000 mm; 实际 0.5000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'CAM-'",
+                    "pos": {
+                        "x": 104.6,
+                        "y": 112.0
+                    },
+                    "uuid": "8131ee48-5294-438d-8630-ad7033f88b2d"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "文字高度超出范围 (<电路板配置> 中的 \"丝印文本高度\" 约束 最小高度 0.8000 mm; 实际 0.5000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'SDA'",
+                    "pos": {
+                        "x": 142.8,
+                        "y": 103.65
+                    },
+                    "uuid": "281f4b9b-c2fd-4f9b-8783-eceb5c8f1f63"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "文字高度超出范围 (<电路板配置> 中的 \"丝印文本高度\" 约束 最小高度 0.8000 mm; 实际 0.5000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '3V3'",
+                    "pos": {
+                        "x": 146.9,
+                        "y": 105.0
+                    },
+                    "uuid": "68297221-d64a-4412-a2af-ab78f23abeb6"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "文字高度超出范围 (<电路板配置> 中的 \"丝印文本高度\" 约束 最小高度 0.8000 mm; 实际 0.5000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'BAT+'",
+                    "pos": {
+                        "x": 133.6,
+                        "y": 108.0
+                    },
+                    "uuid": "03e0376a-28df-4f6b-a270-7606b1e2de5a"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "文字高度超出范围 (<电路板配置> 中的 \"丝印文本高度\" 约束 最小高度 0.8000 mm; 实际 0.5500 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'GND'",
+                    "pos": {
+                        "x": 142.8,
+                        "y": 100.7
+                    },
+                    "uuid": "0e77d891-ea78-4641-aced-26112ca2edda"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "文字高度超出范围 (<电路板配置> 中的 \"丝印文本高度\" 约束 最小高度 0.8000 mm; 实际 0.5500 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '3V3'",
+                    "pos": {
+                        "x": 145.1,
+                        "y": 100.7
+                    },
+                    "uuid": "deff972e-ab40-4155-af01-df752d089023"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "文字高度超出范围 (<电路板配置> 中的 \"丝印文本高度\" 约束 最小高度 0.8000 mm; 实际 0.5500 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'GND'",
+                    "pos": {
+                        "x": 146.3,
+                        "y": 128.4
+                    },
+                    "uuid": "03b4e724-227d-4b73-8716-6607c42bce50"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "文字高度超出范围 (<电路板配置> 中的 \"丝印文本高度\" 约束 最小高度 0.8000 mm; 实际 0.5500 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'DC'",
+                    "pos": {
+                        "x": 147.4,
+                        "y": 100.7
+                    },
+                    "uuid": "fc4527bd-7b89-491d-b201-dfc746893ab0"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "文字高度超出范围 (<电路板配置> 中的 \"丝印文本高度\" 约束 最小高度 0.8000 mm; 实际 0.5500 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'BLK'",
+                    "pos": {
+                        "x": 148.9,
+                        "y": 128.4
+                    },
+                    "uuid": "9e635e70-7522-40a7-9eea-64e86ef06052"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "文字高度超出范围 (<电路板配置> 中的 \"丝印文本高度\" 约束 最小高度 0.8000 mm; 实际 0.5500 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'SCL'",
+                    "pos": {
+                        "x": 150.0,
+                        "y": 100.7
+                    },
+                    "uuid": "24edd538-a454-4030-9c1b-78772ba1046f"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "文字高度超出范围 (<电路板配置> 中的 \"丝印文本高度\" 约束 最小高度 0.8000 mm; 实际 0.5500 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'RES'",
+                    "pos": {
+                        "x": 152.0,
+                        "y": 100.7
+                    },
+                    "uuid": "ffb3cc58-9da3-4da8-9083-2ae2259bfce1"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "文字高度超出范围 (<电路板配置> 中的 \"丝印文本高度\" 约束 最小高度 0.8000 mm; 实际 0.5500 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'SCK'",
+                    "pos": {
+                        "x": 154.3,
+                        "y": 100.7
+                    },
+                    "uuid": "2cd1f186-3a14-4599-a65f-b93edd81fc45"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "文字高度超出范围 (<电路板配置> 中的 \"丝印文本高度\" 约束 最小高度 0.8000 mm; 实际 0.5500 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'MOSI'",
+                    "pos": {
+                        "x": 156.6,
+                        "y": 100.7
+                    },
+                    "uuid": "9d7f01f9-f2a8-493a-a379-62033601fb15"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "文字高度超出范围 (<电路板配置> 中的 \"丝印文本高度\" 约束 最小高度 0.8000 mm; 实际 0.6000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'SW'",
+                    "pos": {
+                        "x": 133.6,
+                        "y": 114.6
+                    },
+                    "uuid": "107903fe-f4a0-4542-95a0-54c93a0e102a"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "文字高度超出范围 (<电路板配置> 中的 \"丝印文本高度\" 约束 最小高度 0.8000 mm; 实际 0.6000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'SESAME POWER B'",
+                    "pos": {
+                        "x": 137.0,
+                        "y": 127.0
+                    },
+                    "uuid": "2d9193ec-5673-4df0-969d-25b7f0e5f161"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "缓释热焊盘 (花焊盘) 与填充区的连接不完整 (层 F.Cu; 填充区 最小引线数量 2; 实际 1)",
+            "items": [
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 100.3,
+                        "y": 100.3
+                    },
+                    "uuid": "5080ed0d-9aa0-4984-87d7-2c69ee808690"
+                },
+                {
+                    "description": "F.Cu 上 C13 的焊盘 2 [GND]",
+                    "pos": {
+                        "x": 115.15,
+                        "y": 119.6
+                    },
+                    "uuid": "63f0bdfb-df41-476b-9f4b-4d51ad0d63be"
+                }
+            ],
+            "severity": "warning",
+            "type": "starved_thermal"
+        },
+        {
+            "description": "缓释热焊盘 (花焊盘) 与填充区的连接不完整 (层 F.Cu; 填充区 最小引线数量 2; 实际 1)",
+            "items": [
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 100.3,
+                        "y": 100.3
+                    },
+                    "uuid": "5080ed0d-9aa0-4984-87d7-2c69ee808690"
+                },
+                {
+                    "description": "F.Cu 上 R26 的焊盘 2 [GND]",
+                    "pos": {
+                        "x": 149.4,
+                        "y": 109.175
+                    },
+                    "uuid": "580dc53a-e40a-4526-9d8c-41a7c5c726d4"
+                }
+            ],
+            "severity": "warning",
+            "type": "starved_thermal"
+        },
+        {
+            "description": "缓释热焊盘 (花焊盘) 与填充区的连接不完整 (层 F.Cu; 填充区 最小引线数量 2; 实际 1)",
+            "items": [
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 100.3,
+                        "y": 100.3
+                    },
+                    "uuid": "5080ed0d-9aa0-4984-87d7-2c69ee808690"
+                },
+                {
+                    "description": "U4 的PTH 焊盘 25 [GND]",
+                    "pos": {
+                        "x": 153.95,
+                        "y": 114.55
+                    },
+                    "uuid": "3de500e2-52b0-4502-81b6-c2e20885ae4f"
+                }
+            ],
+            "severity": "warning",
+            "type": "starved_thermal"
+        },
+        {
+            "description": "缓释热焊盘 (花焊盘) 与填充区的连接不完整 (层 F.Cu; 填充区 最小引线数量 2; 实际 1)",
+            "items": [
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 100.3,
+                        "y": 100.3
+                    },
+                    "uuid": "5080ed0d-9aa0-4984-87d7-2c69ee808690"
+                },
+                {
+                    "description": "U4 的PTH 焊盘 25 [GND]",
+                    "pos": {
+                        "x": 153.95,
+                        "y": 116.65
+                    },
+                    "uuid": "d93becb9-1836-4a92-a07f-5a50e9c53c8e"
+                }
+            ],
+            "severity": "warning",
+            "type": "starved_thermal"
+        },
+        {
+            "description": "缓释热焊盘 (花焊盘) 与填充区的连接不完整 (层 F.Cu; 填充区 最小引线数量 2; 实际 1)",
+            "items": [
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 100.3,
+                        "y": 100.3
+                    },
+                    "uuid": "5080ed0d-9aa0-4984-87d7-2c69ee808690"
+                },
+                {
+                    "description": "U4 的PTH 焊盘 25 [GND]",
+                    "pos": {
+                        "x": 156.05,
+                        "y": 116.65
+                    },
+                    "uuid": "7b65049a-9681-481e-baeb-472c70726c46"
+                }
+            ],
+            "severity": "warning",
+            "type": "starved_thermal"
+        },
+        {
+            "description": "缓释热焊盘 (花焊盘) 与填充区的连接不完整 (层 F.Cu; 填充区 最小引线数量 2; 实际 1)",
+            "items": [
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 100.3,
+                        "y": 100.3
+                    },
+                    "uuid": "5080ed0d-9aa0-4984-87d7-2c69ee808690"
+                },
+                {
+                    "description": "F.Cu 上 R9 的焊盘 2 [GND]",
+                    "pos": {
+                        "x": 105.775,
+                        "y": 105.2
+                    },
+                    "uuid": "5a9d0b69-4521-4e5a-8485-b2c234f90960"
+                }
+            ],
+            "severity": "warning",
+            "type": "starved_thermal"
+        },
+        {
+            "description": "缓释热焊盘 (花焊盘) 与填充区的连接不完整 (层 F.Cu; 填充区 最小引线数量 2; 实际 1)",
+            "items": [
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 100.3,
+                        "y": 100.3
+                    },
+                    "uuid": "5080ed0d-9aa0-4984-87d7-2c69ee808690"
+                },
+                {
+                    "description": "F.Cu 上 C4 的焊盘 2 [GND]",
+                    "pos": {
+                        "x": 114.85,
+                        "y": 104.0
+                    },
+                    "uuid": "de1b5fc5-dc63-40a0-853e-0694755ffc00"
+                }
+            ],
+            "severity": "warning",
+            "type": "starved_thermal"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "C2 的 线段, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 125.68,
+                        "y": 116.18
+                    },
+                    "uuid": "31361fef-e2ea-493f-8391-9c643ad5bb59"
+                },
+                {
+                    "description": "Q3 的 多边形, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 124.0,
+                        "y": 116.53
+                    },
+                    "uuid": "a1c657bf-3bcb-46da-83bf-8189cd0c7dd1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "R13 的 线段, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 124.162742,
+                        "y": 125.1225
+                    },
+                    "uuid": "4b1a6246-8123-452d-8dba-a0b844b250f8"
+                },
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'V+'",
+                    "pos": {
+                        "x": 125.0,
+                        "y": 124.9
+                    },
+                    "uuid": "67a2b595-1d1a-4c32-a35f-2e562f206b32"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'BAT+'",
+                    "pos": {
+                        "x": 133.6,
+                        "y": 108.0
+                    },
+                    "uuid": "03e0376a-28df-4f6b-a270-7606b1e2de5a"
+                },
+                {
+                    "description": "F.Cu 上 F1 的焊盘 1 [BAT_RAW]",
+                    "pos": {
+                        "x": 133.1,
+                        "y": 108.0
+                    },
+                    "uuid": "d116dec5-23ec-472c-ae95-6d367553b7fb"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'V+'",
+                    "pos": {
+                        "x": 125.0,
+                        "y": 124.9
+                    },
+                    "uuid": "67a2b595-1d1a-4c32-a35f-2e562f206b32"
+                },
+                {
+                    "description": "F.Cu 上 R13 的焊盘 2 [Q4_D]",
+                    "pos": {
+                        "x": 125.225,
+                        "y": 124.6
+                    },
+                    "uuid": "71c13a8f-c927-41f2-93fd-cac3a451e29d"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "U1 的 矩形, 位于 B.Silkscreen",
+                    "pos": {
+                        "x": 163.9,
+                        "y": 105.77
+                    },
+                    "uuid": "7e33f197-fb30-4df5-9cb9-15172ef48935"
+                },
+                {
+                    "description": "T8 的PTH 焊盘 1 [GP8]",
+                    "pos": {
+                        "x": 142.8,
+                        "y": 105.0
+                    },
+                    "uuid": "e90119ec-b86c-4538-bab6-32571abaa0de"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "U1 的 矩形, 位于 B.Silkscreen",
+                    "pos": {
+                        "x": 163.9,
+                        "y": 105.77
+                    },
+                    "uuid": "7e33f197-fb30-4df5-9cb9-15172ef48935"
+                },
+                {
+                    "description": "TV2 的PTH 焊盘 1 [3V3]",
+                    "pos": {
+                        "x": 145.1,
+                        "y": 105.0
+                    },
+                    "uuid": "82e4f5bd-c80e-49d0-9089-2ea56d084c96"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        }
+    ]
+}

@@ -1,0 +1,315 @@
+{
+  "pcb_sha256": "106882c446ae43822a21b84cd565afbc78fea46febf06a4e018f31823ad70c1e",
+  "kicad_version": "10.0.6",
+  "footprint_count": 96,
+  "gnd_via_count": 11,
+  "ground_connection_distances": [
+    {
+      "pad": "C10.2",
+      "xy_mm": [
+        21.400000000000006,
+        17.25
+      ],
+      "nearest_gnd_via_distance_mm": 4.266227637574448,
+      "nearest_gnd_via_xy_mm": [
+        18.411401999999995,
+        14.2055
+      ],
+      "nearest_gnd_layer_connection_distance_mm": 4.266227637574448,
+      "nearest_gnd_layer_connection_name": "via"
+    },
+    {
+      "pad": "C13.2",
+      "xy_mm": [
+        15.150000000000006,
+        19.599999999999994
+      ],
+      "nearest_gnd_via_distance_mm": 6.303758660958069,
+      "nearest_gnd_via_xy_mm": [
+        18.411401999999995,
+        14.2055
+      ],
+      "nearest_gnd_layer_connection_distance_mm": 6.303758660958069,
+      "nearest_gnd_layer_connection_name": "via"
+    },
+    {
+      "pad": "C14.2",
+      "xy_mm": [
+        14.375,
+        21.599999999999994
+      ],
+      "nearest_gnd_via_distance_mm": 8.42443893417264,
+      "nearest_gnd_via_xy_mm": [
+        18.411401999999995,
+        14.2055
+      ],
+      "nearest_gnd_layer_connection_distance_mm": 8.42443893417264,
+      "nearest_gnd_layer_connection_name": "via"
+    },
+    {
+      "pad": "C16.2",
+      "xy_mm": [
+        2.5999999999999943,
+        17.25
+      ],
+      "nearest_gnd_via_distance_mm": 14.006885754436784,
+      "nearest_gnd_via_xy_mm": [
+        8.508938,
+        4.5504999999999995
+      ],
+      "nearest_gnd_layer_connection_distance_mm": 5.25380814267137,
+      "nearest_gnd_layer_connection_name": "J5.1"
+    },
+    {
+      "pad": "C17.2",
+      "xy_mm": [
+        5.400000000000006,
+        17.25
+      ],
+      "nearest_gnd_via_distance_mm": 13.074509388036097,
+      "nearest_gnd_via_xy_mm": [
+        8.508938,
+        4.5504999999999995
+      ],
+      "nearest_gnd_layer_connection_distance_mm": 6.046693311223912,
+      "nearest_gnd_layer_connection_name": "J5.1"
+    },
+    {
+      "pad": "C4.2",
+      "xy_mm": [
+        14.849999999999994,
+        4.0
+      ],
+      "nearest_gnd_via_distance_mm": 6.3649130031638235,
+      "nearest_gnd_via_xy_mm": [
+        8.508938,
+        4.5504999999999995
+      ],
+      "nearest_gnd_layer_connection_distance_mm": 6.3649130031638235,
+      "nearest_gnd_layer_connection_name": "via"
+    },
+    {
+      "pad": "C5.2",
+      "xy_mm": [
+        14.849999999999994,
+        6.400000000000006
+      ],
+      "nearest_gnd_via_distance_mm": 6.605279520038796,
+      "nearest_gnd_via_xy_mm": [
+        8.508938,
+        4.5504999999999995
+      ],
+      "nearest_gnd_layer_connection_distance_mm": 6.605279520038796,
+      "nearest_gnd_layer_connection_name": "via"
+    },
+    {
+      "pad": "C6.2",
+      "xy_mm": [
+        14.674999999999997,
+        8.400000000000006
+      ],
+      "nearest_gnd_via_distance_mm": 6.903950329746292,
+      "nearest_gnd_via_xy_mm": [
+        18.411401999999995,
+        14.2055
+      ],
+      "nearest_gnd_layer_connection_distance_mm": 6.903950329746292,
+      "nearest_gnd_layer_connection_name": "via"
+    },
+    {
+      "pad": "C8.2",
+      "xy_mm": [
+        20.349999999999994,
+        21.200000000000003
+      ],
+      "nearest_gnd_via_distance_mm": 7.258181070736939,
+      "nearest_gnd_via_xy_mm": [
+        18.411401999999995,
+        14.2055
+      ],
+      "nearest_gnd_layer_connection_distance_mm": 7.258181070736939,
+      "nearest_gnd_layer_connection_name": "via"
+    },
+    {
+      "pad": "C9.2",
+      "xy_mm": [
+        19.200000000000003,
+        17.25
+      ],
+      "nearest_gnd_via_distance_mm": 3.144974889502936,
+      "nearest_gnd_via_xy_mm": [
+        18.411401999999995,
+        14.2055
+      ],
+      "nearest_gnd_layer_connection_distance_mm": 3.144974889502936,
+      "nearest_gnd_layer_connection_name": "via"
+    },
+    {
+      "pad": "U2.10",
+      "xy_mm": [
+        9.709999999999994,
+        5.599999999999994
+      ],
+      "nearest_gnd_via_distance_mm": 1.5949922187408854,
+      "nearest_gnd_via_xy_mm": [
+        8.508938,
+        4.5504999999999995
+      ],
+      "nearest_gnd_layer_connection_distance_mm": 1.5949922187408854,
+      "nearest_gnd_layer_connection_name": "via"
+    },
+    {
+      "pad": "U2.3",
+      "xy_mm": [
+        9.239999999999995,
+        7.25
+      ],
+      "nearest_gnd_via_distance_mm": 2.7967395119753276,
+      "nearest_gnd_via_xy_mm": [
+        8.508938,
+        4.5504999999999995
+      ],
+      "nearest_gnd_layer_connection_distance_mm": 2.7967395119753276,
+      "nearest_gnd_layer_connection_name": "via"
+    },
+    {
+      "pad": "U2.9",
+      "xy_mm": [
+        10.430000000000007,
+        6.349999999999994
+      ],
+      "nearest_gnd_via_distance_mm": 2.6322384880257346,
+      "nearest_gnd_via_xy_mm": [
+        8.508938,
+        4.5504999999999995
+      ],
+      "nearest_gnd_layer_connection_distance_mm": 2.6322384880257346,
+      "nearest_gnd_layer_connection_name": "via"
+    },
+    {
+      "pad": "U3.4",
+      "xy_mm": [
+        8.650000000000006,
+        21.650000000000006
+      ],
+      "nearest_gnd_via_distance_mm": 12.276218850102172,
+      "nearest_gnd_via_xy_mm": [
+        18.411401999999995,
+        14.2055
+      ],
+      "nearest_gnd_layer_connection_distance_mm": 11.49717356570736,
+      "nearest_gnd_layer_connection_name": "J5.1"
+    }
+  ],
+  "SW5_tracks": [
+    {
+      "start_mm": [
+        10.079999999999998,
+        10.599999999999994
+      ],
+      "end_mm": [
+        10.417299999999997,
+        10.599999999999994
+      ],
+      "width_mm": 0.2,
+      "length_mm": 0.3373
+    },
+    {
+      "start_mm": [
+        11.919200000000004,
+        7.987300000000005
+      ],
+      "end_mm": [
+        11.7817,
+        7.849800000000002
+      ],
+      "width_mm": 0.2,
+      "length_mm": 0.1944543648263006
+    },
+    {
+      "start_mm": [
+        10.079999999999998,
+        14.0
+      ],
+      "end_mm": [
+        10.079999999999998,
+        10.599999999999994
+      ],
+      "width_mm": 0.2,
+      "length_mm": 3.4
+    },
+    {
+      "start_mm": [
+        11.134799999999998,
+        7.849800000000002
+      ],
+      "end_mm": [
+        11.010199999999998,
+        7.849800000000002
+      ],
+      "width_mm": 0.2,
+      "length_mm": 0.1246
+    },
+    {
+      "start_mm": [
+        11.919200000000004,
+        9.098100000000002
+      ],
+      "end_mm": [
+        11.919200000000004,
+        7.987300000000005
+      ],
+      "width_mm": 0.2,
+      "length_mm": 1.1108
+    },
+    {
+      "start_mm": [
+        8.775000000000006,
+        10.599999999999994
+      ],
+      "end_mm": [
+        10.079999999999998,
+        10.599999999999994
+      ],
+      "width_mm": 0.2,
+      "length_mm": 1.305
+    },
+    {
+      "start_mm": [
+        10.417299999999997,
+        10.599999999999994
+      ],
+      "end_mm": [
+        11.919200000000004,
+        9.098100000000002
+      ],
+      "width_mm": 0.2,
+      "length_mm": 2.1240073493281515
+    },
+    {
+      "start_mm": [
+        11.010199999999998,
+        7.849800000000002
+      ],
+      "end_mm": [
+        11.010000000000005,
+        7.849999999999994
+      ],
+      "width_mm": 0.2,
+      "length_mm": 0.000282842712474619
+    },
+    {
+      "start_mm": [
+        11.7817,
+        7.849800000000002
+      ],
+      "end_mm": [
+        11.134799999999998,
+        7.849800000000002
+      ],
+      "width_mm": 0.15,
+      "length_mm": 0.6469
+    }
+  ],
+  "scope": "Straight-line geometry only; full copper, parasitics and temperature must be assessed separately."
+}
