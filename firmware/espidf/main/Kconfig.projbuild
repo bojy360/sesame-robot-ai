@@ -153,13 +153,15 @@ menu "Sesame robot"
                 Logical pan angles grow to the robot's left. Enable if the
                 App's left arrow turns the camera right.
 
-        config SESAME_GIMBAL_TILT_REVERSED
+        config SESAME_GIMBAL_TILT_FLIPPED
             bool "Reverse tilt direction"
-            default y
+            default n
             help
-                Logical tilt angles grow upward. On by default for the current
-                gimbal, whose tilt servo points the camera down as its pulse
-                grows; disable if the App's up arrow points the camera down.
+                Logical tilt angles grow upward. Off for the current gimbal
+                (camera mounted sideways), whose tilt servo points the camera
+                up as its pulse grows; enable if the App's up arrow points the
+                camera down. Renamed from SESAME_GIMBAL_TILT_REVERSED so older
+                sdkconfig files pick up the new default.
     endmenu
 
     menu "Display (ST7789 TFT)"

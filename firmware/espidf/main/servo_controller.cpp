@@ -52,7 +52,7 @@ constexpr bool kGimbalPanReversed = true;
 #else
 constexpr bool kGimbalPanReversed = false;
 #endif
-#ifdef CONFIG_SESAME_GIMBAL_TILT_REVERSED
+#ifdef CONFIG_SESAME_GIMBAL_TILT_FLIPPED
 constexpr bool kGimbalTiltReversed = true;
 #else
 constexpr bool kGimbalTiltReversed = false;
