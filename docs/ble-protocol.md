@@ -61,6 +61,7 @@ Wi-Fi 配网是**独立的 GATT 服务**（见下文「Wi-Fi 配网服务」）�
 | `canvas.show` | `ms`（可选） | 再显示画布 `ms` 毫秒（默认 10000，限定在 1000–60000），然后回到待机表情 |
 | `canvas.close` | — | 屏幕正在（或即将）显示画布时回到待机表情；正在显示其他表情时不改变屏幕 |
 | `gimbal` | `pan`、`tilt`、`dpan`、`dtilt`、`vpan`、`vtilt`、`track`（均可选） | 摄像头云台，见下文 |
+| `face.style` | `style`（可选：`classic` / `color`） | 屏幕表情套装：`classic` 为 128×64 单色位图，`color` 为 240×240 彩屏的程序化彩色动画表情（仅 `faceStyle` 能力）。给出 `style` 时切换并保存到机器人 NVS（重启后保留），立即重画当前表情；提示、画布和配对码不受影响。响应带 `faceStyle`（当前套装）。没有彩色版本的表情（猜拳手势）在 `color` 下仍显示位图 |
 | `ping` | — | 连通性测试 |
 
 ## 响应（`0003` 通知）
@@ -69,7 +70,7 @@ Wi-Fi 配网是**独立的 GATT 服务**（见下文「Wi-Fi 配网服务」）�
 
 ```json
 {"v":1,"id":12,"ok":true}
-{"v":1,"id":13,"ok":true,"currentCommand":"forward","currentFace":"walk"}
+{"v":1,"id":13,"ok":true,"currentCommand":"forward","currentFace":"walk","faceStyle":"color"}
 {"v":1,"id":14,"ok":false,"error":"unknown_command"}
 ```
 
@@ -80,6 +81,7 @@ Wi-Fi 配网是**独立的 GATT 服务**（见下文「Wi-Fi 配网服务」）�
 | `unknown_command` | 运动命令名无效 |
 | `unknown_face` | 表情不存在 |
 | `display_unavailable` | 屏幕不可用 |
+| `unsupported_style` | 屏幕不支持该表情套装（OLED 只有 `classic`） |
 | `busy` | 运动队列不可用 |
 | `unknown_joint` | `joint` 不是 `R1`…`L4` 或 0–7 |
 | `driver_unavailable` | PCA9685 初始化失败，舵机驱动不可用 |
@@ -108,7 +110,7 @@ SG90 舵机没有反馈信号，`selftest` **无法判断舵机是否插好或�
 - `track` 为 `1` 时，本次的 `pan`、`tilt` 是连续目标流中的一个采样（App 的 VR 头控约每 40 ms 发送一次）：固件不走下面的移动曲线，而用时间常数 60 ms 的一阶低通紧跟目标（最高 360 度/秒），把 1° 的目标跳变平滑成连续运动。
 - 同一轴上优先级为绝对角度 > 步进 > 速度；什么都不给则只查询角度。
 - 固件以 50 Hz（每个舵机 PWM 周期一次）平滑驱动云台：带加速度限制（800 度/秒²），绝对角度和步进以最高 120 度/秒移动并在目标处减速停下，PWM 使用 PCA9685 的全部分辨率（约 0.44°），因此转动速度不受 BLE 往返时延影响。
-- 角度会被限定在固件配置的范围内（默认水平 0–180、俯仰 45–135），响应中的 `pan`、`tilt` 是此刻已发给舵机的指令角度（运动中仍在变化），`-1` 表示该轴输出关闭（上电后直到第一次云台命令前）。
+- 角度会被限定在固件配置的范围内（默认水平 0–180、俯仰 70–115，即低头 20°、抬头 25°），响应中的 `pan`、`tilt` 是此刻已发给舵机的指令角度（运动中仍在变化），`-1` 表示该轴输出关闭（上电后直到第一次云台命令前）。
 - 云台独立于腿部动作：`stop`、`off` 不会移动或关闭云台；BLE 断连时云台就地停住。
 - 同样的字段也可通过 Wi-Fi 的 `POST /api/gimbal` 发送（见 `firmware/espidf/README.md`，VR 驾驶舱使用），两者共用固件中的同一段解析代码。
 - 数值越界（绝对值 >180、步进超过 ±30 或速度超过 ±180）返回 `bad_request`；PCA9685 不可用返回 `driver_unavailable`。
@@ -127,15 +129,15 @@ SG90 舵机没有反馈信号，`selftest` **无法判断舵机是否插好或�
 - 固件每 50 ms 检查一次，角度有变化才推送；客户端订阅 `0003` 通知后立即推送一次当前值。
 - App 用它驱动 3D 模型与实物同步。角度是固件发出的指令值，不是舵机的实际位置反馈（SG90 无反馈），舵机卡住或未供电时模型仍会显示指令角度。
 
-直接读取 `0003` 返回当前状态：`{"v":1,"currentCommand":"stand","currentFace":"stand"}`。
+直接读取 `0003` 返回当前状态：`{"v":1,"currentCommand":"stand","currentFace":"stand","faceStyle":"classic"}`。
 
 ## 设备信息（读取 `0004`）
 
 ```json
-{"v":1,"name":"Sesame-A1B2","model":"sesame","fw":"589da6a","caps":["control","status","selftest","joints","wifi","notice","gimbal","canvas"]}
+{"v":1,"name":"Sesame-A1B2","model":"sesame","fw":"589da6a","caps":["control","status","selftest","joints","wifi","notice","gimbal","canvas","faceStyle"]}
 ```
 
-`caps` 列出固件支持的能力，App 据此决定显示哪些功能（`notice`：支持 `notice` / `notice.show` 提示屏；`gimbal`：支持摄像头云台；`canvas`：屏幕可同步显示 16×16 像素画，240×240 彩屏铺满整屏显示原色，128×64 OLED 居中显示 64×64 单色版）。
+`caps` 列出固件支持的能力，App 据此决定显示哪些功能（`notice`：支持 `notice` / `notice.show` 提示屏；`gimbal`：支持摄像头云台；`canvas`：屏幕可同步显示 16×16 像素画，240×240 彩屏铺满整屏显示原色，128×64 OLED 居中显示 64×64 单色版；`faceStyle`：屏幕为 240×240 彩屏，可用 `face.style` 切换彩色表情，OLED 固件不声明）。
 
 ## Wi-Fi 配网服务
 

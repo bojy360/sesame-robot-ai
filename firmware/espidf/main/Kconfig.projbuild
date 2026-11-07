@@ -136,15 +136,17 @@ menu "Sesame robot"
         config SESAME_GIMBAL_TILT_MIN
             int "Tilt minimum angle"
             range 0 90
-            default 45
+            default 70
             help
-                Keeps the camera from hitting the robot body; widen only after
-                checking the mechanical travel by hand.
+                90 is level and larger looks up. 70 (20 degrees down) and
+                SESAME_GIMBAL_TILT_MAX 115 (25 degrees up) keep the current
+                gimbal from jamming; widen only after checking the mechanical
+                travel by hand.
 
         config SESAME_GIMBAL_TILT_MAX
             int "Tilt maximum angle"
             range 90 180
-            default 135
+            default 115
 
         config SESAME_GIMBAL_PAN_REVERSED
             bool "Reverse pan direction"

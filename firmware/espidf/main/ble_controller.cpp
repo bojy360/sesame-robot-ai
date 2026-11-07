@@ -453,16 +453,19 @@ void BleController::StopMotion() {
 }
 
 void BleController::BuildStatus(char* output, size_t output_size) const {
-    snprintf(output, output_size, "{\"v\":%u,\"currentCommand\":\"%s\",\"currentFace\":\"%s\"}",
-             kProtocolVersion, motion_.CurrentCommandName(), faces_.CurrentFaceName());
+    snprintf(output, output_size,
+             "{\"v\":%u,\"currentCommand\":\"%s\",\"currentFace\":\"%s\",\"faceStyle\":\"%s\"}",
+             kProtocolVersion, motion_.CurrentCommandName(), faces_.CurrentFaceName(),
+             FaceStyleName(faces_.style()));
 }
 
 void BleController::BuildInfo(char* output, size_t output_size) const {
     snprintf(output, output_size,
              "{\"v\":%u,\"name\":\"%s\",\"model\":\"sesame\",\"fw\":\"%.24s\","
              "\"caps\":[\"control\",\"status\",\"selftest\",\"joints\",\"wifi\",\"notice\","
-             "\"gimbal\",\"canvas\"]}",
-             kProtocolVersion, g_device_name, esp_app_get_description()->version);
+             "\"gimbal\",\"canvas\"%s]}",
+             kProtocolVersion, g_device_name, esp_app_get_description()->version,
+             FaceController::SupportsColor() ? ",\"faceStyle\"" : "");
 }
 
 void BleController::HandleRequest(const char* request, char* response, size_t response_size) {
@@ -479,9 +482,11 @@ void BleController::HandleRequest(const char* request, char* response, size_t re
         return;
     }
     if (strcmp(op, "status") == 0) {
-        char extra[96];
-        snprintf(extra, sizeof(extra), ",\"currentCommand\":\"%s\",\"currentFace\":\"%s\"",
-                 motion_.CurrentCommandName(), faces_.CurrentFaceName());
+        char extra[128];
+        snprintf(extra, sizeof(extra),
+                 ",\"currentCommand\":\"%s\",\"currentFace\":\"%s\",\"faceStyle\":\"%s\"",
+                 motion_.CurrentCommandName(), faces_.CurrentFaceName(),
+                 FaceStyleName(faces_.style()));
         WriteResponse(response, response_size, has_id, id, true, nullptr, extra);
         return;
     }
@@ -528,6 +533,27 @@ void BleController::HandleRequest(const char* request, char* response, size_t re
     }
     if (strcmp(op, "gimbal") == 0) {
         HandleGimbal(request, has_id, id, response, response_size);
+        return;
+    }
+    if (strcmp(op, "face.style") == 0) {
+        // Optional `style` switches the face set; the reply carries the
+        // style in use either way.
+        char name[12] = {};
+        FaceStyle style = faces_.style();
+        const char* error = nullptr;
+        if (ExtractJsonString(request, "style", name, sizeof(name))) {
+            if (!ParseFaceStyle(name, &style)) {
+                error = "bad_request";
+            } else if (style == FaceStyle::Color && !FaceController::SupportsColor()) {
+                error = "unsupported_style";
+            } else if (faces_.SetStyle(style) != ESP_OK) {
+                error = "display_unavailable";
+            }
+        }
+        char extra[32];
+        snprintf(extra, sizeof(extra), ",\"faceStyle\":\"%s\"", FaceStyleName(faces_.style()));
+        WriteResponse(response, response_size, has_id, id, error == nullptr, error,
+                      error == nullptr ? extra : "");
         return;
     }
     if (strcmp(op, "control") != 0) {

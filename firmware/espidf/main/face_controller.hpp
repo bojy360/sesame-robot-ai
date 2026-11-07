@@ -5,10 +5,12 @@
 #include <cstdint>
 #include <mutex>
 
+#include "color_face.hpp"
 #include "oled_display.hpp"
 
 extern "C" {
 #include "esp_err.h"
+#include "esp_random.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #include "freertos/task.h"
@@ -21,6 +23,14 @@ enum class FaceAnimationMode : uint8_t {
     Once,
     Boomerang,
 };
+
+// Classic: the 128x64 monochrome bitmaps. Color: procedural colour faces
+// (color_face.hpp), TFT only; faces without a colour version, such as the
+// rock-paper-scissors hands, still show their bitmap.
+enum class FaceStyle : uint8_t { Classic, Color };
+
+const char* FaceStyleName(FaceStyle style);
+bool ParseFaceStyle(const char* name, FaceStyle* style);
 
 class FaceController {
 public:
@@ -48,12 +58,18 @@ public:
     // Returns to idle if the canvas is (or is about to be) on screen; leaves
     // any other face alone.
     esp_err_t CloseCanvas();
+    // Colour faces need the ST7789 TFT.
+    static constexpr bool SupportsColor() { return OledDisplay::kSupportsColor; }
+    FaceStyle style() const { return style_.load(); }
+    // Switches the face set, saves it in NVS and redraws the current face.
+    // Notices, the canvas and the passkey are not affected.
+    esp_err_t SetStyle(FaceStyle style);
     bool HasFace(const char* name) const;
     const char* CurrentFaceName() const;
     bool ready() const { return display_.ready() && queue_ != nullptr; }
 
 private:
-    enum class RequestType : uint8_t { SetFace, Idle, Passkey, Notice, Canvas };
+    enum class RequestType : uint8_t { SetFace, Idle, Passkey, Notice, Canvas, Restyle };
     struct Request {
         RequestType type = RequestType::SetFace;
         FaceAnimationMode mode = FaceAnimationMode::Loop;
@@ -64,6 +80,12 @@ private:
     static void TaskEntry(void* context);
     void TaskLoop();
     esp_err_t RequestCanvas(uint32_t duration_ms);
+    // Colour look for a firmware face entry name in the current style, or
+    // nullptr to draw the bitmap.
+    const colorface::Look* ColorLook(const char* name) const;
+    // Advances the animation and redraws what changed (everything if `full`).
+    void DrawColorFrame(bool full);
+    static void FillColor(void* context, int x0, int y0, int x1, int y1, uint16_t* pixels);
 
     OledDisplay& display_;
     QueueHandle_t queue_ = nullptr;
@@ -78,6 +100,16 @@ private:
     std::mutex canvas_mutex_;
     std::array<uint32_t, OledDisplay::kCanvasCells> canvas_{};
     uint32_t canvas_background_ = 0;
+
+    std::atomic<FaceStyle> style_{FaceStyle::Classic};
+    // Owned by the face task.
+    colorface::Animator animator_{esp_random};
+    colorface::Rect last_bounds_;
+    int64_t last_frame_us_ = 0;
+    // Frame statistics, logged every 10 s.
+    int64_t stats_start_us_ = 0;
+    int64_t stats_busy_us_ = 0;
+    uint32_t stats_frames_ = 0;
 };
 
 }  // namespace sesame

@@ -41,6 +41,14 @@ class BleRobotController extends ChangeNotifier {
   bool get supportsCanvas =>
       (_info['caps'] as List<dynamic>? ?? const []).contains('canvas');
 
+  /// Whether the robot's TFT can switch to colour faces (`faceStyle`
+  /// capability).
+  bool get supportsFaceStyle =>
+      (_info['caps'] as List<dynamic>? ?? const []).contains('faceStyle');
+
+  /// Face set on the robot's screen; `null` until read.
+  final faceStyle = ValueNotifier<FaceStyle?>(null);
+
   /// Whether the firmware drives a camera gimbal (`gimbal` capability).
   bool get supportsGimbal =>
       (_info['caps'] as List<dynamic>? ?? const []).contains('gimbal');
@@ -281,6 +289,18 @@ class BleRobotController extends ChangeNotifier {
     });
   }
 
+  /// Reads the robot's face set.
+  Future<FaceStyle?> refreshFaceStyle() async {
+    final data = (await request('face.style')).data;
+    return faceStyle.value = FaceStyle.parse(data['faceStyle']);
+  }
+
+  /// Switches the robot's face set; the robot remembers it.
+  Future<void> setFaceStyle(FaceStyle style) async {
+    final data = (await request('face.style', {'style': style.wire})).data;
+    faceStyle.value = FaceStyle.parse(data['faceStyle']) ?? style;
+  }
+
   /// Starts a new picture on the robot's screen, filled with [background]
   /// (RGB, no alpha). The canvas stays up while it is painted.
   Future<void> canvasClear(int background) =>
@@ -462,6 +482,7 @@ class BleRobotController extends ChangeNotifier {
     _command = null;
     _info = const {};
     jointAngles.value = null;
+    faceStyle.value = null;
     _wifiRequest = null;
     _wifiEvent = null;
     _wifiUnlocked = false;

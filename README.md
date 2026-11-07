@@ -86,7 +86,7 @@ ESP-IDF 固件用 [`firmware/espidf/CMakeLists.txt`](firmware/espidf/CMakeLists.
 | `DC` | `DC` | GPIO 14 | GPIO 13 | 数据/命令选择 |
 | `CS` | `BLK` | GPIO 13 | GPIO 7 | OLED 片选 / 彩屏背光 |
 
-SuperMini 的 GPIO 14～18、21 只是背面焊盘，所以屏幕改用两侧排针上的 GPIO 7、10、13；PCA9685 在两块板上都接 GPIO 8/9。彩屏把 128×64 表情平滑放大到 240×120 并垂直居中；颜色、180° 旋转、反色和 SPI 时钟在 `idf.py menuconfig` → *Sesame robot* → *Display (ST7789 TFT)* 中调整。引脚定义位于 [`firmware/espidf/main/oled_display.hpp`](firmware/espidf/main/oled_display.hpp)。
+SuperMini 的 GPIO 14～18、21 只是背面焊盘，所以屏幕改用两侧排针上的 GPIO 7、10、13；PCA9685 在两块板上都接 GPIO 8/9。彩屏默认显示程序绘制的彩色动画表情（会眨眼、看向四周、切换时平滑过渡），也可在 App「机器人信息」→「屏幕」中切回原来的 128×64 单色表情（平滑放大到 240×120 并垂直居中），选择保存在机器人上；颜色、180° 旋转、反色和 SPI 时钟在 `idf.py menuconfig` → *Sesame robot* → *Display (ST7789 TFT)* 中调整。引脚定义位于 [`firmware/espidf/main/oled_display.hpp`](firmware/espidf/main/oled_display.hpp)。
 
 ### OV2640 摄像头（DVP 并口）
 

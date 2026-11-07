@@ -139,4 +139,18 @@ void main() {
     expect(joined, bitmap);
     expect(() => SesameBle.noticeChunks(Uint8List(10)), throwsArgumentError);
   });
+
+  test('face style wire names round-trip', () {
+    for (final style in FaceStyle.values) {
+      expect(FaceStyle.parse(style.wire), style);
+    }
+    expect(FaceStyle.parse('neon'), isNull);
+    expect(FaceStyle.parse(null), isNull);
+    expect(
+      SesameBle.decode(
+        SesameBle.encodeRequest(3, 'face.style', {'style': 'color'}),
+      ),
+      {'v': 1, 'id': 3, 'op': 'face.style', 'style': 'color'},
+    );
+  });
 }

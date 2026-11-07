@@ -6,6 +6,21 @@ import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 
 import '../robot_pose.dart';
 
+/// The robot screen's face set (`face.style`): the 128x64 bitmaps, or the
+/// animated colour faces of the 240x240 TFT.
+enum FaceStyle {
+  classic('classic', '经典'),
+  color('color', '彩色');
+
+  const FaceStyle(this.wire, this.label);
+
+  final String wire;
+  final String label;
+
+  static FaceStyle? parse(Object? value) =>
+      values.where((style) => style.wire == value).firstOrNull;
+}
+
 /// Sesame BLE protocol v1. See docs/ble-protocol.md in the repository root.
 class SesameBle {
   SesameBle._();

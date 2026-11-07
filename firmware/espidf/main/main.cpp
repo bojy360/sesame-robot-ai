@@ -20,6 +20,7 @@ extern "C" {
 #include "esp_err.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
+#include "nvs_flash.h"
 #include "freertos/task.h"
 }
 
@@ -55,6 +56,7 @@ void PrintHelp() {
         "  wave | dance | swim | point | pushup | bow | cute | freaky\n"
         "  worm | shake | shrug | dead | crab\n"
         "  face <name>               Show a face without moving\n"
+        "  facestyle [classic|color] Show or switch the face set (color: TFT only)\n"
         "  idle                      Enter the idle face/blink state\n"
         "  <joint|0-7> <angle>       Set one joint, e.g. R1 90 or 0 90\n"
         "  all <angle>               Set all joints with current staggering\n"
@@ -177,6 +179,20 @@ void HandleConsoleLine(char* line) {
         }
         return;
     }
+    if (strcasecmp(line, "facestyle") == 0) {
+        std::printf("face style: %s\n", sesame::FaceStyleName(face_controller.style()));
+        return;
+    }
+    if (strncasecmp(line, "facestyle ", 10) == 0) {
+        sesame::FaceStyle style;
+        if (!sesame::ParseFaceStyle(line + 10, &style)) {
+            std::puts("usage: facestyle [classic|color]");
+            return;
+        }
+        std::printf("face style %s: %s\n", sesame::FaceStyleName(style),
+                    esp_err_to_name(face_controller.SetStyle(style)));
+        return;
+    }
     if (strncasecmp(line, "face ", 5) == 0) {
         const char* name = line + 5;
         while (*name == ' ') ++name;
@@ -263,6 +279,14 @@ extern "C" void app_main(void) {
     if (servo_error == ESP_OK) {
         ESP_ERROR_CHECK_WITHOUT_ABORT(gimbal_controller.Start());
     }
+    // NVS holds the face style, Wi-Fi credentials and BLE bonds. WifiManager
+    // initialises it again, which is a no-op once it is up.
+    esp_err_t nvs_error = nvs_flash_init();
+    if (nvs_error == ESP_ERR_NVS_NO_FREE_PAGES || nvs_error == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        ESP_ERROR_CHECK_WITHOUT_ABORT(nvs_flash_erase());
+        nvs_error = nvs_flash_init();
+    }
+    ESP_ERROR_CHECK_WITHOUT_ABORT(nvs_error);
     const esp_err_t face_error = face_controller.Start();
     if (face_error != ESP_OK) {
         ESP_LOGW(kLogTag, "OLED face system unavailable; robot control continues: %s",

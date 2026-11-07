@@ -63,14 +63,29 @@ public:
     // in row-major order. The TFT fills the screen with 15x15-pixel cells;
     // the OLED shows a centred 64x64 image with cells unlike `background` lit.
     esp_err_t DrawCanvas(const uint32_t* cells, uint32_t background);
+
+    // Full-colour drawing for the procedural faces (ST7789 only).
+#if defined(SESAME_DISPLAY_ST7789)
+    static constexpr bool kSupportsColor = true;
+#else
+    static constexpr bool kSupportsColor = false;
+#endif
+    static constexpr int kPanelPixels = 240;
+    // Fills rows y0..y1, columns x0..x1 (inclusive) with big-endian RGB565
+    // pixels, row-major with a stride of x1 - x0 + 1.
+    using RegionFiller = void (*)(void* context, int x0, int y0, int x1, int y1,
+                                  uint16_t* pixels);
+    // Redraws the panel rectangle x0..x1, y0..y1 (inclusive, 0-239) band by
+    // band; `fill` renders the next band while the previous one is sent.
+    esp_err_t DrawRegion(int x0, int y0, int x1, int y1, RegionFiller fill, void* context);
     bool ready() const { return ready_; }
     const OledPins& pins() const { return pins_; }
 
 private:
     esp_err_t InitializePanel();
-    // ST7789 only: opens a full-width write window over visible rows
-    // first_row..last_row, and blanks the whole panel.
-    esp_err_t SetWindow(int first_row, int last_row);
+    // ST7789 only: opens a write window over visible columns x0..x1 and rows
+    // y0..y1, and blanks the whole panel.
+    esp_err_t SetWindow(int x0, int x1, int y0, int y1);
     esp_err_t BlankPanel();
     esp_err_t SendCommand(uint8_t command);
     esp_err_t SendCommands(const uint8_t* commands, size_t length);
@@ -83,7 +98,10 @@ private:
     std::array<uint8_t, kBufferSize> framebuffer_{};
     // ST7789 only: DMA-capable RGB565 buffer for a band of panel rows.
     uint8_t* line_buffer_ = nullptr;
-    // ST7789 only: a canvas covered the rows outside the face band.
+    // ST7789 only: second band buffer so DrawRegion renders while it sends.
+    uint8_t* band_buffer_ = nullptr;
+    // ST7789 only: a canvas or colour face covered the rows outside the
+    // face band.
     bool panel_dirty_ = false;
     bool ready_ = false;
 };

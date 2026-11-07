@@ -41,7 +41,10 @@ class _RobotInfoPageState extends State<RobotInfoPage>
     super.initState();
     _wasConnected = _ble.connected;
     _ble.addListener(_onBleChanged);
-    if (_ble.connected) _refresh();
+    if (_ble.connected) {
+      _refresh();
+      _refreshFaceStyle();
+    }
     if (WechatNoticeSource.supported) {
       WidgetsBinding.instance.addObserver(this);
       _checkNoticeAccess();
@@ -72,7 +75,10 @@ class _RobotInfoPageState extends State<RobotInfoPage>
 
   void _onBleChanged() {
     final connected = _ble.connected;
-    if (connected && !_wasConnected) _refresh();
+    if (connected && !_wasConnected) {
+      _refresh();
+      _refreshFaceStyle();
+    }
     _wasConnected = connected;
     if (mounted) setState(() {});
   }
@@ -92,6 +98,23 @@ class _RobotInfoPageState extends State<RobotInfoPage>
       if (mounted) setState(() => _error = '读取失败：${_describe(error)}');
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _refreshFaceStyle() async {
+    if (!_ble.supportsFaceStyle) return;
+    try {
+      await _ble.refreshFaceStyle();
+    } catch (error) {
+      debugPrint('face style read failed: $error');
+    }
+  }
+
+  Future<void> _setFaceStyle(FaceStyle style) async {
+    try {
+      await _ble.setFaceStyle(style);
+    } catch (error) {
+      if (mounted) showToast(context, '切换失败：${_describe(error)}');
     }
   }
 
@@ -147,6 +170,34 @@ class _RobotInfoPageState extends State<RobotInfoPage>
                     child: const Text('连接'),
                   ),
           ),
+          if (connected && _ble.supportsFaceStyle) ...[
+            const SectionHeader('屏幕'),
+            ValueListenableBuilder<FaceStyle?>(
+              valueListenable: _ble.faceStyle,
+              builder: (context, style, _) => ListTile(
+                leading: const Icon(Icons.mood_outlined),
+                title: const Text('表情'),
+                trailing: style == null
+                    ? const Text('读取中…')
+                    : SegmentedButton<FaceStyle>(
+                        showSelectedIcon: false,
+                        style: const ButtonStyle(
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        segments: [
+                          for (final option in FaceStyle.values)
+                            ButtonSegment(
+                              value: option,
+                              label: Text(option.label),
+                            ),
+                        ],
+                        selected: {style},
+                        onSelectionChanged: (selection) =>
+                            _setFaceStyle(selection.first),
+                      ),
+              ),
+            ),
+          ],
           if (WechatNoticeSource.supported) ...[
             const SectionHeader('提醒'),
             _WechatNoticeTile(

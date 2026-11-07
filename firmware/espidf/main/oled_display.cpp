@@ -178,6 +178,8 @@ uint16_t FaceColor(int level) {
 esp_err_t OledDisplay::InitializePanel() {
     line_buffer_ = static_cast<uint8_t*>(heap_caps_malloc(kBandBytes, MALLOC_CAP_DMA));
     ESP_RETURN_ON_FALSE(line_buffer_ != nullptr, ESP_ERR_NO_MEM, kLogTag, "line buffer");
+    // Optional: without it DrawRegion renders and sends one band at a time.
+    band_buffer_ = static_cast<uint8_t*>(heap_caps_malloc(kBandBytes, MALLOC_CAP_DMA));
 
     ESP_RETURN_ON_ERROR(SendCommand(0x01), kLogTag, "software reset");
     vTaskDelay(pdMS_TO_TICKS(150));
@@ -199,12 +201,12 @@ esp_err_t OledDisplay::InitializePanel() {
     return BlankPanel();
 }
 
-esp_err_t OledDisplay::SetWindow(int first_row, int last_row) {
-    first_row += kRowOffset;
-    last_row += kRowOffset;
-    const uint8_t columns[] = {0, 0, 0, kPanelSize - 1};
-    const uint8_t rows[] = {static_cast<uint8_t>(first_row >> 8), static_cast<uint8_t>(first_row),
-                            static_cast<uint8_t>(last_row >> 8), static_cast<uint8_t>(last_row)};
+esp_err_t OledDisplay::SetWindow(int x0, int x1, int y0, int y1) {
+    y0 += kRowOffset;
+    y1 += kRowOffset;
+    const uint8_t columns[] = {0, static_cast<uint8_t>(x0), 0, static_cast<uint8_t>(x1)};
+    const uint8_t rows[] = {static_cast<uint8_t>(y0 >> 8), static_cast<uint8_t>(y0),
+                            static_cast<uint8_t>(y1 >> 8), static_cast<uint8_t>(y1)};
     ESP_RETURN_ON_ERROR(SendCommand(0x2A), kLogTag, "CASET");
     ESP_RETURN_ON_ERROR(SendData(columns, sizeof(columns)), kLogTag, "CASET");
     ESP_RETURN_ON_ERROR(SendCommand(0x2B), kLogTag, "RASET");
@@ -213,7 +215,7 @@ esp_err_t OledDisplay::SetWindow(int first_row, int last_row) {
 }
 
 esp_err_t OledDisplay::BlankPanel() {
-    ESP_RETURN_ON_ERROR(SetWindow(0, kPanelSize - 1), kLogTag, "blank window");
+    ESP_RETURN_ON_ERROR(SetWindow(0, kPanelSize - 1, 0, kPanelSize - 1), kLogTag, "blank window");
     memset(line_buffer_, 0, kBandBytes);
     for (int row = 0; row < kPanelSize; row += kBandRows) {
         ESP_RETURN_ON_ERROR(SendData(line_buffer_, kBandBytes), kLogTag, "blank");
@@ -227,7 +229,7 @@ esp_err_t OledDisplay::DrawCanvas(const uint32_t* cells, uint32_t background) {
     if (!ready_) return ESP_ERR_INVALID_STATE;
     if (cells == nullptr) return ESP_ERR_INVALID_ARG;
     constexpr int kCell = kPanelSize / kCanvasSize;
-    ESP_RETURN_ON_ERROR(SetWindow(0, kPanelSize - 1), kLogTag, "canvas window");
+    ESP_RETURN_ON_ERROR(SetWindow(0, kPanelSize - 1, 0, kPanelSize - 1), kLogTag, "canvas window");
     panel_dirty_ = true;
     auto* pixels = reinterpret_cast<uint16_t*>(line_buffer_);
     for (int band = 0; band < kPanelSize; band += kBandRows) {
@@ -241,6 +243,52 @@ esp_err_t OledDisplay::DrawCanvas(const uint32_t* cells, uint32_t background) {
         ESP_RETURN_ON_ERROR(SendData(line_buffer_, kBandBytes), kLogTag, "canvas band");
     }
     return ESP_OK;
+}
+
+esp_err_t OledDisplay::DrawRegion(int x0, int y0, int x1, int y1, RegionFiller fill,
+                                  void* context) {
+    if (!ready_) return ESP_ERR_INVALID_STATE;
+    if (fill == nullptr) return ESP_ERR_INVALID_ARG;
+    x0 = std::max(x0, 0);
+    y0 = std::max(y0, 0);
+    x1 = std::min(x1, kPanelSize - 1);
+    y1 = std::min(y1, kPanelSize - 1);
+    if (x1 < x0 || y1 < y0) return ESP_OK;
+    const int width = x1 - x0 + 1;
+    const int band_rows = std::max<int>(1, kBandBytes / (width * 2));
+    ESP_RETURN_ON_ERROR(SetWindow(x0, x1, y0, y1), kLogTag, "region window");
+    panel_dirty_ = true;
+    gpio_set_level(static_cast<gpio_num_t>(pins_.dc), 1);
+
+    // Ping-pong: band n + 1 is rendered while DMA sends band n.
+    uint8_t* buffers[2] = {line_buffer_, band_buffer_ != nullptr ? band_buffer_ : line_buffer_};
+    spi_transaction_t transactions[2] = {};
+    bool pending = false;
+    esp_err_t error = ESP_OK;
+    auto wait = [&]() {
+        if (!pending) return;
+        spi_transaction_t* done = nullptr;
+        const esp_err_t result = spi_device_get_trans_result(device_, &done, portMAX_DELAY);
+        if (error == ESP_OK) error = result;
+        pending = false;
+    };
+    int which = 0;
+    for (int y = y0; y <= y1 && error == ESP_OK; y += band_rows) {
+        const int rows = std::min(band_rows, y1 - y + 1);
+        // A single buffer must finish sending before it is rendered again.
+        if (band_buffer_ == nullptr) wait();
+        fill(context, x0, y, x1, y + rows - 1, reinterpret_cast<uint16_t*>(buffers[which]));
+        wait();
+        spi_transaction_t& transaction = transactions[which];
+        transaction = {};
+        transaction.length = static_cast<size_t>(rows) * width * 16;
+        transaction.tx_buffer = buffers[which];
+        error = spi_device_queue_trans(device_, &transaction, portMAX_DELAY);
+        pending = error == ESP_OK;
+        which ^= 1;
+    }
+    wait();
+    return error;
 }
 
 esp_err_t OledDisplay::Flush() {
@@ -268,7 +316,8 @@ esp_err_t OledDisplay::Flush() {
 
     // A canvas left pixels above and below the face band.
     if (panel_dirty_) ESP_RETURN_ON_ERROR(BlankPanel(), kLogTag, "blank after canvas");
-    ESP_RETURN_ON_ERROR(SetWindow(kFaceTop, kFaceTop + kFaceHeight - 1), kLogTag, "face window");
+    ESP_RETURN_ON_ERROR(SetWindow(0, kPanelSize - 1, kFaceTop, kFaceTop + kFaceHeight - 1), kLogTag,
+                        "face window");
 
     auto* pixels = reinterpret_cast<uint16_t*>(line_buffer_);
     for (int band = 0; band < kFaceHeight; band += kBandRows) {
@@ -331,6 +380,10 @@ esp_err_t OledDisplay::DrawCanvas(const uint32_t* cells, uint32_t background) {
         }
     }
     return Flush();
+}
+
+esp_err_t OledDisplay::DrawRegion(int, int, int, int, RegionFiller, void*) {
+    return ESP_ERR_NOT_SUPPORTED;
 }
 
 esp_err_t OledDisplay::Flush() {
