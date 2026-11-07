@@ -55,12 +55,16 @@ class HandGestureRecognizer {
     return result == null ? null : GestureResult.fromMap(result);
   }
 
-  /// Recognizes a JPEG frame, e.g. from the robot's camera stream. Returns
-  /// `null` when no hand is in the frame.
-  Future<GestureResult?> recognizeJpeg(Uint8List jpeg) async {
+  /// Recognizes a JPEG frame, e.g. from the robot's camera stream, that
+  /// [rotation] degrees clockwise make upright. Returns `null` when no hand
+  /// is in the frame.
+  Future<GestureResult?> recognizeJpeg(
+    Uint8List jpeg, {
+    int rotation = 0,
+  }) async {
     final result = await _channel.invokeMapMethod<String, Object?>(
       'recognizeJpeg',
-      {'bytes': jpeg},
+      {'bytes': jpeg, 'rotation': rotation},
     );
     return result == null ? null : GestureResult.fromMap(result);
   }

@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 
 import '../ble/ble_robot_controller.dart';
 import '../camera/camera_activity.dart';
+import '../camera/camera_rotation.dart';
 import '../brain/persona.dart';
 import '../brain/shallow_brain.dart';
 import '../cloud/deepseek.dart';
@@ -139,12 +140,14 @@ class RobotEyes extends ChangeNotifier with WidgetsBindingObserver {
           final ip = _ip ??= await _resolveIp();
           final jpeg = await _capture(ip);
           CameraActivity.shared.report(this, true);
+          await CameraRotation.shared.load();
           final result = await _channel.invokeMapMethod<Object?, Object?>(
             'analyze',
-            {'bytes': jpeg},
+            {'bytes': jpeg, 'rotation': CameraRotation.shared.degrees},
           );
           if (result == null) throw StateError('识别失败');
-          frame = jpeg;
+          // The upright picture, for the sheet and DeepSeek.
+          frame = result['jpeg'] as Uint8List? ?? jpeg;
           framesSeen++;
           failures = 0;
           final observation = EyeObservation.fromMap(started, result);

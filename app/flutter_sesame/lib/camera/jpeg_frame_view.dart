@@ -5,6 +5,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import 'camera_rotation.dart';
+
 /// Decodes the newest JPEG of a live stream for [JpegFrameView].
 ///
 /// `Image.memory` puts every frame into the global image cache (about
@@ -77,20 +79,66 @@ class JpegFrameDecoder extends ChangeNotifier {
   }
 }
 
-/// Shows [decoder]'s latest frame, scaled like `Image` with [fit].
+/// Shows [decoder]'s latest frame turned clockwise by [quarterTurns],
+/// scaled like `Image` with [fit]. [BoxFit.cover] fills the space, cropping.
 class JpegFrameView extends StatelessWidget {
   const JpegFrameView({
     super.key,
     required this.decoder,
     this.fit = BoxFit.contain,
+    this.quarterTurns = 0,
   });
 
   final JpegFrameDecoder decoder;
   final BoxFit fit;
+  final int quarterTurns;
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: decoder,
-    builder: (context, _) => RawImage(image: decoder.image, fit: fit),
+  Widget build(BuildContext context) {
+    final view = ListenableBuilder(
+      listenable: decoder,
+      builder: (context, _) => RotatedBox(
+        quarterTurns: quarterTurns,
+        child: RawImage(image: decoder.image, fit: fit),
+      ),
+    );
+    return fit == BoxFit.cover ? SizedBox.expand(child: view) : view;
+  }
+}
+
+/// The robot camera's [JpegFrameView], turned by the saved
+/// [CameraRotation]. With [fillWhenSideways] a picture turned by 90 or 270
+/// degrees fills the (landscape) space instead of leaving bars beside it.
+class RobotCameraFrameView extends StatefulWidget {
+  const RobotCameraFrameView({
+    super.key,
+    required this.decoder,
+    this.fillWhenSideways = false,
+  });
+
+  final JpegFrameDecoder decoder;
+  final bool fillWhenSideways;
+
+  @override
+  State<RobotCameraFrameView> createState() => _RobotCameraFrameViewState();
+}
+
+class _RobotCameraFrameViewState extends State<RobotCameraFrameView> {
+  @override
+  void initState() {
+    super.initState();
+    CameraRotation.shared.load();
+  }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(
+    valueListenable: CameraRotation.shared,
+    builder: (context, turns, _) => JpegFrameView(
+      decoder: widget.decoder,
+      quarterTurns: turns,
+      fit: widget.fillWhenSideways && turns.isOdd
+          ? BoxFit.cover
+          : BoxFit.contain,
+    ),
   );
 }

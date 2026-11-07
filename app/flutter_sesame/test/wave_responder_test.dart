@@ -18,7 +18,10 @@ class _ScriptedRecognizer implements HandGestureRecognizer {
   Future<void> open() async {}
 
   @override
-  Future<GestureResult?> recognizeJpeg(Uint8List jpeg) async {
+  Future<GestureResult?> recognizeJpeg(
+    Uint8List jpeg, {
+    int rotation = 0,
+  }) async {
     final x = calls < xs.length ? xs[calls] : null;
     calls++;
     return x == null ? null : GestureResult('Open_Palm', 0.9, x: x, y: 0.5);

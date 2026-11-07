@@ -248,7 +248,7 @@ class _VrCameraPageState extends State<VrCameraPage> {
         children: [
           // Both eyes show the same decoded picture.
           if (_hasFrame)
-            Center(child: JpegFrameView(decoder: _frames))
+            Center(child: RobotCameraFrameView(decoder: _frames))
           else if (_videoError == null)
             const Center(child: CircularProgressIndicator()),
           Align(

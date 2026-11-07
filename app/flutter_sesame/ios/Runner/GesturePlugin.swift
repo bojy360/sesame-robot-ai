@@ -50,9 +50,11 @@ final class GesturePlugin: NSObject, FlutterPlugin {
         result(FlutterError(code: "bad_args", message: "frame missing", details: nil))
         return
       }
+      let rotation = args["rotation"] as? Int ?? 0
       run(result) {
         guard let image = UIImage(data: bytes.data) else { throw GestureError.invalidJpeg }
-        return try self.recognize(try MPImage(uiImage: image))
+        return try self.recognize(
+          try MPImage(uiImage: image, orientation: self.orientation(rotation)))
       }
     case "close":
       run(result) {
