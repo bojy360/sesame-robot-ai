@@ -20,6 +20,7 @@ from parts_guide_data import GROUPS, NET_NAMES, TEXT  # noqa: E402
 BOARD = os.path.join(HERE, "../kicad/sesame-power-board.kicad_pcb")
 TEMPLATE = os.path.join(HERE, "parts_guide_template.html")
 OUT = os.path.join(HERE, "../docs/parts-guide.html")
+NOTES = os.path.join(HERE, "../kicad/sesame-power-board.notes.json")
 
 
 def mm(v):
@@ -160,6 +161,16 @@ def main():
     outline = dict(x=mm(bb.GetLeft()), y=mm(bb.GetTop()), w=mm(bb.GetWidth()), h=mm(bb.GetHeight()))
     data = dict(parts=parts, tracks=tracks, outline=outline, nets=NET_NAMES,
                 groups={k: dict(title=v[0], text=v[1]) for k, v in GROUPS.items()})
+    # 给 AIMech 的元件说明：放在板子旁边，导入 PCB 时一起读进去，点元件就能看到和这个页面一样的说明。
+    notes = dict(
+        parts={p["ref"]: {k: p[k] for k in ("value", "kind", "group", "role", "why", "how", "orient", "spec", "lcsc")}
+               for p in parts},
+        nets=NET_NAMES,
+        groups={k: dict(title=v[0], text=v[1]) for k, v in GROUPS.items()},
+    )
+    with open(NOTES, "w", encoding="utf-8") as f:
+        json.dump(notes, f, ensure_ascii=False, indent=1, sort_keys=True)
+        f.write("\n")
     with open(TEMPLATE, encoding="utf-8") as f:
         html = f.read()
     html = html.replace("/*DATA*/null", json.dumps(data, ensure_ascii=False, separators=(",", ":")))

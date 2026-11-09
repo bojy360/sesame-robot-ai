@@ -1,0 +1,547 @@
+{
+ "version": 1,
+ "description": "Sesame 电源板 rev B 的直流仿真模型。芯片是平均 / 行为模型，MOS 是通用模型：看电流路径和大小，不看纹波和瞬态。",
+ "copper": {
+  "outer_um": 35,
+  "inner_um": 35,
+  "plating_um": 25
+ },
+ "models": [
+  ".func sm(x) {0.5+0.5*tanh(20*x)}",
+  ".model QP VDMOS(pchan Vto=-1.8 Kp=25 Rd=2m Rs=2m Rb=5m Is=1e-12 ksubthres=0.01)",
+  ".model QPS VDMOS(pchan Vto=-0.9 Kp=10 Rd=30m Rs=20m Is=1e-12)",
+  ".model QN VDMOS(Vto=2.1 Kp=0.3 Rd=1.5 Rs=0.2 Is=1e-12)",
+  ".model DSCH D(Is=1e-5 N=1.05 Rs=50m BV=40 IBV=1m)",
+  ".model DLEDG D(Is=1e-20 N=2 Rs=10)",
+  ".model DLEDR D(Is=1e-18 N=2 Rs=10)",
+  ".model DTVS10 D(Is=1e-12 N=1 Rs=0.1 BV=11.1 IBV=1m)",
+  ".model DTVS6 D(Is=1e-12 N=1 Rs=0.1 BV=6.67 IBV=1m)"
+ ],
+ "subckts": [
+  ".subckt BUCK_AVG vin vss sw fb en params: vref=0.6 eta=0.9 ven=1.2 vuv=4.5 iq=1m\nBctl swi vss V = sm(10*(v(en,vss)-ven)) * sm(10*(v(vin,vss)-vuv)) * min(max(2e4*(vref-v(fb,vss)) + vref, 0), v(vin,vss))\nVout swi sw 0\nBin vin vss I = max(v(sw,vss)*i(Vout), 0)/(eta*max(v(vin,vss), 1)) + iq*sm(v(vin,vss)-vuv)\n.ends",
+  ".subckt CHARGER_AVG lx vin vss bat en led params: ichg=0.4091 eta=0.85\nBon on vss V = sm(v(vin,vss)-4.4) * sm(v(en,vss)-1.5) * sm(8.4-v(bat,vss))\nRon on vss 1Meg\nBchg vss bat I = v(on,vss) * (0.1 + (0.4091-0.1)*(1+tanh((v(bat,vss)-6)/0.05))/2) * (1+tanh((8.4-v(bat,vss))/0.02))/2\nBin lx vss I = v(bat,vss)*v(on,vss)*(0.1 + (0.4091-0.1)*(1+tanh((v(bat,vss)-6)/0.05))/2)/(eta*max(v(lx,vss),1)) + 2m*sm(v(vin,vss)-4.4)\nBled ledi vss V = 3.3*v(on,vss)\nRled ledi led 20\n.ends",
+  ".subckt SUPERMINI v5 vss v3 gpio4 gpio2 params: iesp=0.1 usbr=1e9 usbv=5 g4=0 g2=0\nBldo v3i vss V = min(3.3, max(v(v5,vss)-0.25, 0))\nVldo v3i v3 0\nBload v5 vss I = max(i(Vldo), 0) + iesp*sm(v(v5,vss)-3.6)\nVusb usbi vss {usbv}\nRusb usbi v5 {usbr}\nBg4 g4i vss V = g4*sm(v(v3,vss)-2.8)\nRg4 g4i gpio4 50\nBg2 g2i vss V = g2*sm(v(v3,vss)-2.8)\nRg2 g2i gpio2 50\n.ends"
+ ],
+ "parts": {
+  "F1": {
+   "spice": [
+    "R {1} {2} 10m"
+   ],
+   "rating": {
+    "current": 7
+   }
+  },
+  "Q1": {
+   "spice": [
+    "M {5,6,7,8} {4} {1,2,3} {1,2,3} QP"
+   ],
+   "approx": "通用 P-MOS 模型（阈值 -1.8V），不是原厂模型。",
+   "rating": {
+    "current": 12,
+    "power": 3.1,
+    "voltage": 30
+   }
+  },
+  "Q2": {
+   "spice": [
+    "M {5,6,7,8} {4} {1,2,3} {1,2,3} QP"
+   ],
+   "approx": "通用 P-MOS 模型（阈值 -1.8V），不是原厂模型。",
+   "rating": {
+    "current": 12,
+    "power": 3.1,
+    "voltage": 30
+   }
+  },
+  "Q3": {
+   "spice": [
+    "M {5,6,7,8} {4} {1,2,3} {1,2,3} QP"
+   ],
+   "approx": "通用 P-MOS 模型（阈值 -1.8V），不是原厂模型。",
+   "rating": {
+    "current": 12,
+    "power": 3.1,
+    "voltage": 30
+   }
+  },
+  "Q4": {
+   "spice": [
+    "M {3} {1} {2} {2} QN"
+   ],
+   "rating": {
+    "current": 0.3,
+    "power": 0.3,
+    "voltage": 60
+   }
+  },
+  "Q5": {
+   "spice": [
+    "M {3} {1} {2} {2} QN"
+   ],
+   "rating": {
+    "current": 0.3,
+    "power": 0.3,
+    "voltage": 60
+   }
+  },
+  "Q7": {
+   "spice": [
+    "M {3} {1} {2} {2} QN"
+   ],
+   "rating": {
+    "current": 0.3,
+    "power": 0.3,
+    "voltage": 60
+   }
+  },
+  "Q6": {
+   "spice": [
+    "M {3} {1} {2} {2} QPS"
+   ],
+   "rating": {
+    "current": 4,
+    "power": 1.4,
+    "voltage": 30
+   }
+  },
+  "D1": {
+   "spice": [
+    "D {2} {1} DSCH"
+   ],
+   "rating": {
+    "current": 1,
+    "voltage": 40
+   }
+  },
+  "D2": {
+   "spice": [
+    "D {2} {1} DTVS10"
+   ]
+  },
+  "D3": {
+   "spice": [
+    "D {2} {1} DTVS6"
+   ]
+  },
+  "D4": {
+   "spice": [
+    "D {2} {1} DLEDG"
+   ],
+   "rating": {
+    "current": 0.02
+   }
+  },
+  "D5": {
+   "spice": [
+    "D {2} {1} DLEDR"
+   ],
+   "rating": {
+    "current": 0.02
+   }
+  },
+  "L1": {
+   "spice": [
+    "R {1} {2} 6m"
+   ],
+   "rating": {
+    "current": 10
+   }
+  },
+  "L2": {
+   "spice": [
+    "R {1} {2} 60m"
+   ],
+   "rating": {
+    "current": 2.35
+   }
+  },
+  "L3": {
+   "spice": [
+    "R {1} {2} 30m"
+   ],
+   "rating": {
+    "current": 4
+   }
+  },
+  "U2": {
+   "spice": [
+    "X {8} {3,9,10} {6} {2} {1} BUCK_AVG params: vref=0.6 eta=0.9 ven=1.055 vuv=4.5"
+   ],
+   "approx": "平均模型：输出电压按 R10/R11 分压，输入电流按 90% 效率折算；EN 按停止门限（输入约 6.0V）判断，假定已经启动；没有开关动作、限流和环路。",
+   "rating": {
+    "current": 6
+   }
+  },
+  "U3": {
+   "spice": [
+    "X {3} {4} {5} {1} {3} BUCK_AVG params: vref=0.8 eta=0.88 ven=1.2 vuv=3.8"
+   ],
+   "approx": "平均模型：输出电压按 R15/R16 分压，输入电流按 88% 效率折算；没有开关动作、限流和环路。",
+   "rating": {
+    "current": 2
+   }
+  },
+  "U4": {
+   "spice": [
+    "X {15,16,17} {13} {18,25} {21,22} {12} {6} CHARGER_AVG"
+   ],
+   "approx": "行为模型：按手册的预充 / 恒流电流给电池充电，85% 效率；不含涓流细节、超时和温度保护。",
+   "rating": {
+    "current": 4.5
+   }
+  },
+  "U1": {
+   "spice": [
+    "X {1} {2} {3} {15} {13} SUPERMINI params: iesp={p:esp_a} usbr={p:usb_r} usbv=5 g4={p:servo_en} g2={p:sense_en}"
+   ],
+   "approx": "行为模型：板载 LDO 输出 3.3V，ESP32 按工况的平均电流取电；USB 插着时 VBUS 直连 5V 脚。",
+   "rating": {
+    "current": 0.5,
+    "note": "5V 脚直连 USB VBUS，USB 2.0 口最多 0.5A"
+   }
+  },
+  "JP1": {
+   "spice": []
+  },
+  "R1": {
+   "rating": {
+    "power": 0.1
+   }
+  },
+  "R2": {
+   "rating": {
+    "power": 0.1
+   }
+  },
+  "R3": {
+   "rating": {
+    "power": 0.1
+   }
+  },
+  "R4": {
+   "rating": {
+    "power": 0.1
+   }
+  },
+  "R5": {
+   "rating": {
+    "power": 0.1
+   }
+  },
+  "R6": {
+   "rating": {
+    "power": 0.1
+   }
+  },
+  "R7": {
+   "rating": {
+    "power": 0.1
+   }
+  },
+  "R8": {
+   "rating": {
+    "power": 0.1
+   }
+  },
+  "R9": {
+   "rating": {
+    "power": 0.1
+   }
+  },
+  "R10": {
+   "rating": {
+    "power": 0.1
+   }
+  },
+  "R11": {
+   "rating": {
+    "power": 0.1
+   }
+  },
+  "R12": {
+   "rating": {
+    "power": 0.1
+   }
+  },
+  "R13": {
+   "rating": {
+    "power": 0.1
+   }
+  },
+  "R14": {
+   "rating": {
+    "power": 0.1
+   }
+  },
+  "R15": {
+   "rating": {
+    "power": 0.1
+   }
+  },
+  "R16": {
+   "rating": {
+    "power": 0.1
+   }
+  },
+  "R17": {
+   "rating": {
+    "power": 0.1
+   }
+  },
+  "R18": {
+   "rating": {
+    "power": 0.1
+   }
+  },
+  "R19": {
+   "rating": {
+    "power": 0.1
+   }
+  },
+  "R20": {
+   "rating": {
+    "power": 0.1
+   }
+  },
+  "R21": {
+   "rating": {
+    "power": 0.1
+   }
+  },
+  "R22": {
+   "rating": {
+    "power": 0.1
+   }
+  },
+  "R23": {
+   "rating": {
+    "power": 0.1
+   }
+  },
+  "R24": {
+   "rating": {
+    "power": 0.1
+   }
+  },
+  "R25": {
+   "rating": {
+    "power": 0.1
+   }
+  },
+  "R26": {
+   "rating": {
+    "power": 0.1
+   }
+  }
+ },
+ "scenarios": [
+  {
+   "id": "standby",
+   "title": "关机待机",
+   "description": "电池 7.4V 插着，开关断开，没插 USB。看关机漏电：应该只有几微安。",
+   "params": {
+    "battery_v": 7.4,
+    "esp_a": 0.1,
+    "usb_r": 1000000000.0,
+    "servo_en": 0,
+    "sense_en": 0,
+    "cam_r": 10000.0,
+    "logic3v3_r": 10000.0,
+    "servo_r": 10000.0
+   },
+   "spice": [
+    "V ext_bat {pad:J1.2} {p:battery_v}",
+    "R ext_bat {pad:J1.1} 0.15"
+   ],
+   "expect": {
+    "measures": {
+     "电池电流": [
+      -0.001,
+      0.0005
+     ]
+    },
+    "nets": {
+     "VSW": [
+      0,
+      0.5
+     ],
+     "+5V_LOGIC": [
+      0,
+      0.2
+     ]
+    }
+   }
+  },
+  {
+   "id": "idle_on",
+   "title": "开机空载",
+   "description": "开关打开，舵机电源关着（SERVO_EN 低），ESP32 平均 0.1A，摄像头 0.3A，屏幕和 PCA9685 逻辑 30mA。",
+   "params": {
+    "battery_v": 7.4,
+    "esp_a": 0.1,
+    "usb_r": 1000000000.0,
+    "servo_en": 0,
+    "sense_en": 0,
+    "cam_r": 16.866666666666667,
+    "logic3v3_r": 110.0,
+    "servo_r": 10000.0
+   },
+   "spice": [
+    "V ext_bat {pad:J1.2} {p:battery_v}",
+    "R ext_bat {pad:J1.1} 0.15",
+    "R {pad:TS1.1} {pad:TS2.1} 0.2",
+    "R {pad:J4.1} {pad:J5.1} {p:cam_r}",
+    "R {pad:TV1.1} {pad:TG1.1} {p:logic3v3_r}",
+    "R {pad:J6.1} {pad:J7.1} {p:servo_r}"
+   ],
+   "expect": {
+    "nets": {
+     "+5V_LOGIC": [
+      4.9,
+      5.2
+     ],
+     "3V3": [
+      3.2,
+      3.4
+     ],
+     "+5V_SERVO": [
+      0,
+      0.5
+     ],
+     "VSW": [
+      7.0,
+      7.4
+     ]
+    }
+   }
+  },
+  {
+   "id": "servo_full",
+   "title": "舵机满载 3A",
+   "description": "开机，固件打开舵机电源（SERVO_EN 高），舵机合计 3A，其余负载同开机空载。",
+   "params": {
+    "battery_v": 7.4,
+    "esp_a": 0.1,
+    "usb_r": 1000000000.0,
+    "servo_en": 3.3,
+    "sense_en": 0,
+    "cam_r": 16.866666666666667,
+    "logic3v3_r": 110.0,
+    "servo_r": 1.7
+   },
+   "spice": [
+    "V ext_bat {pad:J1.2} {p:battery_v}",
+    "R ext_bat {pad:J1.1} 0.15",
+    "R {pad:TS1.1} {pad:TS2.1} 0.2",
+    "R {pad:J4.1} {pad:J5.1} {p:cam_r}",
+    "R {pad:TV1.1} {pad:TG1.1} {p:logic3v3_r}",
+    "R {pad:J6.1} {pad:J7.1} {p:servo_r}"
+   ],
+   "expect": {
+    "nets": {
+     "+5V_SERVO": [
+      4.9,
+      5.2
+     ],
+     "+5V_BUCK": [
+      5.0,
+      5.2
+     ],
+     "+5V_LOGIC": [
+      4.9,
+      5.2
+     ]
+    }
+   }
+  },
+  {
+   "id": "charging",
+   "title": "USB 充电",
+   "description": "关机，USB 插着（5V），电池 7.0V 处在恒流段。充电电流应为约 0.41A，逻辑 5V 应该没电。",
+   "params": {
+    "battery_v": 7.0,
+    "esp_a": 0.1,
+    "usb_r": 0.15,
+    "servo_en": 0,
+    "sense_en": 0,
+    "cam_r": 10000.0,
+    "logic3v3_r": 10000.0,
+    "servo_r": 10000.0
+   },
+   "spice": [
+    "V ext_bat {pad:J1.2} {p:battery_v}",
+    "R ext_bat {pad:J1.1} 0.15"
+   ],
+   "expect": {
+    "measures": {
+     "电池电流": [
+      -0.45,
+      -0.3
+     ]
+    },
+    "nets": {
+     "+5V_LOGIC": [
+      0,
+      0.5
+     ],
+     "5V_MCU": [
+      4.6,
+      5.1
+     ]
+    }
+   }
+  },
+  {
+   "id": "usb_running",
+   "title": "开机时插着 USB",
+   "description": "开机运行同时插着 USB。review 指出的问题：电池经 AP63200 和 D1 向 USB 回灌，这里看 USB 是送电还是被灌电。",
+   "params": {
+    "battery_v": 7.4,
+    "esp_a": 0.1,
+    "usb_r": 0.15,
+    "servo_en": 0,
+    "sense_en": 0,
+    "cam_r": 16.866666666666667,
+    "logic3v3_r": 110.0,
+    "servo_r": 10000.0
+   },
+   "spice": [
+    "V ext_bat {pad:J1.2} {p:battery_v}",
+    "R ext_bat {pad:J1.1} 0.15",
+    "R {pad:TS1.1} {pad:TS2.1} 0.2",
+    "R {pad:J4.1} {pad:J5.1} {p:cam_r}",
+    "R {pad:TV1.1} {pad:TG1.1} {p:logic3v3_r}",
+    "R {pad:J6.1} {pad:J7.1} {p:servo_r}"
+   ],
+   "expect": {
+    "measures": {
+     "USB 电流": [
+      0,
+      1
+     ]
+    },
+    "nets": {
+     "+5V_LOGIC": [
+      4.9,
+      5.2
+     ]
+    }
+   }
+  }
+ ],
+ "measures": [
+  {
+   "name": "电池电流",
+   "pad": "J1.1",
+   "unit": "A",
+   "note": "正数是电池放电，负数是在充电"
+  },
+  {
+   "name": "USB 电流",
+   "vector": "v.xu1_0.vusb#branch",
+   "scale": -1,
+   "unit": "A",
+   "note": "正数是 USB 向板子供电，负数是板子向 USB 回灌"
+  }
+ ]
+}

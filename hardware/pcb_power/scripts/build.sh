@@ -16,3 +16,6 @@ rm -rf ../kicad/freerouting
 $CLI pcb render -o ../docs/render-top.png --side top --quality high --width 1800 --height 1000 --background opaque $B
 $CLI pcb render -o ../docs/render-bottom.png --side bottom --quality high --width 1800 --height 1000 --background opaque $B
 $CLI pcb render -o ../docs/render-iso.png --side top --rotate "-40,0,25" --perspective --zoom 0.9 --quality high --width 1800 --height 1200 --background opaque $B
+# AIMech 用的元件说明（和图鉴页面一起生成）和通电仿真模型，都从 design.py 和 PCB 生成
+$KP gen_parts_guide.py 2>&1 | grep -v "wxApp\|assert" || true
+python3 gen_sim_model.py
