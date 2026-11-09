@@ -336,43 +336,6 @@
  },
  "scenarios": [
   {
-   "id": "standby",
-   "title": "关机待机",
-   "description": "电池 7.4V 插着，开关断开，没插 USB。看关机漏电：应该只有几微安。",
-   "params": {
-    "battery_v": 7.4,
-    "esp_a": 0.1,
-    "usb_r": 1000000000.0,
-    "servo_en": 0,
-    "sense_en": 0,
-    "cam_r": 10000.0,
-    "logic3v3_r": 10000.0,
-    "servo_r": 10000.0
-   },
-   "spice": [
-    "V ext_bat {pad:J1.2} {p:battery_v}",
-    "R ext_bat {pad:J1.1} 0.15"
-   ],
-   "expect": {
-    "measures": {
-     "电池电流": [
-      -0.001,
-      0.0005
-     ]
-    },
-    "nets": {
-     "VSW": [
-      0,
-      0.5
-     ],
-     "+5V_LOGIC": [
-      0,
-      0.2
-     ]
-    }
-   }
-  },
-  {
    "id": "idle_on",
    "title": "开机空载",
    "description": "开关打开，舵机电源关着（SERVO_EN 低），ESP32 平均 0.1A，摄像头 0.3A，屏幕和 PCA9685 逻辑 30mA。",
@@ -524,6 +487,43 @@
      "+5V_LOGIC": [
       4.9,
       5.2
+     ]
+    }
+   }
+  },
+  {
+   "id": "standby",
+   "title": "关机待机",
+   "description": "电池 7.4V 插着，开关断开，没插 USB。看关机漏电：应该只有几微安。",
+   "params": {
+    "battery_v": 7.4,
+    "esp_a": 0.1,
+    "usb_r": 1000000000.0,
+    "servo_en": 0,
+    "sense_en": 0,
+    "cam_r": 10000.0,
+    "logic3v3_r": 10000.0,
+    "servo_r": 10000.0
+   },
+   "spice": [
+    "V ext_bat {pad:J1.2} {p:battery_v}",
+    "R ext_bat {pad:J1.1} 0.15"
+   ],
+   "expect": {
+    "measures": {
+     "电池电流": [
+      -0.001,
+      0.0005
+     ]
+    },
+    "nets": {
+     "VSW": [
+      0,
+      0.5
+     ],
+     "+5V_LOGIC": [
+      0,
+      0.2
      ]
     }
    }

@@ -187,6 +187,11 @@ SCENARIOS = [
 ]
 
 
+# 界面默认选第一个：放有电流的工况，关机待机放最后。
+ORDER = ["idle_on", "servo_full", "charging", "usb_running", "standby"]
+SCENARIOS.sort(key=lambda sc: ORDER.index(sc["id"]))
+
+
 def main():
     missing = [r for r in SPICE if r not in PARTS]
     assert not missing, missing
