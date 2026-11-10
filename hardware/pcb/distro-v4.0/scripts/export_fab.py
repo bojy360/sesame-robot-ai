@@ -10,7 +10,7 @@ import design
 from kicad_common import KICAD_DIR, PROJECT, ROOT
 
 ORDER_NOTE = """Sesame Distro Board V4.0 — 嘉立创下单参数
-尺寸约 65 x 29 mm（与 V3.1 相同外形），4 层板，板厚 1.6mm，叠层 JLC04161H-7628（默认）
+尺寸约 71.5 x 32.5 mm（异形，按大屏上壳内腔），4 层板，板厚 1.6mm，叠层 JLC04161H-7628（默认）
 外层铜厚 1oz，内层 0.5oz；最小孔径 0.3mm，最小线宽 0.15mm
 贴片只在正面：贴片时上传 bom_jlc.csv 和 cpl_jlc.csv；排针、电池座、电解电容自己焊
 """

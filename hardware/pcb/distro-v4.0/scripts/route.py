@@ -11,7 +11,7 @@ import pcbnew
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import setup_rules  # noqa: E402
-from gen_board import ANTENNA as ANT, B, F, H, IN2, MM, OX, OY, W, zone  # noqa: E402
+from gen_board import ANTENNA as ANT, B, F, IN2, MM, OUTLINE, OX, OY, X0, X1, Y0, Y1, zone  # noqa: E402
 from kicad_common import KICAD_DIR, PROJECT  # noqa: E402
 
 PCB = os.path.join(KICAD_DIR, PROJECT + ".kicad_pcb")
@@ -47,7 +47,7 @@ POWER_ZONES = [
 def add_gnd(board):
     # In2 布完线剩下的地方也铺 GND（In1 已经是整层 GND）
     for layer in (F, IN2, B):
-        z = zone(board, "GND", layer, ((0.3, 0.3), (W - 0.3, 0.3), (W - 0.3, H - 0.3), (0.3, H - 0.3)))
+        z = zone(board, "GND", layer, OUTLINE)
         z.SetThermalReliefGap(MM(0.3))
         z.SetThermalReliefSpokeWidth(MM(0.6))
 
@@ -218,10 +218,10 @@ def stitch(board):
         if got < want and ref in POWER_GND:
             print(f"   {ref} 的 GND 焊盘旁边只放下 {got}/{want} 个过孔", flush=True)
     grid = 0
-    y = OY + 0.9
-    while y < OY + H - 0.8:
-        x = OX + 0.9
-        while x < OX + W - 0.8:
+    y = OY + Y0 + 0.9
+    while y < OY + Y1 - 0.8:
+        x = OX + X0 + 0.9
+        while x < OX + X1 - 0.8:
             if ok(x, y, 2.4):
                 add(x, y)
                 grid += 1

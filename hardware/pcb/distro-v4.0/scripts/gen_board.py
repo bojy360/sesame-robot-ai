@@ -1,8 +1,8 @@
 """生成 Distro Board V4.0 的 PCB（板框、元件摆放、网络、丝印、天线禁布区、内层 GND、预置的电源走线）。
 
 用 KiCad 自带 Python 运行，之后由 route.py 自动布剩下的线。
-板子 64.897 x 28.829mm，外形和 V3.1 相同；4 层：F.Cu 元件和电源 / In1.Cu 整层 GND / In2.Cu 信号和电源 / B.Cu 信号和电源。
-坐标以板子左上角为原点，y 向下，单位 mm。
+板子约 71.5 x 32.5mm（外形见 OUTLINE）；4 层：F.Cu 元件和电源 / In1.Cu 整层 GND / In2.Cu 信号和电源 / B.Cu 信号和电源。
+坐标沿用 V3.1：原点是 V3.1 板子的左上角，y 向下，单位 mm；加大后的板边在 x、y 上可以是负数。
 """
 import os
 import sys
@@ -13,15 +13,22 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import design  # noqa: E402
 from kicad_common import KICAD_DIR, LOCAL_FP, PROJECT, STOCK_FP, first, parse, symbol_text, uid  # noqa: E402
 
-W, H = 64.897, 28.829
-CHAMFER = 0.889
+# 板框：按 TFT130 大屏上壳（hardware/printing/stl/top-covers/Top-Cover-No-Ears-TFT130-v100.stl）在板子高度处的内腔
+# 取最大，离壳壁和四角螺丝柱留 0.4mm。装配坐标（上壳 / 内框架 STL）：X = x - 0.963，Z = y - 12.305，板子底面贴在内框架
+# 顶面 Y = 21.97。x 负方向那条是天线前面新加的，前端 x = -6.64 离屏幕模组背面约 1.7mm；四个斜角让开上壳螺丝柱；
+# x = 64.897 这一端（USB）和 V3.1 一样，那里两侧被螺丝柱卡住，y 只能到 0 ~ 29.245。
+OUTLINE = [(-2.35, -1.575), (59.09, -1.575), (60.41, 0.0), (64.008, 0.0), (64.897, 0.889), (64.897, 28.356),
+           (64.008, 29.245), (60.51, 29.245), (59.09, 30.945), (-2.35, 30.945), (-5.31, 28.385), (-6.64, 28.385),
+           (-6.64, 1.005), (-5.31, 1.005)]
+X0, Y0 = min(p[0] for p in OUTLINE), min(p[1] for p in OUTLINE)
+X1, Y1 = max(p[0] for p in OUTLINE), max(p[1] for p in OUTLINE)
 OX, OY = 100.0, 100.0
 MM = pcbnew.FromMM
 TO = pcbnew.ToMM
 F, B, IN2 = pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In2_Cu
 
-# 模组 PCB 天线下方：所有铜层不铺铜、不走线
-ANTENNA = (0.0, 0.0, 7.4, 19.3)
+# 模组 PCB 天线下方和前面加出来的板子：所有铜层不铺铜、不走线
+ANTENNA = (X0 - 0.1, Y0 - 0.1, 7.4, 19.3)
 
 # 布线前先固定的走线：(网络, 线宽, 层, 路径)
 FIXED = [
@@ -235,8 +242,7 @@ def build():
         for pin, net in p["pins"].items():
             if net is None:
                 board.Add(pcbnew.NETINFO_ITEM(board, unconnected(p["ref"], pin)))
-    c = CHAMFER
-    pts = [(c, 0), (W - c, 0), (W, c), (W, H - c), (W - c, H), (c, H), (0, H - c), (0, c)]
+    pts = OUTLINE
     for (x1, y1), (x2, y2) in zip(pts, pts[1:] + pts[:1]):
         sh = pcbnew.PCB_SHAPE(board)
         sh.SetShape(pcbnew.SHAPE_T_SEGMENT)
@@ -298,7 +304,7 @@ def build():
         z.SetZoneName(name)
         board.Add(z)
     # In1 整层 GND：所有信号和电源的回流层，布线器不会走这一层
-    zone(board, "GND", pcbnew.In1_Cu, ((0.3, 0.3), (W - 0.3, 0.3), (W - 0.3, H - 0.3), (0.3, H - 0.3)))
+    zone(board, "GND", pcbnew.In1_Cu, OUTLINE)   # 离板边 0.3mm 由设计规则保证
     for net, width, layer, path in FIXED:
         for (xa, ya), (xb, yb) in zip(path, path[1:]):
             t = pcbnew.PCB_TRACK(board)
