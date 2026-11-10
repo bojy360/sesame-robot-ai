@@ -81,7 +81,7 @@ Upload the code from the **[Firmware Directory](firmware/README.md)**.
 *   Configure WiFi AP settings
 
 ### 5. Create Animations 
-Use **[Sesame Studio](software/sesame-studio/README.md)** to visually design poses and sequences for your robot.
+Use **[Sesame Studio](https://github.com/dorianborian/sesame-studio)** to visually design poses and sequences for your robot.
 
 <img width="100%" height="728" alt="sesame-wakeup-gif" src="https://github.com/user-attachments/assets/a4951195-4253-40a4-a87d-d14fad57ff5f" />
 
@@ -90,12 +90,12 @@ Use **[Sesame Studio](software/sesame-studio/README.md)** to visually design pos
 ## Software & Firmware
 
 ### Sesame Studio
-Sesame Studio is a standalone desktop application included in `software/sesame-studio/`. It allows you to:
+Sesame Studio is a standalone desktop application maintained in its own repository at [dorianborian/sesame-studio](https://github.com/dorianborian/sesame-studio). It allows you to:
 *   Visually pose the robot using a schematic interface.
 *   Generate C++ code for servo angles automatically.
 *   Sequence frames into complex animations.
 
-[**> Go to Sesame Studio**](software/sesame-studio/README.md)
+[**> Go to Sesame Studio**](https://github.com/dorianborian/sesame-studio)
 
 
 ### Sesame Simulator
