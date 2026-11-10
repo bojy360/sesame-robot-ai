@@ -1,0 +1,48 @@
+﻿数量,位号,型号/值,封装,立创编号,安装方式,备注
+1,BOOT,BOOT,KEY-SMD_L4.0-W3.0-LS4.9-1,C49234124,嘉立创贴片,
+1,C1,820uF 10V,CP_Radial_D8.0mm_P3.50mm,C2898774,自己焊（插件）,舵机储能电解，位置与 V3.1 相同；1 脚正极
+2,"C2,C7",100nF,C_0402_1005Metric,C3891429,嘉立创贴片,
+1,C3,10nF,C_0402_1005Metric,C15195,嘉立创贴片,软启动
+1,C5,1uF,C_0402_1005Metric,C52923,嘉立创贴片,EN 上电延时，紧贴模组 3 脚
+1,C6,3.3nF,C_0603_1608Metric,C1613,嘉立创贴片,
+1,C9,22uF 25V,C_0805_2012Metric,C45783,嘉立创贴片,V3.1 是两颗 22uF 6.3V 0603
+1,C10,1uF,C_0402_1005Metric,C527031,嘉立创贴片,
+5,"C11,C20,C_MUX1,C_MUX2,C_MUX3",100nF,C_0402_1005Metric,C3152552,嘉立创贴片,
+2,"C12,C13",10uF 25V,C_0805_2012Metric,C15850,嘉立创贴片,U2 输入电容，V3.1 用的是 6.3V 0402
+1,C14NB,10uF,C_0402_1005Metric,C15525,嘉立创贴片,
+1,C17,22uF,C_0603_1608Metric,C59461,嘉立创贴片,
+1,C19,47pF,C_0402_1005Metric,C1567,嘉立创贴片,
+1,CN1,XH2.54-2P BAT,JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical,C22391422,自己焊（插件）,电池座：1 脚（靠 USB 一侧）是电池正极。位置和极性与 V3.1 相同，接电池前用万用表确认插头极性
+1,D1,SS54,D_SMA,C123946,嘉立创贴片,
+1,JST1,XH2.54-4P I2C,JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical,C144395,自己焊（插件）,GND 3V3 SCL SDA，位置和线序与 V3.1 相同
+1,L1,4.7uH APH0630,L_APV_APH0630,C5349705,嘉立创贴片,
+1,LED1,KT-0603R,LED_0603_1608Metric,C2286,嘉立创贴片,3.3V 电源指示
+2,"Q_BAT,Q_USB",CSD25402Q3A,VSON-8_3.3x3.3mm_P0.65mm_NexFET,C111356,嘉立创贴片,漏极接电池、源极接 VSYS：关断时体二极管反偏，USB 的 12V 不会倒灌进电池
+2,"R1,R13",4.7k,R_0402_1005Metric,C25900,嘉立创贴片,
+1,R2,62k 0.1%,R_0603_1608Metric,C136961,嘉立创贴片,0.8V x (1 + 62k/10k) = 5.76V
+2,"R3,R4",1k,R_0402_1005Metric,C11702,嘉立创贴片,CH224K 供电限流
+5,"R5,R7,R8,R12,R15",10k,R_0402_1005Metric,C25744,嘉立创贴片,VBUS 检测
+1,R6,45.3k,R_0603_1608Metric,C325695,嘉立创贴片,0.6V x (1 + 45.3k/10k) = 3.32V
+1,R9,100k,R_0402_1005Metric,C25741,嘉立创贴片,
+1,R11,24k,R_0603_1608Metric,C23352,嘉立创贴片,CFG1 对地 24k = 请求 12V
+1,R14,33k,R_0402_1005Metric,C25779,嘉立创贴片,
+1,RST,RST,KEY-SMD_L4.0-W3.0-LS4.9-1,C49234124,嘉立创贴片,
+1,S0,R1 CH0,ServoHeader_1x03_Dense,C52016391,自己焊（插件）,1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组
+1,S1,R2 CH2,ServoHeader_1x03_Dense,C52016391,自己焊（插件）,1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组
+1,S2,L1 CH4,ServoHeader_1x03_Dense,C52016391,自己焊（插件）,1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组
+1,S3,L2 CH6,ServoHeader_1x03_Dense,C52016391,自己焊（插件）,1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组
+1,S4,R4 CH8,ServoHeader_1x03_Dense,C52016391,自己焊（插件）,1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组
+1,S5,R3 CH10,ServoHeader_1x03_Dense,C52016391,自己焊（插件）,1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组
+1,S6,L3 CH12,ServoHeader_1x03_Dense,C52016391,自己焊（插件）,1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组
+1,S7,L4 CH14,ServoHeader_1x03_Dense,C52016391,自己焊（插件）,1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组
+1,S8,PAN CH11,ServoHeader_1x03_Dense,C52016391,自己焊（插件）,1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组
+1,S9,TILT CH15,ServoHeader_1x03_Dense,C52016391,自己焊（插件）,1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组
+1,U1,ESP32-S3-WROOM-1-N16R8,WIRELM-SMD_ESP32-S3-WROOM-1,C2913202,嘉立创贴片,位置与 V3.1 相同，天线朝板子左侧
+1,U2,TPS54531DDA,HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm_ThermalVias,C544938,嘉立创贴片,EN 悬空 = 常开
+1,U3,SY8120B1ABC,SOT-23-6,C88474,嘉立创贴片,
+1,U4,4.7uH APH0420,L_APV_APH0420,C5349668,嘉立创贴片,3.3V 电感（沿用 V3.1 的位号）
+1,U5,PCA9685PW,TSSOP-28_4.4x9.7mm_P0.65mm,C2678753,嘉立创贴片,I2C 地址 0x40
+1,U6,EXPANSION,PinHeader_1x10_Dense,,自己焊（插件）,4~10 脚 = 7 针 SPI 屏：GND VCC SCL SDA RES DC CS/BLK
+1,U7,LTC4416EMS,MSOP-10_3x3mm_P0.5mm,C694754,嘉立创贴片,两路都使能，哪路电压高用哪路
+1,U8,CH224K,SSOP-10-1EP_3.9x4.9mm_P1mm_EP2.1x3.3mm,C970725,嘉立创贴片,PD 诱骗 12V；DP/DM 悬空，只用 CC 协商
+1,USBC1,TYPE-C-31-M-12,USB_C_Receptacle_HRO_TYPE-C-31-M-12,C165948,嘉立创贴片,位置与 V3.1 相同，插口朝板子右侧

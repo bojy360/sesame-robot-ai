@@ -1,0 +1,81 @@
+# Sesame Distro Board V4.0
+
+在 V3.1 外形上把舵机扩到 **10 路**（8 条腿 + 云台），舵机 PWM 改由板载 **PCA9685** 输出，引脚与现有 ESP-IDF 固件一致。电源链路仍是 USB-C PD + 电池二选一 + TPS54531 舵机 5V + SY8120 3.3V。
+
+> [!WARNING]
+> 已通过 KiCad ERC / DRC（无错误），**尚未实物验证**。第一次建议打 5 片、贴 1～2 片，按文末步骤上电。
+
+| 正面 | 背面 |
+| --- | --- |
+| <img src="docs/render-top.png" alt="V4.0 正面" width="100%"> | <img src="docs/render-bottom.png" alt="V4.0 背面" width="100%"> |
+
+原理图见 [docs/schematic.pdf](docs/schematic.pdf)。打板文件在 [production/](production/)。
+
+## 相对 V3.1 的改动
+
+| 项目 | V3.1 | V4.0 |
+| --- | --- | --- |
+| 舵机 | ESP32 GPIO 直驱 8 路 | PCA9685 驱 10 路（腿 CH0/2/…/14，云台 CH11/15） |
+| 电源切换 MOS | 源极接输入（体二极管会倒灌） | 漏极接输入、源极接 VSYS |
+| VSYS / 舵机陶瓷电容 | 6.3V | 25V |
+| 扩展排针 | 杂项 IO | 7 针 SPI 屏线序（GND VCC SCL SDA RES DC CS/BLK） |
+| 层数 | 2 层 | 4 层（内层 1 整层 GND） |
+| 外形 / 安装孔 / USB / 电池座 | — | 与 V3.1 相同 |
+
+## 主要功能
+
+- **MCU：** ESP32-S3-WROOM-1-N16R8，天线朝板子左端
+- **舵机：** PCA9685（I²C `0x40`，SDA=GPIO8 / SCL=GPIO9），10 个 3P 排针 `S0`～`S9`
+- **舵机电源：** TPS54531，约 5.76V / 5A，仅电池或 PD 协商后的系统电源供电
+- **逻辑电源：** SY8120B1，3.3V
+- **USB-C：** CH224K 诱骗 12V；与电池经 LTC4416 + 双 P-MOS 二选一
+- **电池：** XH2.54 2P + 外接电源开关焊盘
+- **扩展：** I2C 的 4P XH；扩展排针可直接焊 7 针 SPI 屏
+
+### 舵机排针（从左到右）
+
+| 位号 | 关节 | PCA9685 通道 |
+| --- | --- | --- |
+| S0～S7 | R1 R2 L1 L2 R4 R3 L3 L4 | CH0 2 4 6 8 10 12 14 |
+| S8 / S9 | PAN / TILT | CH11 / CH15 |
+
+每个排针：靠板边 = GND，中间 = 5.76V，靠模组 = 信号。
+
+### 扩展排针 U6（从左到右）
+
+`5Vs` · `IO1` · `IO2` · `GND` · `3V3` · `IO11(SCL)` · `IO12(SDA)` · `IO15(RES)` · `IO14(DC)` · `IO13(CS/BLK)`
+
+后 7 脚顺序与现有 7 针 SPI 屏一致。
+
+## 文件
+
+```text
+distro-v4.0/
+├── production/     Gerber、bom_jlc.csv、cpl_jlc.csv、bom_all.csv
+├── docs/           原理图 PDF、3D 渲染
+├── kicad/          KiCad 10 工程（双击 sesame-distro-v4.kicad_pro）
+└── scripts/        生成脚本；连接和摆放都在 design.py
+```
+
+## 下单（嘉立创）
+
+1. 上传 `production/Gerber_Sesame-Distro-Board-V4.0.zip`：4 层、1.6mm、默认叠层。
+2. SMT 选**单面（顶面）**，上传 `bom_jlc.csv` 和 `cpl_jlc.csv`。
+3. 自己焊：`S0`～`S9` 排针、`CN1` 电池座、`JST1`、`U6` 排针、`C1` 电解电容；开关线焊到 `H3`/`H4`。
+
+核对方向：ESP32 天线朝左；所有 IC 1 脚对准丝印；`C1` 正极朝丝印 `+`；USB-C 开口朝板外。
+
+## 上电
+
+1. 不上电量短路：电池正、`5V_SERVO`、`3V3` 对 GND 都不能通。
+2. 只插 USB：LED 亮，电脑能识别；再烧录固件。
+3. 接电池、开开关、不插舵机：舵机排针中间脚约 5.7～5.8V。
+4. 先插 1 个舵机，再加到 10 个。
+
+## 改设计
+
+```bash
+hardware/pcb/distro-v4.0/scripts/build.sh
+```
+
+需要 KiCad 10、Java，以及 [`../../pcb_ai/scripts/freerouting.jar`](../../pcb_ai/scripts/freerouting.jar)。只改文档或导出时可用 `build.sh --no-route`（在已有布线的板上）。

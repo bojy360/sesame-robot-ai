@@ -1,16 +1,29 @@
 # PCB Schematics
 
-Electronic schematics and PCB designs for the Sesame Robot Project. There are two versions of the Sesame Distro Board available: V3.1 (current), V2 (legacy), and V1 (legacy).
+Electronic schematics and PCB designs for the Sesame Robot Project. Distro Board versions: **V4.0** (KiCad, 10 servos + PCA9685), **V3.1** (EasyEDA, kits), plus legacy V2 / V1.
 
 > [!NOTE]
 > **For Sesame Build Kits:** All Sesame Build Kits include a pre-flashed Sesame Distro Board V3 (or earlier V2), so you don't need to order or assemble a board separately.
 
 > [!TIP]
-> **Building from Scratch?** If you're building a Sesame Robot from scratch, we recommend using the **S2 Mini with hand wiring approach** for the easiest assembly experience. The V2/V3 distro boards use advanced SMD components that require specialized soldering skills or PCB assembly services.
+> **Building from Scratch?** If you're building a Sesame Robot from scratch, we recommend using the **S2 Mini with hand wiring approach** for the easiest assembly experience. The V2/V3/V4 distro boards use advanced SMD components that require specialized soldering skills or PCB assembly services.
 
 ---
 
-## Sesame Distro Board V3.1 (Current)
+## Sesame Distro Board V4.0 (KiCad)
+
+The **Sesame Distro Board V4.0** keeps the V3.1 outline and mounts, and adds:
+
+- **10 servo headers** driven by an on-board **PCA9685** (same channel map as the ESP-IDF firmware: legs on even channels, pan/tilt on CH11/CH15)
+- Corrected power-mux MOSFET orientation (no body-diode backfeed)
+- 4-layer stack with a solid GND inner layer
+- Expansion header wired for a 7-pin SPI display
+
+KiCad project, Gerbers, BOM, and assembly notes: [`distro-v4.0/`](distro-v4.0/). **Not hardware-verified yet.**
+
+---
+
+## Sesame Distro Board V3.1 (Kits / EasyEDA)
 
 The **Sesame Distro Board V3.1** is the latest version and features:
 
