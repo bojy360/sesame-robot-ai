@@ -374,7 +374,7 @@
   "pcbnew": {
     "last_paths": {
       "idf": "",
-      "netlist": "",
+      "netlist": "sesame-distro-v4.net",
       "plot": "",
       "specctra_dsn": "",
       "step": "",
