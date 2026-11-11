@@ -18,7 +18,7 @@
 | 舵机 | ESP32 GPIO 直驱 8 路 | PCA9685 驱 10 路（腿 CH0/2/…/14，云台 CH11/15） |
 | 电源切换 MOS | 源极接输入（体二极管会倒灌） | 漏极接输入、源极接 VSYS |
 | VSYS / 舵机陶瓷电容 | 6.3V | 25V |
-| 扩展排针 | 杂项 IO | 7 针 SPI 屏线序（GND VCC SCL SDA RES DC CS/BLK） |
+| 扩展排针 | 杂项 IO | 10 针：电源集中在一头（GND 3V3 5V），IO1、IO2、IO11～IO15 按编号排；默认不贴，留孔 |
 | 层数 | 2 层 | 4 层（内层 1 整层 GND） |
 | 外形 | 64.9 × 28.8 mm | 约 71.5 × 32.5 mm，按 TFT130 大屏上壳内腔加大 |
 | 安装孔 | 2 颗 M2（USB 端） | 4 颗 M2：USB 端 2 颗不变 + 天线前 2 颗 |
@@ -32,7 +32,7 @@
 - **逻辑电源：** SY8120B1，3.3V
 - **USB-C：** CH224K 诱骗 12V；与电池经 LTC4416 + 双 P-MOS 二选一
 - **电池：** XH2.54 2P + 外接电源开关焊盘
-- **扩展：** I2C 的 4P XH；扩展排针可直接焊 7 针 SPI 屏
+- **扩展：** I2C 的 4P XH（SDA=GPIO8 / SCL=GPIO9，和 PCA9685 同一条总线）；10 针扩展排针（默认不贴，留孔）
 
 ### 舵机排针（从左到右）
 
@@ -45,9 +45,15 @@
 
 ### 扩展排针 U6（从左到右）
 
-`5Vs` · `IO1` · `IO2` · `GND` · `3V3` · `IO11(SCL)` · `IO12(SDA)` · `IO15(RES)` · `IO14(DC)` · `IO13(CS/BLK)`
+`GND` · `3V3` · `5V` · `IO1` · `IO2` · `IO11` · `IO12` · `IO13` · `IO14` · `IO15`
 
-后 7 脚顺序与现有 7 针 SPI 屏一致。
+1 脚 `GND` 是方焊盘。`5V` 是舵机那一路电源（约 5.76V），和舵机共用，接 5V 外设可以，别接对电源干净度要求高的东西。默认不贴排针（DNP），要用时自己焊排针或直接焊线。
+
+7 针 SPI 屏（SSD1306 OLED / ST7789 TFT，`firmware/espidf` 的接法）不能再直接插，用杜邦线这样接：
+
+| 屏 | `GND` | `VCC` | `D0` / `SCL` | `D1` / `SDA` | `RES` | `DC` | `CS` / `BLK` |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| U6 | `GND` | `3V3` | `IO11` | `IO12` | `IO15` | `IO14` | `IO13` |
 
 ## 安装
 
@@ -69,14 +75,14 @@ distro-v4.0/
 ├── production/     Gerber、bom_jlc.csv、cpl_jlc.csv、bom_all.csv
 ├── docs/           原理图 PDF、3D 渲染
 ├── kicad/          KiCad 10 工程（双击 sesame-distro-v4.kicad_pro）
-└── scripts/        生成脚本；连接和摆放都在 design.py
+└── scripts/        最初生成板子用的脚本，已不再维护（见“改设计”）
 ```
 
 ## 下单（嘉立创）
 
 1. 上传 `production/Gerber_Sesame-Distro-Board-V4.0.zip`：4 层、1.6mm、默认叠层。
 2. SMT 选**单面（顶面）**，上传 `bom_jlc.csv` 和 `cpl_jlc.csv`。
-3. 自己焊：`S0`～`S9` 排针、`CN1` 电池座、`JST1`、`U6` 排针、`C1` 电解电容；开关线焊到 `H3`/`H4`。
+3. 自己焊：`S0`～`S9` 排针、`CN1` 电池座、`JST1`、`C1` 电解电容；开关线焊到 `H3`/`H4`。`U6` 扩展排针默认不贴，要用再焊。
 
 核对方向：ESP32 天线朝左；所有 IC 1 脚对准丝印；`C1` 正极朝丝印 `+`；USB-C 开口朝板外。
 
@@ -89,8 +95,13 @@ distro-v4.0/
 
 ## 改设计
 
-```bash
-hardware/pcb/distro-v4.0/scripts/build.sh
-```
+以 `kicad/` 里的 KiCad 工程为准，直接在 KiCad 里改，或者让 AI 通过 AIMech 改：
 
-需要 KiCad 10、Java，以及 [`../../pcb_ai/scripts/freerouting.jar`](../../pcb_ai/scripts/freerouting.jar)。只改文档或导出时可用 `build.sh --no-route`（在已有布线的板上）。
+- 用 AIMech 打开这个 PCB 工程，会按工程打开 KiCad（PCB 编辑器和原理图编辑器在同一个 KiCad 里），并和 AIMech 实时联动。
+- 改了原理图（换脚、改网络、改元件属性），在 PCB 编辑器里用“工具 → 从原理图更新 PCB”同步，再补走线、跑 DRC。
+- 布线、丝印、元件属性这些可以让 AI 通过 AIMech 的 MCP 工具改（`pcb_objects`、`pcb_edit`、`pcb_autoroute`），改前改后自动对比 DRC，可以撤销。
+
+> [!WARNING]
+> `scripts/` 是最初生成板子用的（`build.sh` → `design.py` 等），之后的改动只在 KiCad 文件里：按功能区印的丝印、`U6` 换脚并改成不贴、删掉压在丝印下的缝合过孔等。**不要再运行 `build.sh`**，它会重新生成原理图和 PCB，把这些改动全部覆盖。
+
+`production/` 里的 Gerber、BOM、坐标文件，以及 `docs/` 里的原理图 PDF 和渲染图，都是这些改动之前导出的。下单前用 AIMech 的“打板前质检”重新检查并生成生产文件。
