@@ -78,6 +78,9 @@ public:
     // feedback, so this cannot tell whether a servo is physically attached.
     ServoSelfTestResult SelfTest();
     bool ready() const { return ready_; }
+    // The shared I2C bus (GPIO8/9), also used by the BQ25798 charger; null
+    // until Initialize() has created it.
+    i2c_master_bus_handle_t bus() const { return i2c_bus_; }
 
 private:
     esp_err_t WriteRegister(uint8_t reg, const uint8_t* data, size_t length);

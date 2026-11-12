@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'ble/battery_indicator.dart';
 import 'ble/ble_connect_page.dart';
 import 'ble/ble_robot_controller.dart';
 import 'ble/sesame_ble_protocol.dart';
@@ -44,6 +45,7 @@ class _RobotInfoPageState extends State<RobotInfoPage>
     if (_ble.connected) {
       _refresh();
       _refreshFaceStyle();
+      _refreshBattery();
     }
     if (WechatNoticeSource.supported) {
       WidgetsBinding.instance.addObserver(this);
@@ -78,6 +80,7 @@ class _RobotInfoPageState extends State<RobotInfoPage>
     if (connected && !_wasConnected) {
       _refresh();
       _refreshFaceStyle();
+      _refreshBattery();
     }
     _wasConnected = connected;
     if (mounted) setState(() {});
@@ -98,6 +101,15 @@ class _RobotInfoPageState extends State<RobotInfoPage>
       if (mounted) setState(() => _error = '读取失败：${_describe(error)}');
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _refreshBattery() async {
+    if (!_ble.supportsBattery) return;
+    try {
+      await _ble.refreshBattery();
+    } catch (error) {
+      debugPrint('battery read failed: $error');
     }
   }
 
@@ -170,6 +182,27 @@ class _RobotInfoPageState extends State<RobotInfoPage>
                     child: const Text('连接'),
                   ),
           ),
+          if (connected && _ble.supportsBattery) ...[
+            const SectionHeader(
+              '电池',
+              trailing: InfoButton(
+                title: '电池',
+                text:
+                    '电量按电池静置电压估算，走动时会有起伏。'
+                    '电量过低时机器人会关闭全部舵机并拒绝动作，充一会儿电后自动恢复。'
+                    '关着电源开关也能用 USB-C 充电。',
+              ),
+            ),
+            ValueListenableBuilder<BatteryStatus?>(
+              valueListenable: _ble.battery,
+              builder: (context, status, _) => status == null
+                  ? const ListTile(
+                      leading: Icon(Icons.battery_unknown),
+                      title: Text('读取中…'),
+                    )
+                  : _BatteryDetails(status: status),
+            ),
+          ],
           if (connected && _ble.supportsFaceStyle) ...[
             const SectionHeader('屏幕'),
             ValueListenableBuilder<FaceStyle?>(
@@ -487,6 +520,54 @@ class _WechatNoticeTile extends StatelessWidget {
         children: [Text(state), chevron],
       ),
       onTap: access == null ? null : WechatNoticeSource.openAccessSettings,
+    );
+  }
+}
+
+class _BatteryDetails extends StatelessWidget {
+  const _BatteryDetails({required this.status});
+
+  final BatteryStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        ListTile(
+          leading: Icon(
+            batteryIcon(status),
+            color: batteryColor(context, status),
+          ),
+          title: Text(status.label),
+          trailing: status.present && !status.stale
+              ? Text(status.voltageLabel, style: theme.textTheme.bodySmall)
+              : null,
+        ),
+        if (status.present && !status.stale)
+          ListTile(
+            leading: const Icon(Icons.bolt_outlined),
+            title: const Text('电流'),
+            trailing: Text(
+              status.currentLabel,
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
+        ListTile(
+          leading: Icon(status.usb ? Icons.usb : Icons.usb_off),
+          title: const Text('USB-C'),
+          trailing: Text(
+            status.usb ? '已接入' : '未接入',
+            style: theme.textTheme.bodySmall,
+          ),
+        ),
+        if (status.level == BatteryLevel.critical)
+          const ErrorBanner('电量过低，舵机已关闭，请先充电'),
+        if (status.faults != 0)
+          ErrorBanner(
+            '充电芯片报故障：0x${status.faults.toRadixString(16).padLeft(4, '0')}',
+          ),
+      ],
     );
   }
 }

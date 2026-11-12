@@ -92,6 +92,10 @@ esp_err_t MotionController::Start() {
 
 esp_err_t MotionController::Submit(const MotionRequest& request) {
     if (queue_ == nullptr) return ESP_ERR_INVALID_STATE;
+    if (power_locked_.load() && request.command != MotionCommand::Stop &&
+        request.command != MotionCommand::Disable) {
+        return ESP_ERR_NOT_ALLOWED;
+    }
     return xQueueOverwrite(queue_, &request) == pdTRUE ? ESP_OK : ESP_FAIL;
 }
 

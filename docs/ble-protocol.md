@@ -62,6 +62,7 @@ Wi-Fi 配网是**独立的 GATT 服务**（见下文「Wi-Fi 配网服务」）�
 | `canvas.close` | — | 屏幕正在（或即将）显示画布时回到待机表情；正在显示其他表情时不改变屏幕 |
 | `gimbal` | `pan`、`tilt`、`dpan`、`dtilt`、`vpan`、`vtilt`、`track`（均可选） | 摄像头云台，见下文 |
 | `face.style` | `style`（可选：`classic` / `color`） | 屏幕表情套装：`classic` 为 128×64 单色位图，`color` 为 240×240 彩屏的程序化彩色动画表情（仅 `faceStyle` 能力）。给出 `style` 时切换并保存到机器人 NVS（重启后保留），立即重画当前表情；提示、画布和配对码不受影响。响应带 `faceStyle`（当前套装）。没有彩色版本的表情（猜拳手势）在 `color` 下仍显示位图 |
+| `battery` | — | 读取电池和充电芯片状态（仅 `battery` 能力），见下文 |
 | `ping` | — | 连通性测试 |
 
 ## 响应（`0003` 通知）
@@ -85,6 +86,8 @@ Wi-Fi 配网是**独立的 GATT 服务**（见下文「Wi-Fi 配网服务」）�
 | `busy` | 运动队列不可用 |
 | `unknown_joint` | `joint` 不是 `R1`…`L4` 或 0–7 |
 | `driver_unavailable` | PCA9685 初始化失败，舵机驱动不可用 |
+| `battery_low` | 电池电量过低，舵机已关闭，运动命令（`stop`、`off` 除外）、`wiggle` 和 `gimbal` 一律拒绝，充电后自动恢复 |
+| `battery_unavailable` | 主板上没有 BQ25798 充电芯片（`battery` 请求） |
 
 `selftest` 响应：
 
@@ -115,6 +118,12 @@ SG90 舵机没有反馈信号，`selftest` **无法判断舵机是否插好或�
 - 同样的字段也可通过 Wi-Fi 的 `POST /api/gimbal` 发送（见 `firmware/espidf/README.md`，VR 驾驶舱使用），两者共用固件中的同一段解析代码。
 - 数值越界（绝对值 >180、步进超过 ±30 或速度超过 ±180）返回 `bad_request`；PCA9685 不可用返回 `driver_unavailable`。
 
+`battery` 响应字段和 `battery` 事件相同：
+
+```json
+{"v":1,"id":17,"ok":true,"bat":true,"pct":76,"mv":7820,"ma":-850,"usb":false,"charge":"none","level":"ok","fault":0,"stale":false}
+```
+
 ## 事件（`0003` 通知，无 `id`）
 
 固件主动推送的消息带 `event` 字段、不带 `id`，客户端据此与响应区分。
@@ -129,6 +138,28 @@ SG90 舵机没有反馈信号，`selftest` **无法判断舵机是否插好或�
 - 固件每 50 ms 检查一次，角度有变化才推送；客户端订阅 `0003` 通知后立即推送一次当前值。
 - App 用它驱动 3D 模型与实物同步。角度是固件发出的指令值，不是舵机的实际位置反馈（SG90 无反馈），舵机卡住或未供电时模型仍会显示指令角度。
 
+### `battery`：电池（仅 `battery` 能力）
+
+```json
+{"v":1,"event":"battery","bat":true,"pct":76,"mv":7820,"ma":-850,"usb":false,"charge":"none","level":"ok","fault":0,"stale":false}
+```
+
+固件每秒读一次主板上的 BQ25798 充电芯片（I2C 地址 0x6B，和 PCA9685 共用 GPIO8/9）。`pct`、`charge`、`level`、`usb`、`bat`、`fault`、`stale` 有变化时推送，否则每 10 s 推送一次；客户端订阅 `0003` 通知后立即推送一次。没有充电芯片的主板（V3、SuperMini 接线）不声明 `battery` 能力，也不推送。
+
+| 字段 | 含义 |
+|---|---|
+| `bat` | 是否接着电池；为 `false` 时 `pct` 为 0，`level` 恒为 `ok`（只靠 USB 供电） |
+| `pct` | 估算电量 0–100：电池电压减去电流乘以 0.2 Ω（电池内阻和线阻）得到静置电压，约 8 s 平滑后按单节锂电池开路电压曲线换算；电池供电时只降不升（换了更满的电池除外），充满（`charge` 为 `done`）时为 100。走动时会有几个百分点的起伏，只作参考 |
+| `mv` | 电池端电压，mV |
+| `ma` | 电池电流，mA，正为充入、负为放出 |
+| `usb` | USB-C 输入电源正常（PG_STAT） |
+| `charge` | `none` 未充电、`pre` 预充（涓流）、`fast` 恒流快充、`taper` 恒压（含补充充电）、`done` 已充满 |
+| `level` | `ok`；`low`：静置电压低于每节 3.60 V（约 10 %），只提示；`critical`：静置电压低于每节 3.40 V（约 3 %），或电池供电时端电压连续 3 次（3 s）低于每节 3.20 V。进入 `critical` 时固件停止动作、关闭全部舵机（腿和云台）、显示 `sleepy` 表情，之后拒绝运动（`battery_low`），直到静置电压回到每节 3.65 V 以上 |
+| `fault` | 充电芯片故障标志：`FAULT_Status_0`（去掉 IBAT 调节标志）左移 8 位或上 `FAULT_Status_1`，0 为正常，非 0 时对照 BQ25798 规格书 |
+| `stale` | 连续 5 次读不到芯片，其他字段是最后一次的读数；此时保持原来的 `level`，不会因为读不到而锁定或解锁 |
+
+固件不改充电参数（电流、电压仍由主板上的 PROG 电阻决定），只喂充电芯片的看门狗、打开电池放电电流检测（EN_IBAT）和单次 ADC 转换；ESP32 停止运行 40 s 后芯片自动回到默认设置。电量估算和阈值未经实物验证。
+
 直接读取 `0003` 返回当前状态：`{"v":1,"currentCommand":"stand","currentFace":"stand","faceStyle":"classic"}`。
 
 ## 设备信息（读取 `0004`）
@@ -137,7 +168,7 @@ SG90 舵机没有反馈信号，`selftest` **无法判断舵机是否插好或�
 {"v":1,"name":"Sesame-A1B2","model":"sesame","fw":"589da6a","caps":["control","status","selftest","joints","wifi","notice","gimbal","canvas","faceStyle"]}
 ```
 
-`caps` 列出固件支持的能力，App 据此决定显示哪些功能（`notice`：支持 `notice` / `notice.show` 提示屏；`gimbal`：支持摄像头云台；`canvas`：屏幕可同步显示 16×16 像素画，240×240 彩屏铺满整屏显示原色，128×64 OLED 居中显示 64×64 单色版；`faceStyle`：屏幕为 240×240 彩屏，可用 `face.style` 切换彩色表情，OLED 固件不声明）。
+`caps` 列出固件支持的能力，App 据此决定显示哪些功能（`notice`：支持 `notice` / `notice.show` 提示屏；`gimbal`：支持摄像头云台；`canvas`：屏幕可同步显示 16×16 像素画，240×240 彩屏铺满整屏显示原色，128×64 OLED 居中显示 64×64 单色版；`faceStyle`：屏幕为 240×240 彩屏，可用 `face.style` 切换彩色表情，OLED 固件不声明；`battery`：主板有 BQ25798 充电芯片，支持 `battery` 请求和事件）。
 
 ## Wi-Fi 配网服务
 

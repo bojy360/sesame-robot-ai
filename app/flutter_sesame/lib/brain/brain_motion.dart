@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 
 import '../ble/ble_robot_controller.dart';
+import '../ble/sesame_ble_protocol.dart';
 import '../data/app_database.dart';
 import '../motion_library.dart';
 import '../robot_pose.dart';
@@ -170,6 +171,7 @@ class BrainMotion extends ChangeNotifier {
   String? _localBusy(DateTime now) {
     final owner = ble.lastMotionAt;
     if (owner != null && now.difference(owner) < ownerQuiet) return '主人在操作';
+    if (ble.battery.value?.level == BatteryLevel.critical) return '电量过低';
     // A motion's face would cover the picture on the robot's screen.
     if (brain.showsDoodle && ble.supportsCanvas) return '屏幕在显示画';
     final until = _runningUntil;

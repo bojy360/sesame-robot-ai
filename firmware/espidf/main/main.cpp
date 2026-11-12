@@ -8,6 +8,7 @@
 #include "ble_controller.hpp"
 #include "motion_controller.hpp"
 #include "oled_display.hpp"
+#include "power_monitor.hpp"
 #include "servo_controller.hpp"
 #include "web_controller.hpp"
 #include "wifi_manager.hpp"
@@ -43,11 +44,13 @@ sesame::CameraLink* const kCameraLink = &camera_link;
 constexpr bool kRemoteCamera = false;  // OV2640 wired to this board
 sesame::CameraLink* const kCameraLink = nullptr;
 #endif
+sesame::PowerMonitor power_monitor(motion_controller, gimbal_controller);
 sesame::WebController web_controller(motion_controller, face_controller, servo_controller,
                                      gimbal_controller, wifi_manager, camera_controller,
-                                     kCameraLink);
+                                     power_monitor, kCameraLink);
 sesame::BleController ble_controller(motion_controller, face_controller, servo_controller,
-                                     gimbal_controller, wifi_manager, kCameraLink);
+                                     gimbal_controller, wifi_manager, power_monitor,
+                                     kCameraLink);
 
 void PrintHelp() {
     std::puts(
@@ -66,6 +69,7 @@ void PrintHelp() {
         "  gimbal <pan> <tilt>       Point the camera gimbal (90 90 = center)\n"
         "  gimbal off                Disable the gimbal servos\n"
         "  status                     Show controller state and calibration\n"
+        "  battery                    Show the BQ25798 battery and charger readings\n"
         "  selftest                   Check PCA9685 link and channel registers\n"
         "  camera                     Capture one JPEG frame (or show the ESP32-CAM link)\n"
         "  flash <0|1>                Switch the camera fill light\n"
@@ -80,6 +84,26 @@ void PrintCameraLink() {
                     sesame::camlink::CameraWifiStateName(camera.state), camera.ssid,
                     camera.ip[0] ? camera.ip : "-", camera.rssi);
     }
+}
+
+void PrintBattery() {
+    if (!power_monitor.present()) {
+        std::puts("battery: no BQ25798 charger on this board");
+        return;
+    }
+    const sesame::PowerStatus power = power_monitor.status();
+    if (!power.valid) {
+        std::puts("battery: no reading");
+        return;
+    }
+    std::printf("battery: %s %u%% %umV %dmA (%us) charge=%s level=%s%s\n",
+                power.battery ? "present" : "absent", power.percent, power.battery_mv,
+                power.battery_ma, power.cells, sesame::ChargeStateName(power.charge),
+                sesame::BatteryLevelName(power.level),
+                motion_controller.power_locked() ? " motion-locked" : "");
+    std::printf("usb=%s vbus=%umV sys=%umV charger=%dC faults=0x%04X\n",
+                power.usb ? "yes" : "no", power.usb_mv, power.system_mv, power.charger_temp_c,
+                power.faults);
 }
 
 void PrintStatus() {
@@ -102,6 +126,7 @@ void PrintStatus() {
     std::printf("gimbal pan=%d tilt=%d\n",
                 servo_controller.GimbalAngle(sesame::GimbalAxis::Pan),
                 servo_controller.GimbalAngle(sesame::GimbalAxis::Tilt));
+    PrintBattery();
 }
 
 bool SubmitNamedMotion(const char* line) {
@@ -109,7 +134,11 @@ bool SubmitNamedMotion(const char* line) {
     if (!sesame::ParseMotionCommand(line, &command)) return false;
     const sesame::MotionRequest request{command, sesame::Joint::R1, 90};
     const esp_err_t error = motion_controller.Submit(request);
-    if (error != ESP_OK) ESP_LOGE(kLogTag, "submit failed: %s", esp_err_to_name(error));
+    if (error == ESP_ERR_NOT_ALLOWED) {
+        ESP_LOGE(kLogTag, "battery too low to move; charge it first (see `battery`)");
+    } else if (error != ESP_OK) {
+        ESP_LOGE(kLogTag, "submit failed: %s", esp_err_to_name(error));
+    }
     return true;
 }
 
@@ -123,6 +152,10 @@ void HandleConsoleLine(char* line) {
     }
     if (strcasecmp(line, "status") == 0) {
         PrintStatus();
+        return;
+    }
+    if (strcasecmp(line, "battery") == 0) {
+        PrintBattery();
         return;
     }
     if (strcasecmp(line, "selftest") == 0) {
@@ -301,6 +334,12 @@ extern "C" void app_main(void) {
                  esp_err_to_name(camera_error));
     }
     ESP_ERROR_CHECK(motion_controller.Start());
+    // Boards without a BQ25798 (SuperMini wiring, V3) simply have no battery
+    // readings or low-battery lock.
+    const esp_err_t power_error = power_monitor.Start(servo_controller.bus());
+    if (power_error != ESP_OK && power_error != ESP_ERR_NOT_FOUND) {
+        ESP_LOGW(kLogTag, "battery monitor unavailable: %s", esp_err_to_name(power_error));
+    }
     // Wi-Fi is station-only and provisioned over BLE; the robot stays
     // controllable over BLE and serial if it is unavailable.
     const esp_err_t wifi_error = wifi_manager.Start();

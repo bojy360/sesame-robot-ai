@@ -51,6 +51,7 @@ std::atomic<uint16_t> g_conn_handle{BLE_HS_CONN_HANDLE_NONE};
 uint16_t g_event_handle = 0;
 std::atomic<bool> g_event_subscribed{false};
 std::atomic<bool> g_force_joints{false};
+std::atomic<bool> g_force_battery{false};
 uint16_t g_wifi_event_handle = 0;
 std::atomic<bool> g_wifi_subscribed{false};
 esp_timer_handle_t g_joint_timer = nullptr;
@@ -226,7 +227,10 @@ int GapEvent(ble_gap_event* event, void*) {
             if (event->subscribe.attr_handle == g_event_handle) {
                 g_event_subscribed = event->subscribe.cur_notify != 0;
                 // Send the current pose right away to a new subscriber.
-                if (g_event_subscribed) g_force_joints = true;
+                if (g_event_subscribed) {
+                    g_force_joints = true;
+                    g_force_battery = true;
+                }
             } else if (event->subscribe.attr_handle == g_wifi_event_handle) {
                 g_wifi_subscribed = event->subscribe.cur_notify != 0;
             }
@@ -318,6 +322,7 @@ void JointTimer(void*) {
         return;
     }
     g_controller->PublishJoints(g_force_joints.exchange(false));
+    g_controller->PublishBattery(g_force_battery.exchange(false));
 }
 
 void OnReset(int reason) {
@@ -362,6 +367,11 @@ int DecodeBase64(const char* input, uint8_t* output, size_t output_size) {
 
 // Writes {"v":1[,"id":N],"ok":...} followed by `extra` (already a JSON
 // fragment starting with ',' or empty).
+const char* SubmitError(esp_err_t result) {
+    if (result == ESP_OK) return nullptr;
+    return result == ESP_ERR_NOT_ALLOWED ? "battery_low" : "busy";
+}
+
 void WriteResponse(char* output, size_t output_size, bool has_id, uint32_t id, bool ok,
                    const char* error, const char* extra = "") {
     char id_field[20] = "";
@@ -446,6 +456,26 @@ void BleController::PublishJoints(bool force) {
     Notify(json);
 }
 
+void BleController::PublishBattery(bool force) {
+    if (!power_.present()) return;
+    const PowerStatus power = power_.status();
+    const int64_t now = esp_timer_get_time();
+    const PowerStatus& last = published_power_;
+    const bool changed = power.valid != last.valid || power.battery != last.battery ||
+                         power.usb != last.usb || power.charge != last.charge ||
+                         power.level != last.level || power.faults != last.faults ||
+                         power.percent != last.percent;
+    if (!force && !changed && now - battery_published_us_ < kBatteryRefreshUs) return;
+    published_power_ = power;
+    battery_published_us_ = now;
+    char fields[128];
+    FormatPowerFields(power, fields, sizeof(fields));
+    char json[kMaxResponseLength + 1];
+    snprintf(json, sizeof(json), "{\"v\":%u,\"event\":\"battery\",%s}", kProtocolVersion,
+             fields);
+    Notify(json);
+}
+
 void BleController::StopMotion() {
     motion_.Submit({MotionCommand::Stop, Joint::R1, 90});
     // A held gimbal arrow must not keep turning after the link drops.
@@ -463,9 +493,10 @@ void BleController::BuildInfo(char* output, size_t output_size) const {
     snprintf(output, output_size,
              "{\"v\":%u,\"name\":\"%s\",\"model\":\"sesame\",\"fw\":\"%.24s\","
              "\"caps\":[\"control\",\"status\",\"selftest\",\"joints\",\"wifi\",\"notice\","
-             "\"gimbal\",\"canvas\"%s]}",
+             "\"gimbal\",\"canvas\"%s%s]}",
              kProtocolVersion, g_device_name, esp_app_get_description()->version,
-             FaceController::SupportsColor() ? ",\"faceStyle\"" : "");
+             FaceController::SupportsColor() ? ",\"faceStyle\"" : "",
+             power_.present() ? ",\"battery\"" : "");
 }
 
 void BleController::HandleRequest(const char* request, char* response, size_t response_size) {
@@ -487,6 +518,16 @@ void BleController::HandleRequest(const char* request, char* response, size_t re
                  ",\"currentCommand\":\"%s\",\"currentFace\":\"%s\",\"faceStyle\":\"%s\"",
                  motion_.CurrentCommandName(), faces_.CurrentFaceName(),
                  FaceStyleName(faces_.style()));
+        WriteResponse(response, response_size, has_id, id, true, nullptr, extra);
+        return;
+    }
+    if (strcmp(op, "battery") == 0) {
+        if (!power_.present()) {
+            WriteResponse(response, response_size, has_id, id, false, "battery_unavailable");
+            return;
+        }
+        char extra[160] = ",";
+        FormatPowerFields(power_.status(), extra + 1, sizeof(extra) - 1);
         WriteResponse(response, response_size, has_id, id, true, nullptr, extra);
         return;
     }
@@ -518,8 +559,8 @@ void BleController::HandleRequest(const char* request, char* response, size_t re
         } else if (!servos_.ready()) {
             WriteResponse(response, response_size, has_id, id, false, "driver_unavailable");
         } else {
-            const bool ok = motion_.Submit(motion) == ESP_OK;
-            WriteResponse(response, response_size, has_id, id, ok, ok ? nullptr : "busy");
+            const char* error = SubmitError(motion_.Submit(motion));
+            WriteResponse(response, response_size, has_id, id, error == nullptr, error);
         }
         return;
     }
@@ -578,7 +619,7 @@ void BleController::HandleRequest(const char* request, char* response, size_t re
         error = "display_unavailable";
     } else if (has_command) {
         if (has_face) strlcpy(motion.face_override, face, sizeof(motion.face_override));
-        if (motion_.Submit(motion) != ESP_OK) error = "busy";
+        error = SubmitError(motion_.Submit(motion));
     } else if (faces_.SetFace(face) != ESP_OK) {
         error = "display_unavailable";
     }
@@ -687,7 +728,9 @@ void BleController::HandleNotice(const char* op, const char* request, bool has_i
 
 void BleController::HandleGimbal(const char* request, bool has_id, uint32_t id,
                                  char* response, size_t response_size) {
-    const char* error = servos_.ready() ? gimbal_.ApplyJson(request) : "driver_unavailable";
+    const char* error = !servos_.ready()         ? "driver_unavailable"
+                        : motion_.power_locked() ? "battery_low"
+                                                 : gimbal_.ApplyJson(request);
     if (error != nullptr) {
         WriteResponse(response, response_size, has_id, id, false, error);
         return;

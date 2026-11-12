@@ -153,4 +153,45 @@ void main() {
       {'v': 1, 'id': 3, 'op': 'face.style', 'style': 'color'},
     );
   });
+
+  test('parses a battery event from the firmware', () {
+    // Byte-for-byte what FormatPowerFields writes, with the largest values.
+    const event =
+        '{"v":1,"event":"battery","bat":true,"pct":100,"mv":65535,'
+        '"ma":-32768,"usb":false,"charge":"taper","level":"critical",'
+        '"fault":65535,"stale":false}';
+    expect(event.length, lessThanOrEqualTo(180));
+    final status = BatteryStatus.fromJson(SesameBle.decode(utf8.encode(event)));
+    expect(status.present, isTrue);
+    expect(status.milliamps, -32768);
+    expect(status.charge, ChargeState.taper);
+    expect(status.charge.charging, isTrue);
+    expect(status.level, BatteryLevel.critical);
+    expect(status.label, '电量过低');
+    expect(status.currentLabel, '放出 32768 mA');
+  });
+
+  test('labels battery states', () {
+    BatteryStatus parse(Map<String, Object> fields) =>
+        BatteryStatus.fromJson({'v': 1, 'event': 'battery', ...fields});
+    expect(
+      parse({'bat': true, 'pct': 76, 'charge': 'fast', 'level': 'ok'}).label,
+      '充电中 76%',
+    );
+    expect(parse({'bat': true, 'pct': 76, 'charge': 'none'}).label, '76%');
+    expect(parse({'bat': true, 'pct': 100, 'charge': 'done'}).label, '已充满');
+    expect(parse({'bat': false, 'usb': true}).label, '无电池 · USB 供电');
+    expect(parse({'bat': true, 'pct': 50, 'stale': true}).label, '读取失败');
+    // Unknown values from newer firmware fall back instead of throwing.
+    final future = parse({
+      'bat': true,
+      'pct': 150,
+      'charge': 'x',
+      'level': 'y',
+    });
+    expect(future.percent, 100);
+    expect(future.charge, ChargeState.none);
+    expect(future.level, BatteryLevel.ok);
+    expect(SesameBle.errorMessage('battery_low'), '电量过低，请先充电');
+  });
 }

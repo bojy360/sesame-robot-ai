@@ -46,6 +46,14 @@ class BleRobotController extends ChangeNotifier {
   bool get supportsFaceStyle =>
       (_info['caps'] as List<dynamic>? ?? const []).contains('faceStyle');
 
+  /// Battery and charger readings (`battery` event); `null` until the first
+  /// event, and always on boards without a charger.
+  final battery = ValueNotifier<BatteryStatus?>(null);
+
+  /// Whether the board reports its battery (`battery` capability).
+  bool get supportsBattery =>
+      (_info['caps'] as List<dynamic>? ?? const []).contains('battery');
+
   /// Face set on the robot's screen; `null` until read.
   final faceStyle = ValueNotifier<FaceStyle?>(null);
 
@@ -203,8 +211,13 @@ class BleRobotController extends ChangeNotifier {
     if (id != null) {
       _pending.remove(id)?.complete(response);
     } else {
-      final joints = SesameBle.jointsFromEvent(response.data);
-      if (joints != null) jointAngles.value = joints;
+      switch (response.data['event']) {
+        case 'joints':
+          final joints = SesameBle.jointsFromEvent(response.data);
+          if (joints != null) jointAngles.value = joints;
+        case 'battery':
+          battery.value = BatteryStatus.fromJson(response.data);
+      }
     }
   }
 
@@ -257,6 +270,10 @@ class BleRobotController extends ChangeNotifier {
   }
 
   Future<Map<String, dynamic>> status() async => (await request('status')).data;
+
+  /// Reads the battery now; the robot also pushes `battery` events.
+  Future<BatteryStatus> refreshBattery() async =>
+      battery.value = BatteryStatus.fromJson((await request('battery')).data);
 
   /// Electrical self-test: PCA9685 link plus per-channel register readback.
   /// Returns `null` for every joint when the driver itself failed.
@@ -482,6 +499,7 @@ class BleRobotController extends ChangeNotifier {
     _command = null;
     _info = const {};
     jointAngles.value = null;
+    battery.value = null;
     faceStyle.value = null;
     _wifiRequest = null;
     _wifiEvent = null;
@@ -501,6 +519,7 @@ class BleRobotController extends ChangeNotifier {
     _device?.disconnect();
     _clear();
     jointAngles.dispose();
+    battery.dispose();
     wifiStatus.dispose();
     super.dispose();
   }

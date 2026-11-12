@@ -129,6 +129,8 @@ class SesameBle {
     'unknown_joint' => '关节名称无效',
     'driver_unavailable' => '舵机驱动板未就绪',
     'camera_offline' => '摄像头模块未上线',
+    'battery_low' => '电量过低，请先充电',
+    'battery_unavailable' => '这块主板没有电量芯片',
     'invalid_credentials' => 'Wi-Fi 名称或密码格式不正确（密码需 8–63 位，开放网络留空）',
     _ => '未知错误：$code',
   };
@@ -253,4 +255,87 @@ class WifiNetwork {
   final String ssid;
   final int rssi;
   final bool secure;
+}
+
+/// Charger state from the `battery` event (BQ25798 CHG_STAT).
+enum ChargeState {
+  none('none', '未充电'),
+  pre('pre', '预充中'),
+  fast('fast', '充电中'),
+  taper('taper', '即将充满'),
+  done('done', '已充满');
+
+  const ChargeState(this.wire, this.label);
+
+  final String wire;
+  final String label;
+
+  bool get charging => this == pre || this == fast || this == taper;
+
+  static ChargeState parse(Object? value) =>
+      values.where((state) => state.wire == value).firstOrNull ?? none;
+}
+
+/// `low` is a warning; at `critical` the robot has turned its servos off and
+/// refuses motion (`battery_low`) until the battery has been charged.
+enum BatteryLevel {
+  ok,
+  low,
+  critical;
+
+  static BatteryLevel parse(Object? value) =>
+      values.where((level) => level.name == value).firstOrNull ?? ok;
+}
+
+/// Battery and charger readings from the `battery` operation and event.
+class BatteryStatus {
+  BatteryStatus.fromJson(Map<String, dynamic> data)
+    : present = data['bat'] == true,
+      percent = ((data['pct'] as num?)?.toInt() ?? 0).clamp(0, 100),
+      millivolts = (data['mv'] as num?)?.toInt() ?? 0,
+      milliamps = (data['ma'] as num?)?.toInt() ?? 0,
+      usb = data['usb'] == true,
+      charge = ChargeState.parse(data['charge']),
+      level = BatteryLevel.parse(data['level']),
+      faults = (data['fault'] as num?)?.toInt() ?? 0,
+      stale = data['stale'] == true;
+
+  /// Whether a battery is connected.
+  final bool present;
+
+  /// Estimated charge, 0 without a battery.
+  final int percent;
+  final int millivolts;
+
+  /// Positive while charging, negative while the battery supplies the robot.
+  final int milliamps;
+
+  /// Whether USB-C input power is good.
+  final bool usb;
+  final ChargeState charge;
+  final BatteryLevel level;
+
+  /// Charger fault flags; non-zero needs attention (see the datasheet).
+  final int faults;
+
+  /// The robot could not read its charger recently; values are old.
+  final bool stale;
+
+  /// Short status for a list subtitle or tooltip.
+  String get label {
+    if (stale) return '读取失败';
+    if (!present) return usb ? '无电池 · USB 供电' : '未接电池';
+    if (level == BatteryLevel.critical) return '电量过低';
+    if (charge.charging) return '${charge.label} $percent%';
+    if (charge == ChargeState.done) return '已充满';
+    return '$percent%';
+  }
+
+  String get voltageLabel => '${(millivolts / 1000).toStringAsFixed(2)} V';
+
+  String get currentLabel {
+    if (milliamps == 0) return '0 mA';
+    final direction = milliamps > 0 ? '充入' : '放出';
+    return '$direction ${milliamps.abs()} mA';
+  }
 }

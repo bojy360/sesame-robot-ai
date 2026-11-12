@@ -149,7 +149,7 @@ POST /api/drive               {"move":"forward"}   hold-to-walk; also backward, 
 POST /api/gimbal              {"pan":90,"tilt":90} same fields as the BLE gimbal operation
 ```
 
-`GET /api/status` reports `currentFace`, `camera` (whether the OV2640 initialized), the gimbal angles `pan`/`tilt` and `joints`, the eight logical joint angles in channel order `R1 R2 L1 L2 R4 R3 L3 L4` (`-1` while an output is off, as in the BLE `joints` event).
+`GET /api/status` reports `currentFace`, `camera` (whether the OV2640 initialized), the gimbal angles `pan`/`tilt` and `joints`, the eight logical joint angles in channel order `R1 R2 L1 L2 R4 R3 L3 L4` (`-1` while an output is off, as in the BLE `joints` event). On boards with a BQ25798 charger it also has `battery`, an object with the fields of the BLE `battery` event. While the battery is critical, motion and gimbal requests answer 503 with `{"error":"电量过低，请先充电","code":"battery_low"}`.
 
 `POST /api/drive` is for remote cockpits such as the [Quest VR cockpit](../../software/sesame-cockpit/README.md). A move walks continuously (not the configured number of gait cycles) until `stop`, another command, or 600 ms pass without the same move being posted again; repeating the current move only refreshes that deadline, so the gait keeps going without restarting. A client that crashes or loses Wi-Fi therefore stops the robot within 600 ms. The watchdog only stops the walk it started, so a command from the App in the meantime is left alone. `POST /api/gimbal` accepts the fields of the BLE `gimbal` operation (`pan`/`tilt`, `dpan`/`dtilt`, `vpan`/`vtilt`, `track`) and answers `{"pan":..,"tilt":..}`, or `{"error":"bad_request"}` (400) / `{"error":"driver_unavailable"}` (503). Motion commands automatically select their legacy face. A face-only API request changes the display without moving any servo, while a request containing both fields uses the supplied face as an override for that motion.
 
@@ -170,6 +170,14 @@ The ESP32-S3 also advertises a BLE peripheral named `Sesame-XXXX` (the last two 
 The `selftest` operation reads back the PCA9685 prescale and each channel's PWM registers, and `wiggle` swings one joint ±20° around its current angle so a person can confirm it moves. The same electrical check is available on the serial console as `selftest`. SG90 servos give no feedback, so the firmware alone cannot detect an unplugged or failed servo.
 
 While a client is subscribed, the firmware also streams a `joints` event with the last commanded logical angle of all eight servos (checked every 50 ms, sent on change) so the App's 3D model can mirror the robot. These are commanded angles, not measured positions.
+
+## Battery (V4.0 board)
+
+`main/power_monitor.cpp` reads the BQ25798 charger on the V4.0 distribution board once a second over the PCA9685's I2C bus (address 0x6B). Boards without it (V3, SuperMini wiring) skip it at boot. The firmware does not change any charge setting; it only feeds the charger's watchdog, turns on battery discharge-current sensing (EN_IBAT) and runs one-shot ADC conversions, and the charger returns to its defaults 40 s after the ESP32 stops.
+
+`main/battery_estimator.cpp` turns the readings into a percentage (rest voltage = battery voltage − current × 0.2 Ω, smoothed, then a typical Li-ion open-circuit curve) and a level. Below 3.60 V per cell at rest the level is `low` (a warning only). Below 3.40 V per cell at rest, or below 3.20 V per cell under load for three readings in a row on battery, it is `critical`: the firmware stops, turns every servo (legs and gimbal) off, shows the `sleepy` face and refuses motion, `wiggle` and gimbal requests over BLE, H5 and serial until the battery rests above 3.65 V per cell again. `stop` and `off` still work. The thresholds and the 0.2 Ω pack resistance are estimates that have not been checked on hardware. The pack's own protection board remains the real cutoff.
+
+The serial `battery` command (also part of `status`) prints the readings, BLE has the `battery` operation and event, and `GET /api/status` includes them. `tools/power_test/run.sh` tests the estimator on the host with a C++17 compiler.
 
 Only one phone can be connected at a time. A BLE disconnect submits `stop` automatically. This software stop is not a substitute for disconnecting servo power in an emergency.
 

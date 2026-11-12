@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import 'action_drawer.dart';
+import 'ble/battery_indicator.dart';
 import 'ble/ble_connect_page.dart';
 import 'brain/doodle.dart';
 import 'brain/mind_sheet.dart';
@@ -490,7 +491,13 @@ class _HomePageState extends State<HomePage> {
             onPressed: _openBle,
           ),
         ),
-        title: const Text('小蛛'),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Flexible(child: Text('小蛛', overflow: TextOverflow.fade)),
+            BatteryIndicator(ble: _ble),
+          ],
+        ),
         actions: [
           // The camera bubble's arrow points at this icon.
           IconButton(

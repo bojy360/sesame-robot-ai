@@ -7,6 +7,7 @@
 #include "face_controller.hpp"
 #include "gimbal_controller.hpp"
 #include "motion_controller.hpp"
+#include "power_monitor.hpp"
 #include "servo_controller.hpp"
 #include "wifi_manager.hpp"
 
@@ -26,9 +27,9 @@ public:
 
     WebController(MotionController& motion, FaceController& faces, ServoController& servos,
                   GimbalController& gimbal, WifiManager& wifi, CameraController& camera,
-                  CameraLink* camera_link = nullptr)
+                  PowerMonitor& power, CameraLink* camera_link = nullptr)
         : motion_(motion), faces_(faces), servos_(servos), gimbal_(gimbal), wifi_(wifi),
-          camera_(camera), camera_link_(camera_link) {}
+          camera_(camera), power_(power), camera_link_(camera_link) {}
     // Starts the H5/HTTP server; Wi-Fi itself is owned by WifiManager.
     esp_err_t Start();
 
@@ -48,6 +49,7 @@ private:
     static esp_err_t DriveHandler(httpd_req_t* request);
     static esp_err_t GimbalHandler(httpd_req_t* request);
     static void DriveWatchdog(void* context);
+    static esp_err_t SendBatteryLow(httpd_req_t* request);
 
     esp_err_t StartHttpServer();
     esp_err_t StartStreamServer();
@@ -59,6 +61,7 @@ private:
     GimbalController& gimbal_;
     WifiManager& wifi_;
     CameraController& camera_;
+    PowerMonitor& power_;
     // ESP32-CAM camera module; null when the OV2640 is wired to this board.
     CameraLink* camera_link_;
     httpd_handle_t server_ = nullptr;
