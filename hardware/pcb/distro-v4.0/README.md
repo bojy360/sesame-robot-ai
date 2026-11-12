@@ -58,6 +58,24 @@ USB-C 5V ─┬─ VBUS（D3 TVS）─ U9 BQ25798 ─ SYS ─ H3 ┄开关┄ H4
 - 保护：`D3`（SMF20A）挡 VBUS 插拔尖峰；`F1` 是 5A 快断贴片保险丝；`U10`（USBLC6-2P6）护 D+/D-。
 - 电池没有 NTC，`TS` 用 `R19`/`R20` 分压固定在常温，不做温度保护，充电时别把机器人放在热的地方。
 
+### RGB 状态灯 LED3
+
+新增一颗 Würth `150141M173100` 共阳 RGB 灯（立创 `C5342281`），位于板子顶边、PCA9685 和开关焊盘之间。三个颜色可单独开关或 PWM 混色，全部新增器件在顶面，不增加背面贴装。
+
+| 颜色 | ESP32 引脚 | 驱动 | 限流 |
+| --- | --- | --- | --- |
+| 红 | GPIO16 | Q3 | R25，2.2kΩ |
+| 绿 | GPIO17 | Q4 | R26，2.2kΩ |
+| 蓝 | GPIO18 | Q5 | R27，2.2kΩ |
+
+灯的共阳极接 `5V_SERVO`（约 5.76V），各色阴极经独立限流电阻接 `PDTC143ZE`（Prisemi，SOT-523，立创 `C110683`）低侧驱动；驱动内置 4.7kΩ 输入电阻和 47kΩ 基极下拉。GPIO 高电平点亮，低电平或复位高阻时熄灭。每色电流约 1～2mA，实际亮度和混色需样板调整 PWM；不要把 5.76V 直接接到 GPIO。
+
+此处完成的是硬件，**现有固件尚未控制 LED3**，上电不亮属于预期。后续固件可分配绿灯正常、蓝灯连接、黄灯低电量、红灯故障，并让故障状态优先。灯熄灭也可能是舵机电源异常或未供电；不能用它证明整板无故障，程序卡死时也不能保证自动变红。
+
+GPIO16/17/18 不占用 U6 扩展排针，但与旧的本地 OV2640 并口接法冲突；V4 使用独立 ESP32S3-CAM 时不受影响，不要同时启用那套本地摄像头接法。装壳后是否可见需要实物确认，必要时留观察孔或导光件。
+
+封装使用库里的 `RGB_Status_LED_3528`、`RGB_Status_Driver_SOT523`、`RGB_Status_Resistor`：焊盘沿用 KiCad 标准封装，拥挤处的位号保留在装配层，灯旁标 `STATUS`。LED 引脚对应为 1=红阴极、2=蓝阴极、3=共阳极、4=绿阴极，贴装按厂家极性标记核对。资料：[LED 规格书](https://www.we-online.com/components/products/datasheet/150141M173100.pdf)、[驱动规格书](https://datasheet.lcsc.com/datasheet/pdf/02236b61c0ed4b4984f9bbe8e2f5cca0.pdf)。
+
 ### 舵机排针（从左到右）
 
 | 位号 | 关节 | PCA9685 通道 |
@@ -152,3 +170,11 @@ distro-v4.0/
 > `scripts/` 是最初生成板子用的（`build.sh` → `design.py` 等），之后的改动只在 KiCad 文件里：按功能区印的丝印、`U6` 换脚并改成不贴、删掉压在丝印下的缝合过孔等。**不要再运行 `build.sh`**，它会重新生成原理图和 PCB，把这些改动全部覆盖。
 
 `production/` 里的 Gerber、BOM、坐标文件，以及 `docs/` 里的原理图 PDF 和渲染图，都是这些改动、BQ25798 电源改版和充电电容更换（`C22` 改 0603、`C25`/`C29`/`C30` 改 4.7µF）之前导出的。下单前用 AIMech 的“打板前质检”重新检查并生成生产文件。
+
+## 可复用贴片物料模型
+
+Q3/Q4/Q5 的 PDTC143ZE 和 U9 的 BQ25798RQMR 已补齐带颜色 STEP 模型，文件在 `kicad/lib/sesame_distro.3dshapes/`；当前 PCB 用 `${KIPRJMOD}` 相对路径引用，复制整个 KiCad 工程即可一起带走。元件库的 RGB 驱动封装也已指向新模型。
+
+物料目录在 [smd-components.csv](kicad/lib/smd-components.csv)，完整尺寸、端子脚号和规格书在 [smd-components.json](kicad/lib/smd-components.json)。这是两种物料的可复用资料，数量和位号仍由板子的 BOM 决定；下单使用质检后重新导出的生产 BOM。
+
+AIMech 的“生成 → 标准件”里可随时添加这两项，检查器可导出 STEP；MCP 用 `list_components` 查 `pdtc143ze` / `bq25798rqmr`，用 `export_component_model` 提取。模型按厂家名义尺寸生成，局部坐标就是 KiCad 封装模型坐标，偏移/旋转为0，缩放为1；未建模树脂拔模、端子圆角和批次印字，不能代替封装公差验证。

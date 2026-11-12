@@ -4865,7 +4865,862 @@
 		      (pin passive line (at 12.7 -3.81 180) (length 2.54) (name "SHIELD" (effects (font (size 1.27 1.27)))) (number "SH" (effects (font (size 1.27 1.27)))))
 		    )
 		  )
+
+(symbol "Device:LED_RBAG"
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "D"
+			(at 0 9.398 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "LED_RBAG"
+			(at 0 -8.89 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 -1.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 -1.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "RGB LED, red/blue/anode/green"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "LED RGB diode"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "LED* LED_SMD:* LED_THT:*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "LED_RBAG_0_0"
+			(text "R"
+				(at -1.905 3.81 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "G"
+				(at -1.905 -1.27 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "B"
+				(at -1.905 -6.35 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+		)
+		(symbol "LED_RBAG_0_1"
+			(polyline
+				(pts
+					(xy -1.27 6.35) (xy -1.27 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 6.35) (xy -1.27 3.81) (xy -1.27 3.81)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 5.08) (xy -2.54 5.08)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 5.08) (xy 1.27 5.08)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.27) (xy -1.27 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.27) (xy -1.27 -1.27) (xy -1.27 -1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0) (xy -2.54 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -3.81) (xy -1.27 -6.35)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -5.08) (xy -2.54 -5.08)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -5.08) (xy 1.27 -5.08)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.016 6.35) (xy 0.508 7.874) (xy -0.254 7.874) (xy 0.508 7.874) (xy 0.508 7.112)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.016 1.27) (xy 0.508 2.794) (xy -0.254 2.794) (xy 0.508 2.794) (xy 0.508 2.032)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.016 -3.81) (xy 0.508 -2.286) (xy -0.254 -2.286) (xy 0.508 -2.286) (xy 0.508 -3.048)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 6.35) (xy 1.524 7.874) (xy 0.762 7.874) (xy 1.524 7.874) (xy 1.524 7.112)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 1.524 2.794) (xy 0.762 2.794) (xy 1.524 2.794) (xy 1.524 2.032)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -3.81) (xy 1.524 -2.286) (xy 0.762 -2.286) (xy 1.524 -2.286) (xy 1.524 -3.048)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 6.35) (xy 1.27 3.81) (xy -1.27 5.08) (xy 1.27 6.35)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 1.27 6.35)
+				(end 1.27 6.35)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 1.27 3.81)
+				(end 1.27 6.35)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 1.27) (xy 1.27 -1.27) (xy -1.27 0) (xy 1.27 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 1.27 1.27)
+				(end 1.27 1.27)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 0) (xy -1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 0) (xy 2.54 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 1.27 -1.27)
+				(end 1.27 1.27)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -3.81) (xy 1.27 -6.35) (xy -1.27 -5.08) (xy 1.27 -3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -5.08) (xy 2.032 -5.08) (xy 2.032 5.08) (xy 1.27 5.08)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.032 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(rectangle
+				(start 2.794 8.382)
+				(end -2.794 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+		)
+		(symbol "LED_RBAG_1_1"
+			(pin passive line
+				(at -5.08 5.08 0)
+				(length 2.54)
+				(name "RK"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -5.08 0)
+				(length 2.54)
+				(name "BK"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 0 180)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "GK"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
 	)
+(symbol "Transistor_BJT:DTC143Z"
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "Q"
+			(at 5.08 1.905 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "DTC143Z"
+			(at 5.08 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Description" "Digital NPN Transistor, 4k7/47k, SOT-23"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "ROHM Digital NPN Transistor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "SOT?23* SC?59*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "DTC143Z_0_0"
+			(text "4k7"
+				(at -3.302 0.889 0)
+				(effects
+					(font
+						(size 0.508 0.508)
+					)
+				)
+			)
+			(text "47k"
+				(at -2.159 -1.524 900)
+				(effects
+					(font
+						(size 0.508 0.508)
+					)
+				)
+			)
+		)
+		(symbol "DTC143Z_0_1"
+			(polyline
+				(pts
+					(xy -3.429 0) (xy -3.81 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 3.175) (xy 0.635 3.175)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center -1.27 0)
+				(radius 0.127)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0) (xy -1.27 -0.381) (xy -0.762 -0.508) (xy -1.778 -0.762) (xy -0.762 -1.016) (xy -1.778 -1.27)
+					(xy -0.762 -1.524) (xy -1.778 -1.778) (xy -1.27 -1.905) (xy -1.27 -2.286) (xy 2.54 -2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -3.175) (xy 0.635 -3.175)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -1.27 -3.175)
+				(mid -4.4312 0)
+				(end -1.27 3.175)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy -1.905 0) (xy -2.032 0.508) (xy -2.286 -0.508) (xy -2.54 0.508) (xy -2.794 -0.508)
+					(xy -3.048 0.508) (xy -3.302 -0.508) (xy -3.429 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -0.254) (xy 2.54 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.127 1.524) (xy 0.127 -1.651)
+				)
+				(stroke
+					(width 0.508)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(arc
+				(start 0.635 3.175)
+				(mid 3.7962 0)
+				(end 0.635 -3.175)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.889 -1.143) (xy 1.397 -0.635) (xy 1.905 -1.651) (xy 0.889 -1.143)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.286) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.286) (xy 0 0.254) (xy 0 0.254)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 -2.286)
+				(radius 0.127)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "DTC143Z_1_1"
+			(pin input line
+				(at -6.35 0 0)
+				(length 2.54)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 2.54)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+)
 	(text "USB-C + CH224K（PD 诱骗 12V）" (exclude_from_sim no) (at 22 36 0) (effects (font (size 3 3) (bold yes)) (justify left bottom)) (uuid "64fafe11-7c08-58a3-9b34-898cf33975c6"))
 	(text "CFG1 对地 24k = 12V；CH224K 经 R4 供电" (exclude_from_sim no) (at 22 41 0) (effects (font (size 2 2)) (justify left bottom)) (uuid "1f89ad87-7970-5d1e-a6dc-a0ffb53f6977"))
 	(symbol (lib_id "sesame_distro:USB_C_16P") (at 48.26 66.04 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "5df574dd-d6ba-532b-b539-e5f0d24f8134")
@@ -4927,25 +5782,25 @@
 	(global_label "GND" (shape passive) (at 63.5 67.31 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "63b9f739-0f75-55e0-9fe6-ffba34f5b507") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 63.5 67.31 0) (effects (font (size 1.27 1.27)) (hide yes))))
 	(wire (pts (xy 60.96 69.85) (xy 63.5 69.85)) (stroke (width 0) (type default)) (uuid "6d3a9ed1-c92e-5dfb-8df8-b0901a00564e"))
 	(global_label "GND" (shape passive) (at 63.5 69.85 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "e5e182b5-2627-5d03-b666-5d15d11cf903") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 63.5 69.85 0) (effects (font (size 1.27 1.27)) (hide yes))))
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	(rectangle (start 20 30) (end 170 126.54) (stroke (width 0.3) (type dash)) (fill (type none)) (uuid "b41636a4-dbc0-567e-bab8-24f867f88e43"))
 	(text "电池输入 / 电源开关 / 电池与 USB 二选一" (exclude_from_sim no) (at 22 144.54 0) (effects (font (size 3 3) (bold yes)) (justify left bottom)) (uuid "35add124-885d-5c56-8a93-46e158969d70"))
 	(text "Q_BAT / Q_USB：漏极接输入，源极接 VSYS（V3.1 接反）" (exclude_from_sim no) (at 22 149.54 0) (effects (font (size 2 2)) (justify left bottom)) (uuid "b9432b44-d0c6-5a53-8e8d-ea7bf2d655bc"))
@@ -4990,31 +5845,31 @@
 	)
 	(wire (pts (xy 76.2 177.8) (xy 76.2 180.34)) (stroke (width 0) (type default)) (uuid "066ff25a-3f18-55e9-a77c-76376fad02b4"))
 	(global_label "SYS" (shape passive) (at 76.2 180.34 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "52e150c7-1fec-5c24-92b6-3f2bf3fea000") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 76.2 180.34 0) (effects (font (size 1.27 1.27)) (hide yes))))
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	(symbol (lib_id "Device:C") (at 33.02 251.46 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "1fc450ba-4ba2-55c1-a0fe-7042de6a16a7")
 		(property "Reference" "C_MUX2" (at 33.02 246.15 0) (effects (font (size 1.27 1.27))))
 		(property "Value" "100nF" (at 33.02 257.47 0) (effects (font (size 1.27 1.27))))
@@ -5462,9 +6317,9 @@
 	(global_label "IO7" (shape passive) (at 356.87 100.33 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "394e546a-2894-4761-af27-76777bd89f22") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 356.87 100.33 0) (effects (font (size 1.27 1.27)) (hide yes))))
 	(wire (pts (xy 359.41 102.87) (xy 356.87 102.87)) (stroke (width 0) (type default)) (uuid "b5d3ea11-1a94-5541-83e5-781ca3b4280c"))
 	(global_label "IO15" (shape passive) (at 356.87 102.87 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "879e1ac5-d646-5629-a31d-55baa7ae0ecb") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 356.87 102.87 0) (effects (font (size 1.27 1.27)) (hide yes))))
-	(no_connect (at 359.41 105.41) (uuid "d61d9332-72ce-59bf-ab6c-c0bb0ec8120a"))
-	(no_connect (at 359.41 107.95) (uuid "2b0852e3-fd79-5083-9fd8-a71beb69a32b"))
-	(no_connect (at 359.41 110.49) (uuid "000cf020-b0ce-5268-b672-79ca16f3a01c"))
+
+
+
 	(wire (pts (xy 359.41 113.03) (xy 356.87 113.03)) (stroke (width 0) (type default)) (uuid "4a951eec-470e-5e8d-ba62-a53911f0d060"))
 	(global_label "IO8" (shape passive) (at 356.87 113.03 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "d75f829a-a582-5261-872f-64cce7bc2ec0") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 356.87 113.03 0) (effects (font (size 1.27 1.27)) (hide yes))))
 	(wire (pts (xy 359.41 115.57) (xy 356.87 115.57)) (stroke (width 0) (type default)) (uuid "6a9c5c14-ed80-5654-8338-3fda646655a3"))
@@ -6116,7 +6971,7 @@
 	)
 	(wire (pts (xy 86.36 307.34) (xy 86.36 309.88)) (stroke (width 0) (type default)) (uuid "00cd4d19-5382-5b76-a6dc-095bb520b830"))
 	(global_label "BAT_IN" (shape passive) (at 86.36 309.88 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "76a5c0ab-ad64-5ded-b0e8-53278fe8496d") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 86.36 309.88 0) (effects (font (size 1.27 1.27)) (hide yes))))
-	
+
 	(symbol (lib_id "power:PWR_FLAG") (at 142.24 307.34 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board no) (dnp no) (fields_autoplaced yes) (uuid "086c3101-adf3-5925-82f6-f30a43f7d27e")
 		(property "Reference" "#FLG05" (at 142.24 303.3 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Value" "PWR_FLAG" (at 142.24 309.54 0) (effects (font (size 1.27 1.27))))
@@ -6735,4 +7590,139 @@
 	(global_label "VBUS" (shape passive) (at 60.96 467.36 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "79f07e8c-a29a-4eb7-8aab-dd12ff9ac214") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 60.96 467.36 0) (effects (font (size 1.27 1.27)) (hide yes))))
 	(wire (pts (xy 66.04 474.98) (xy 68.58 474.98)) (stroke (width 0) (type default)) (uuid "382e8f51-a398-4aeb-a1c5-a9781310c788"))
 	(global_label "USB_DP" (shape passive) (at 68.58 474.98 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "2917d962-e04d-403b-8622-43f6f088e2b3") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 68.58 474.98 0) (effects (font (size 1.27 1.27)) (hide yes))))
+
+	(wire (pts (xy 359.41 105.41) (xy 356.87 105.41)) (stroke (width 0) (type default)) (uuid "2f725e09-e49f-50da-933d-087662a6937a"))
+	(global_label "IO16" (shape passive) (at 356.87 105.41 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "9e1dbbe5-983d-5c2d-9914-2453c3738837") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 356.87 105.41 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 359.41 107.95) (xy 356.87 107.95)) (stroke (width 0) (type default)) (uuid "21e455a0-bbe2-5cb2-82d4-04d5b538aceb"))
+	(global_label "IO17" (shape passive) (at 356.87 107.95 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "5cdff803-8a47-52f1-94d4-5ad6bcbceef6") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 356.87 107.95 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 359.41 110.49) (xy 356.87 110.49)) (stroke (width 0) (type default)) (uuid "f047dde4-d5c2-5457-93b0-39c97ca2c7a2"))
+	(global_label "IO18" (shape passive) (at 356.87 110.49 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "2508e4f9-2c43-50e8-8586-56b86fd0da7c") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 356.87 110.49 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Device:R") (at 355.6 386.08 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "359169b2-bb3b-5f4c-bad8-3af5f009d2e9")
+		(property "Reference" "R25" (at 355.6 380.77 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "2.2k" (at 355.6 392.09 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_distro:RGB_Status_Resistor" (at 355.6 394.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 355.6 394.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 355.6 394.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C25879" (at 355.6 394.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Note" "RGB限流；5V_SERVO供电，每色约1–2mA，PWM调亮度" (at 355.6 394.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "12092add-0332-52e7-a374-45c35e5b6c47"))
+		(pin "2" (uuid "958c5c9c-7ef0-5084-82d7-39d19a092397"))
+		(instances (project "sesame-distro-v4" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "R25") (unit 1))))
+	)
+	(wire (pts (xy 355.6 382.27) (xy 355.6 379.73)) (stroke (width 0) (type default)) (uuid "35eb0c73-c7b6-552d-b9ba-6c102e853843"))
+	(global_label "RGB_R_K" (shape passive) (at 355.6 379.73 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "eba29476-5877-54d9-82a7-9b1b2a722077") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 355.6 379.73 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 355.6 389.89) (xy 355.6 392.43)) (stroke (width 0) (type default)) (uuid "3626eb88-c3d4-50f3-9e7d-e8f829ba0984"))
+	(global_label "RGB_R_SINK" (shape passive) (at 355.6 392.43 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "280fd582-c08a-5ab3-8028-e7a31ef40444") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 355.6 392.43 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Transistor_BJT:DTC143Z") (at 355.6 421.64 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "13089ee5-3185-544e-a082-3a990e8fc206")
+		(property "Reference" "Q3" (at 355.6 415.06 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "PDTC143ZE" (at 355.6 428.92 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_distro:RGB_Status_Driver_SOT523" (at 355.6 431.22 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/02236b61c0ed4b4984f9bbe8e2f5cca0.pdf" (at 355.6 431.22 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 355.6 431.22 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C110683" (at 355.6 431.22 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Note" "Prisemi；内置4.7k/47k，GPIO高电平点亮，复位默认熄灭" (at 355.6 431.22 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "a0789b09-3976-5da4-a1c6-88cf83168d7a"))
+		(pin "2" (uuid "b3387b9d-a017-58b4-aaf6-0ecd5100d1dc"))
+		(pin "3" (uuid "d3c8d2ca-4df7-5d61-935e-430bef92b8e6"))
+		(instances (project "sesame-distro-v4" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "Q3") (unit 1))))
+	)
+	(wire (pts (xy 349.25 421.64) (xy 346.71 421.64)) (stroke (width 0) (type default)) (uuid "9750703f-d633-570a-9a8e-25855209f85a"))
+	(global_label "IO16" (shape passive) (at 346.71 421.64 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "2a026a2e-655a-5091-9812-64dd40aefe44") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 346.71 421.64 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 358.14 426.72) (xy 358.14 429.26)) (stroke (width 0) (type default)) (uuid "30bc5723-8b97-5775-886b-89dbd9612565"))
+	(global_label "GND" (shape passive) (at 358.14 429.26 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "f93e5e4f-af08-596b-870e-95fb6c047a41") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 358.14 429.26 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 358.14 416.56) (xy 358.14 414.02)) (stroke (width 0) (type default)) (uuid "83546c60-38fa-5b0b-b8d3-eff0f54647a7"))
+	(global_label "RGB_R_SINK" (shape passive) (at 358.14 414.02 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "b0d8df45-07d6-565f-8591-17996caec4d4") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 358.14 414.02 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Device:R") (at 416.56 386.08 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "a502714b-588c-5786-912b-44afd3306a9b")
+		(property "Reference" "R26" (at 416.56 380.77 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "2.2k" (at 416.56 392.09 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_distro:RGB_Status_Resistor" (at 416.56 394.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 416.56 394.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 416.56 394.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C25879" (at 416.56 394.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Note" "RGB限流；5V_SERVO供电，每色约1–2mA，PWM调亮度" (at 416.56 394.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "209d7b83-ec5d-5849-acb1-7fac21bc40e3"))
+		(pin "2" (uuid "a504835d-ab3a-53a7-995e-dcd002a6f5d0"))
+		(instances (project "sesame-distro-v4" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "R26") (unit 1))))
+	)
+	(wire (pts (xy 416.56 382.27) (xy 416.56 379.73)) (stroke (width 0) (type default)) (uuid "1faf3f10-d518-5560-8494-0c6c12556c2e"))
+	(global_label "RGB_G_K" (shape passive) (at 416.56 379.73 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "d5078744-bc0c-54e5-b361-9402ff77c717") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 416.56 379.73 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 416.56 389.89) (xy 416.56 392.43)) (stroke (width 0) (type default)) (uuid "66c727f2-53da-575b-8110-ff8049163d55"))
+	(global_label "RGB_G_SINK" (shape passive) (at 416.56 392.43 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "76fc60c1-d52b-5bfc-8215-22de1a74acb3") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 416.56 392.43 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Transistor_BJT:DTC143Z") (at 416.56 421.64 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "401d2ef0-aa79-5480-99c3-f9d4675124f5")
+		(property "Reference" "Q4" (at 416.56 415.06 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "PDTC143ZE" (at 416.56 428.92 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_distro:RGB_Status_Driver_SOT523" (at 416.56 431.22 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/02236b61c0ed4b4984f9bbe8e2f5cca0.pdf" (at 416.56 431.22 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 416.56 431.22 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C110683" (at 416.56 431.22 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Note" "Prisemi；内置4.7k/47k，GPIO高电平点亮，复位默认熄灭" (at 416.56 431.22 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "ed5fc520-7293-5740-9323-bce41d100e76"))
+		(pin "2" (uuid "e59d5db8-3b95-5c3a-a3c9-b00bcd1639cf"))
+		(pin "3" (uuid "b16bce95-40f0-56a6-90d3-0d35395e4f9c"))
+		(instances (project "sesame-distro-v4" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "Q4") (unit 1))))
+	)
+	(wire (pts (xy 410.21 421.64) (xy 407.67 421.64)) (stroke (width 0) (type default)) (uuid "ead3ad2c-6d7b-59df-9e7f-3eeb863d121d"))
+	(global_label "IO17" (shape passive) (at 407.67 421.64 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "8ed0cf40-a58a-5dee-bdd6-31aec7b64ff3") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 407.67 421.64 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 419.1 426.72) (xy 419.1 429.26)) (stroke (width 0) (type default)) (uuid "e9a3f51a-e7f2-58a0-a2d9-f1861f69823f"))
+	(global_label "GND" (shape passive) (at 419.1 429.26 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "8111ee41-cfce-5061-83e5-4d98f8d9088f") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 419.1 429.26 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 419.1 416.56) (xy 419.1 414.02)) (stroke (width 0) (type default)) (uuid "843894f6-f863-5eed-b0b9-e37e0f904e3a"))
+	(global_label "RGB_G_SINK" (shape passive) (at 419.1 414.02 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "22b02b83-f76c-5cbe-91f9-6edceb5acba1") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 419.1 414.02 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Device:R") (at 477.52 386.08 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "7c721c01-976c-54dc-a140-4a80bba59ef4")
+		(property "Reference" "R27" (at 477.52 380.77 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "2.2k" (at 477.52 392.09 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_distro:RGB_Status_Resistor" (at 477.52 394.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 477.52 394.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 477.52 394.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C25879" (at 477.52 394.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Note" "RGB限流；5V_SERVO供电，每色约1–2mA，PWM调亮度" (at 477.52 394.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "79a9493e-bb75-59d2-a381-548757a27c7e"))
+		(pin "2" (uuid "8a4fc5dd-383e-5b3f-996b-8471ea118cd4"))
+		(instances (project "sesame-distro-v4" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "R27") (unit 1))))
+	)
+	(wire (pts (xy 477.52 382.27) (xy 477.52 379.73)) (stroke (width 0) (type default)) (uuid "576957c2-91fa-54ec-a7a1-db97cd29792b"))
+	(global_label "RGB_B_K" (shape passive) (at 477.52 379.73 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "915de345-200a-5031-9bcb-e349876d89b6") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 477.52 379.73 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 477.52 389.89) (xy 477.52 392.43)) (stroke (width 0) (type default)) (uuid "5480d42d-8c55-5382-9fcc-21c9913e0328"))
+	(global_label "RGB_B_SINK" (shape passive) (at 477.52 392.43 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "347e2d9f-1ca7-58b3-9cfe-39cdb6a3c46e") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 477.52 392.43 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Transistor_BJT:DTC143Z") (at 477.52 421.64 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "b7947958-54a3-55f7-9e97-44a7717f0210")
+		(property "Reference" "Q5" (at 477.52 415.06 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "PDTC143ZE" (at 477.52 428.92 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_distro:RGB_Status_Driver_SOT523" (at 477.52 431.22 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/02236b61c0ed4b4984f9bbe8e2f5cca0.pdf" (at 477.52 431.22 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 477.52 431.22 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C110683" (at 477.52 431.22 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Note" "Prisemi；内置4.7k/47k，GPIO高电平点亮，复位默认熄灭" (at 477.52 431.22 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "e5133499-cefa-50d1-8e2c-c729d4f0a0ff"))
+		(pin "2" (uuid "821eb806-f29f-5fba-9359-420d30ce981a"))
+		(pin "3" (uuid "09a5108c-cc67-5c82-ac7f-6e35fb1163d9"))
+		(instances (project "sesame-distro-v4" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "Q5") (unit 1))))
+	)
+	(wire (pts (xy 471.17 421.64) (xy 468.63 421.64)) (stroke (width 0) (type default)) (uuid "65379d02-e372-5411-bbcc-72bb0b8ae75a"))
+	(global_label "IO18" (shape passive) (at 468.63 421.64 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "9b6dadf1-0922-5a17-b4ac-391cbad48b63") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 468.63 421.64 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 480.06 426.72) (xy 480.06 429.26)) (stroke (width 0) (type default)) (uuid "3326c8e7-21af-5b26-83ee-bbc612800d4e"))
+	(global_label "GND" (shape passive) (at 480.06 429.26 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "dc135e64-9bee-5d2b-b65f-53b361858f3d") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 480.06 429.26 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 480.06 416.56) (xy 480.06 414.02)) (stroke (width 0) (type default)) (uuid "4ee688f6-536b-53c0-b16f-1cecb9100710"))
+	(global_label "RGB_B_SINK" (shape passive) (at 480.06 414.02 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "9f338b1e-78b7-5959-8487-bd064b5b27d5") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 480.06 414.02 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "Device:LED_RBAG") (at 551.18 393.7 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "c30cfeb4-bb15-58ee-a4dc-3488d56f30bc")
+		(property "Reference" "LED3" (at 551.18 383.818 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "150141M173100" (at 551.18 403.52 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_distro:RGB_Status_LED_3528" (at 551.18 405.82 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "https://www.we-online.com/components/products/datasheet/150141M173100.pdf" (at 551.18 405.82 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 551.18 405.82 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C5342281" (at 551.18 405.82 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Note" "Würth RGB共阳；1红K、2蓝K、3共阳、4绿K；STATUS，需固件驱动" (at 551.18 405.82 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "09a00902-88a2-5503-817c-87721e320603"))
+		(pin "2" (uuid "f7726aef-4c81-53c4-8c65-4b313c16c332"))
+		(pin "3" (uuid "4d961c7d-908d-5613-baec-4749c56d7f24"))
+		(pin "4" (uuid "1f8c7ce8-fe66-5592-99bf-da02fce382c8"))
+		(instances (project "sesame-distro-v4" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "LED3") (unit 1))))
+	)
+	(wire (pts (xy 546.1 388.62) (xy 543.56 388.62)) (stroke (width 0) (type default)) (uuid "a4f510b8-922a-5b1f-9bec-c12507b55a9d"))
+	(global_label "RGB_R_K" (shape passive) (at 543.56 388.62 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "be248c4b-4468-5243-a296-df604bb46425") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 543.56 388.62 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 546.1 398.78) (xy 543.56 398.78)) (stroke (width 0) (type default)) (uuid "7aa5121a-76bb-5ef9-b2b2-104561e414df"))
+	(global_label "RGB_B_K" (shape passive) (at 543.56 398.78 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "fc09128a-449b-5003-bcb0-553f8738f410") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 543.56 398.78 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 556.26 393.7) (xy 558.8 393.7)) (stroke (width 0) (type default)) (uuid "2172b10a-1a0f-51e1-b9a4-70f278316a3d"))
+	(global_label "5V_SERVO" (shape passive) (at 558.8 393.7 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "b268d949-c072-5ffd-a665-28f5b49a5415") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 558.8 393.7 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(wire (pts (xy 546.1 393.7) (xy 543.56 393.7)) (stroke (width 0) (type default)) (uuid "a379b1bf-1f2a-5466-8ff3-20e6ba8355b2"))
+	(global_label "RGB_G_K" (shape passive) (at 543.56 393.7 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "999084be-229a-5910-be6a-350d0d83514b") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 543.56 393.7 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(text "RGB STATUS：IO16 红 / IO17 绿 / IO18 蓝；高电平点亮；5V_SERVO供电；复位熄灭" (at 342.9 353.06 0) (effects (font (size 2 2)) (justify left bottom)) (uuid "5f4c9aa6-bf31-54d7-a250-1bc15728ec0f"))
 )
