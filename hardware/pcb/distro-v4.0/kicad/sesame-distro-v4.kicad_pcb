@@ -22288,6 +22288,66 @@
 		)
 	)
 	(gr_line
+		(start 98.45 121.3)
+		(end 99.25 121.3)
+		(stroke
+			(width 0.2)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "c3efd110-a219-4d18-80ca-63096028c4c2")
+	)
+	(gr_line
+		(start 137.67 118.15)
+		(end 138.47 118.15)
+		(stroke
+			(width 0.2)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "c3757d89-ff53-4d8f-a4cf-f23589c6e670")
+	)
+	(gr_line
+		(start 144.35 104.4)
+		(end 144.35 105.2)
+		(stroke
+			(width 0.2)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "da388adf-46d9-401a-be49-ab95a0dfdf14")
+	)
+	(gr_line
+		(start 147.15 98.95)
+		(end 147.15 99.55)
+		(stroke
+			(width 0.2)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "d67859c0-385f-44c1-9281-2d1032a07dd7")
+	)
+	(gr_line
+		(start 150.2 104.8)
+		(end 150.2 105.6)
+		(stroke
+			(width 0.2)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "976e9fb7-78fd-4907-af1c-cbb411e54b4a")
+	)
+	(gr_line
+		(start 157.85 104.4)
+		(end 157.85 105)
+		(stroke
+			(width 0.2)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "31afdfc0-cfac-4b2f-83d6-c15ace72e5c4")
+	)
+	(gr_line
 		(start 93.36 101.005)
 		(end 94.69 101.005)
 		(stroke
@@ -22603,6 +22663,17 @@
 			)
 		)
 	)
+	(gr_text "-"
+		(at 149 112.9 0)
+		(layer "F.SilkS")
+		(uuid "a0709e02-d26f-458a-ac0b-441ba5befe12")
+		(effects
+			(font
+				(size 1 0.6)
+				(thickness 0.15)
+			)
+		)
+	)
 	(gr_text "+"
 		(at 96.1 118.9 0)
 		(layer "F.SilkS")
@@ -22735,7 +22806,7 @@
 			)
 		)
 	)
-	(gr_text "POWER SW"
+	(gr_text "SW"
 		(at 144.2 99.4 0)
 		(layer "F.SilkS")
 		(uuid "d7e61e73-7d3a-448f-971f-3d232a39afcb")
@@ -22797,30 +22868,6 @@
 		(effects
 			(font
 				(size 1 0.48)
-				(thickness 0.15)
-			)
-			(justify mirror)
-		)
-	)
-	(gr_text "SYS+"
-		(at 142.418 104.5 0)
-		(layer "B.SilkS")
-		(uuid "a619efb4-6293-424c-bc4e-c1aa6da8294c")
-		(effects
-			(font
-				(size 1 0.55)
-				(thickness 0.15)
-			)
-			(justify mirror)
-		)
-	)
-	(gr_text "VSYS+"
-		(at 145.974 104.5 0)
-		(layer "B.SilkS")
-		(uuid "9cf0c637-fa37-49ca-9419-28ec0c0ba2bd")
-		(effects
-			(font
-				(size 1 0.55)
 				(thickness 0.15)
 			)
 			(justify mirror)
@@ -22893,30 +22940,6 @@
 		(effects
 			(font
 				(size 1 0.55)
-				(thickness 0.15)
-			)
-			(justify mirror)
-		)
-	)
-	(gr_text "BAT+"
-		(at 157.9 123.007 0)
-		(layer "B.SilkS")
-		(uuid "3506f66c-0916-4c42-bfa3-65f47b11b67b")
-		(effects
-			(font
-				(size 1 0.6)
-				(thickness 0.15)
-			)
-			(justify mirror)
-		)
-	)
-	(gr_text "BAT-"
-		(at 157.9 125.507 0)
-		(layer "B.SilkS")
-		(uuid "bc8c1228-6bf7-451a-995c-54b1c711cbe0")
-		(effects
-			(font
-				(size 1 0.6)
 				(thickness 0.15)
 			)
 			(justify mirror)
