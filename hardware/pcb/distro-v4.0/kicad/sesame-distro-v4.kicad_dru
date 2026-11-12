@@ -1,5 +1,1 @@
 (version 1)
-# Q1 / Q2 是 CSD25402Q3A（VSON-8 NexFET），封装自带的焊盘间距比 Power_HI 的 0.15 mm 小
-(rule "NexFET pad gap"
-  (condition "A.Type == 'Pad' && B.Type == 'Pad' && (A.memberOfFootprint('Q1') || A.memberOfFootprint('Q2')) && (B.memberOfFootprint('Q1') || B.memberOfFootprint('Q2'))")
-  (constraint clearance (min 0.127mm)))
