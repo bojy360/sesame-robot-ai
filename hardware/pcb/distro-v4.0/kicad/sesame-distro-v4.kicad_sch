@@ -4866,7 +4866,7 @@
 		    )
 		  )
 
-(symbol "Device:LED_RBAG"
+(symbol "sesame_distro:LED_Wuerth_150141M173100"
 		(pin_names
 			(offset 0)
 			(hide yes)
@@ -4886,7 +4886,7 @@
 				)
 			)
 		)
-		(property "Value" "LED_RBAG"
+		(property "Value" "LED_Wuerth_150141M173100"
 			(at 0 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4951,7 +4951,7 @@
 				)
 			)
 		)
-		(symbol "LED_RBAG_0_0"
+		(symbol "LED_Wuerth_150141M173100_0_0"
 			(text "R"
 				(at -1.905 3.81 0)
 				(effects
@@ -4977,7 +4977,7 @@
 				)
 			)
 		)
-		(symbol "LED_RBAG_0_1"
+		(symbol "LED_Wuerth_150141M173100_0_1"
 			(polyline
 				(pts
 					(xy -1.27 6.35) (xy -1.27 3.81)
@@ -5309,7 +5309,7 @@
 				)
 			)
 		)
-		(symbol "LED_RBAG_1_1"
+		(symbol "LED_Wuerth_150141M173100_1_1"
 			(pin passive line
 				(at -5.08 5.08 0)
 				(length 2.54)
@@ -5320,7 +5320,7 @@
 						)
 					)
 				)
-				(number "1"
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -5356,7 +5356,7 @@
 						)
 					)
 				)
-				(number "3"
+				(number "1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -5726,7 +5726,7 @@
 	(symbol (lib_id "sesame_distro:USB_C_16P") (at 48.26 66.04 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "5df574dd-d6ba-532b-b539-e5f0d24f8134")
 		(property "Reference" "USBC1" (at 48.26 50.57 0) (effects (font (size 1.27 1.27))))
 		(property "Value" "TYPE-C-31-M-12" (at 48.26 82.21 0) (effects (font (size 1.27 1.27))))
-		(property "Footprint" "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12" (at 48.26 84.51 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_distro:USB_C_Receptacle_HRO_TYPE-C-31-M-12_FabOutline" (at 48.26 84.51 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Datasheet" "" (at 48.26 84.51 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Description" "" (at 48.26 84.51 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "LCSC" "C165948" (at 48.26 84.51 0) (hide yes) (effects (font (size 1.27 1.27))))
@@ -5906,7 +5906,7 @@
 	(symbol (lib_id "sesame_distro:TPS54531DDA") (at 213.36 58.42 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "9494b3cf-5678-50e0-bdd4-44a476886258")
 		(property "Reference" "U2" (at 213.36 49.3 0) (effects (font (size 1.27 1.27))))
 		(property "Value" "TPS54531DDA" (at 213.36 68.24 0) (effects (font (size 1.27 1.27))))
-		(property "Footprint" "Package_SO:HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm_ThermalVias" (at 213.36 70.54 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_distro:HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm_ThermalVias_Ring020" (at 213.36 70.54 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Datasheet" "" (at 213.36 70.54 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Description" "" (at 213.36 70.54 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "LCSC" "C544938" (at 213.36 70.54 0) (hide yes) (effects (font (size 1.27 1.27))))
@@ -5958,7 +5958,7 @@
 	(symbol (lib_id "Device:C") (at 266.7 66.04 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "ccd736f8-21a1-5c48-b5a5-25f0a88b59ef")
 		(property "Reference" "C2" (at 266.7 60.73 0) (effects (font (size 1.27 1.27))))
 		(property "Value" "100nF" (at 266.7 72.05 0) (effects (font (size 1.27 1.27))))
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric" (at 266.7 74.35 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_distro:C_0402_1005Metric_FabOutline" (at 266.7 74.35 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Datasheet" "" (at 266.7 74.35 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Description" "" (at 266.7 74.35 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "LCSC" "C3891429" (at 266.7 74.35 0) (hide yes) (effects (font (size 1.27 1.27))))
@@ -6547,7 +6547,7 @@
 	(symbol (lib_id "Connector_Generic:Conn_01x07") (at 398.78 228.6 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "6f0e180d-86cd-5ad4-8e29-1fa3c3fb17d6")
 		(property "Reference" "JST1" (at 398.78 218.21 0) (effects (font (size 1.27 1.27))))
 		(property "Value" "ZH1.5-7P TFT" (at 398.78 240.03 0) (effects (font (size 1.27 1.27))))
-		(property "Footprint" "Connector_JST:JST_ZH_B7B-ZR_1x07_P1.50mm_Vertical" (at 398.78 242.33 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_distro:JST_ZH_B7B-ZR_1x07_P1.50mm_Vertical_Ring020_Silk015" (at 398.78 242.33 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Datasheet" "" (at 398.78 242.33 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Description" "" (at 398.78 242.33 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "LCSC" "C157978" (at 398.78 242.33 0) (hide yes) (effects (font (size 1.27 1.27))))
@@ -7020,7 +7020,7 @@
 	(symbol (lib_id "Connector_Generic:Conn_01x02") (at 406.4 256.54 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "47e45327-cfa6-4053-84fd-65c6ebf8ff59")
 		(property "Reference" "CN2" (at 406.4 251.23000000000002 0) (effects (font (size 1.27 1.27))))
 		(property "Value" "ZH1.5-2P CAM" (at 406.4 262.39000000000004 0) (effects (font (size 1.27 1.27))))
-		(property "Footprint" "Connector_JST:JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical" (at 406.4 264.69 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "sesame_distro:JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical_Ring020_Silk015" (at 406.4 264.69 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Datasheet" "" (at 406.4 264.69 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Description" "" (at 406.4 264.69 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "LCSC" "C163033" (at 406.4 264.69 0) (hide yes) (effects (font (size 1.27 1.27))))
@@ -7181,9 +7181,14 @@
 		(property "Reference" "C21" (at 165.56 364.84 0) (effects (font (size 1.27 1.27))))
 		(property "Value" "10uF 25V" (at 165.56 367.38 0) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 165.56 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Datasheet" "" (at 165.56 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "https://product.samsungsem.com/mlcc/CL10A106KA8NRN.do" (at 165.56 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Description" "" (at 165.56 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "LCSC" "C96446" (at 165.56 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "" (at 165.56 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "CL10A106KA8NRNC" (at 165.56 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "Samsung Electro-Mechanics" (at 165.56 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Voltage Rating" "25V" (at 165.56 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Tolerance" "±10%" (at 165.56 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Temperature Coefficient" "X5R" (at 165.56 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Note" "VBUS 输入" (at 165.56 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(pin "1" (uuid "6969443b-5bc2-41a5-bd43-930fde919a1c"))
 		(pin "2" (uuid "57891299-f2a5-4c60-be80-81ba200752d4"))
@@ -7197,10 +7202,15 @@
 		(property "Reference" "C22" (at 185.88 364.84 0) (effects (font (size 1.27 1.27))))
 		(property "Value" "10uF 25V" (at 185.88 367.38 0) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 185.88 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Datasheet" "" (at 185.88 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "https://product.samsungsem.com/mlcc/CL10A106KA8NRN.do" (at 185.88 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Description" "" (at 185.88 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "LCSC" "C96446" (at 185.88 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Note" "PMID 输入电容，紧靠芯片；0402 25V 料号 GRM155R61E106MA12D 或 CL05A106MA5NUNC" (at 185.88 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "" (at 185.88 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "CL10A106KA8NRNC" (at 185.88 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "Samsung Electro-Mechanics" (at 185.88 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Voltage Rating" "25V" (at 185.88 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Tolerance" "±10%" (at 185.88 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Temperature Coefficient" "X5R" (at 185.88 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Note" "PMID 输入电容，紧靠芯片；0603 10uF 25V X5R ±10%，CL10A106KA8NRNC" (at 185.88 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(pin "1" (uuid "7e0ab4ae-b709-4b8a-9210-6b1cfe62299b"))
 		(pin "2" (uuid "6ae53eab-e477-4200-94ad-2dc363396365"))
 		(instances (project "sesame-distro-v4" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "C22") (unit 1))))
@@ -7246,9 +7256,14 @@
 		(property "Reference" "C26" (at 267.16 364.84 0) (effects (font (size 1.27 1.27))))
 		(property "Value" "10uF 25V" (at 267.16 367.38 0) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 267.16 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Datasheet" "" (at 267.16 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "https://product.samsungsem.com/mlcc/CL10A106KA8NRN.do" (at 267.16 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Description" "" (at 267.16 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "LCSC" "C96446" (at 267.16 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "" (at 267.16 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "CL10A106KA8NRNC" (at 267.16 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "Samsung Electro-Mechanics" (at 267.16 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Voltage Rating" "25V" (at 267.16 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Tolerance" "±10%" (at 267.16 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Temperature Coefficient" "X5R" (at 267.16 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Note" "SYS 输出" (at 267.16 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(pin "1" (uuid "41f71a9b-23b0-4611-98ff-cbc608688250"))
 		(pin "2" (uuid "fe0b8e8b-0943-475f-8147-c31b306d1eaf"))
@@ -7262,9 +7277,14 @@
 		(property "Reference" "C27" (at 287.48 364.84 0) (effects (font (size 1.27 1.27))))
 		(property "Value" "10uF 25V" (at 287.48 367.38 0) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 287.48 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Datasheet" "" (at 287.48 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "https://product.samsungsem.com/mlcc/CL10A106KA8NRN.do" (at 287.48 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Description" "" (at 287.48 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "LCSC" "C96446" (at 287.48 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "" (at 287.48 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "CL10A106KA8NRNC" (at 287.48 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "Samsung Electro-Mechanics" (at 287.48 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Voltage Rating" "25V" (at 287.48 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Tolerance" "±10%" (at 287.48 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Temperature Coefficient" "X5R" (at 287.48 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Note" "SYS 输出" (at 287.48 370.84 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(pin "1" (uuid "8a9bd557-a1ed-4704-aceb-7b6d038494c5"))
 		(pin "2" (uuid "207cf2b6-f285-43f9-a645-c4233bb36fe7"))
@@ -7702,17 +7722,17 @@
 	(global_label "GND" (shape passive) (at 480.06 429.26 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "dc135e64-9bee-5d2b-b65f-53b361858f3d") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 480.06 429.26 0) (effects (font (size 1.27 1.27)) (hide yes))))
 	(wire (pts (xy 480.06 416.56) (xy 480.06 414.02)) (stroke (width 0) (type default)) (uuid "4ee688f6-536b-53c0-b16f-1cecb9100710"))
 	(global_label "RGB_B_SINK" (shape passive) (at 480.06 414.02 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "9f338b1e-78b7-5959-8487-bd064b5b27d5") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 480.06 414.02 0) (effects (font (size 1.27 1.27)) (hide yes))))
-	(symbol (lib_id "Device:LED_RBAG") (at 551.18 393.7 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "c30cfeb4-bb15-58ee-a4dc-3488d56f30bc")
+	(symbol (lib_id "sesame_distro:LED_Wuerth_150141M173100") (at 551.18 393.7 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "c30cfeb4-bb15-58ee-a4dc-3488d56f30bc")
 		(property "Reference" "LED3" (at 551.18 383.818 0) (effects (font (size 1.27 1.27))))
 		(property "Value" "150141M173100" (at 551.18 403.52 0) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "sesame_distro:RGB_Status_LED_3528" (at 551.18 405.82 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Datasheet" "https://www.we-online.com/components/products/datasheet/150141M173100.pdf" (at 551.18 405.82 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Description" "" (at 551.18 405.82 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "LCSC" "C5342281" (at 551.18 405.82 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Note" "Würth RGB共阳；1红K、2蓝K、3共阳、4绿K；STATUS，需固件驱动" (at 551.18 405.82 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "09a00902-88a2-5503-817c-87721e320603"))
+		(property "Note" "Würth RGB共阳；1共阳、2蓝K、3红K、4绿K；STATUS，需固件驱动" (at 551.18 405.82 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "3" (uuid "09a00902-88a2-5503-817c-87721e320603"))
 		(pin "2" (uuid "f7726aef-4c81-53c4-8c65-4b313c16c332"))
-		(pin "3" (uuid "4d961c7d-908d-5613-baec-4749c56d7f24"))
+		(pin "1" (uuid "4d961c7d-908d-5613-baec-4749c56d7f24"))
 		(pin "4" (uuid "1f8c7ce8-fe66-5592-99bf-da02fce382c8"))
 		(instances (project "sesame-distro-v4" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "LED3") (unit 1))))
 	)
