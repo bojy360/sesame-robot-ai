@@ -38,7 +38,7 @@ struct PowerStatus {
 // "level":…,"fault":…,"stale":… (no braces). Returns the snprintf length.
 int FormatPowerFields(const PowerStatus& status, char* output, size_t size);
 
-// BQ25798 charger on the servo I2C bus (address 0x6B): battery voltage and
+// BQ25798 (V4.0, 0x6B) or INA226 (V4.1, 0x41) on the servo I2C bus: voltage and
 // current, charge state and a percentage once a second. When the battery is
 // critical it stops the legs, turns all servos off and refuses motion until
 // the battery has been charged a little. Only reads the charger, except for
@@ -51,7 +51,7 @@ public:
     PowerMonitor(MotionController& motion, GimbalController& gimbal)
         : motion_(motion), gimbal_(gimbal) {}
 
-    // ESP_ERR_NOT_FOUND when no BQ25798 answers (boards without the charger).
+    // ESP_ERR_NOT_FOUND when neither supported power monitor answers.
     esp_err_t Start(i2c_master_bus_handle_t bus);
     bool present() const { return device_ != nullptr; }
     PowerStatus status() const;
@@ -60,6 +60,7 @@ private:
     static void TaskEntry(void* context);
     void TaskLoop();
     esp_err_t Poll(PowerStatus* status);
+    esp_err_t PollIna226(PowerStatus* status);
     esp_err_t Read(uint8_t reg, uint8_t* data, size_t length);
     esp_err_t Write(uint8_t reg, uint8_t value);
     esp_err_t SetBits(uint8_t reg, uint8_t bits);
@@ -68,6 +69,7 @@ private:
     MotionController& motion_;
     GimbalController& gimbal_;
     i2c_master_dev_handle_t device_ = nullptr;
+    bool ina226_ = false;
     TaskHandle_t task_ = nullptr;
     mutable portMUX_TYPE lock_ = portMUX_INITIALIZER_UNLOCKED;
     PowerStatus status_;

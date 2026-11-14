@@ -4,6 +4,8 @@
 #include <cstdlib>
 
 #include "battery_estimator.hpp"
+#include "ina226_sample.hpp"
+#include <cassert>
 
 using sesame::BatteryEstimator;
 using sesame::BatteryLevel;
@@ -161,6 +163,22 @@ void TestThreeCells() {
 }  // namespace
 
 int main() {
+    {
+        sesame::PowerSample sample;
+        uint16_t system = 0;
+        assert(sesame::DecodeIna226Sample(5920, 12000, &sample, &system));
+        assert(sample.battery_mv == 7400 && sample.battery_ma == -3000 && system == 7370);
+        assert(sample.battery && !sample.usb && sample.charge == sesame::ChargeState::None);
+        assert(sesame::DecodeIna226Sample(6720, 0, &sample, &system));
+        assert(sample.battery_mv == 8400 && sample.battery_ma == 0 && system == 8400);
+        assert(sesame::DecodeIna226Sample(5920, static_cast<uint16_t>(-400), &sample, &system));
+        assert(sample.battery_ma == 100 && system == 7401);
+        assert(!sesame::DecodeIna226Sample(65535, 0, &sample, &system));
+        assert(!sesame::DecodeIna226Sample(0, 0, &sample, &system));
+        assert(!sesame::DecodeIna226Sample(5920, 0x7FFF, &sample, &system));
+        assert(!sesame::DecodeIna226Sample(5920, 0x8000, &sample, &system));
+    }
+
     TestCurve();
     TestFullAndEmpty();
     TestLoadCorrection();

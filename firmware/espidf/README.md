@@ -231,3 +231,11 @@ idle                    # idle face with randomized blinking
 4. Add XiaoZhi as an ESP-IDF dependency and expose the shared motion-command interface through MCP.
 
 The Arduino implementation remains in the sibling `firmware/` files solely as a behavior reference until this ESP-IDF project reaches feature parity. Do not run both firmware stacks on the same board.
+
+## Distro V4.1 电池板
+
+[Distro V4.1](../../hardware/pcb/distro-v4.1/README.md) 不含板上充电。USB-C 仅数据，烧录必须接入 2S 电池并打开电源开关；首次测试拔掉舵机。电池拔下用匹配的外置 2S 充电器充电。
+
+PowerMonitor 优先识别 V4.0 BQ25798（0x6B），否则识别 V4.1 INA226（0x41，R24=10mΩ）。V4.1 保留电压、电流和低电量停舵机功能，不占额外 GPIO；USB 状态表示是否由 USB 供电，V4.1 始终为 false，并不表示是否插了数据线。充电状态始终为 None，充电器温度及其故障寄存器不再适用。没有烧录适配固件时，旧驱动不能检测 V4.1 电量。
+
+验证：`tools/power_test/run.sh` 检查电量估算与 INA226 的电压/电流换算、极性和异常读数。编译不等于已经在实物上完成 I2C、低电压停机或 USB 枚举验证。

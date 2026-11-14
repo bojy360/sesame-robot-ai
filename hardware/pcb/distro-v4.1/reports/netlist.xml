@@ -1,0 +1,3249 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<export version="E">
+  <design>
+    <source>/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/kicad/sesame-distro-v4.1.kicad_sch</source>
+    <date>2026-11-14T17:27:17</date>
+    <tool>Eeschema 10.0.6</tool>
+    <sheet number="1" name="/" tstamps="/">
+      <title_block>
+        <title>Sesame Distro Board</title>
+        <company/>
+        <rev>V4.1</rev>
+        <date/>
+        <source>sesame-distro-v4.1.kicad_sch</source>
+        <comment number="1" value="2S battery only; USB-C data only; INA226 0x41, 10mOhm high-side current sense"/>
+        <comment number="2" value="V4.1 source of truth: this schematic; do not regenerate with V4.0 scripts"/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+  </design>
+  <components>
+    <comp ref="C1">
+      <value>820uF 10V</value>
+      <footprint>Capacitor_THT:CP_Radial_D8.0mm_P3.50mm</footprint>
+      <fields>
+        <field name="LCSC">C2898774</field>
+        <field name="Note">舵机储能电解，位置与 V3.1 相同；1 脚正极</field>
+        <field name="Footprint">Capacitor_THT:CP_Radial_D8.0mm_P3.50mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="C_Polarized" description="Polarized capacitor"/>
+      <property name="LCSC" value="C2898774"/>
+      <property name="Note" value="舵机储能电解，位置与 V3.1 相同；1 脚正极"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="CP_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>807c2fd8-a76b-5e72-a863-2e06d20266d5</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C2">
+      <value>100nF</value>
+      <footprint>sesame_distro:C_0402_1005Metric_FabOutline</footprint>
+      <fields>
+        <field name="LCSC">C3891429</field>
+        <field name="Footprint">sesame_distro:C_0402_1005Metric_FabOutline</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="LCSC" value="C3891429"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>ccd736f8-21a1-5c48-b5a5-25f0a88b59ef</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C3">
+      <value>10nF</value>
+      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C15195</field>
+        <field name="Note">软启动</field>
+        <field name="Footprint">Capacitor_SMD:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="LCSC" value="C15195"/>
+      <property name="Note" value="软启动"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>04a4fd8d-43b1-5fc5-91b5-b008ad95709b</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C5">
+      <value>1uF</value>
+      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C52923</field>
+        <field name="Note">EN 上电延时，紧贴模组 3 脚</field>
+        <field name="Footprint">Capacitor_SMD:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="LCSC" value="C52923"/>
+      <property name="Note" value="EN 上电延时，紧贴模组 3 脚"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>390e7d0c-50f9-5faa-bd2a-1fb35bca6910</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C6">
+      <value>3.3nF</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <fields>
+        <field name="LCSC">C1613</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="LCSC" value="C1613"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>d812ae50-5fb8-5736-bea0-9d9d8c6002c1</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C7">
+      <value>100nF</value>
+      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C3891429</field>
+        <field name="Footprint">Capacitor_SMD:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="LCSC" value="C3891429"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>71a02c4c-283d-5aff-8bc3-3004517d564d</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C9">
+      <value>22uF 25V</value>
+      <footprint>Capacitor_SMD:C_0805_2012Metric</footprint>
+      <fields>
+        <field name="LCSC">C45783</field>
+        <field name="Note">V3.1 是两颗 22uF 6.3V 0603</field>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="LCSC" value="C45783"/>
+      <property name="Note" value="V3.1 是两颗 22uF 6.3V 0603"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>bd46fc85-bf07-50dd-af79-a85b56b89597</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C11">
+      <value>100nF</value>
+      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C3152552</field>
+        <field name="Note">紧贴模组 1、2 脚</field>
+        <field name="Footprint">Capacitor_SMD:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="LCSC" value="C3152552"/>
+      <property name="Note" value="紧贴模组 1、2 脚"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>87988959-db5e-541a-932a-1119224a7ab6</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C12">
+      <value>10uF 25V</value>
+      <footprint>Capacitor_SMD:C_0805_2012Metric</footprint>
+      <fields>
+        <field name="LCSC">C15850</field>
+        <field name="Note">U3 输入电容</field>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="LCSC" value="C15850"/>
+      <property name="Note" value="U3 输入电容"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>eede5998-622d-599e-9064-11095acc23b2</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C13">
+      <value>10uF 25V</value>
+      <footprint>Capacitor_SMD:C_0805_2012Metric</footprint>
+      <fields>
+        <field name="LCSC">C15850</field>
+        <field name="Note">U2 输入电容，V3.1 用的是 6.3V 0402</field>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="LCSC" value="C15850"/>
+      <property name="Note" value="U2 输入电容，V3.1 用的是 6.3V 0402"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>b2673fe2-f72a-5610-a1c7-f72709e67300</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C14">
+      <value>10uF</value>
+      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C15525</field>
+        <field name="Footprint">Capacitor_SMD:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="LCSC" value="C15525"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>eb9f026b-764d-5508-9430-9c232ce3448a</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C17">
+      <value>22uF</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <fields>
+        <field name="LCSC">C59461</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="LCSC" value="C59461"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>8e08cce7-2a05-5e04-a4d5-32a44007690a</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C19">
+      <value>47pF</value>
+      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C1567</field>
+        <field name="Footprint">Capacitor_SMD:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="LCSC" value="C1567"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>d77b66d4-2152-58e2-b259-a4f80ba8ac21</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C20">
+      <value>100nF</value>
+      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C3152552</field>
+        <field name="Footprint">Capacitor_SMD:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="LCSC" value="C3152552"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>153ac2f5-8c8e-5800-817a-214d80a25719</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C25">
+      <value>4.7uF 25V</value>
+      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C2858031</field>
+        <field name="Note">SYS 输出；0402 25V 料号 GRM155R61E106MA12D 或 CL05A106MA5NUNC</field>
+        <field name="Footprint">Capacitor_SMD:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="LCSC" value="C2858031"/>
+      <property name="Note" value="SYS 输出；0402 25V 料号 GRM155R61E106MA12D 或 CL05A106MA5NUNC"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>c8581de0-cfe9-433c-b9b2-5dc0b1a37175</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C26">
+      <value>10uF 25V</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <datasheet>https://product.samsungsem.com/mlcc/CL10A106KA8NRN.do</datasheet>
+      <fields>
+        <field name="LCSC"/>
+        <field name="MPN">CL10A106KA8NRNC</field>
+        <field name="Manufacturer">Samsung Electro-Mechanics</field>
+        <field name="Voltage Rating">25V</field>
+        <field name="Tolerance">±10%</field>
+        <field name="Temperature Coefficient">X5R</field>
+        <field name="Note">SYS 输出</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet">https://product.samsungsem.com/mlcc/CL10A106KA8NRN.do</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="LCSC" value=""/>
+      <property name="MPN" value="CL10A106KA8NRNC"/>
+      <property name="Manufacturer" value="Samsung Electro-Mechanics"/>
+      <property name="Voltage Rating" value="25V"/>
+      <property name="Tolerance" value="±10%"/>
+      <property name="Temperature Coefficient" value="X5R"/>
+      <property name="Note" value="SYS 输出"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>75a926ff-1090-486b-bb02-92af522dec95</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C27">
+      <value>10uF 25V</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <datasheet>https://product.samsungsem.com/mlcc/CL10A106KA8NRN.do</datasheet>
+      <fields>
+        <field name="LCSC"/>
+        <field name="MPN">CL10A106KA8NRNC</field>
+        <field name="Manufacturer">Samsung Electro-Mechanics</field>
+        <field name="Voltage Rating">25V</field>
+        <field name="Tolerance">±10%</field>
+        <field name="Temperature Coefficient">X5R</field>
+        <field name="Note">SYS 输出</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet">https://product.samsungsem.com/mlcc/CL10A106KA8NRN.do</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="LCSC" value=""/>
+      <property name="MPN" value="CL10A106KA8NRNC"/>
+      <property name="Manufacturer" value="Samsung Electro-Mechanics"/>
+      <property name="Voltage Rating" value="25V"/>
+      <property name="Tolerance" value="±10%"/>
+      <property name="Temperature Coefficient" value="X5R"/>
+      <property name="Note" value="SYS 输出"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>dd06211a-9731-4ad6-87c4-5da9ed14f437</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C28">
+      <value>100nF 50V</value>
+      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C307331</field>
+        <field name="Note">SYS 高频，紧靠芯片</field>
+        <field name="Footprint">Capacitor_SMD:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="LCSC" value="C307331"/>
+      <property name="Note" value="SYS 高频，紧靠芯片"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>f9a28ad1-b19f-4f63-9780-81693169175c</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C29">
+      <value>4.7uF 25V</value>
+      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C2858031</field>
+        <field name="Note">BAT 电容，紧靠芯片 BAT 脚；0402 25V 料号 GRM155R61E106MA12D 或 CL05A106MA5NUNC</field>
+        <field name="Footprint">Capacitor_SMD:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="LCSC" value="C2858031"/>
+      <property name="Note" value="BAT 电容，紧靠芯片 BAT 脚；0402 25V 料号 GRM155R61E106MA12D 或 CL05A106MA5NUNC"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>fc090902-d046-4ad8-af12-c66f78107063</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C30">
+      <value>4.7uF 25V</value>
+      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C2858031</field>
+        <field name="Note">BAT 电容，紧靠芯片 BAT 脚；0402 25V 料号 GRM155R61E106MA12D 或 CL05A106MA5NUNC</field>
+        <field name="Footprint">Capacitor_SMD:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="LCSC" value="C2858031"/>
+      <property name="Note" value="BAT 电容，紧靠芯片 BAT 脚；0402 25V 料号 GRM155R61E106MA12D 或 CL05A106MA5NUNC"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>f26a8180-9d23-4a84-a2ba-babc41b2ca88</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C35">
+      <value>100n</value>
+      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="Note">INA226本地去耦，16V X7R ±10%</field>
+        <field name="Footprint">Capacitor_SMD:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="Note" value="INA226本地去耦，16V X7R ±10%"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>806af0b9-e25b-5415-bb27-060b8f6f748d</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="CN1">
+      <value>XH2.54-2P BAT</value>
+      <footprint>Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical</footprint>
+      <fields>
+        <field name="LCSC">C22391422</field>
+        <field name="Note">电池座：1 脚（靠 USB 一侧）是电池正极。位置和极性与 V3.1 相同，接电池前用万用表确认插头极性</field>
+        <field name="Footprint">Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Connector_Generic" part="Conn_01x02" description="Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"/>
+      <property name="LCSC" value="C22391422"/>
+      <property name="Note" value="电池座：1 脚（靠 USB 一侧）是电池正极。位置和极性与 V3.1 相同，接电池前用万用表确认插头极性"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="connector"/>
+      <property name="ki_fp_filters" value="Connector*:*_1x??_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>cb5006da-9a76-58fd-9d1d-3952e524bd93</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="CN2">
+      <value>ZH1.5-2P CAM</value>
+      <footprint>sesame_distro:JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical_Ring020_Silk015</footprint>
+      <fields>
+        <field name="LCSC">C163033</field>
+        <field name="Note">ESP32S3-CAM 供电座，JST B2B-ZR-3.4（1.6 mm 板用长焊脚）：1 脚 CAM_5V（5V_SERVO 经 D2，约 5.3V）、2 脚 GND；和 XH2.54 的电池座 CN1 尺寸不同，插不错</field>
+        <field name="Footprint">sesame_distro:JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical_Ring020_Silk015</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Connector_Generic" part="Conn_01x02" description="Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"/>
+      <property name="LCSC" value="C163033"/>
+      <property name="Note" value="ESP32S3-CAM 供电座，JST B2B-ZR-3.4（1.6 mm 板用长焊脚）：1 脚 CAM_5V（5V_SERVO 经 D2，约 5.3V）、2 脚 GND；和 XH2.54 的电池座 CN1 尺寸不同，插不错"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="connector"/>
+      <property name="ki_fp_filters" value="Connector*:*_1x??_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>47e45327-cfa6-4053-84fd-65c6ebf8ff59</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C_MUX2">
+      <value>100nF</value>
+      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C3152552</field>
+        <field name="Footprint">Capacitor_SMD:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="LCSC" value="C3152552"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>1fc450ba-4ba2-55c1-a0fe-7042de6a16a7</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C_MUX3">
+      <value>100nF</value>
+      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C3152552</field>
+        <field name="Footprint">Capacitor_SMD:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="LCSC" value="C3152552"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>239b07a9-8214-557a-8d31-3576eac08b74</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="D1">
+      <value>SS54</value>
+      <footprint>Diode_SMD:D_SMA</footprint>
+      <fields>
+        <field name="LCSC">C123946</field>
+        <field name="Footprint">Diode_SMD:D_SMA</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="D_Schottky" description="Schottky diode"/>
+      <property name="LCSC" value="C123946"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="diode Schottky"/>
+      <property name="ki_fp_filters" value="TO-???* *_Diode_* *SingleDiode* D_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>b98b3ecf-968e-5efd-820e-d53c19119e33</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="D2">
+      <value>1N5819WS</value>
+      <footprint>Diode_SMD:D_SOD-323</footprint>
+      <fields>
+        <field name="LCSC">C191023</field>
+        <field name="Note">摄像头供电二极管：挡住摄像头板 USB 的 5V 倒灌进舵机电源，并把 5V_SERVO（约 5.76V）降到约 5.3V，给摄像头板的 ME6211 留余量</field>
+        <field name="Footprint">Diode_SMD:D_SOD-323</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="D_Schottky" description="Schottky diode"/>
+      <property name="LCSC" value="C191023"/>
+      <property name="Note" value="摄像头供电二极管：挡住摄像头板 USB 的 5V 倒灌进舵机电源，并把 5V_SERVO（约 5.76V）降到约 5.3V，给摄像头板的 ME6211 留余量"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="diode Schottky"/>
+      <property name="ki_fp_filters" value="TO-???* *_Diode_* *SingleDiode* D_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>a3bca520-2167-4898-b987-6220e5a30d3e</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="D3">
+      <value>SMF20A</value>
+      <footprint>Diode_SMD:D_SOD-123F</footprint>
+      <fields>
+        <field name="LCSC">C2990444</field>
+        <field name="Note">VBUS TVS，20V 截止</field>
+        <field name="Footprint">Diode_SMD:D_SOD-123F</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="D_Zener" description="Zener diode"/>
+      <property name="LCSC" value="C2990444"/>
+      <property name="Note" value="VBUS TVS，20V 截止"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="diode"/>
+      <property name="ki_fp_filters" value="TO-???* *_Diode_* *SingleDiode* D_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>1bd4ee7a-d182-42f4-b299-02d3678c3f12</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="F1">
+      <value>5A</value>
+      <footprint>Fuse:Fuse_1206_3216Metric</footprint>
+      <fields>
+        <field name="LCSC">C41367229</field>
+        <field name="Note">电池保险丝 5A 快断</field>
+        <field name="Footprint">Fuse:Fuse_1206_3216Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="Fuse" description="Fuse"/>
+      <property name="LCSC" value="C41367229"/>
+      <property name="Note" value="电池保险丝 5A 快断"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="fuse"/>
+      <property name="ki_fp_filters" value="*Fuse*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>4bb33ec8-b7d1-4209-a599-b111cd5a9d35</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="H3">
+      <value>SW</value>
+      <footprint>sesame_distro:WirePad_3.0x3.0_D1.5</footprint>
+      <fields>
+        <field name="Note">外接开关电池侧 VBAT</field>
+        <field name="Footprint">sesame_distro:WirePad_3.0x3.0_D1.5</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Connector" part="TestPoint" description="test point"/>
+      <property name="Note" value="外接开关电池侧 VBAT"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="exclude_from_pos_files"/>
+      <property name="ki_keywords" value="test point tp"/>
+      <property name="ki_fp_filters" value="Pin* Test*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>2efdedb1-6e62-5270-8daa-788d6fa1972a</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="H4">
+      <value>SW</value>
+      <footprint>sesame_distro:WirePad_3.0x3.0_D1.5</footprint>
+      <fields>
+        <field name="Note">外接开关负载侧 SW_BAT，串采样电阻后供电</field>
+        <field name="Footprint">sesame_distro:WirePad_3.0x3.0_D1.5</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Connector" part="TestPoint" description="test point"/>
+      <property name="Note" value="外接开关负载侧 SW_BAT，串采样电阻后供电"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="exclude_from_pos_files"/>
+      <property name="ki_keywords" value="test point tp"/>
+      <property name="ki_fp_filters" value="Pin* Test*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>7afe0ee5-0d46-52fb-82c1-2cc98359878f</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="JST1">
+      <value>ZH1.5-7P TFT</value>
+      <footprint>sesame_distro:JST_ZH_B7B-ZR_1x07_P1.50mm_Vertical_Ring020_Silk015</footprint>
+      <fields>
+        <field name="LCSC">C157978</field>
+        <field name="Note">1.3 寸 ST7789 TFT 屏：GND VCC(3V3) SCL(IO11) SDA(IO12) RES(IO15) DC(IO14) BLK(IO13)，和屏幕排针同序，固件 n16r8 接法</field>
+        <field name="Footprint">sesame_distro:JST_ZH_B7B-ZR_1x07_P1.50mm_Vertical_Ring020_Silk015</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Connector_Generic" part="Conn_01x07" description="Generic connector, single row, 01x07, script generated (kicad-library-utils/schlib/autogen/connector/)"/>
+      <property name="LCSC" value="C157978"/>
+      <property name="Note" value="1.3 寸 ST7789 TFT 屏：GND VCC(3V3) SCL(IO11) SDA(IO12) RES(IO15) DC(IO14) BLK(IO13)，和屏幕排针同序，固件 n16r8 接法"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="connector"/>
+      <property name="ki_fp_filters" value="Connector*:*_1x??_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>6f0e180d-86cd-5ad4-8e29-1fa3c3fb17d6</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="4"/>
+            <pin num="5"/>
+            <pin num="6"/>
+            <pin num="7"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="L1">
+      <value>4.7uH APH0630</value>
+      <footprint>Inductor_SMD:L_APV_APH0630</footprint>
+      <fields>
+        <field name="LCSC">C5349705</field>
+        <field name="Footprint">Inductor_SMD:L_APV_APH0630</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="L" description="Inductor"/>
+      <property name="LCSC" value="C5349705"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="inductor choke coil reactor magnetic"/>
+      <property name="ki_fp_filters" value="Choke_* *Coil* Inductor_* L_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>465c392a-2df4-59f0-b434-d3f2a60c1af8</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="LED3">
+      <value>150141M173100</value>
+      <footprint>sesame_distro:RGB_Status_LED_3528</footprint>
+      <datasheet>https://www.we-online.com/components/products/datasheet/150141M173100.pdf</datasheet>
+      <fields>
+        <field name="LCSC">C5342281</field>
+        <field name="Note">Würth RGB共阳；1共阳、2蓝K、3红K、4绿K；STATUS，需固件驱动</field>
+        <field name="Footprint">sesame_distro:RGB_Status_LED_3528</field>
+        <field name="Datasheet">https://www.we-online.com/components/products/datasheet/150141M173100.pdf</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="sesame_distro" part="LED_Wuerth_150141M173100" description="RGB LED, red/blue/anode/green"/>
+      <property name="LCSC" value="C5342281"/>
+      <property name="Note" value="Würth RGB共阳；1共阳、2蓝K、3红K、4绿K；STATUS，需固件驱动"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="LED RGB diode"/>
+      <property name="ki_fp_filters" value="LED* LED_SMD:* LED_THT:*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>c30cfeb4-bb15-58ee-a4dc-3488d56f30bc</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="3"/>
+            <pin num="4"/>
+            <pin num="2"/>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="MH1">
+      <value>M2</value>
+      <footprint>sesame_distro:MountHole_M2_NPTH</footprint>
+      <fields>
+        <field name="Footprint">sesame_distro:MountHole_M2_NPTH</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Mechanical" part="MountingHole" description="Mounting Hole without connection"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="exclude_from_pos_files"/>
+      <property name="ki_keywords" value="mounting hole"/>
+      <property name="ki_fp_filters" value="MountingHole*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>affa3dc4-3032-56fc-bb19-c74e326700f0</tstamps>
+      <units>
+        <unit name="A">
+          <pins/>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="MH2">
+      <value>M2</value>
+      <footprint>sesame_distro:MountHole_M2_NPTH</footprint>
+      <fields>
+        <field name="Footprint">sesame_distro:MountHole_M2_NPTH</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Mechanical" part="MountingHole" description="Mounting Hole without connection"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="exclude_from_pos_files"/>
+      <property name="ki_keywords" value="mounting hole"/>
+      <property name="ki_fp_filters" value="MountingHole*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>5bbca314-a702-5ba0-bdab-df2b523700b7</tstamps>
+      <units>
+        <unit name="A">
+          <pins/>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="MH3">
+      <value>M2</value>
+      <footprint>sesame_distro:MountHole_M2_NPTH</footprint>
+      <fields>
+        <field name="Footprint">sesame_distro:MountHole_M2_NPTH</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Mechanical" part="MountingHole" description="Mounting Hole without connection"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="exclude_from_pos_files"/>
+      <property name="ki_keywords" value="mounting hole"/>
+      <property name="ki_fp_filters" value="MountingHole*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>7c5ab2e5-d623-5586-acab-dbcf9db9884d</tstamps>
+      <units>
+        <unit name="A">
+          <pins/>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="MH4">
+      <value>M2</value>
+      <footprint>sesame_distro:MountHole_M2_NPTH</footprint>
+      <fields>
+        <field name="Footprint">sesame_distro:MountHole_M2_NPTH</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Mechanical" part="MountingHole" description="Mounting Hole without connection"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="exclude_from_pos_files"/>
+      <property name="ki_keywords" value="mounting hole"/>
+      <property name="ki_fp_filters" value="MountingHole*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>b1dffcd0-f6ed-579c-a1a4-1739c2b088dc</tstamps>
+      <units>
+        <unit name="A">
+          <pins/>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="Q3">
+      <value>PDTC143ZE</value>
+      <footprint>sesame_distro:RGB_Status_Driver_SOT523</footprint>
+      <datasheet>https://datasheet.lcsc.com/datasheet/pdf/02236b61c0ed4b4984f9bbe8e2f5cca0.pdf</datasheet>
+      <fields>
+        <field name="LCSC">C110683</field>
+        <field name="Note">Prisemi；内置4.7k/47k，GPIO高电平点亮，复位默认熄灭</field>
+        <field name="Footprint">sesame_distro:RGB_Status_Driver_SOT523</field>
+        <field name="Datasheet">https://datasheet.lcsc.com/datasheet/pdf/02236b61c0ed4b4984f9bbe8e2f5cca0.pdf</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Transistor_BJT" part="DTC143Z" description="Digital NPN Transistor, 4k7/47k, SOT-23"/>
+      <property name="LCSC" value="C110683"/>
+      <property name="Note" value="Prisemi；内置4.7k/47k，GPIO高电平点亮，复位默认熄灭"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="ROHM Digital NPN Transistor"/>
+      <property name="ki_fp_filters" value="SOT?23* SC?59*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>13089ee5-3185-544e-a082-3a990e8fc206</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="3"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="Q4">
+      <value>PDTC143ZE</value>
+      <footprint>sesame_distro:RGB_Status_Driver_SOT523</footprint>
+      <datasheet>https://datasheet.lcsc.com/datasheet/pdf/02236b61c0ed4b4984f9bbe8e2f5cca0.pdf</datasheet>
+      <fields>
+        <field name="LCSC">C110683</field>
+        <field name="Note">Prisemi；内置4.7k/47k，GPIO高电平点亮，复位默认熄灭</field>
+        <field name="Footprint">sesame_distro:RGB_Status_Driver_SOT523</field>
+        <field name="Datasheet">https://datasheet.lcsc.com/datasheet/pdf/02236b61c0ed4b4984f9bbe8e2f5cca0.pdf</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Transistor_BJT" part="DTC143Z" description="Digital NPN Transistor, 4k7/47k, SOT-23"/>
+      <property name="LCSC" value="C110683"/>
+      <property name="Note" value="Prisemi；内置4.7k/47k，GPIO高电平点亮，复位默认熄灭"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="ROHM Digital NPN Transistor"/>
+      <property name="ki_fp_filters" value="SOT?23* SC?59*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>401d2ef0-aa79-5480-99c3-f9d4675124f5</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="3"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="Q5">
+      <value>PDTC143ZE</value>
+      <footprint>sesame_distro:RGB_Status_Driver_SOT523</footprint>
+      <datasheet>https://datasheet.lcsc.com/datasheet/pdf/02236b61c0ed4b4984f9bbe8e2f5cca0.pdf</datasheet>
+      <fields>
+        <field name="LCSC">C110683</field>
+        <field name="Note">Prisemi；内置4.7k/47k，GPIO高电平点亮，复位默认熄灭</field>
+        <field name="Footprint">sesame_distro:RGB_Status_Driver_SOT523</field>
+        <field name="Datasheet">https://datasheet.lcsc.com/datasheet/pdf/02236b61c0ed4b4984f9bbe8e2f5cca0.pdf</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Transistor_BJT" part="DTC143Z" description="Digital NPN Transistor, 4k7/47k, SOT-23"/>
+      <property name="LCSC" value="C110683"/>
+      <property name="Note" value="Prisemi；内置4.7k/47k，GPIO高电平点亮，复位默认熄灭"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="ROHM Digital NPN Transistor"/>
+      <property name="ki_fp_filters" value="SOT?23* SC?59*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>b7947958-54a3-55f7-9e97-44a7717f0210</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="3"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R1">
+      <value>4.7k</value>
+      <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C25900</field>
+        <field name="Footprint">Resistor_SMD:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="LCSC" value="C25900"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>d827e2ee-4484-589e-8cfc-e8346f3512f2</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R2">
+      <value>62k 0.1%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="LCSC">C136961</field>
+        <field name="Note">0.8V x (1 + 62k/10k) = 5.76V</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="LCSC" value="C136961"/>
+      <property name="Note" value="0.8V x (1 + 62k/10k) = 5.76V"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>efaab19e-3fbb-578c-b004-692e15d481b4</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R5">
+      <value>10k</value>
+      <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C25744</field>
+        <field name="Footprint">Resistor_SMD:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="LCSC" value="C25744"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>24410561-1219-505c-b576-a294cbb76ffb</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R6">
+      <value>45.3k</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="LCSC">C325695</field>
+        <field name="Note">0.6V x (1 + 45.3k/10k) = 3.32V</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="LCSC" value="C325695"/>
+      <property name="Note" value="0.6V x (1 + 45.3k/10k) = 3.32V"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>5c7a435f-4946-594b-952c-366615774d04</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R7">
+      <value>10k</value>
+      <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C25744</field>
+        <field name="Footprint">Resistor_SMD:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="LCSC" value="C25744"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>33c96038-dad3-56a8-8bb8-898e6513733c</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R12">
+      <value>10k</value>
+      <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C25744</field>
+        <field name="Footprint">Resistor_SMD:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="LCSC" value="C25744"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>1dd8a09c-3e21-54de-af67-2b0e86dd484f</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R13">
+      <value>4.7k</value>
+      <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C25900</field>
+        <field name="Footprint">Resistor_SMD:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="LCSC" value="C25900"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>a25478a5-746a-53a1-af2e-d878ab794c9b</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R14">
+      <value>33k</value>
+      <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C25779</field>
+        <field name="Footprint">Resistor_SMD:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="LCSC" value="C25779"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>3e104ee0-3379-5b03-bdef-67189ec94eff</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R15">
+      <value>10k</value>
+      <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C25744</field>
+        <field name="Footprint">Resistor_SMD:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="LCSC" value="C25744"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>b7701edd-9d5d-51d8-bfdd-4d8d278e40ab</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R22">
+      <value>5.1k</value>
+      <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C25905</field>
+        <field name="Note">CC 下拉：只要 5V</field>
+        <field name="Footprint">Resistor_SMD:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="LCSC" value="C25905"/>
+      <property name="Note" value="CC 下拉：只要 5V"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>6aafaef7-45f3-435b-bfe3-479c0d39ef90</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R23">
+      <value>5.1k</value>
+      <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C25905</field>
+        <field name="Note">CC 下拉：只要 5V</field>
+        <field name="Footprint">Resistor_SMD:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="LCSC" value="C25905"/>
+      <property name="Note" value="CC 下拉：只要 5V"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>8d95c23d-0c93-4486-9ba7-133b308e984c</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R24">
+      <value>10m</value>
+      <footprint>Resistor_SMD:R_2512_6332Metric</footprint>
+      <fields>
+        <field name="Note">高侧四线取样，10mOhm，至少1W；3A时30mV/90mW，5A时50mV/250mW</field>
+        <field name="Footprint">Resistor_SMD:R_2512_6332Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="Note" value="高侧四线取样，10mOhm，至少1W；3A时30mV/90mW，5A时50mV/250mW"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>a199d72b-46ef-54ac-8883-d141cda07baa</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R25">
+      <value>2.2k</value>
+      <footprint>sesame_distro:RGB_Status_Resistor</footprint>
+      <fields>
+        <field name="LCSC">C25879</field>
+        <field name="Note">RGB限流；5V_SERVO供电，每色约1–2mA，PWM调亮度</field>
+        <field name="Footprint">sesame_distro:RGB_Status_Resistor</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="LCSC" value="C25879"/>
+      <property name="Note" value="RGB限流；5V_SERVO供电，每色约1–2mA，PWM调亮度"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>359169b2-bb3b-5f4c-bad8-3af5f009d2e9</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R26">
+      <value>2.2k</value>
+      <footprint>sesame_distro:RGB_Status_Resistor</footprint>
+      <fields>
+        <field name="LCSC">C25879</field>
+        <field name="Note">RGB限流；5V_SERVO供电，每色约1–2mA，PWM调亮度</field>
+        <field name="Footprint">sesame_distro:RGB_Status_Resistor</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="LCSC" value="C25879"/>
+      <property name="Note" value="RGB限流；5V_SERVO供电，每色约1–2mA，PWM调亮度"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>a502714b-588c-5786-912b-44afd3306a9b</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R27">
+      <value>2.2k</value>
+      <footprint>sesame_distro:RGB_Status_Resistor</footprint>
+      <fields>
+        <field name="LCSC">C25879</field>
+        <field name="Note">RGB限流；5V_SERVO供电，每色约1–2mA，PWM调亮度</field>
+        <field name="Footprint">sesame_distro:RGB_Status_Resistor</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="LCSC" value="C25879"/>
+      <property name="Note" value="RGB限流；5V_SERVO供电，每色约1–2mA，PWM调亮度"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>7c721c01-976c-54dc-a140-4a80bba59ef4</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="S0">
+      <value>R1 CH0</value>
+      <footprint>sesame_distro:ServoHeader_1x03_Dense</footprint>
+      <fields>
+        <field name="LCSC">C52016391</field>
+        <field name="Note">1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组</field>
+        <field name="Footprint">sesame_distro:ServoHeader_1x03_Dense</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Connector_Generic" part="Conn_01x03" description="Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"/>
+      <property name="LCSC" value="C52016391"/>
+      <property name="Note" value="1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="exclude_from_pos_files"/>
+      <property name="ki_keywords" value="connector"/>
+      <property name="ki_fp_filters" value="Connector*:*_1x??_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>d04d0bea-cc05-5fe5-97a7-789c3332db36</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="S1">
+      <value>R2 CH2</value>
+      <footprint>sesame_distro:ServoHeader_1x03_Dense</footprint>
+      <fields>
+        <field name="LCSC">C52016391</field>
+        <field name="Note">1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组</field>
+        <field name="Footprint">sesame_distro:ServoHeader_1x03_Dense</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Connector_Generic" part="Conn_01x03" description="Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"/>
+      <property name="LCSC" value="C52016391"/>
+      <property name="Note" value="1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="exclude_from_pos_files"/>
+      <property name="ki_keywords" value="connector"/>
+      <property name="ki_fp_filters" value="Connector*:*_1x??_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>6731c88d-8a54-548e-9b12-2c3e3a36ae2f</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="S2">
+      <value>L1 CH4</value>
+      <footprint>sesame_distro:ServoHeader_1x03_Dense</footprint>
+      <fields>
+        <field name="LCSC">C52016391</field>
+        <field name="Note">1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组</field>
+        <field name="Footprint">sesame_distro:ServoHeader_1x03_Dense</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Connector_Generic" part="Conn_01x03" description="Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"/>
+      <property name="LCSC" value="C52016391"/>
+      <property name="Note" value="1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="exclude_from_pos_files"/>
+      <property name="ki_keywords" value="connector"/>
+      <property name="ki_fp_filters" value="Connector*:*_1x??_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>422ce7aa-c70d-5a3d-936f-31adaa718d27</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="S3">
+      <value>L2 CH6</value>
+      <footprint>sesame_distro:ServoHeader_1x03_Dense</footprint>
+      <fields>
+        <field name="LCSC">C52016391</field>
+        <field name="Note">1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组</field>
+        <field name="Footprint">sesame_distro:ServoHeader_1x03_Dense</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Connector_Generic" part="Conn_01x03" description="Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"/>
+      <property name="LCSC" value="C52016391"/>
+      <property name="Note" value="1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="exclude_from_pos_files"/>
+      <property name="ki_keywords" value="connector"/>
+      <property name="ki_fp_filters" value="Connector*:*_1x??_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>92d33965-8a58-52f4-b1ab-35f3abd6934f</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="S4">
+      <value>R4 CH8</value>
+      <footprint>sesame_distro:ServoHeader_1x03_Dense</footprint>
+      <fields>
+        <field name="LCSC">C52016391</field>
+        <field name="Note">1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组</field>
+        <field name="Footprint">sesame_distro:ServoHeader_1x03_Dense</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Connector_Generic" part="Conn_01x03" description="Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"/>
+      <property name="LCSC" value="C52016391"/>
+      <property name="Note" value="1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="exclude_from_pos_files"/>
+      <property name="ki_keywords" value="connector"/>
+      <property name="ki_fp_filters" value="Connector*:*_1x??_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>77a21e90-5f7c-5d8e-a4bf-daf80a325efa</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="S5">
+      <value>R3 CH10</value>
+      <footprint>sesame_distro:ServoHeader_1x03_Dense</footprint>
+      <fields>
+        <field name="LCSC">C52016391</field>
+        <field name="Note">1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组</field>
+        <field name="Footprint">sesame_distro:ServoHeader_1x03_Dense</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Connector_Generic" part="Conn_01x03" description="Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"/>
+      <property name="LCSC" value="C52016391"/>
+      <property name="Note" value="1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="exclude_from_pos_files"/>
+      <property name="ki_keywords" value="connector"/>
+      <property name="ki_fp_filters" value="Connector*:*_1x??_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>74ae561e-306c-5781-a386-ef71c5614409</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="S6">
+      <value>L3 CH12</value>
+      <footprint>sesame_distro:ServoHeader_1x03_Dense</footprint>
+      <fields>
+        <field name="LCSC">C52016391</field>
+        <field name="Note">1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组</field>
+        <field name="Footprint">sesame_distro:ServoHeader_1x03_Dense</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Connector_Generic" part="Conn_01x03" description="Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"/>
+      <property name="LCSC" value="C52016391"/>
+      <property name="Note" value="1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="exclude_from_pos_files"/>
+      <property name="ki_keywords" value="connector"/>
+      <property name="ki_fp_filters" value="Connector*:*_1x??_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>6e28d4be-6cb6-57d3-b148-9ba371d7ca29</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="S7">
+      <value>L4 CH14</value>
+      <footprint>sesame_distro:ServoHeader_1x03_Dense</footprint>
+      <fields>
+        <field name="LCSC">C52016391</field>
+        <field name="Note">1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组</field>
+        <field name="Footprint">sesame_distro:ServoHeader_1x03_Dense</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Connector_Generic" part="Conn_01x03" description="Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"/>
+      <property name="LCSC" value="C52016391"/>
+      <property name="Note" value="1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="exclude_from_pos_files"/>
+      <property name="ki_keywords" value="connector"/>
+      <property name="ki_fp_filters" value="Connector*:*_1x??_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>2b03b261-03a4-536a-a6ef-34a7fe04f24c</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="S8">
+      <value>PAN CH11</value>
+      <footprint>sesame_distro:ServoHeader_1x03_Dense</footprint>
+      <fields>
+        <field name="LCSC">C52016391</field>
+        <field name="Note">1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组</field>
+        <field name="Footprint">sesame_distro:ServoHeader_1x03_Dense</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Connector_Generic" part="Conn_01x03" description="Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"/>
+      <property name="LCSC" value="C52016391"/>
+      <property name="Note" value="1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="exclude_from_pos_files"/>
+      <property name="ki_keywords" value="connector"/>
+      <property name="ki_fp_filters" value="Connector*:*_1x??_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>dbd33e6d-08e8-5067-a161-1a81cc338afc</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="S9">
+      <value>TILT CH15</value>
+      <footprint>sesame_distro:ServoHeader_1x03_Dense</footprint>
+      <fields>
+        <field name="LCSC">C52016391</field>
+        <field name="Note">1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组</field>
+        <field name="Footprint">sesame_distro:ServoHeader_1x03_Dense</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Connector_Generic" part="Conn_01x03" description="Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"/>
+      <property name="LCSC" value="C52016391"/>
+      <property name="Note" value="1 脚 GND 靠板边，2 脚 5.76V，3 脚信号靠模组"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="exclude_from_pos_files"/>
+      <property name="ki_keywords" value="connector"/>
+      <property name="ki_fp_filters" value="Connector*:*_1x??_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>24c40ac5-9f37-556b-ba82-2ba5af24932b</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="SW1">
+      <value>BOOT</value>
+      <footprint>sesame_distro:KEY-SMD_L4.0-W3.0-LS4.9-1</footprint>
+      <fields>
+        <field name="LCSC">C49234124</field>
+        <field name="Footprint">sesame_distro:KEY-SMD_L4.0-W3.0-LS4.9-1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Switch" part="SW_Push" description="Push button switch, generic, two pins"/>
+      <property name="LCSC" value="C49234124"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="switch normally-open pushbutton push-button"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>d46ff197-8a89-5138-902c-eaf783135955</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="SW2">
+      <value>RST</value>
+      <footprint>sesame_distro:KEY-SMD_L4.0-W3.0-LS4.9-1</footprint>
+      <fields>
+        <field name="LCSC">C49234124</field>
+        <field name="Footprint">sesame_distro:KEY-SMD_L4.0-W3.0-LS4.9-1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Switch" part="SW_Push" description="Push button switch, generic, two pins"/>
+      <property name="LCSC" value="C49234124"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="switch normally-open pushbutton push-button"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>a30b722b-b925-5050-bd31-4d610f352c99</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U1">
+      <value>ESP32-S3-WROOM-1-N16R8</value>
+      <footprint>sesame_distro:WIRELM-SMD_ESP32-S3-WROOM-1</footprint>
+      <fields>
+        <field name="LCSC">C2913202</field>
+        <field name="Note">位置与 V3.1 相同，天线朝板子左侧</field>
+        <field name="Footprint">sesame_distro:WIRELM-SMD_ESP32-S3-WROOM-1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="sesame_distro" part="ESP32-S3-WROOM-1-N16R8" description=""/>
+      <property name="LCSC" value="C2913202"/>
+      <property name="Note" value="位置与 V3.1 相同，天线朝板子左侧"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>30f2a87c-ea78-5275-a4a1-d6bc406f60bd</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="4"/>
+            <pin num="5"/>
+            <pin num="6"/>
+            <pin num="7"/>
+            <pin num="8"/>
+            <pin num="9"/>
+            <pin num="10"/>
+            <pin num="11"/>
+            <pin num="12"/>
+            <pin num="13"/>
+            <pin num="14"/>
+            <pin num="15"/>
+            <pin num="16"/>
+            <pin num="17"/>
+            <pin num="18"/>
+            <pin num="19"/>
+            <pin num="20"/>
+            <pin num="21"/>
+            <pin num="22"/>
+            <pin num="23"/>
+            <pin num="24"/>
+            <pin num="25"/>
+            <pin num="26"/>
+            <pin num="41"/>
+            <pin num="40"/>
+            <pin num="39"/>
+            <pin num="38"/>
+            <pin num="37"/>
+            <pin num="36"/>
+            <pin num="35"/>
+            <pin num="34"/>
+            <pin num="33"/>
+            <pin num="32"/>
+            <pin num="31"/>
+            <pin num="30"/>
+            <pin num="29"/>
+            <pin num="28"/>
+            <pin num="27"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U2">
+      <value>TPS54531DDA</value>
+      <footprint>sesame_distro:HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm_ThermalVias_Ring020</footprint>
+      <fields>
+        <field name="LCSC">C544938</field>
+        <field name="Note">EN 悬空 = 常开</field>
+        <field name="Footprint">sesame_distro:HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm_ThermalVias_Ring020</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="sesame_distro" part="TPS54531DDA" description=""/>
+      <property name="LCSC" value="C544938"/>
+      <property name="Note" value="EN 悬空 = 常开"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>9494b3cf-5678-50e0-bdd4-44a476886258</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="4"/>
+            <pin num="6"/>
+            <pin num="5"/>
+            <pin num="1"/>
+            <pin num="8"/>
+            <pin num="7"/>
+            <pin num="9"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U3">
+      <value>SY8120B1ABC</value>
+      <footprint>Package_TO_SOT_SMD:SOT-23-6</footprint>
+      <fields>
+        <field name="LCSC">C88474</field>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23-6</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="sesame_distro" part="SY8120B1ABC" description=""/>
+      <property name="LCSC" value="C88474"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>ff8a408b-40f9-5286-b68c-a8a4c57e679e</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="5"/>
+            <pin num="4"/>
+            <pin num="2"/>
+            <pin num="1"/>
+            <pin num="6"/>
+            <pin num="3"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U4">
+      <value>4.7uH APH0420</value>
+      <footprint>Inductor_SMD:L_APV_APH0420</footprint>
+      <fields>
+        <field name="LCSC">C5349668</field>
+        <field name="Note">3.3V 电感（沿用 V3.1 的位号）</field>
+        <field name="Footprint">Inductor_SMD:L_APV_APH0420</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="L" description="Inductor"/>
+      <property name="LCSC" value="C5349668"/>
+      <property name="Note" value="3.3V 电感（沿用 V3.1 的位号）"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="inductor choke coil reactor magnetic"/>
+      <property name="ki_fp_filters" value="Choke_* *Coil* Inductor_* L_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>09263dc4-fa5a-5b02-9cf1-41c20fb6ce64</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U5">
+      <value>PCA9685PW</value>
+      <footprint>Package_SO:TSSOP-28_4.4x9.7mm_P0.65mm</footprint>
+      <fields>
+        <field name="LCSC">C2678753</field>
+        <field name="Note">I2C 地址 0x40</field>
+        <field name="Footprint">Package_SO:TSSOP-28_4.4x9.7mm_P0.65mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="sesame_distro" part="PCA9685PW" description=""/>
+      <property name="LCSC" value="C2678753"/>
+      <property name="Note" value="I2C 地址 0x40"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="LED Drivers"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>06e8cb13-e638-593d-a744-3d2a3ffee0aa</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="4"/>
+            <pin num="5"/>
+            <pin num="6"/>
+            <pin num="7"/>
+            <pin num="8"/>
+            <pin num="9"/>
+            <pin num="10"/>
+            <pin num="11"/>
+            <pin num="12"/>
+            <pin num="13"/>
+            <pin num="14"/>
+            <pin num="28"/>
+            <pin num="27"/>
+            <pin num="26"/>
+            <pin num="25"/>
+            <pin num="24"/>
+            <pin num="23"/>
+            <pin num="22"/>
+            <pin num="21"/>
+            <pin num="20"/>
+            <pin num="19"/>
+            <pin num="18"/>
+            <pin num="17"/>
+            <pin num="16"/>
+            <pin num="15"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U6">
+      <value>EXPANSION</value>
+      <footprint>sesame_distro:PinHeader_1x10_Dense</footprint>
+      <fields>
+        <field name="Note">1~10 脚：GND 3V3 5V(舵机电源) IO1 IO2 IO4 IO5 IO6 IO7 IO10，都是空着的 GPIO，留给以后扩展；屏幕的 IO11~IO15 只接 JST1</field>
+        <field name="Footprint">sesame_distro:PinHeader_1x10_Dense</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Connector_Generic" part="Conn_01x10" description="Generic connector, single row, 01x10, script generated (kicad-library-utils/schlib/autogen/connector/)"/>
+      <property name="Note" value="1~10 脚：GND 3V3 5V(舵机电源) IO1 IO2 IO4 IO5 IO6 IO7 IO10，都是空着的 GPIO，留给以后扩展；屏幕的 IO11~IO15 只接 JST1"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="exclude_from_pos_files"/>
+      <property name="dnp"/>
+      <property name="ki_keywords" value="connector"/>
+      <property name="ki_fp_filters" value="Connector*:*_1x??_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>a833aab3-e8b5-5b99-ba5d-9969e3493dbf</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="4"/>
+            <pin num="5"/>
+            <pin num="6"/>
+            <pin num="7"/>
+            <pin num="8"/>
+            <pin num="9"/>
+            <pin num="10"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U10">
+      <value>USBLC6-2P6</value>
+      <footprint>Package_TO_SOT_SMD:SOT-666</footprint>
+      <fields>
+        <field name="LCSC">C15999</field>
+        <field name="Note">USB D+/D- ESD</field>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-666</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Power_Protection" part="USBLC6-2P6" description="Very low capacitance ESD protection diode, 2 data-line, SOT-666"/>
+      <property name="LCSC" value="C15999"/>
+      <property name="Note" value="USB D+/D- ESD"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="usb ethernet video"/>
+      <property name="ki_fp_filters" value="SOT?666*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>4fff532f-27eb-4dd7-898c-076cb7d1de0d</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="3"/>
+            <pin num="5"/>
+            <pin num="2"/>
+            <pin num="6"/>
+            <pin num="4"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U11">
+      <value>INA226AIDGSR</value>
+      <footprint>Package_SO:TSSOP-10_3x3mm_P0.5mm</footprint>
+      <fields>
+        <field name="Note">电池电压/电流，A1=GND A0=3V3 地址0x41；与PCA9685 0x40不冲突；须适配固件</field>
+        <field name="Footprint">Package_SO:TSSOP-10_3x3mm_P0.5mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Sensor_Energy" part="INA226" description="High-Side or Low-Side Measurement, Bi-Directional Current and Power Monitor (0-36V) with I2C Compatible Interface, TSSOP-10 (Texas DGS0010A / VSSOP)"/>
+      <property name="Note" value="电池电压/电流，A1=GND A0=3V3 地址0x41；与PCA9685 0x40不冲突；须适配固件"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <property name="ki_keywords" value="ADC I2C 16-Bit Oversampling Current Shunt"/>
+      <property name="ki_fp_filters" value="*TSSOP*3x3mm?P0.5mm*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>89d2d861-047d-54cc-90c8-babfb3fa58bf</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="8"/>
+            <pin num="10"/>
+            <pin num="9"/>
+            <pin num="6"/>
+            <pin num="7"/>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="4"/>
+            <pin num="5"/>
+            <pin num="3"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="USBC1">
+      <value>TYPE-C-31-M-12</value>
+      <footprint>sesame_distro:USB_C_Receptacle_HRO_TYPE-C-31-M-12_FabOutline</footprint>
+      <fields>
+        <field name="LCSC">C165948</field>
+        <field name="Note">位置与 V3.1 相同，插口朝板子右侧</field>
+        <field name="Footprint">sesame_distro:USB_C_Receptacle_HRO_TYPE-C-31-M-12_FabOutline</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="sesame_distro" part="USB_C_16P" description=""/>
+      <property name="LCSC" value="C165948"/>
+      <property name="Note" value="位置与 V3.1 相同，插口朝板子右侧"/>
+      <property name="Sheetname" value="sesame-distro-v4.1"/>
+      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>5df574dd-d6ba-532b-b539-e5f0d24f8134</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="A4"/>
+            <pin num="B9"/>
+            <pin num="A9"/>
+            <pin num="B4"/>
+            <pin num="A5"/>
+            <pin num="B5"/>
+            <pin num="A6"/>
+            <pin num="B6"/>
+            <pin num="A7"/>
+            <pin num="B7"/>
+            <pin num="A8"/>
+            <pin num="B8"/>
+            <pin num="A1"/>
+            <pin num="B12"/>
+            <pin num="A12"/>
+            <pin num="B1"/>
+            <pin num="SH"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+  </components>
+  <libparts>
+    <libpart lib="Connector" part="TestPoint">
+      <description>test point</description>
+      <footprints>
+        <fp>Pin*</fp>
+        <fp>Test*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">TP</field>
+        <field name="Value">TestPoint</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">test point</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Connector_Generic" part="Conn_01x02">
+      <description>Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)</description>
+      <footprints>
+        <fp>Connector*:*_1x??_*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">Conn_01x02</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)</field>
+      </fields>
+      <pins>
+        <pin num="1" name="Pin_1" type="passive"/>
+        <pin num="2" name="Pin_2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Connector_Generic" part="Conn_01x03">
+      <description>Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)</description>
+      <footprints>
+        <fp>Connector*:*_1x??_*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">Conn_01x03</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)</field>
+      </fields>
+      <pins>
+        <pin num="1" name="Pin_1" type="passive"/>
+        <pin num="2" name="Pin_2" type="passive"/>
+        <pin num="3" name="Pin_3" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Connector_Generic" part="Conn_01x07">
+      <description>Generic connector, single row, 01x07, script generated (kicad-library-utils/schlib/autogen/connector/)</description>
+      <footprints>
+        <fp>Connector*:*_1x??_*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">Conn_01x07</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Generic connector, single row, 01x07, script generated (kicad-library-utils/schlib/autogen/connector/)</field>
+      </fields>
+      <pins>
+        <pin num="1" name="Pin_1" type="passive"/>
+        <pin num="2" name="Pin_2" type="passive"/>
+        <pin num="3" name="Pin_3" type="passive"/>
+        <pin num="4" name="Pin_4" type="passive"/>
+        <pin num="5" name="Pin_5" type="passive"/>
+        <pin num="6" name="Pin_6" type="passive"/>
+        <pin num="7" name="Pin_7" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Connector_Generic" part="Conn_01x10">
+      <description>Generic connector, single row, 01x10, script generated (kicad-library-utils/schlib/autogen/connector/)</description>
+      <footprints>
+        <fp>Connector*:*_1x??_*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">Conn_01x10</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Generic connector, single row, 01x10, script generated (kicad-library-utils/schlib/autogen/connector/)</field>
+      </fields>
+      <pins>
+        <pin num="1" name="Pin_1" type="passive"/>
+        <pin num="2" name="Pin_2" type="passive"/>
+        <pin num="3" name="Pin_3" type="passive"/>
+        <pin num="4" name="Pin_4" type="passive"/>
+        <pin num="5" name="Pin_5" type="passive"/>
+        <pin num="6" name="Pin_6" type="passive"/>
+        <pin num="7" name="Pin_7" type="passive"/>
+        <pin num="8" name="Pin_8" type="passive"/>
+        <pin num="9" name="Pin_9" type="passive"/>
+        <pin num="10" name="Pin_10" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Device" part="C">
+      <description>Unpolarized capacitor</description>
+      <footprints>
+        <fp>C_*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Unpolarized capacitor</field>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Device" part="C_Polarized">
+      <description>Polarized capacitor</description>
+      <footprints>
+        <fp>CP_*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C_Polarized</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Polarized capacitor</field>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Device" part="D_Schottky">
+      <description>Schottky diode</description>
+      <footprints>
+        <fp>TO-???*</fp>
+        <fp>*_Diode_*</fp>
+        <fp>*SingleDiode*</fp>
+        <fp>D_*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">D</field>
+        <field name="Value">D_Schottky</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Schottky diode</field>
+      </fields>
+      <pins>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Device" part="D_Zener">
+      <description>Zener diode</description>
+      <footprints>
+        <fp>TO-???*</fp>
+        <fp>*_Diode_*</fp>
+        <fp>*SingleDiode*</fp>
+        <fp>D_*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">D</field>
+        <field name="Value">D_Zener</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Zener diode</field>
+      </fields>
+      <pins>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Device" part="Fuse">
+      <description>Fuse</description>
+      <footprints>
+        <fp>*Fuse*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">F</field>
+        <field name="Value">Fuse</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Fuse</field>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Device" part="L">
+      <description>Inductor</description>
+      <footprints>
+        <fp>Choke_*</fp>
+        <fp>*Coil*</fp>
+        <fp>Inductor_*</fp>
+        <fp>L_*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">L</field>
+        <field name="Value">L</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Inductor</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Device" part="R">
+      <description>Resistor</description>
+      <footprints>
+        <fp>R_*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Resistor</field>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Mechanical" part="MountingHole">
+      <description>Mounting Hole without connection</description>
+      <footprints>
+        <fp>MountingHole*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">H</field>
+        <field name="Value">MountingHole</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Mounting Hole without connection</field>
+      </fields>
+    </libpart>
+    <libpart lib="Power_Protection" part="USBLC6-2P6">
+      <description>Very low capacitance ESD protection diode, 2 data-line, SOT-666</description>
+      <docs>https://www.st.com/resource/en/datasheet/usblc6-2.pdf</docs>
+      <footprints>
+        <fp>SOT?666*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">USBLC6-2P6</field>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-666</field>
+        <field name="Datasheet">https://www.st.com/resource/en/datasheet/usblc6-2.pdf</field>
+        <field name="Description">Very low capacitance ESD protection diode, 2 data-line, SOT-666</field>
+      </fields>
+      <pins>
+        <pin num="1" name="I/O1" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+        <pin num="3" name="I/O2" type="passive"/>
+        <pin num="4" name="I/O2" type="passive"/>
+        <pin num="5" name="VBUS" type="passive"/>
+        <pin num="6" name="I/O1" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Sensor_Energy" part="INA226">
+      <description>High-Side or Low-Side Measurement, Bi-Directional Current and Power Monitor (0-36V) with I2C Compatible Interface, TSSOP-10 (Texas DGS0010A / VSSOP)</description>
+      <docs>http://www.ti.com/lit/ds/symlink/ina226.pdf</docs>
+      <footprints>
+        <fp>*TSSOP*3x3mm?P0.5mm*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">INA226</field>
+        <field name="Footprint">Package_SO:TSSOP-10_3x3mm_P0.5mm</field>
+        <field name="Datasheet">http://www.ti.com/lit/ds/symlink/ina226.pdf</field>
+        <field name="Description">High-Side or Low-Side Measurement, Bi-Directional Current and Power Monitor (0-36V) with I2C Compatible Interface, TSSOP-10 (Texas DGS0010A / VSSOP)</field>
+      </fields>
+      <pins>
+        <pin num="1" name="A1" type="input"/>
+        <pin num="2" name="A0" type="input"/>
+        <pin num="3" name="~{Alert}" type="open_collector"/>
+        <pin num="4" name="SDA" type="bidirectional"/>
+        <pin num="5" name="SCL" type="input"/>
+        <pin num="6" name="VS" type="power_in"/>
+        <pin num="7" name="GND" type="power_in"/>
+        <pin num="8" name="Vbus" type="input"/>
+        <pin num="9" name="Vin-" type="input"/>
+        <pin num="10" name="Vin+" type="input"/>
+      </pins>
+    </libpart>
+    <libpart lib="Switch" part="SW_Push">
+      <description>Push button switch, generic, two pins</description>
+      <fields>
+        <field name="Reference">SW</field>
+        <field name="Value">SW_Push</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Push button switch, generic, two pins</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Transistor_BJT" part="DTC143Z">
+      <description>Digital NPN Transistor, 4k7/47k, SOT-23</description>
+      <footprints>
+        <fp>SOT?23*</fp>
+        <fp>SC?59*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">Q</field>
+        <field name="Value">DTC143Z</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Digital NPN Transistor, 4k7/47k, SOT-23</field>
+      </fields>
+      <pins>
+        <pin num="1" name="B" type="input"/>
+        <pin num="2" name="E" type="passive"/>
+        <pin num="3" name="C" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="sesame_distro" part="ESP32-S3-WROOM-1-N16R8">
+      <docs>https://www.lcsc.com/datasheet/C2913202.pdf</docs>
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">ESP32-S3-WROOM-1</field>
+        <field name="Footprint">sesame:WIRELM-SMD_ESP32-S3-WROOM-1</field>
+        <field name="Datasheet">https://www.lcsc.com/datasheet/C2913202.pdf</field>
+        <field name="Description"/>
+        <field name="Manufacturer">ESPRESSIF(乐鑫)</field>
+        <field name="MPN">ESP32-S3-WROOM-1-N16R8</field>
+        <field name="LCSC Part">C2913202</field>
+      </fields>
+      <pins>
+        <pin num="1" name="GND" type="passive"/>
+        <pin num="2" name="3V3" type="passive"/>
+        <pin num="3" name="EN" type="passive"/>
+        <pin num="4" name="IO4" type="passive"/>
+        <pin num="5" name="IO5" type="passive"/>
+        <pin num="6" name="IO6" type="passive"/>
+        <pin num="7" name="IO7" type="passive"/>
+        <pin num="8" name="IO15" type="passive"/>
+        <pin num="9" name="IO16" type="passive"/>
+        <pin num="10" name="IO17" type="passive"/>
+        <pin num="11" name="IO18" type="passive"/>
+        <pin num="12" name="IO8" type="passive"/>
+        <pin num="13" name="IO19" type="passive"/>
+        <pin num="14" name="IO20" type="passive"/>
+        <pin num="15" name="IO3" type="passive"/>
+        <pin num="16" name="IO46" type="passive"/>
+        <pin num="17" name="IO9" type="passive"/>
+        <pin num="18" name="IO10" type="passive"/>
+        <pin num="19" name="IO11" type="passive"/>
+        <pin num="20" name="IO12" type="passive"/>
+        <pin num="21" name="IO13" type="passive"/>
+        <pin num="22" name="IO14" type="passive"/>
+        <pin num="23" name="IO21" type="passive"/>
+        <pin num="24" name="IO47" type="passive"/>
+        <pin num="25" name="IO48" type="passive"/>
+        <pin num="26" name="IO45" type="passive"/>
+        <pin num="27" name="IO0" type="passive"/>
+        <pin num="28" name="IO35" type="passive"/>
+        <pin num="29" name="IO36" type="passive"/>
+        <pin num="30" name="IO37" type="passive"/>
+        <pin num="31" name="IO38" type="passive"/>
+        <pin num="32" name="IO39" type="passive"/>
+        <pin num="33" name="IO40" type="passive"/>
+        <pin num="34" name="IO41" type="passive"/>
+        <pin num="35" name="IO42" type="passive"/>
+        <pin num="36" name="RXD0" type="passive"/>
+        <pin num="37" name="TXD0" type="passive"/>
+        <pin num="38" name="IO2" type="passive"/>
+        <pin num="39" name="IO1" type="passive"/>
+        <pin num="40" name="GND" type="passive"/>
+        <pin num="41" name="GND" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="sesame_distro" part="LED_Wuerth_150141M173100">
+      <description>RGB LED, red/blue/anode/green</description>
+      <footprints>
+        <fp>LED*</fp>
+        <fp>LED_SMD:*</fp>
+        <fp>LED_THT:*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">D</field>
+        <field name="Value">LED_Wuerth_150141M173100</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">RGB LED, red/blue/anode/green</field>
+      </fields>
+      <pins>
+        <pin num="1" name="A" type="passive"/>
+        <pin num="2" name="BK" type="passive"/>
+        <pin num="3" name="RK" type="passive"/>
+        <pin num="4" name="GK" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="sesame_distro" part="PCA9685PW">
+      <docs>https://www.lcsc.com/datasheet/C2678753.pdf</docs>
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">PCA9685PW,118</field>
+        <field name="Footprint">sesame:TSSOP-28_L9.7-W4.4-P0.65-LS6.4-TL</field>
+        <field name="Datasheet">https://www.lcsc.com/datasheet/C2678753.pdf</field>
+        <field name="Description"/>
+        <field name="Manufacturer">NXP(恩智浦)</field>
+        <field name="MPN">PCA9685PW,118</field>
+        <field name="LCSC Part">C2678753</field>
+      </fields>
+      <pins>
+        <pin num="1" name="A0" type="passive"/>
+        <pin num="2" name="A1" type="passive"/>
+        <pin num="3" name="A2" type="passive"/>
+        <pin num="4" name="A3" type="passive"/>
+        <pin num="5" name="A4" type="passive"/>
+        <pin num="6" name="LED0" type="passive"/>
+        <pin num="7" name="LED1" type="passive"/>
+        <pin num="8" name="LED2" type="passive"/>
+        <pin num="9" name="LED3" type="passive"/>
+        <pin num="10" name="LED4" type="passive"/>
+        <pin num="11" name="LED5" type="passive"/>
+        <pin num="12" name="LED6" type="passive"/>
+        <pin num="13" name="LED7" type="passive"/>
+        <pin num="14" name="VSS" type="passive"/>
+        <pin num="15" name="LED8" type="passive"/>
+        <pin num="16" name="LED9" type="passive"/>
+        <pin num="17" name="LED10" type="passive"/>
+        <pin num="18" name="LED11" type="passive"/>
+        <pin num="19" name="LED12" type="passive"/>
+        <pin num="20" name="LED13" type="passive"/>
+        <pin num="21" name="LED14" type="passive"/>
+        <pin num="22" name="LED15" type="passive"/>
+        <pin num="23" name="~{OE}" type="passive"/>
+        <pin num="24" name="A5" type="passive"/>
+        <pin num="25" name="EXTCLK" type="passive"/>
+        <pin num="26" name="SCL" type="passive"/>
+        <pin num="27" name="SDA" type="passive"/>
+        <pin num="28" name="VDD" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="sesame_distro" part="SY8120B1ABC">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">SY8120B1ABC</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="BS" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+        <pin num="3" name="FB" type="passive"/>
+        <pin num="4" name="EN" type="passive"/>
+        <pin num="5" name="IN" type="passive"/>
+        <pin num="6" name="LX" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="sesame_distro" part="TPS54531DDA">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">TPS54531DDA</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="BOOT" type="passive"/>
+        <pin num="2" name="VIN" type="passive"/>
+        <pin num="3" name="EN" type="passive"/>
+        <pin num="4" name="SS" type="passive"/>
+        <pin num="5" name="VSENSE" type="passive"/>
+        <pin num="6" name="COMP" type="passive"/>
+        <pin num="7" name="GND" type="passive"/>
+        <pin num="8" name="PH" type="passive"/>
+        <pin num="9" name="EP" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="sesame_distro" part="USB_C_16P">
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">USB_C_16P</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="A1" name="GND" type="passive"/>
+        <pin num="A4" name="VBUS" type="passive"/>
+        <pin num="A5" name="CC1" type="passive"/>
+        <pin num="A6" name="D+" type="passive"/>
+        <pin num="A7" name="D-" type="passive"/>
+        <pin num="A8" name="SBU1" type="passive"/>
+        <pin num="A9" name="VBUS" type="passive"/>
+        <pin num="A12" name="GND" type="passive"/>
+        <pin num="B1" name="GND" type="passive"/>
+        <pin num="B4" name="VBUS" type="passive"/>
+        <pin num="B5" name="CC2" type="passive"/>
+        <pin num="B6" name="D+" type="passive"/>
+        <pin num="B7" name="D-" type="passive"/>
+        <pin num="B8" name="SBU2" type="passive"/>
+        <pin num="B9" name="VBUS" type="passive"/>
+        <pin num="B12" name="GND" type="passive"/>
+        <pin num="SH" name="SHIELD" type="passive"/>
+      </pins>
+    </libpart>
+  </libparts>
+  <libraries>
+    <library logical="Connector">
+      <uri>${KICAD10_SYMBOL_DIR}/Connector.kicad_sym</uri>
+    </library>
+    <library logical="Connector_Generic">
+      <uri>${KICAD10_SYMBOL_DIR}/Connector_Generic.kicad_sym</uri>
+    </library>
+    <library logical="Device">
+      <uri>${KICAD10_SYMBOL_DIR}/Device.kicad_sym</uri>
+    </library>
+    <library logical="Mechanical">
+      <uri>${KICAD10_SYMBOL_DIR}/Mechanical.kicad_sym</uri>
+    </library>
+    <library logical="Power_Protection">
+      <uri>${KICAD10_SYMBOL_DIR}/Power_Protection.kicad_sym</uri>
+    </library>
+    <library logical="Sensor_Energy">
+      <uri>${KICAD10_SYMBOL_DIR}/Sensor_Energy.kicad_sym</uri>
+    </library>
+    <library logical="Switch">
+      <uri>${KICAD10_SYMBOL_DIR}/Switch.kicad_sym</uri>
+    </library>
+    <library logical="Transistor_BJT">
+      <uri>${KICAD10_SYMBOL_DIR}/Transistor_BJT.kicad_sym</uri>
+    </library>
+    <library logical="sesame_distro">
+      <uri>${KIPRJMOD}/lib/sesame_distro.kicad_sym</uri>
+    </library>
+  </libraries>
+  <nets>
+    <net code="1" name="/CAM_5V" class="Default">
+      <node ref="CN2" pin="1" pinfunction="Pin_1_1" pintype="passive"/>
+      <node ref="D2" pin="1" pinfunction="K_1" pintype="passive"/>
+    </net>
+    <net code="2" name="3V3" class="Power">
+      <node ref="C11" pin="2" pintype="passive"/>
+      <node ref="C14" pin="1" pintype="passive"/>
+      <node ref="C17" pin="2" pintype="passive"/>
+      <node ref="C20" pin="1" pintype="passive"/>
+      <node ref="C35" pin="1" pintype="passive"/>
+      <node ref="JST1" pin="2" pinfunction="Pin_2_2" pintype="passive"/>
+      <node ref="R1" pin="1" pintype="passive"/>
+      <node ref="R13" pin="1" pintype="passive"/>
+      <node ref="R15" pin="2" pintype="passive"/>
+      <node ref="R5" pin="2" pintype="passive"/>
+      <node ref="R6" pin="2" pintype="passive"/>
+      <node ref="U1" pin="2" pinfunction="3V3_2" pintype="passive"/>
+      <node ref="U11" pin="2" pinfunction="A0_2" pintype="input"/>
+      <node ref="U11" pin="6" pinfunction="VS_6" pintype="power_in"/>
+      <node ref="U4" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U5" pin="28" pinfunction="VDD_28" pintype="passive"/>
+      <node ref="U6" pin="2" pinfunction="Pin_2_2" pintype="passive"/>
+    </net>
+    <net code="3" name="5V_SERVO" class="Power_HI">
+      <node ref="C1" pin="1" pintype="passive"/>
+      <node ref="C9" pin="1" pintype="passive"/>
+      <node ref="D2" pin="2" pinfunction="A_2" pintype="passive"/>
+      <node ref="L1" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="LED3" pin="1" pinfunction="A_1" pintype="passive"/>
+      <node ref="R2" pin="1" pintype="passive"/>
+      <node ref="S0" pin="2" pinfunction="Pin_2_2" pintype="passive"/>
+      <node ref="S1" pin="2" pinfunction="Pin_2_2" pintype="passive"/>
+      <node ref="S2" pin="2" pinfunction="Pin_2_2" pintype="passive"/>
+      <node ref="S3" pin="2" pinfunction="Pin_2_2" pintype="passive"/>
+      <node ref="S4" pin="2" pinfunction="Pin_2_2" pintype="passive"/>
+      <node ref="S5" pin="2" pinfunction="Pin_2_2" pintype="passive"/>
+      <node ref="S6" pin="2" pinfunction="Pin_2_2" pintype="passive"/>
+      <node ref="S7" pin="2" pinfunction="Pin_2_2" pintype="passive"/>
+      <node ref="S8" pin="2" pinfunction="Pin_2_2" pintype="passive"/>
+      <node ref="S9" pin="2" pinfunction="Pin_2_2" pintype="passive"/>
+      <node ref="U6" pin="3" pinfunction="Pin_3_3" pintype="passive"/>
+    </net>
+    <net code="4" name="BAT_IN" class="Power_HI">
+      <node ref="CN1" pin="1" pinfunction="Pin_1_1" pintype="passive"/>
+      <node ref="F1" pin="1" pintype="passive"/>
+    </net>
+    <net code="5" name="CC1" class="Default">
+      <node ref="R22" pin="1" pintype="passive"/>
+      <node ref="USBC1" pin="A5" pinfunction="CC1_A5" pintype="passive"/>
+    </net>
+    <net code="6" name="CC2" class="Default">
+      <node ref="R23" pin="1" pintype="passive"/>
+      <node ref="USBC1" pin="B5" pinfunction="CC2_B5" pintype="passive"/>
+    </net>
+    <net code="7" name="EN" class="Default">
+      <node ref="C5" pin="1" pintype="passive"/>
+      <node ref="R15" pin="1" pintype="passive"/>
+      <node ref="SW2" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U1" pin="3" pinfunction="EN_3" pintype="passive"/>
+    </net>
+    <net code="8" name="GND" class="Power">
+      <node ref="C1" pin="2" pintype="passive"/>
+      <node ref="C11" pin="1" pintype="passive"/>
+      <node ref="C12" pin="1" pintype="passive"/>
+      <node ref="C13" pin="1" pintype="passive"/>
+      <node ref="C14" pin="2" pintype="passive"/>
+      <node ref="C17" pin="1" pintype="passive"/>
+      <node ref="C19" pin="2" pintype="passive"/>
+      <node ref="C20" pin="2" pintype="passive"/>
+      <node ref="C25" pin="2" pintype="passive"/>
+      <node ref="C26" pin="2" pintype="passive"/>
+      <node ref="C27" pin="2" pintype="passive"/>
+      <node ref="C28" pin="2" pintype="passive"/>
+      <node ref="C29" pin="2" pintype="passive"/>
+      <node ref="C3" pin="1" pintype="passive"/>
+      <node ref="C30" pin="2" pintype="passive"/>
+      <node ref="C35" pin="2" pintype="passive"/>
+      <node ref="C5" pin="2" pintype="passive"/>
+      <node ref="C9" pin="2" pintype="passive"/>
+      <node ref="CN1" pin="2" pinfunction="Pin_2_2" pintype="passive"/>
+      <node ref="CN2" pin="2" pinfunction="Pin_2_2" pintype="passive"/>
+      <node ref="C_MUX2" pin="2" pintype="passive"/>
+      <node ref="C_MUX3" pin="1" pintype="passive"/>
+      <node ref="D1" pin="2" pinfunction="A_2" pintype="passive"/>
+      <node ref="D3" pin="2" pinfunction="A_2" pintype="passive"/>
+      <node ref="JST1" pin="1" pinfunction="Pin_1_1" pintype="passive"/>
+      <node ref="Q3" pin="2" pinfunction="E_2" pintype="passive"/>
+      <node ref="Q4" pin="2" pinfunction="E_2" pintype="passive"/>
+      <node ref="Q5" pin="2" pinfunction="E_2" pintype="passive"/>
+      <node ref="R12" pin="1" pintype="passive"/>
+      <node ref="R14" pin="2" pintype="passive"/>
+      <node ref="R22" pin="2" pintype="passive"/>
+      <node ref="R23" pin="2" pintype="passive"/>
+      <node ref="R7" pin="1" pintype="passive"/>
+      <node ref="S0" pin="1" pinfunction="Pin_1_1" pintype="passive"/>
+      <node ref="S1" pin="1" pinfunction="Pin_1_1" pintype="passive"/>
+      <node ref="S2" pin="1" pinfunction="Pin_1_1" pintype="passive"/>
+      <node ref="S3" pin="1" pinfunction="Pin_1_1" pintype="passive"/>
+      <node ref="S4" pin="1" pinfunction="Pin_1_1" pintype="passive"/>
+      <node ref="S5" pin="1" pinfunction="Pin_1_1" pintype="passive"/>
+      <node ref="S6" pin="1" pinfunction="Pin_1_1" pintype="passive"/>
+      <node ref="S7" pin="1" pinfunction="Pin_1_1" pintype="passive"/>
+      <node ref="S8" pin="1" pinfunction="Pin_1_1" pintype="passive"/>
+      <node ref="S9" pin="1" pinfunction="Pin_1_1" pintype="passive"/>
+      <node ref="SW1" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="SW2" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U1" pin="1" pinfunction="GND_1" pintype="passive"/>
+      <node ref="U1" pin="40" pinfunction="GND_40" pintype="passive"/>
+      <node ref="U1" pin="41" pinfunction="GND_41" pintype="passive"/>
+      <node ref="U10" pin="2" pinfunction="GND_2" pintype="passive"/>
+      <node ref="U11" pin="1" pinfunction="A1_1" pintype="input"/>
+      <node ref="U11" pin="7" pinfunction="GND_7" pintype="power_in"/>
+      <node ref="U2" pin="7" pinfunction="GND_7" pintype="passive"/>
+      <node ref="U2" pin="9" pinfunction="EP_9" pintype="passive"/>
+      <node ref="U3" pin="2" pinfunction="GND_2" pintype="passive"/>
+      <node ref="U5" pin="1" pinfunction="A0_1" pintype="passive"/>
+      <node ref="U5" pin="14" pinfunction="VSS_14" pintype="passive"/>
+      <node ref="U5" pin="2" pinfunction="A1_2" pintype="passive"/>
+      <node ref="U5" pin="23" pinfunction="~{OE}_23" pintype="passive"/>
+      <node ref="U5" pin="24" pinfunction="A5_24" pintype="passive"/>
+      <node ref="U5" pin="25" pinfunction="EXTCLK_25" pintype="passive"/>
+      <node ref="U5" pin="3" pinfunction="A2_3" pintype="passive"/>
+      <node ref="U5" pin="4" pinfunction="A3_4" pintype="passive"/>
+      <node ref="U5" pin="5" pinfunction="A4_5" pintype="passive"/>
+      <node ref="U6" pin="1" pinfunction="Pin_1_1" pintype="passive"/>
+      <node ref="USBC1" pin="A1" pinfunction="GND_A1" pintype="passive"/>
+      <node ref="USBC1" pin="A12" pinfunction="GND_A12" pintype="passive"/>
+      <node ref="USBC1" pin="B1" pinfunction="GND_B1" pintype="passive"/>
+      <node ref="USBC1" pin="B12" pinfunction="GND_B12" pintype="passive"/>
+      <node ref="USBC1" pin="SH" pinfunction="SHIELD_SH" pintype="passive"/>
+    </net>
+    <net code="9" name="IO0" class="Default">
+      <node ref="R5" pin="1" pintype="passive"/>
+      <node ref="SW1" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U1" pin="27" pinfunction="IO0_27" pintype="passive"/>
+    </net>
+    <net code="10" name="IO1" class="Default">
+      <node ref="U1" pin="39" pinfunction="IO1_39" pintype="passive"/>
+      <node ref="U6" pin="4" pinfunction="Pin_4_4" pintype="passive"/>
+    </net>
+    <net code="11" name="IO2" class="Default">
+      <node ref="U1" pin="38" pinfunction="IO2_38" pintype="passive"/>
+      <node ref="U6" pin="5" pinfunction="Pin_5_5" pintype="passive"/>
+    </net>
+    <net code="12" name="IO4" class="Default">
+      <node ref="U1" pin="4" pinfunction="IO4_4" pintype="passive"/>
+      <node ref="U6" pin="6" pinfunction="Pin_6_6" pintype="passive"/>
+    </net>
+    <net code="13" name="IO5" class="Default">
+      <node ref="U1" pin="5" pinfunction="IO5_5" pintype="passive"/>
+      <node ref="U6" pin="7" pinfunction="Pin_7_7" pintype="passive"/>
+    </net>
+    <net code="14" name="IO6" class="Default">
+      <node ref="U1" pin="6" pinfunction="IO6_6" pintype="passive"/>
+      <node ref="U6" pin="8" pinfunction="Pin_8_8" pintype="passive"/>
+    </net>
+    <net code="15" name="IO7" class="Default">
+      <node ref="U1" pin="7" pinfunction="IO7_7" pintype="passive"/>
+      <node ref="U6" pin="9" pinfunction="Pin_9_9" pintype="passive"/>
+    </net>
+    <net code="16" name="IO8" class="Default">
+      <node ref="R1" pin="2" pintype="passive"/>
+      <node ref="U1" pin="12" pinfunction="IO8_12" pintype="passive"/>
+      <node ref="U11" pin="4" pinfunction="SDA_4" pintype="bidirectional"/>
+      <node ref="U5" pin="27" pinfunction="SDA_27" pintype="passive"/>
+    </net>
+    <net code="17" name="IO9" class="Default">
+      <node ref="R13" pin="2" pintype="passive"/>
+      <node ref="U1" pin="17" pinfunction="IO9_17" pintype="passive"/>
+      <node ref="U11" pin="5" pinfunction="SCL_5" pintype="input"/>
+      <node ref="U5" pin="26" pinfunction="SCL_26" pintype="passive"/>
+    </net>
+    <net code="18" name="IO10" class="Default">
+      <node ref="U1" pin="18" pinfunction="IO10_18" pintype="passive"/>
+      <node ref="U6" pin="10" pinfunction="Pin_10_10" pintype="passive"/>
+    </net>
+    <net code="19" name="IO11" class="Default">
+      <node ref="JST1" pin="3" pinfunction="Pin_3_3" pintype="passive"/>
+      <node ref="U1" pin="19" pinfunction="IO11_19" pintype="passive"/>
+    </net>
+    <net code="20" name="IO12" class="Default">
+      <node ref="JST1" pin="4" pinfunction="Pin_4_4" pintype="passive"/>
+      <node ref="U1" pin="20" pinfunction="IO12_20" pintype="passive"/>
+    </net>
+    <net code="21" name="IO13" class="Default">
+      <node ref="JST1" pin="7" pinfunction="Pin_7_7" pintype="passive"/>
+      <node ref="U1" pin="21" pinfunction="IO13_21" pintype="passive"/>
+    </net>
+    <net code="22" name="IO14" class="Default">
+      <node ref="JST1" pin="6" pinfunction="Pin_6_6" pintype="passive"/>
+      <node ref="U1" pin="22" pinfunction="IO14_22" pintype="passive"/>
+    </net>
+    <net code="23" name="IO15" class="Default">
+      <node ref="JST1" pin="5" pinfunction="Pin_5_5" pintype="passive"/>
+      <node ref="U1" pin="8" pinfunction="IO15_8" pintype="passive"/>
+    </net>
+    <net code="24" name="IO16" class="Default">
+      <node ref="Q3" pin="1" pinfunction="B_1" pintype="input"/>
+      <node ref="U1" pin="9" pinfunction="IO16_9" pintype="passive"/>
+    </net>
+    <net code="25" name="IO17" class="Default">
+      <node ref="Q4" pin="1" pinfunction="B_1" pintype="input"/>
+      <node ref="U1" pin="10" pinfunction="IO17_10" pintype="passive"/>
+    </net>
+    <net code="26" name="IO18" class="Default">
+      <node ref="Q5" pin="1" pinfunction="B_1" pintype="input"/>
+      <node ref="U1" pin="11" pinfunction="IO18_11" pintype="passive"/>
+    </net>
+    <net code="27" name="PH" class="Power_HI">
+      <node ref="C2" pin="1" pintype="passive"/>
+      <node ref="D1" pin="1" pinfunction="K_1" pintype="passive"/>
+      <node ref="L1" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U2" pin="8" pinfunction="PH_8" pintype="passive"/>
+    </net>
+    <net code="28" name="PWM0" class="Default">
+      <node ref="S0" pin="3" pinfunction="Pin_3_3" pintype="passive"/>
+      <node ref="U5" pin="6" pinfunction="LED0_6" pintype="passive"/>
+    </net>
+    <net code="29" name="PWM2" class="Default">
+      <node ref="S1" pin="3" pinfunction="Pin_3_3" pintype="passive"/>
+      <node ref="U5" pin="8" pinfunction="LED2_8" pintype="passive"/>
+    </net>
+    <net code="30" name="PWM4" class="Default">
+      <node ref="S2" pin="3" pinfunction="Pin_3_3" pintype="passive"/>
+      <node ref="U5" pin="10" pinfunction="LED4_10" pintype="passive"/>
+    </net>
+    <net code="31" name="PWM6" class="Default">
+      <node ref="S3" pin="3" pinfunction="Pin_3_3" pintype="passive"/>
+      <node ref="U5" pin="12" pinfunction="LED6_12" pintype="passive"/>
+    </net>
+    <net code="32" name="PWM8" class="Default">
+      <node ref="S4" pin="3" pinfunction="Pin_3_3" pintype="passive"/>
+      <node ref="U5" pin="15" pinfunction="LED8_15" pintype="passive"/>
+    </net>
+    <net code="33" name="PWM10" class="Default">
+      <node ref="S5" pin="3" pinfunction="Pin_3_3" pintype="passive"/>
+      <node ref="U5" pin="17" pinfunction="LED10_17" pintype="passive"/>
+    </net>
+    <net code="34" name="PWM11" class="Default">
+      <node ref="S8" pin="3" pinfunction="Pin_3_3" pintype="passive"/>
+      <node ref="U5" pin="18" pinfunction="LED11_18" pintype="passive"/>
+    </net>
+    <net code="35" name="PWM12" class="Default">
+      <node ref="S6" pin="3" pinfunction="Pin_3_3" pintype="passive"/>
+      <node ref="U5" pin="19" pinfunction="LED12_19" pintype="passive"/>
+    </net>
+    <net code="36" name="PWM14" class="Default">
+      <node ref="S7" pin="3" pinfunction="Pin_3_3" pintype="passive"/>
+      <node ref="U5" pin="21" pinfunction="LED14_21" pintype="passive"/>
+    </net>
+    <net code="37" name="PWM15" class="Default">
+      <node ref="S9" pin="3" pinfunction="Pin_3_3" pintype="passive"/>
+      <node ref="U5" pin="22" pinfunction="LED15_22" pintype="passive"/>
+    </net>
+    <net code="38" name="RGB_B_K" class="Default">
+      <node ref="LED3" pin="2" pinfunction="BK_2" pintype="passive"/>
+      <node ref="R27" pin="1" pintype="passive"/>
+    </net>
+    <net code="39" name="RGB_B_SINK" class="Default">
+      <node ref="Q5" pin="3" pinfunction="C_3" pintype="passive"/>
+      <node ref="R27" pin="2" pintype="passive"/>
+    </net>
+    <net code="40" name="RGB_G_K" class="Default">
+      <node ref="LED3" pin="4" pinfunction="GK_4" pintype="passive"/>
+      <node ref="R26" pin="1" pintype="passive"/>
+    </net>
+    <net code="41" name="RGB_G_SINK" class="Default">
+      <node ref="Q4" pin="3" pinfunction="C_3" pintype="passive"/>
+      <node ref="R26" pin="2" pintype="passive"/>
+    </net>
+    <net code="42" name="RGB_R_K" class="Default">
+      <node ref="LED3" pin="3" pinfunction="RK_3" pintype="passive"/>
+      <node ref="R25" pin="1" pintype="passive"/>
+    </net>
+    <net code="43" name="RGB_R_SINK" class="Default">
+      <node ref="Q3" pin="3" pinfunction="C_3" pintype="passive"/>
+      <node ref="R25" pin="2" pintype="passive"/>
+    </net>
+    <net code="44" name="SW_BAT" class="Power_HI">
+      <node ref="H4" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R24" pin="1" pintype="passive"/>
+      <node ref="U11" pin="10" pinfunction="Vin+_10" pintype="input"/>
+      <node ref="U11" pin="8" pinfunction="Vbus_8" pintype="input"/>
+    </net>
+    <net code="45" name="U2_BOOT" class="Default">
+      <node ref="C2" pin="2" pintype="passive"/>
+      <node ref="U2" pin="1" pinfunction="BOOT_1" pintype="passive"/>
+    </net>
+    <net code="46" name="U2_COMP" class="Default">
+      <node ref="C19" pin="1" pintype="passive"/>
+      <node ref="C6" pin="1" pintype="passive"/>
+      <node ref="U2" pin="6" pinfunction="COMP_6" pintype="passive"/>
+    </net>
+    <net code="47" name="U2_COMP_RC" class="Default">
+      <node ref="C6" pin="2" pintype="passive"/>
+      <node ref="R14" pin="1" pintype="passive"/>
+    </net>
+    <net code="48" name="U2_SS" class="Default">
+      <node ref="C3" pin="2" pintype="passive"/>
+      <node ref="U2" pin="4" pinfunction="SS_4" pintype="passive"/>
+    </net>
+    <net code="49" name="U3_BS" class="Default">
+      <node ref="C7" pin="2" pintype="passive"/>
+      <node ref="U3" pin="1" pinfunction="BS_1" pintype="passive"/>
+    </net>
+    <net code="50" name="U3_FB" class="Default">
+      <node ref="R6" pin="1" pintype="passive"/>
+      <node ref="R7" pin="2" pintype="passive"/>
+      <node ref="U3" pin="3" pinfunction="FB_3" pintype="passive"/>
+    </net>
+    <net code="51" name="U3_LX" class="Power">
+      <node ref="C7" pin="1" pintype="passive"/>
+      <node ref="U3" pin="6" pinfunction="LX_6" pintype="passive"/>
+      <node ref="U4" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="52" name="USB_DN" class="Default">
+      <node ref="U1" pin="13" pinfunction="IO19_13" pintype="passive"/>
+      <node ref="U10" pin="3" pinfunction="I/O2_3" pintype="passive"/>
+      <node ref="U10" pin="4" pinfunction="I/O2_4" pintype="passive"/>
+      <node ref="USBC1" pin="A7" pinfunction="D-_A7" pintype="passive"/>
+      <node ref="USBC1" pin="B7" pinfunction="D-_B7" pintype="passive"/>
+    </net>
+    <net code="53" name="USB_DP" class="Default">
+      <node ref="U1" pin="14" pinfunction="IO20_14" pintype="passive"/>
+      <node ref="U10" pin="1" pinfunction="I/O1_1" pintype="passive"/>
+      <node ref="U10" pin="6" pinfunction="I/O1_6" pintype="passive"/>
+      <node ref="USBC1" pin="A6" pinfunction="D+_A6" pintype="passive"/>
+      <node ref="USBC1" pin="B6" pinfunction="D+_B6" pintype="passive"/>
+    </net>
+    <net code="54" name="VBAT" class="Power_HI">
+      <node ref="C29" pin="1" pintype="passive"/>
+      <node ref="C30" pin="1" pintype="passive"/>
+      <node ref="F1" pin="2" pintype="passive"/>
+      <node ref="H3" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="55" name="VBUS" class="Power_HI">
+      <node ref="C_MUX3" pin="2" pintype="passive"/>
+      <node ref="D3" pin="1" pinfunction="K_1" pintype="passive"/>
+      <node ref="U10" pin="5" pinfunction="VBUS_5" pintype="passive"/>
+      <node ref="USBC1" pin="A4" pinfunction="VBUS_A4" pintype="passive"/>
+      <node ref="USBC1" pin="A9" pinfunction="VBUS_A9" pintype="passive"/>
+      <node ref="USBC1" pin="B4" pinfunction="VBUS_B4" pintype="passive"/>
+      <node ref="USBC1" pin="B9" pinfunction="VBUS_B9" pintype="passive"/>
+    </net>
+    <net code="56" name="VSENSE" class="Default">
+      <node ref="R12" pin="2" pintype="passive"/>
+      <node ref="R2" pin="2" pintype="passive"/>
+      <node ref="U2" pin="5" pinfunction="VSENSE_5" pintype="passive"/>
+    </net>
+    <net code="57" name="VSYS" class="Power_HI">
+      <node ref="C12" pin="2" pintype="passive"/>
+      <node ref="C13" pin="2" pintype="passive"/>
+      <node ref="C25" pin="1" pintype="passive"/>
+      <node ref="C26" pin="1" pintype="passive"/>
+      <node ref="C27" pin="1" pintype="passive"/>
+      <node ref="C28" pin="1" pintype="passive"/>
+      <node ref="C_MUX2" pin="1" pintype="passive"/>
+      <node ref="R24" pin="2" pintype="passive"/>
+      <node ref="U11" pin="9" pinfunction="Vin-_9" pintype="input"/>
+      <node ref="U2" pin="2" pinfunction="VIN_2" pintype="passive"/>
+      <node ref="U3" pin="4" pinfunction="EN_4" pintype="passive"/>
+      <node ref="U3" pin="5" pinfunction="IN_5" pintype="passive"/>
+    </net>
+    <net code="58" name="unconnected-(U1-IO3-Pad15)" class="Default">
+      <node ref="U1" pin="15" pinfunction="IO3_15" pintype="passive+no_connect"/>
+    </net>
+    <net code="59" name="unconnected-(U1-IO21-Pad23)" class="Default">
+      <node ref="U1" pin="23" pinfunction="IO21_23" pintype="passive+no_connect"/>
+    </net>
+    <net code="60" name="unconnected-(U1-IO35-Pad28)" class="Default">
+      <node ref="U1" pin="28" pinfunction="IO35_28" pintype="passive+no_connect"/>
+    </net>
+    <net code="61" name="unconnected-(U1-IO36-Pad29)" class="Default">
+      <node ref="U1" pin="29" pinfunction="IO36_29" pintype="passive+no_connect"/>
+    </net>
+    <net code="62" name="unconnected-(U1-IO37-Pad30)" class="Default">
+      <node ref="U1" pin="30" pinfunction="IO37_30" pintype="passive+no_connect"/>
+    </net>
+    <net code="63" name="unconnected-(U1-IO38-Pad31)" class="Default">
+      <node ref="U1" pin="31" pinfunction="IO38_31" pintype="passive+no_connect"/>
+    </net>
+    <net code="64" name="unconnected-(U1-IO39-Pad32)" class="Default">
+      <node ref="U1" pin="32" pinfunction="IO39_32" pintype="passive+no_connect"/>
+    </net>
+    <net code="65" name="unconnected-(U1-IO40-Pad33)" class="Default">
+      <node ref="U1" pin="33" pinfunction="IO40_33" pintype="passive+no_connect"/>
+    </net>
+    <net code="66" name="unconnected-(U1-IO41-Pad34)" class="Default">
+      <node ref="U1" pin="34" pinfunction="IO41_34" pintype="passive+no_connect"/>
+    </net>
+    <net code="67" name="unconnected-(U1-IO42-Pad35)" class="Default">
+      <node ref="U1" pin="35" pinfunction="IO42_35" pintype="passive+no_connect"/>
+    </net>
+    <net code="68" name="unconnected-(U1-IO45-Pad26)" class="Default">
+      <node ref="U1" pin="26" pinfunction="IO45_26" pintype="passive+no_connect"/>
+    </net>
+    <net code="69" name="unconnected-(U1-IO46-Pad16)" class="Default">
+      <node ref="U1" pin="16" pinfunction="IO46_16" pintype="passive+no_connect"/>
+    </net>
+    <net code="70" name="unconnected-(U1-IO47-Pad24)" class="Default">
+      <node ref="U1" pin="24" pinfunction="IO47_24" pintype="passive+no_connect"/>
+    </net>
+    <net code="71" name="unconnected-(U1-IO48-Pad25)" class="Default">
+      <node ref="U1" pin="25" pinfunction="IO48_25" pintype="passive+no_connect"/>
+    </net>
+    <net code="72" name="unconnected-(U1-RXD0-Pad36)" class="Default">
+      <node ref="U1" pin="36" pinfunction="RXD0_36" pintype="passive+no_connect"/>
+    </net>
+    <net code="73" name="unconnected-(U1-TXD0-Pad37)" class="Default">
+      <node ref="U1" pin="37" pinfunction="TXD0_37" pintype="passive+no_connect"/>
+    </net>
+    <net code="74" name="unconnected-(U2-EN-Pad3)" class="Default">
+      <node ref="U2" pin="3" pinfunction="EN_3" pintype="passive+no_connect"/>
+    </net>
+    <net code="75" name="unconnected-(U5-LED1-Pad7)" class="Default">
+      <node ref="U5" pin="7" pinfunction="LED1_7" pintype="passive+no_connect"/>
+    </net>
+    <net code="76" name="unconnected-(U5-LED3-Pad9)" class="Default">
+      <node ref="U5" pin="9" pinfunction="LED3_9" pintype="passive+no_connect"/>
+    </net>
+    <net code="77" name="unconnected-(U5-LED5-Pad11)" class="Default">
+      <node ref="U5" pin="11" pinfunction="LED5_11" pintype="passive+no_connect"/>
+    </net>
+    <net code="78" name="unconnected-(U5-LED7-Pad13)" class="Default">
+      <node ref="U5" pin="13" pinfunction="LED7_13" pintype="passive+no_connect"/>
+    </net>
+    <net code="79" name="unconnected-(U5-LED9-Pad16)" class="Default">
+      <node ref="U5" pin="16" pinfunction="LED9_16" pintype="passive+no_connect"/>
+    </net>
+    <net code="80" name="unconnected-(U5-LED13-Pad20)" class="Default">
+      <node ref="U5" pin="20" pinfunction="LED13_20" pintype="passive+no_connect"/>
+    </net>
+    <net code="81" name="unconnected-(U11-~{Alert}-Pad3)" class="Default">
+      <node ref="U11" pin="3" pinfunction="~{Alert}_3" pintype="open_collector+no_connect"/>
+    </net>
+    <net code="82" name="unconnected-(USBC1-SBU1-PadA8)" class="Default">
+      <node ref="USBC1" pin="A8" pinfunction="SBU1_A8" pintype="passive+no_connect"/>
+    </net>
+    <net code="83" name="unconnected-(USBC1-SBU2-PadB8)" class="Default">
+      <node ref="USBC1" pin="B8" pinfunction="SBU2_B8" pintype="passive+no_connect"/>
+    </net>
+  </nets>
+</export>

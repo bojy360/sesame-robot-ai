@@ -1,4 +1,5 @@
 #include "power_monitor.hpp"
+#include "ina226_sample.hpp"
 
 #include <cstdio>
 #include <cstring>
@@ -16,6 +17,9 @@ constexpr const char* kLogTag = "sesame_power";
 constexpr int kTimeoutMs = 50;
 // Readings that may fail in a row before the status is reported stale.
 constexpr int kMaxFailures = 5;
+constexpr uint8_t kInaAddress = 0x41;
+// Continuous shunt/bus conversion, 16-sample averaging, 1.1ms per ADC.
+constexpr uint16_t kInaConfig = 0x4527;
 
 constexpr uint8_t kRegRecharge = 0x0A;     // CELL in bits 7:6
 constexpr uint8_t kRegControl1 = 0x10;     // WD_RST bit 3
@@ -67,28 +71,55 @@ int FormatPowerFields(const PowerStatus& status, char* output, size_t size) {
 
 esp_err_t PowerMonitor::Start(i2c_master_bus_handle_t bus) {
     ESP_RETURN_ON_FALSE(bus != nullptr, ESP_ERR_INVALID_STATE, kLogTag, "no I2C bus");
-    if (i2c_master_probe(bus, kAddress, kTimeoutMs) != ESP_OK) return ESP_ERR_NOT_FOUND;
+    uint8_t address = kAddress;
+    if (i2c_master_probe(bus, address, kTimeoutMs) != ESP_OK) {
+        address = kInaAddress;
+        if (i2c_master_probe(bus, address, kTimeoutMs) != ESP_OK) return ESP_ERR_NOT_FOUND;
+    }
+    ina226_ = address == kInaAddress;
     const i2c_device_config_t config = {
         .dev_addr_length = I2C_ADDR_BIT_LEN_7,
-        .device_address = kAddress,
+        .device_address = address,
         .scl_speed_hz = 400000,
         .scl_wait_us = 0,
         .flags = {},
     };
     ESP_RETURN_ON_ERROR(i2c_master_bus_add_device(bus, &config, &device_), kLogTag,
-                        "add BQ25798");
-    uint8_t part = 0;
-    uint8_t recharge = 0;
-    esp_err_t result = Read(kRegPartInfo, &part, 1);
-    if (result == ESP_OK) result = Read(kRegRecharge, &recharge, 1);
-    if (result != ESP_OK || (part & 0x38) != kPartBq25798) {
-        ESP_LOGW(kLogTag, "device at 0x%02X is not a BQ25798 (PART_INFO 0x%02X)", kAddress, part);
-        i2c_master_bus_rm_device(device_);
-        device_ = nullptr;
-        return ESP_ERR_NOT_FOUND;
+                        "add power monitor");
+    if (ina226_) {
+        uint8_t manufacturer[2] = {}, die[2] = {};
+        esp_err_t result = Read(0xFE, manufacturer, sizeof(manufacturer));
+        if (result == ESP_OK) result = Read(0xFF, die, sizeof(die));
+        if (result != ESP_OK || Be16(manufacturer) != 0x5449 || (Be16(die) & 0xFFFE) != 0x2260) {
+            ESP_LOGW(kLogTag, "device at 0x41 is not an INA226");
+            i2c_master_bus_rm_device(device_);
+            device_ = nullptr;
+            return ESP_ERR_NOT_FOUND;
+        }
+        const uint8_t config[] = {0x00, static_cast<uint8_t>(kInaConfig >> 8),
+                                  static_cast<uint8_t>(kInaConfig)};
+        result = i2c_master_transmit(device_, config, sizeof(config), kTimeoutMs);
+        if (result != ESP_OK) {
+            i2c_master_bus_rm_device(device_);
+            device_ = nullptr;
+            return result;
+        }
+        estimator_.SetCells(2);  // V4.1 is a 2S battery-only board.
+        ESP_LOGI(kLogTag, "INA226 ready, 2S battery, 10mOhm shunt; USB data only");
+    } else {
+        uint8_t part = 0;
+        uint8_t recharge = 0;
+        esp_err_t result = Read(kRegPartInfo, &part, 1);
+        if (result == ESP_OK) result = Read(kRegRecharge, &recharge, 1);
+        if (result != ESP_OK || (part & 0x38) != kPartBq25798) {
+            ESP_LOGW(kLogTag, "device at 0x%02X is not a BQ25798 (PART_INFO 0x%02X)", kAddress, part);
+            i2c_master_bus_rm_device(device_);
+            device_ = nullptr;
+            return ESP_ERR_NOT_FOUND;
+        }
+        estimator_.SetCells((recharge >> 6) + 1);
+        ESP_LOGI(kLogTag, "BQ25798 ready, %us battery", estimator_.cells());
     }
-    estimator_.SetCells((recharge >> 6) + 1);
-    ESP_LOGI(kLogTag, "BQ25798 ready, %us battery", estimator_.cells());
     if (xTaskCreate(TaskEntry, "sesame_power", 3072, this, 4, &task_) != pdPASS) {
         return ESP_ERR_NO_MEM;
     }
@@ -112,7 +143,7 @@ void PowerMonitor::TaskLoop() {
             failures_ = 0;
             reading.valid = true;
         } else if (++failures_ >= kMaxFailures) {
-            if (failures_ == kMaxFailures) ESP_LOGW(kLogTag, "BQ25798 not answering");
+            if (failures_ == kMaxFailures) ESP_LOGW(kLogTag, "power monitor not answering");
             reading = status();
             reading.valid = false;
         } else {
@@ -129,6 +160,7 @@ void PowerMonitor::TaskLoop() {
 }
 
 esp_err_t PowerMonitor::Poll(PowerStatus* status) {
+    if (ina226_) return PollIna226(status);
     // Feeding the watchdog keeps EN_IBAT and the ADC settings; if this
     // firmware stops, the charger falls back to its defaults (ADC off).
     RETURN_IF_ERROR(SetBits(kRegControl1, kWdRst));
@@ -175,6 +207,40 @@ esp_err_t PowerMonitor::Poll(PowerStatus* status) {
     status->charge = sample.charge;
     status->level = estimator_.level();
     status->faults = static_cast<uint16_t>((flags[5] & 0x7F) << 8 | flags[6]);
+    return ESP_OK;
+}
+
+// INA226 registers are separate big-endian 16-bit values (no auto-increment).
+// Use the raw shunt register, so current does not depend on a calibration
+// register that is zero after reset. 2.5uV/LSB / 10mOhm = 0.25mA/LSB.
+esp_err_t PowerMonitor::PollIna226(PowerStatus* status) {
+    uint8_t config[2] = {}, bus[2] = {}, shunt[2] = {}, mask[2] = {};
+    RETURN_IF_ERROR(Read(0x00, config, sizeof(config)));
+    if (Be16(config) != kInaConfig) {
+        const uint8_t restore[] = {0x00, static_cast<uint8_t>(kInaConfig >> 8),
+                                   static_cast<uint8_t>(kInaConfig)};
+        RETURN_IF_ERROR(i2c_master_transmit(device_, restore, sizeof(restore), kTimeoutMs));
+        return ESP_ERR_NOT_FINISHED;  // Wait for fresh conversions after reset.
+    }
+    RETURN_IF_ERROR(Read(0x06, mask, sizeof(mask)));
+    if ((Be16(mask) & (1 << 3)) == 0) return ESP_ERR_NOT_FINISHED;
+    RETURN_IF_ERROR(Read(0x02, bus, sizeof(bus)));
+    RETURN_IF_ERROR(Read(0x01, shunt, sizeof(shunt)));
+    PowerSample sample;
+    uint16_t system_mv = 0;
+    if (!DecodeIna226Sample(Be16(bus), Be16(shunt), &sample, &system_mv)) {
+        return ESP_ERR_INVALID_RESPONSE;
+    }
+    estimator_.Update(sample);
+    *status = {};
+    status->battery = true;
+    status->battery_mv = sample.battery_mv;
+    status->battery_ma = sample.battery_ma;
+    status->system_mv = system_mv;
+    status->percent = estimator_.percent();
+    status->cells = 2;
+    status->charge = ChargeState::None;
+    status->level = estimator_.level();
     return ESP_OK;
 }
 
