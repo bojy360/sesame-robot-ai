@@ -1,9 +1,294 @@
 {
-  "description" : "自动建立的通用直流验证配置；供电、负载和预期结果来自明确配置，器件模型与额定值须有依据",
-  "designKey" : "29ca5aaeb3729df0",
+  "description" : "V4 电气验证草稿：已更新当前电路绑定和静态网络判据；覆盖 USB 烧录、电池运行及 USB+电池边充边玩需求。未完成行为模型/实际负载/损耗，禁止据此整板放行。",
+  "designKey" : "19449af3c3671fa7",
   "draft" : true,
   "functions" : [
+    {
+      "basis" : "hardware/pcb/distro-v4.0/README.md：PCA9685 与 BQ25798 共用 GPIO8 SDA / GPIO9 SCL；firmware/espidf/main/servo_controller.cpp 与 power_monitor.hpp。仅检查静态网络，不验证时序、地址响应或固件行为。",
+      "connections" : [
+        [
+          "U1.12",
+          "U5.27",
+          "U9.15",
+          "R1.2"
+        ],
+        [
+          "U1.17",
+          "U5.26",
+          "U9.14",
+          "R13.2"
+        ],
+        [
+          "R1.1",
+          "R13.1",
+          "U1.2",
+          "U5.28"
+        ]
+      ],
+      "id" : "i2c_control",
+      "scenarios" : [
 
+      ],
+      "title" : "I²C 控制总线及上拉连接"
+    },
+    {
+      "basis" : "hardware/pcb/distro-v4.0/README.md：S0～S7 为 CH0/2/4/6/8/10/12/14；S8/S9 为 CH11/15。仅核对连接，负载电流和 PWM 波形待验证。",
+      "connections" : [
+        [
+          "S0.3",
+          "U5.6"
+        ],
+        [
+          "S1.3",
+          "U5.8"
+        ],
+        [
+          "S2.3",
+          "U5.10"
+        ],
+        [
+          "S3.3",
+          "U5.12"
+        ],
+        [
+          "S4.3",
+          "U5.15"
+        ],
+        [
+          "S5.3",
+          "U5.17"
+        ],
+        [
+          "S6.3",
+          "U5.19"
+        ],
+        [
+          "S7.3",
+          "U5.21"
+        ],
+        [
+          "S8.3",
+          "U5.18"
+        ],
+        [
+          "S9.3",
+          "U5.22"
+        ],
+        [
+          "S0.2",
+          "S1.2",
+          "S2.2",
+          "S3.2",
+          "S4.2",
+          "S5.2",
+          "S6.2",
+          "S7.2",
+          "S8.2",
+          "S9.2",
+          "D2.2",
+          "LED3.1"
+        ],
+        [
+          "S0.1",
+          "S1.1",
+          "S2.1",
+          "S3.1",
+          "S4.1",
+          "S5.1",
+          "S6.1",
+          "S7.1",
+          "S8.1",
+          "S9.1",
+          "U5.14",
+          "U1.1"
+        ]
+      ],
+      "id" : "servo_channels",
+      "scenarios" : [
+
+      ],
+      "title" : "10 路舵机 PWM、供电及共地"
+    },
+    {
+      "basis" : "hardware/pcb/distro-v4.0/README.md：USB D+/D- 接 ESP32-S3 原生 USB；芯片符号和当前 PCB 焊盘。仅检查网络，不验证 USB 枚举、信号完整性或 ESD 性能。",
+      "connections" : [
+        [
+          "U1.14",
+          "USBC1.A6",
+          "USBC1.B6",
+          "U10.1",
+          "U10.6"
+        ],
+        [
+          "U1.13",
+          "USBC1.A7",
+          "USBC1.B7",
+          "U10.3",
+          "U10.4"
+        ],
+        [
+          "USBC1.A4",
+          "U10.5",
+          "U9.2"
+        ]
+      ],
+      "id" : "usb_data",
+      "scenarios" : [
+
+      ],
+      "title" : "USB 烧录数据与 ESD 连接"
+    },
+    {
+      "basis" : "hardware/pcb/distro-v4.0/README.md：屏幕接口 IO11～IO15；实际符号引脚语义核对。仅检查连接，不验证显示通信。",
+      "connections" : [
+        [
+          "JST1.1",
+          "U1.1"
+        ],
+        [
+          "JST1.2",
+          "U1.2"
+        ],
+        [
+          "JST1.3",
+          "U1.19"
+        ],
+        [
+          "JST1.4",
+          "U1.20"
+        ],
+        [
+          "JST1.5",
+          "U1.8"
+        ],
+        [
+          "JST1.6",
+          "U1.22"
+        ],
+        [
+          "JST1.7",
+          "U1.21"
+        ]
+      ],
+      "id" : "display",
+      "scenarios" : [
+
+      ],
+      "title" : "屏幕供电和 GPIO 接线"
+    },
+    {
+      "basis" : "hardware/pcb/distro-v4.0/README.md：2S 电池经 F1 到 VBAT，SYS 与 VSYS 间外接开关，D2 阴极接摄像头正极。仅检查接口网络；二极管压降、开关损耗和充电行为待建模。",
+      "connections" : [
+        [
+          "CN1.1",
+          "F1.1"
+        ],
+        [
+          "F1.2",
+          "U9.22",
+          "U9.23"
+        ],
+        [
+          "H3.1",
+          "U9.25"
+        ],
+        [
+          "H4.1",
+          "U2.2",
+          "U3.5"
+        ],
+        [
+          "CN2.1",
+          "D2.1"
+        ],
+        [
+          "CN2.2",
+          "CN1.2",
+          "U1.1"
+        ]
+      ],
+      "id" : "battery_camera",
+      "scenarios" : [
+
+      ],
+      "title" : "电池保险丝、开关两侧和摄像头接口"
+    },
+    {
+      "basis" : "hardware/pcb/distro-v4.0/README.md：关开关、无电池、USB 供电用于烧录；ESP32-S3-WROOM-1 官方规格电源 3.0–3.6V：https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf 。本判据不要求 USB 模式提供 5.76V 舵机电源；USB 加电池、开关开时需要支持玩耍，已单独列为必测工况。",
+      "expect" : {
+        "nets" : {
+          "3V3" : [
+            3,
+            3.6
+          ]
+        }
+      },
+      "id" : "usb_service_3v3",
+      "parts" : [
+        "U3",
+        "U4",
+        "D4",
+        "U1"
+      ],
+      "scenarios" : [
+        "nominal"
+      ],
+      "title" : "USB 烧录模式的 ESP32 电源范围"
+    },
+    {
+      "basis" : "V4 README 上电检查要求标称空载舵机轨约5.7–5.8V；用户要求插USB有电池时可玩。当前只声明标称电压判据，真实动态负载、容差和边界工况结果尚未验证。",
+      "expect" : {
+        "nets" : {
+          "3V3" : [
+            3,
+            3.6
+          ],
+          "5V_SERVO" : [
+            5.7,
+            5.8
+          ]
+        }
+      },
+      "id" : "battery_outputs",
+      "parts" : [
+        "U9",
+        "U2",
+        "U3",
+        "L1",
+        "U4",
+        "F1"
+      ],
+      "scenarios" : [
+        "battery_play",
+        "usb_battery_play"
+      ],
+      "title" : "电池及边充边玩模式电源输出"
+    },
+    {
+      "basis" : "/Users/boyu/Desktop/硬件/1.3寸TFT彩屏/ST7789S数据手册.pdf 第36页：VDD 2.4–3.3V、VDDI 1.65–3.3V；与ESP32主板共电源时取交集3.0–3.3V。模块电源拓扑尚无资料，此项按直接供电保守约束，不能据芯片手册确认整模块兼容。",
+      "expect" : {
+        "nets" : {
+          "3V3" : [
+            3,
+            3.3
+          ]
+        }
+      },
+      "id" : "tft_direct_rail",
+      "parts" : [
+        "U3",
+        "U4",
+        "JST1"
+      ],
+      "scenarios" : [
+        "nominal",
+        "battery_play",
+        "battery_low_play",
+        "battery_full_play",
+        "usb_battery_play"
+      ],
+      "title" : "ST7789S 直接供电条件的屏幕电压限制"
+    }
   ],
   "ground" : "GND",
   "parts" : {
@@ -261,16 +546,6 @@
         "R {1} {2} 0.054"
       ]
     },
-    "LED1" : {
-      "rating" : {
-        "note" : "https://datasheet.lcsc.com/datasheet/pdf/011ec3e8cb1e825f6961d29bc4db4c7a.pdf?productCode=C2286"
-      }
-    },
-    "LED2" : {
-      "rating" : {
-        "note" : "https://datasheet.lcsc.com/datasheet/pdf/26e5131f4b051119ebc8b24acf5eb4fa.pdf?productCode=C2289"
-      }
-    },
     "LED3" : {
       "rating" : {
         "note" : "https://www.we-online.com/components/products/datasheet/150141M173100.pdf"
@@ -423,14 +698,6 @@
         "voltage" : 17.853571071357123
       }
     },
-    "R24" : {
-      "rating" : {
-        "current" : 0.007905694150420948,
-        "note" : "https://www.lcsc.com/product-detail/C11702.html",
-        "power" : 0.0625,
-        "voltage" : 7.905694150420948
-      }
-    },
     "R25" : {
       "rating" : {
         "current" : 0.005330017908890261,
@@ -453,14 +720,6 @@
         "note" : "https://www.lcsc.com/product-detail/C25879.html",
         "power" : 0.0625,
         "voltage" : 11.726039399558575
-      }
-    },
-    "R3" : {
-      "rating" : {
-        "current" : 0.007905694150420948,
-        "note" : "https://www.lcsc.com/product-detail/C11702.html",
-        "power" : 0.0625,
-        "voltage" : 7.905694150420948
       }
     },
     "R5" : {
@@ -604,7 +863,6 @@
   },
   "preparationIssues" : [
     "F1（5A）：缺少直流电阻/损耗模型及依据",
-    "尚未声明电气功能判据：需要预期输出、适用工况、设计依据，必要时加关键连接要求",
     "CN1（XH2.54-2P BAT）：缺少芯片、接口、开关或外部器件的行为模型/状态",
     "CN2（ZH1.5-2P CAM）：缺少芯片、接口、开关或外部器件的行为模型/状态",
     "D1（SS54）：缺少芯片、接口、开关或外部器件的行为模型/状态",
@@ -612,8 +870,6 @@
     "D3（SMF20A）：缺少芯片、接口、开关或外部器件的行为模型/状态",
     "D4（1N5819WS）：缺少芯片、接口、开关或外部器件的行为模型/状态",
     "JST1（ZH1.5-7P TFT）：缺少芯片、接口、开关或外部器件的行为模型/状态",
-    "LED1（KT-0603R）：缺少芯片、接口、开关或外部器件的行为模型/状态",
-    "LED2（KT-0603YG）：缺少芯片、接口、开关或外部器件的行为模型/状态",
     "LED3（150141M173100）：缺少芯片、接口、开关或外部器件的行为模型/状态",
     "Q3（PDTC143ZE）：缺少芯片、接口、开关或外部器件的行为模型/状态",
     "Q4（PDTC143ZE）：缺少芯片、接口、开关或外部器件的行为模型/状态",
@@ -639,8 +895,6 @@
     "D3：额定值或规格依据尚未补齐，元件裕量检查不能视为通过",
     "L1：额定值或规格依据尚未补齐，元件裕量检查不能视为通过",
     "L2：额定值或规格依据尚未补齐，元件裕量检查不能视为通过",
-    "LED1：额定值或规格依据尚未补齐，元件裕量检查不能视为通过",
-    "LED2：额定值或规格依据尚未补齐，元件裕量检查不能视为通过",
     "LED3：额定值或规格依据尚未补齐，元件裕量检查不能视为通过",
     "Q3：额定值或规格依据尚未补齐，元件裕量检查不能视为通过",
     "Q4：额定值或规格依据尚未补齐，元件裕量检查不能视为通过",
@@ -654,14 +908,26 @@
     "U5：额定值或规格依据尚未补齐，元件裕量检查不能视为通过",
     "U9：额定值或规格依据尚未补齐，元件裕量检查不能视为通过",
     "U10：额定值或规格依据尚未补齐，元件裕量检查不能视为通过",
-    "USBC1：额定值或规格依据尚未补齐，元件裕量检查不能视为通过"
+    "USBC1：额定值或规格依据尚未补齐，元件裕量检查不能视为通过",
+    "供电边界：PC003 电池最大持续放电3A，外接SW101开关按工程标注3A；U2额定5A不代表整机可持续5A。",
+    "USB加电池边充边玩：BQ25798充电/系统优先/电池补流以及实际寄存器状态尚未建模，不能用两条理想电压源替代验证。",
+    "外接开关在新增工况仅用理想短接表达闭合状态，线束及接触电阻、损耗与温升未验证。",
+    "屏幕资料仅覆盖 ST7789S 芯片：第38页最大IDD 7.5mA、IDDI 0.01mA有指定测试条件，不含整模块背光电流；模块电源拓扑、背光限流/最大电流未验证。",
+    "ST7789S直接供电兼容风险：U3标称输出约3.318V，高于手册推荐上限3.3V；需核实模块内部稳压/实际芯片或修正供电设定，并检查反馈容差。",
+    "摄像头已确定为艾尔赛 ESP32CAM_V1.1(303ESPCAM01)，原理图含ME6211C33/C28/C15；模块最大输入电流、闪光灯/SD/Wi-Fi峰值与LDO温升未给出，不能用LDO额定输出电流当实际负载。",
+    "摄像头5V排针和自身USB VBUS直连；主板供电与摄像头USB同时接入存在反灌风险。README已修正为烧录前断开CN2；未增加硬件电源隔离。",
+    "MG90S 厂家页面未提供可用于本机放行的堵转/最大电流，10路同时工作负载尚未验证。"
   ],
   "requiredScenarios" : [
-    "nominal"
+    "nominal",
+    "battery_play",
+    "battery_low_play",
+    "battery_full_play",
+    "usb_battery_play"
   ],
   "scenarios" : [
     {
-      "description" : "按配置的外部电源和负载进行直流检查，不模拟上电瞬态",
+      "description" : "工程既有模式：仅 USB 5V 经 D4 到 VSYS；不要求舵机轨稳压到 5.76V。不代表充电开关开启后的 SYS 供电模式。",
       "expect" : {
 
       },
@@ -672,11 +938,327 @@
       "spice" : [
         "V {pad:USBC1.A4} {pad:USBC1.A1} {p:s0_v}"
       ],
-      "title" : "额定供电与负载"
+      "title" : "USB 烧录：无电池，系统开关关"
+    },
+    {
+      "description" : "外部开关用理想短接，仅定义闭合状态；真实接触电阻、线束损耗和外设负载待补。BQ25798 行为未建模，本工况不可视为已运行/通过。6.8V 是当前固件每节3.4V低电量判据附近的边界点，不保证跌落期间持续稳压。",
+      "expect" : {
+        "nets" : {
+          "3V3" : [
+            3,
+            3.6
+          ]
+        }
+      },
+      "id" : "battery_play",
+      "params" : {
+        "battery_v" : 7.4
+      },
+      "spice" : [
+        "V {pad:CN1.1} {pad:CN1.2} {p:battery_v}",
+        "V {pad:H3.1} {pad:H4.1} 0"
+      ],
+      "title" : "电池玩耍：标称电压"
+    },
+    {
+      "description" : "外部开关用理想短接，仅定义闭合状态；真实接触电阻、线束损耗和外设负载待补。BQ25798 行为未建模，本工况不可视为已运行/通过。6.8V 是当前固件每节3.4V低电量判据附近的边界点，不保证跌落期间持续稳压。",
+      "expect" : {
+        "nets" : {
+          "3V3" : [
+            3,
+            3.6
+          ]
+        }
+      },
+      "id" : "battery_low_play",
+      "params" : {
+        "battery_v" : 6.8
+      },
+      "spice" : [
+        "V {pad:CN1.1} {pad:CN1.2} {p:battery_v}",
+        "V {pad:H3.1} {pad:H4.1} 0"
+      ],
+      "title" : "电池玩耍：低电量边界"
+    },
+    {
+      "description" : "外部开关用理想短接，仅定义闭合状态；真实接触电阻、线束损耗和外设负载待补。BQ25798 行为未建模，本工况不可视为已运行/通过。6.8V 是当前固件每节3.4V低电量判据附近的边界点，不保证跌落期间持续稳压。",
+      "expect" : {
+        "nets" : {
+          "3V3" : [
+            3,
+            3.6
+          ]
+        }
+      },
+      "id" : "battery_full_play",
+      "params" : {
+        "battery_v" : 8.4
+      },
+      "spice" : [
+        "V {pad:CN1.1} {pad:CN1.2} {p:battery_v}",
+        "V {pad:H3.1} {pad:H4.1} 0"
+      ],
+      "title" : "电池玩耍：满电边界"
+    },
+    {
+      "description" : "外部开关用理想短接，仅定义闭合状态；真实接触电阻、线束损耗和外设负载待补。BQ25798 行为未建模，本工况不可视为已运行/通过。需要验证 USB 优先供系统、充电减流和电池补流；插 USB 不等于始终净充电。",
+      "expect" : {
+        "nets" : {
+          "3V3" : [
+            3,
+            3.6
+          ]
+        }
+      },
+      "id" : "usb_battery_play",
+      "params" : {
+        "battery_v" : 7.4
+      },
+      "spice" : [
+        "V {pad:CN1.1} {pad:CN1.2} {p:battery_v}",
+        "V {pad:H3.1} {pad:H4.1} 0",
+        "V {pad:USBC1.A4} {pad:USBC1.A1} 5"
+      ],
+      "title" : "边充边玩：USB 加电池"
     }
   ],
   "setup" : {
-    "basis" : "自动识别的连接器端点、原理图与 PCB 拓扑；详见自动分析的证据来源",
+    "basis" : "hardware/pcb/distro-v4.0/README.md 电源与上电检查；当前只定义 USB 额定 5V 烧录工况，实际外设负载、USB 输入容差和电池模式行为尚未补齐，不能用于整板放行。",
+    "functions" : [
+      {
+        "basis" : "hardware/pcb/distro-v4.0/README.md：PCA9685 与 BQ25798 共用 GPIO8 SDA / GPIO9 SCL；firmware/espidf/main/servo_controller.cpp 与 power_monitor.hpp。仅检查静态网络，不验证时序、地址响应或固件行为。",
+        "connections" : [
+          [
+            "U1.12",
+            "U5.27",
+            "U9.15",
+            "R1.2"
+          ],
+          [
+            "U1.17",
+            "U5.26",
+            "U9.14",
+            "R13.2"
+          ],
+          [
+            "R1.1",
+            "R13.1",
+            "U1.2",
+            "U5.28"
+          ]
+        ],
+        "id" : "i2c_control",
+        "scenarios" : [
+
+        ],
+        "title" : "I²C 控制总线及上拉连接"
+      },
+      {
+        "basis" : "hardware/pcb/distro-v4.0/README.md：S0～S7 为 CH0/2/4/6/8/10/12/14；S8/S9 为 CH11/15。仅核对连接，负载电流和 PWM 波形待验证。",
+        "connections" : [
+          [
+            "S0.3",
+            "U5.6"
+          ],
+          [
+            "S1.3",
+            "U5.8"
+          ],
+          [
+            "S2.3",
+            "U5.10"
+          ],
+          [
+            "S3.3",
+            "U5.12"
+          ],
+          [
+            "S4.3",
+            "U5.15"
+          ],
+          [
+            "S5.3",
+            "U5.17"
+          ],
+          [
+            "S6.3",
+            "U5.19"
+          ],
+          [
+            "S7.3",
+            "U5.21"
+          ],
+          [
+            "S8.3",
+            "U5.18"
+          ],
+          [
+            "S9.3",
+            "U5.22"
+          ],
+          [
+            "S0.2",
+            "S1.2",
+            "S2.2",
+            "S3.2",
+            "S4.2",
+            "S5.2",
+            "S6.2",
+            "S7.2",
+            "S8.2",
+            "S9.2",
+            "D2.2",
+            "LED3.1"
+          ],
+          [
+            "S0.1",
+            "S1.1",
+            "S2.1",
+            "S3.1",
+            "S4.1",
+            "S5.1",
+            "S6.1",
+            "S7.1",
+            "S8.1",
+            "S9.1",
+            "U5.14",
+            "U1.1"
+          ]
+        ],
+        "id" : "servo_channels",
+        "scenarios" : [
+
+        ],
+        "title" : "10 路舵机 PWM、供电及共地"
+      },
+      {
+        "basis" : "hardware/pcb/distro-v4.0/README.md：USB D+/D- 接 ESP32-S3 原生 USB；芯片符号和当前 PCB 焊盘。仅检查网络，不验证 USB 枚举、信号完整性或 ESD 性能。",
+        "connections" : [
+          [
+            "U1.14",
+            "USBC1.A6",
+            "USBC1.B6",
+            "U10.1",
+            "U10.6"
+          ],
+          [
+            "U1.13",
+            "USBC1.A7",
+            "USBC1.B7",
+            "U10.3",
+            "U10.4"
+          ],
+          [
+            "USBC1.A4",
+            "U10.5",
+            "U9.2"
+          ]
+        ],
+        "id" : "usb_data",
+        "scenarios" : [
+
+        ],
+        "title" : "USB 烧录数据与 ESD 连接"
+      },
+      {
+        "basis" : "hardware/pcb/distro-v4.0/README.md：屏幕接口 IO11～IO15；实际符号引脚语义核对。仅检查连接，不验证显示通信。",
+        "connections" : [
+          [
+            "JST1.1",
+            "U1.1"
+          ],
+          [
+            "JST1.2",
+            "U1.2"
+          ],
+          [
+            "JST1.3",
+            "U1.19"
+          ],
+          [
+            "JST1.4",
+            "U1.20"
+          ],
+          [
+            "JST1.5",
+            "U1.8"
+          ],
+          [
+            "JST1.6",
+            "U1.22"
+          ],
+          [
+            "JST1.7",
+            "U1.21"
+          ]
+        ],
+        "id" : "display",
+        "scenarios" : [
+
+        ],
+        "title" : "屏幕供电和 GPIO 接线"
+      },
+      {
+        "basis" : "hardware/pcb/distro-v4.0/README.md：2S 电池经 F1 到 VBAT，SYS 与 VSYS 间外接开关，D2 阴极接摄像头正极。仅检查接口网络；二极管压降、开关损耗和充电行为待建模。",
+        "connections" : [
+          [
+            "CN1.1",
+            "F1.1"
+          ],
+          [
+            "F1.2",
+            "U9.22",
+            "U9.23"
+          ],
+          [
+            "H3.1",
+            "U9.25"
+          ],
+          [
+            "H4.1",
+            "U2.2",
+            "U3.5"
+          ],
+          [
+            "CN2.1",
+            "D2.1"
+          ],
+          [
+            "CN2.2",
+            "CN1.2",
+            "U1.1"
+          ]
+        ],
+        "id" : "battery_camera",
+        "scenarios" : [
+
+        ],
+        "title" : "电池保险丝、开关两侧和摄像头接口"
+      },
+      {
+        "basis" : "hardware/pcb/distro-v4.0/README.md：关开关、无电池、USB 供电用于烧录；ESP32-S3-WROOM-1 官方规格电源 3.0–3.6V：https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf 。本判据不要求 USB 模式提供 5.76V 舵机电源；是否符合实际用途待用户确认。",
+        "expect" : {
+          "nets" : {
+            "3V3" : [
+              3,
+              3.6
+            ]
+          }
+        },
+        "id" : "usb_service_3v3",
+        "parts" : [
+          "U3",
+          "U4",
+          "D4",
+          "U1"
+        ],
+        "scenarios" : [
+          "nominal"
+        ],
+        "title" : "USB 烧录模式的 ESP32 电源范围"
+      }
+    ],
+    "ground" : "GND",
     "supplies" : [
       {
         "negative" : "USBC1.A1",
