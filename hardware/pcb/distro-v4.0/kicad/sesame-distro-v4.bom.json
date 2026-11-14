@@ -49,7 +49,7 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 1,
         "mallStock" : {
-          "checkedAt" : 816325970.230233,
+          "checkedAt" : 816330014.027345,
           "minimumOrder" : 100,
           "orderMultiple" : 100,
           "package" : "0402",
@@ -96,7 +96,7 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 2,
         "mallStock" : {
-          "checkedAt" : 816325969.921173,
+          "checkedAt" : 816330013.799014,
           "minimumOrder" : 100,
           "orderMultiple" : 100,
           "package" : "0402",
@@ -143,11 +143,11 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 3,
         "mallStock" : {
-          "checkedAt" : 816325970.169513,
+          "checkedAt" : 816330014.087749,
           "minimumOrder" : 100,
           "orderMultiple" : 100,
           "package" : "0402",
-          "quantity" : 1350400,
+          "quantity" : 1349800,
           "source" : "https://item.szlcsc.com/15869.html",
           "status" : "in_stock"
         },
@@ -190,7 +190,7 @@
         "mallRequiredQuantity" : 2,
         "mallRowNumber" : 4,
         "mallStock" : {
-          "checkedAt" : 816325972.35589,
+          "checkedAt" : 816330016.216203,
           "minimumOrder" : 100,
           "orderMultiple" : 100,
           "package" : "0402",
@@ -238,11 +238,11 @@
         "mallRequiredQuantity" : 6,
         "mallRowNumber" : 6,
         "mallStock" : {
-          "checkedAt" : 816325972.34739,
+          "checkedAt" : 816330016.356444,
           "minimumOrder" : 100,
           "orderMultiple" : 100,
           "package" : "0402",
-          "quantity" : 375600,
+          "quantity" : 380300,
           "source" : "https://item.szlcsc.com/291005.html",
           "status" : "in_stock"
         },
@@ -258,11 +258,11 @@
             "mallRequiredQuantity" : 6,
             "mallRowNumber" : 6,
             "mallStock" : {
-              "checkedAt" : 816325972.34739,
+              "checkedAt" : 816330016.356444,
               "minimumOrder" : 100,
               "orderMultiple" : 100,
               "package" : "0402",
-              "quantity" : 375600,
+              "quantity" : 380300,
               "source" : "https://item.szlcsc.com/291005.html",
               "status" : "in_stock"
             },
@@ -308,11 +308,11 @@
             "mallRequiredQuantity" : 6,
             "mallRowNumber" : 6,
             "mallStock" : {
-              "checkedAt" : 816325972.34739,
+              "checkedAt" : 816330016.356444,
               "minimumOrder" : 100,
               "orderMultiple" : 100,
               "package" : "0402",
-              "quantity" : 375600,
+              "quantity" : 380300,
               "source" : "https://item.szlcsc.com/291005.html",
               "status" : "in_stock"
             },
@@ -390,11 +390,11 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 7,
         "mallStock" : {
-          "checkedAt" : 816325972.99584,
+          "checkedAt" : 816330016.875427,
           "minimumOrder" : 100,
           "orderMultiple" : 100,
           "package" : "0402",
-          "quantity" : 1575300,
+          "quantity" : 1568200,
           "source" : "https://item.szlcsc.com/53938.html",
           "status" : "in_stock"
         },
@@ -437,11 +437,11 @@
         "mallRequiredQuantity" : 4,
         "mallRowNumber" : 8,
         "mallStock" : {
-          "checkedAt" : 816325971.766173,
+          "checkedAt" : 816330015.66714,
           "minimumOrder" : 10,
           "orderMultiple" : 10,
           "package" : "0402",
-          "quantity" : 30540,
+          "quantity" : 30250,
           "source" : "https://item.szlcsc.com/3058877.html",
           "status" : "in_stock"
         },
@@ -487,11 +487,11 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 9,
         "mallStock" : {
-          "checkedAt" : 816325970.23707,
+          "checkedAt" : 816330014.097314,
           "minimumOrder" : 100,
           "orderMultiple" : 100,
           "package" : "0402",
-          "quantity" : 4022900,
+          "quantity" : 4020700,
           "source" : "https://item.szlcsc.com/16204.html",
           "status" : "in_stock"
         },
@@ -534,7 +534,7 @@
         "mallRequiredQuantity" : 2,
         "mallRowNumber" : 5,
         "mallStock" : {
-          "checkedAt" : 816325972.50665,
+          "checkedAt" : 816330016.439077,
           "minimumOrder" : 10,
           "orderMultiple" : 10,
           "package" : "0402",
@@ -554,7 +554,7 @@
             "mallRequiredQuantity" : 2,
             "mallRowNumber" : 5,
             "mallStock" : {
-              "checkedAt" : 816325972.50665,
+              "checkedAt" : 816330016.439077,
               "minimumOrder" : 10,
               "orderMultiple" : 10,
               "package" : "0402",
@@ -601,7 +601,7 @@
             "mallRequiredQuantity" : 2,
             "mallRowNumber" : 5,
             "mallStock" : {
-              "checkedAt" : 816325972.50665,
+              "checkedAt" : 816330016.439077,
               "minimumOrder" : 10,
               "orderMultiple" : 10,
               "package" : "0402",
@@ -678,7 +678,7 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 10,
         "mallStock" : {
-          "checkedAt" : 816325970.676187,
+          "checkedAt" : 816330014.478811,
           "minimumOrder" : 20,
           "orderMultiple" : 20,
           "package" : "0603",
@@ -761,11 +761,11 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 12,
         "mallStock" : {
-          "checkedAt" : 816325973.232935,
+          "checkedAt" : 816330017.403948,
           "minimumOrder" : 20,
           "orderMultiple" : 20,
           "package" : "0603",
-          "quantity" : 3248860,
+          "quantity" : 3248820,
           "source" : "https://item.szlcsc.com/60514.html",
           "status" : "in_stock"
         },
@@ -808,11 +808,11 @@
         "mallRequiredQuantity" : 2,
         "mallRowNumber" : 13,
         "mallStock" : {
-          "checkedAt" : 816325970.670157,
+          "checkedAt" : 816330014.412908,
           "minimumOrder" : 20,
           "orderMultiple" : 20,
           "package" : "0805",
-          "quantity" : 1853960,
+          "quantity" : 1853380,
           "source" : "https://item.szlcsc.com/16532.html",
           "status" : "in_stock"
         },
@@ -856,11 +856,11 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 14,
         "mallStock" : {
-          "checkedAt" : 816325972.690032,
+          "checkedAt" : 816330016.579684,
           "minimumOrder" : 20,
           "orderMultiple" : 20,
           "package" : "0805",
-          "quantity" : 425000,
+          "quantity" : 424940,
           "source" : "https://item.szlcsc.com/46786.html",
           "status" : "in_stock"
         },
@@ -903,7 +903,7 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 15,
         "mallStock" : {
-          "checkedAt" : 816325972.142526,
+          "checkedAt" : 816330015.851484,
           "minimumOrder" : 5,
           "orderMultiple" : 5,
           "package" : "插件,D8xL12mm",
@@ -950,7 +950,7 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 16,
         "mallStock" : {
-          "checkedAt" : 816325971.097324,
+          "checkedAt" : 816330014.800299,
           "minimumOrder" : 100,
           "orderMultiple" : 100,
           "package" : "0402",
@@ -999,11 +999,11 @@
         "mallRequiredQuantity" : 2,
         "mallRowNumber" : 17,
         "mallStock" : {
-          "checkedAt" : 816325971.444545,
+          "checkedAt" : 816330015.4988,
           "minimumOrder" : 100,
           "orderMultiple" : 100,
           "package" : "0402",
-          "quantity" : 6500500,
+          "quantity" : 6500300,
           "source" : "https://item.szlcsc.com/26643.html",
           "status" : "in_stock"
         },
@@ -1049,11 +1049,11 @@
         "mallRequiredQuantity" : 2,
         "mallRowNumber" : 18,
         "mallStock" : {
-          "checkedAt" : 816325971.691654,
+          "checkedAt" : 816330015.516172,
           "minimumOrder" : 100,
           "orderMultiple" : 100,
           "package" : "0402",
-          "quantity" : 757700,
+          "quantity" : 757500,
           "source" : "https://item.szlcsc.com/26648.html",
           "status" : "in_stock"
         },
@@ -1099,7 +1099,7 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 19,
         "mallStock" : {
-          "checkedAt" : 816325972.156628,
+          "checkedAt" : 816330016.011594,
           "minimumOrder" : 100,
           "orderMultiple" : 100,
           "package" : "0402",
@@ -1148,7 +1148,7 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 20,
         "mallStock" : {
-          "checkedAt" : 816325971.793371,
+          "checkedAt" : 816330015.402304,
           "minimumOrder" : 100,
           "orderMultiple" : 100,
           "package" : "0402",
@@ -1197,11 +1197,11 @@
         "mallRequiredQuantity" : 6,
         "mallRowNumber" : 21,
         "mallStock" : {
-          "checkedAt" : 816325971.128647,
+          "checkedAt" : 816330015.160171,
           "minimumOrder" : 100,
           "orderMultiple" : 100,
           "package" : "0402",
-          "quantity" : 22700,
+          "quantity" : 19600,
           "source" : "https://item.szlcsc.com/26487.html",
           "status" : "in_stock"
         },
@@ -1258,11 +1258,11 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 22,
         "mallStock" : {
-          "checkedAt" : 816325971.430098,
+          "checkedAt" : 816330015.191126,
           "minimumOrder" : 100,
           "orderMultiple" : 100,
           "package" : "0402",
-          "quantity" : 147800,
+          "quantity" : 147700,
           "source" : "https://item.szlcsc.com/26495.html",
           "status" : "in_stock"
         },
@@ -1307,11 +1307,11 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 23,
         "mallStock" : {
-          "checkedAt" : 816325971.330274,
+          "checkedAt" : 816330015.040067,
           "minimumOrder" : 100,
           "orderMultiple" : 100,
           "package" : "0402",
-          "quantity" : 1528000,
+          "quantity" : 1527900,
           "source" : "https://item.szlcsc.com/26522.html",
           "status" : "in_stock"
         },
@@ -1356,11 +1356,11 @@
         "mallRequiredQuantity" : 3,
         "mallRowNumber" : 24,
         "mallStock" : {
-          "checkedAt" : 816325971.463225,
+          "checkedAt" : 816330015.137197,
           "minimumOrder" : 100,
           "orderMultiple" : 100,
           "package" : "0402",
-          "quantity" : 1261300,
+          "quantity" : 1260600,
           "source" : "https://item.szlcsc.com/26622.html",
           "status" : "in_stock"
         },
@@ -1407,7 +1407,7 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 25,
         "mallStock" : {
-          "checkedAt" : 816325972.455252,
+          "checkedAt" : 816330016.371366,
           "minimumOrder" : 100,
           "orderMultiple" : 100,
           "package" : "0603",
@@ -1456,7 +1456,7 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 26,
         "mallStock" : {
-          "checkedAt" : 816325969.92518,
+          "checkedAt" : 816330013.772934,
           "minimumOrder" : 20,
           "orderMultiple" : 20,
           "package" : "0603",
@@ -1504,7 +1504,7 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 27,
         "mallStock" : {
-          "checkedAt" : 816325978.609021,
+          "checkedAt" : 816330025.744628,
           "source" : "https://so.szlcsc.com/global.html?k=C98348",
           "status" : "unknown"
         },
@@ -1548,7 +1548,7 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 28,
         "mallStock" : {
-          "checkedAt" : 816325972.910458,
+          "checkedAt" : 816330016.989548,
           "minimumOrder" : 5,
           "orderMultiple" : 5,
           "package" : "SMD,4.4x4.2mm",
@@ -1595,7 +1595,7 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 29,
         "mallStock" : {
-          "checkedAt" : 816325973.094132,
+          "checkedAt" : 816330017.118878,
           "minimumOrder" : 5,
           "orderMultiple" : 5,
           "package" : "SMD,7x6.6mm",
@@ -1642,7 +1642,7 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 30,
         "mallStock" : {
-          "checkedAt" : 816325969.8324,
+          "checkedAt" : 816330013.817482,
           "minimumOrder" : 10,
           "orderMultiple" : 10,
           "package" : "SMA(DO-214AC)",
@@ -1688,7 +1688,7 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 31,
         "mallStock" : {
-          "checkedAt" : 816325972.149429,
+          "checkedAt" : 816330015.990401,
           "minimumOrder" : 20,
           "orderMultiple" : 20,
           "package" : "SOD-123FL",
@@ -1736,11 +1736,11 @@
         "mallRequiredQuantity" : 2,
         "mallRowNumber" : 32,
         "mallStock" : {
-          "checkedAt" : 816325970.931838,
+          "checkedAt" : 816330014.679581,
           "minimumOrder" : 50,
           "orderMultiple" : 50,
           "package" : "SOD-323",
-          "quantity" : 2699500,
+          "quantity" : 2699050,
           "source" : "https://item.szlcsc.com/213850.html",
           "status" : "in_stock"
         },
@@ -1783,7 +1783,7 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 33,
         "mallStock" : {
-          "checkedAt" : 816325978.542057,
+          "checkedAt" : 816330025.680177,
           "source" : "https://so.szlcsc.com/global.html?k=C5342281",
           "status" : "unknown"
         },
@@ -1825,7 +1825,7 @@
         "mallRequiredQuantity" : 3,
         "mallRowNumber" : 34,
         "mallStock" : {
-          "checkedAt" : 816325970.04101,
+          "checkedAt" : 816330013.727996,
           "minimumOrder" : 20,
           "orderMultiple" : 20,
           "package" : "SOT-523",
@@ -1874,7 +1874,7 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 35,
         "mallStock" : {
-          "checkedAt" : 816325973.479739,
+          "checkedAt" : 816330017.430039,
           "minimumOrder" : 5,
           "orderMultiple" : 5,
           "package" : "SOT-23-6",
@@ -1918,7 +1918,7 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 36,
         "mallStock" : {
-          "checkedAt" : 816325970.681717,
+          "checkedAt" : 816330014.401453,
           "minimumOrder" : 5,
           "orderMultiple" : 5,
           "package" : "SOT-666-6",
@@ -1966,7 +1966,7 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 37,
         "mallStock" : {
-          "checkedAt" : 816325972.020905,
+          "checkedAt" : 816330015.725565,
           "minimumOrder" : 1,
           "orderMultiple" : 1,
           "package" : "QFN-29(4x4)",
@@ -2010,11 +2010,11 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 38,
         "mallStock" : {
-          "checkedAt" : 816325971.665976,
+          "checkedAt" : 816330015.529021,
           "minimumOrder" : 1,
           "orderMultiple" : 1,
           "package" : "TSSOP-28",
-          "quantity" : 2710,
+          "quantity" : 2706,
           "source" : "https://item.szlcsc.com/2770670.html",
           "status" : "in_stock"
         },
@@ -2053,11 +2053,11 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 39,
         "mallStock" : {
-          "checkedAt" : 816325971.963951,
+          "checkedAt" : 816330015.827091,
           "minimumOrder" : 1,
           "orderMultiple" : 1,
           "package" : "SMD,25.5x18mm",
-          "quantity" : 16160,
+          "quantity" : 16161,
           "source" : "https://item.szlcsc.com/3198300.html",
           "status" : "in_stock"
         },
@@ -2097,7 +2097,7 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 40,
         "mallStock" : {
-          "checkedAt" : 816325973.302784,
+          "checkedAt" : 816330017.100048,
           "minimumOrder" : 1,
           "orderMultiple" : 1,
           "package" : "SO-8",
@@ -2141,7 +2141,7 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 41,
         "mallStock" : {
-          "checkedAt" : 816325972.674545,
+          "checkedAt" : 816330016.55681,
           "minimumOrder" : 10,
           "orderMultiple" : 10,
           "package" : "1206",
@@ -2188,11 +2188,11 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 42,
         "mallStock" : {
-          "checkedAt" : 816325971.11286,
+          "checkedAt" : 816330014.785629,
           "minimumOrder" : 5,
           "orderMultiple" : 5,
           "package" : "SMD",
-          "quantity" : 518475,
+          "quantity" : 518470,
           "source" : "https://item.szlcsc.com/177331.html",
           "status" : "in_stock"
         },
@@ -2237,7 +2237,7 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 43,
         "mallStock" : {
-          "checkedAt" : 816325971.105716,
+          "checkedAt" : 816330014.813181,
           "minimumOrder" : 50,
           "orderMultiple" : 50,
           "package" : "插件,P=2.54mm",
@@ -2286,7 +2286,7 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 44,
         "mallStock" : {
-          "checkedAt" : 816325970.686901,
+          "checkedAt" : 816330014.423355,
           "minimumOrder" : 10,
           "orderMultiple" : 10,
           "package" : "插件,P=1.5mm",
@@ -2335,7 +2335,7 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 45,
         "mallStock" : {
-          "checkedAt" : 816325970.25195,
+          "checkedAt" : 816330014.041061,
           "minimumOrder" : 5,
           "orderMultiple" : 5,
           "package" : "插件,P=1.5mm",
@@ -2384,7 +2384,7 @@
         "mallRequiredQuantity" : 10,
         "mallRowNumber" : 46,
         "mallStock" : {
-          "checkedAt" : 816325972.706749,
+          "checkedAt" : 816330016.641785,
           "minimumOrder" : 20,
           "orderMultiple" : 20,
           "package" : "插件,P=2.54mm",
@@ -2452,11 +2452,11 @@
         "mallRequiredQuantity" : 2,
         "mallRowNumber" : 47,
         "mallStock" : {
-          "checkedAt" : 816325972.683461,
+          "checkedAt" : 816330016.732974,
           "minimumOrder" : 20,
           "orderMultiple" : 20,
           "package" : "SMD,4x3mm",
-          "quantity" : 186280,
+          "quantity" : 186240,
           "source" : "https://item.szlcsc.com/51650185.html",
           "status" : "in_stock"
         },
@@ -2948,7 +2948,7 @@
       "lcsc" : "C110683",
       "mallProductID" : 111908,
       "mallStock" : {
-        "checkedAt" : 816325970.04101,
+        "checkedAt" : 816330013.727996,
         "minimumOrder" : 20,
         "orderMultiple" : 20,
         "package" : "SOT-523",
@@ -2992,7 +2992,7 @@
       "lcsc" : "C123946",
       "mallProductID" : 125219,
       "mallStock" : {
-        "checkedAt" : 816325969.8324,
+        "checkedAt" : 816330013.817482,
         "minimumOrder" : 10,
         "orderMultiple" : 10,
         "package" : "SMA(DO-214AC)",
@@ -3019,7 +3019,7 @@
       "lcsc" : "C136961",
       "mallProductID" : 148277,
       "mallStock" : {
-        "checkedAt" : 816325969.92518,
+        "checkedAt" : 816330013.772934,
         "minimumOrder" : 20,
         "orderMultiple" : 20,
         "package" : "0603",
@@ -3043,7 +3043,7 @@
       "lcsc" : "C14442",
       "mallProductID" : 15104,
       "mallStock" : {
-        "checkedAt" : 816325969.921173,
+        "checkedAt" : 816330013.799014,
         "minimumOrder" : 100,
         "orderMultiple" : 100,
         "package" : "0402",
@@ -3067,11 +3067,11 @@
       "lcsc" : "C15195",
       "mallProductID" : 15869,
       "mallStock" : {
-        "checkedAt" : 816325970.169513,
+        "checkedAt" : 816330014.087749,
         "minimumOrder" : 100,
         "orderMultiple" : 100,
         "package" : "0402",
-        "quantity" : 1350400,
+        "quantity" : 1349800,
         "source" : "https://item.szlcsc.com/15869.html",
         "status" : "in_stock"
       },
@@ -3091,11 +3091,11 @@
       "lcsc" : "C15525",
       "mallProductID" : 16204,
       "mallStock" : {
-        "checkedAt" : 816325970.23707,
+        "checkedAt" : 816330014.097314,
         "minimumOrder" : 100,
         "orderMultiple" : 100,
         "package" : "0402",
-        "quantity" : 4022900,
+        "quantity" : 4020700,
         "source" : "https://item.szlcsc.com/16204.html",
         "status" : "in_stock"
       },
@@ -3115,7 +3115,7 @@
       "lcsc" : "C1567",
       "mallProductID" : 1919,
       "mallStock" : {
-        "checkedAt" : 816325970.230233,
+        "checkedAt" : 816330014.027345,
         "minimumOrder" : 100,
         "orderMultiple" : 100,
         "package" : "0402",
@@ -3151,7 +3151,7 @@
       "lcsc" : "C157978",
       "mallProductID" : 169326,
       "mallStock" : {
-        "checkedAt" : 816325970.25195,
+        "checkedAt" : 816330014.041061,
         "minimumOrder" : 5,
         "orderMultiple" : 5,
         "package" : "插件,P=1.5mm",
@@ -3175,11 +3175,11 @@
       "lcsc" : "C15850",
       "mallProductID" : 16532,
       "mallStock" : {
-        "checkedAt" : 816325970.670157,
+        "checkedAt" : 816330014.412908,
         "minimumOrder" : 20,
         "orderMultiple" : 20,
         "package" : "0805",
-        "quantity" : 1853960,
+        "quantity" : 1853380,
         "source" : "https://item.szlcsc.com/16532.html",
         "status" : "in_stock"
       },
@@ -3204,7 +3204,7 @@
       "lcsc" : "C15999",
       "mallProductID" : 16681,
       "mallStock" : {
-        "checkedAt" : 816325970.681717,
+        "checkedAt" : 816330014.401453,
         "minimumOrder" : 5,
         "orderMultiple" : 5,
         "package" : "SOT-666-6",
@@ -3228,7 +3228,7 @@
       "lcsc" : "C1613",
       "mallProductID" : 1965,
       "mallStock" : {
-        "checkedAt" : 816325970.676187,
+        "checkedAt" : 816330014.478811,
         "minimumOrder" : 20,
         "orderMultiple" : 20,
         "package" : "0603",
@@ -3264,7 +3264,7 @@
       "lcsc" : "C163033",
       "mallProductID" : 174414,
       "mallStock" : {
-        "checkedAt" : 816325970.686901,
+        "checkedAt" : 816330014.423355,
         "minimumOrder" : 10,
         "orderMultiple" : 10,
         "package" : "插件,P=1.5mm",
@@ -3292,11 +3292,11 @@
       "lcsc" : "C165948",
       "mallProductID" : 177331,
       "mallStock" : {
-        "checkedAt" : 816325971.11286,
+        "checkedAt" : 816330014.785629,
         "minimumOrder" : 5,
         "orderMultiple" : 5,
         "package" : "SMD",
-        "quantity" : 518475,
+        "quantity" : 518470,
         "source" : "https://item.szlcsc.com/177331.html",
         "status" : "in_stock"
       },
@@ -3318,11 +3318,11 @@
       "lcsc" : "C191023",
       "mallProductID" : 213850,
       "mallStock" : {
-        "checkedAt" : 816325970.931838,
+        "checkedAt" : 816330014.679581,
         "minimumOrder" : 50,
         "orderMultiple" : 50,
         "package" : "SOD-323",
-        "quantity" : 2699500,
+        "quantity" : 2699050,
         "source" : "https://item.szlcsc.com/213850.html",
         "status" : "in_stock"
       },
@@ -3353,7 +3353,7 @@
       "lcsc" : "C22391422",
       "mallProductID" : 23969685,
       "mallStock" : {
-        "checkedAt" : 816325971.105716,
+        "checkedAt" : 816330014.813181,
         "minimumOrder" : 50,
         "orderMultiple" : 50,
         "package" : "插件,P=2.54mm",
@@ -3423,7 +3423,7 @@
       "lcsc" : "C25076",
       "mallProductID" : 25819,
       "mallStock" : {
-        "checkedAt" : 816325971.097324,
+        "checkedAt" : 816330014.800299,
         "minimumOrder" : 100,
         "orderMultiple" : 100,
         "package" : "0402",
@@ -3450,11 +3450,11 @@
       "lcsc" : "C25744",
       "mallProductID" : 26487,
       "mallStock" : {
-        "checkedAt" : 816325971.128647,
+        "checkedAt" : 816330015.160171,
         "minimumOrder" : 100,
         "orderMultiple" : 100,
         "package" : "0402",
-        "quantity" : 22700,
+        "quantity" : 19600,
         "source" : "https://item.szlcsc.com/26487.html",
         "status" : "in_stock"
       },
@@ -3477,11 +3477,11 @@
       "lcsc" : "C25752",
       "mallProductID" : 26495,
       "mallStock" : {
-        "checkedAt" : 816325971.430098,
+        "checkedAt" : 816330015.191126,
         "minimumOrder" : 100,
         "orderMultiple" : 100,
         "package" : "0402",
-        "quantity" : 147800,
+        "quantity" : 147700,
         "source" : "https://item.szlcsc.com/26495.html",
         "status" : "in_stock"
       },
@@ -3504,11 +3504,11 @@
       "lcsc" : "C25779",
       "mallProductID" : 26522,
       "mallStock" : {
-        "checkedAt" : 816325971.330274,
+        "checkedAt" : 816330015.040067,
         "minimumOrder" : 100,
         "orderMultiple" : 100,
         "package" : "0402",
-        "quantity" : 1528000,
+        "quantity" : 1527900,
         "source" : "https://item.szlcsc.com/26522.html",
         "status" : "in_stock"
       },
@@ -3531,11 +3531,11 @@
       "lcsc" : "C25879",
       "mallProductID" : 26622,
       "mallStock" : {
-        "checkedAt" : 816325971.463225,
+        "checkedAt" : 816330015.137197,
         "minimumOrder" : 100,
         "orderMultiple" : 100,
         "package" : "0402",
-        "quantity" : 1261300,
+        "quantity" : 1260600,
         "source" : "https://item.szlcsc.com/26622.html",
         "status" : "in_stock"
       },
@@ -3558,11 +3558,11 @@
       "lcsc" : "C25900",
       "mallProductID" : 26643,
       "mallStock" : {
-        "checkedAt" : 816325971.444545,
+        "checkedAt" : 816330015.4988,
         "minimumOrder" : 100,
         "orderMultiple" : 100,
         "package" : "0402",
-        "quantity" : 6500500,
+        "quantity" : 6500300,
         "source" : "https://item.szlcsc.com/26643.html",
         "status" : "in_stock"
       },
@@ -3585,11 +3585,11 @@
       "lcsc" : "C25905",
       "mallProductID" : 26648,
       "mallStock" : {
-        "checkedAt" : 816325971.691654,
+        "checkedAt" : 816330015.516172,
         "minimumOrder" : 100,
         "orderMultiple" : 100,
         "package" : "0402",
-        "quantity" : 757700,
+        "quantity" : 757500,
         "source" : "https://item.szlcsc.com/26648.html",
         "status" : "in_stock"
       },
@@ -3612,7 +3612,7 @@
       "lcsc" : "C25926",
       "mallProductID" : 26669,
       "mallStock" : {
-        "checkedAt" : 816325971.793371,
+        "checkedAt" : 816330015.402304,
         "minimumOrder" : 100,
         "orderMultiple" : 100,
         "package" : "0402",
@@ -3640,11 +3640,11 @@
       "lcsc" : "C2678753",
       "mallProductID" : 2770670,
       "mallStock" : {
-        "checkedAt" : 816325971.665976,
+        "checkedAt" : 816330015.529021,
         "minimumOrder" : 1,
         "orderMultiple" : 1,
         "package" : "TSSOP-28",
-        "quantity" : 2710,
+        "quantity" : 2706,
         "source" : "https://item.szlcsc.com/2770670.html",
         "status" : "in_stock"
       },
@@ -3664,11 +3664,11 @@
       "lcsc" : "C2858031",
       "mallProductID" : 3058877,
       "mallStock" : {
-        "checkedAt" : 816325971.766173,
+        "checkedAt" : 816330015.66714,
         "minimumOrder" : 10,
         "orderMultiple" : 10,
         "package" : "0402",
-        "quantity" : 30540,
+        "quantity" : 30250,
         "source" : "https://item.szlcsc.com/3058877.html",
         "status" : "in_stock"
       },
@@ -3694,7 +3694,7 @@
       "lcsc" : "C2876593",
       "mallProductID" : 3085205,
       "mallStock" : {
-        "checkedAt" : 816325972.020905,
+        "checkedAt" : 816330015.725565,
         "minimumOrder" : 1,
         "orderMultiple" : 1,
         "package" : "QFN-29(4x4)",
@@ -3722,7 +3722,7 @@
       "lcsc" : "C2898774",
       "mallProductID" : 3146455,
       "mallStock" : {
-        "checkedAt" : 816325972.142526,
+        "checkedAt" : 816330015.851484,
         "minimumOrder" : 5,
         "orderMultiple" : 5,
         "package" : "插件,D8xL12mm",
@@ -3752,11 +3752,11 @@
       "lcsc" : "C2913202",
       "mallProductID" : 3198300,
       "mallStock" : {
-        "checkedAt" : 816325971.963951,
+        "checkedAt" : 816330015.827091,
         "minimumOrder" : 1,
         "orderMultiple" : 1,
         "package" : "SMD,25.5x18mm",
-        "quantity" : 16160,
+        "quantity" : 16161,
         "source" : "https://item.szlcsc.com/3198300.html",
         "status" : "in_stock"
       },
@@ -3782,7 +3782,7 @@
       "lcsc" : "C2990444",
       "mallProductID" : 3449878,
       "mallStock" : {
-        "checkedAt" : 816325972.149429,
+        "checkedAt" : 816330015.990401,
         "minimumOrder" : 20,
         "orderMultiple" : 20,
         "package" : "SOD-123FL",
@@ -3809,7 +3809,7 @@
       "lcsc" : "C2998182",
       "mallProductID" : 3471540,
       "mallStock" : {
-        "checkedAt" : 816325972.156628,
+        "checkedAt" : 816330016.011594,
         "minimumOrder" : 100,
         "orderMultiple" : 100,
         "package" : "0402",
@@ -3833,11 +3833,11 @@
       "lcsc" : "C307331",
       "mallProductID" : 291005,
       "mallStock" : {
-        "checkedAt" : 816325972.34739,
+        "checkedAt" : 816330016.356444,
         "minimumOrder" : 100,
         "orderMultiple" : 100,
         "package" : "0402",
-        "quantity" : 375600,
+        "quantity" : 380300,
         "source" : "https://item.szlcsc.com/291005.html",
         "status" : "in_stock"
       },
@@ -3857,7 +3857,7 @@
       "lcsc" : "C307434",
       "mallProductID" : 291108,
       "mallStock" : {
-        "checkedAt" : 816325972.35589,
+        "checkedAt" : 816330016.216203,
         "minimumOrder" : 100,
         "orderMultiple" : 100,
         "package" : "0402",
@@ -3896,7 +3896,7 @@
       "lcsc" : "C325695",
       "mallProductID" : 305900,
       "mallStock" : {
-        "checkedAt" : 816325972.455252,
+        "checkedAt" : 816330016.371366,
         "minimumOrder" : 100,
         "orderMultiple" : 100,
         "package" : "0603",
@@ -3920,7 +3920,7 @@
       "lcsc" : "C3891429",
       "mallProductID" : 4459957,
       "mallStock" : {
-        "checkedAt" : 816325972.50665,
+        "checkedAt" : 816330016.439077,
         "minimumOrder" : 10,
         "orderMultiple" : 10,
         "package" : "0402",
@@ -3948,7 +3948,7 @@
       "lcsc" : "C41367229",
       "mallProductID" : 43118982,
       "mallStock" : {
-        "checkedAt" : 816325972.674545,
+        "checkedAt" : 816330016.55681,
         "minimumOrder" : 10,
         "orderMultiple" : 10,
         "package" : "1206",
@@ -3972,11 +3972,11 @@
       "lcsc" : "C45783",
       "mallProductID" : 46786,
       "mallStock" : {
-        "checkedAt" : 816325972.690032,
+        "checkedAt" : 816330016.579684,
         "minimumOrder" : 20,
         "orderMultiple" : 20,
         "package" : "0805",
-        "quantity" : 425000,
+        "quantity" : 424940,
         "source" : "https://item.szlcsc.com/46786.html",
         "status" : "in_stock"
       },
@@ -4006,11 +4006,11 @@
       "lcsc" : "C49234124",
       "mallProductID" : 51650185,
       "mallStock" : {
-        "checkedAt" : 816325972.683461,
+        "checkedAt" : 816330016.732974,
         "minimumOrder" : 20,
         "orderMultiple" : 20,
         "package" : "SMD,4x3mm",
-        "quantity" : 186280,
+        "quantity" : 186240,
         "source" : "https://item.szlcsc.com/51650185.html",
         "status" : "in_stock"
       },
@@ -4040,7 +4040,7 @@
       "lcsc" : "C52016391",
       "mallProductID" : 54760436,
       "mallStock" : {
-        "checkedAt" : 816325972.706749,
+        "checkedAt" : 816330016.641785,
         "minimumOrder" : 20,
         "orderMultiple" : 20,
         "package" : "插件,P=2.54mm",
@@ -4064,11 +4064,11 @@
       "lcsc" : "C52923",
       "mallProductID" : 53938,
       "mallStock" : {
-        "checkedAt" : 816325972.99584,
+        "checkedAt" : 816330016.875427,
         "minimumOrder" : 100,
         "orderMultiple" : 100,
         "package" : "0402",
-        "quantity" : 1575300,
+        "quantity" : 1568200,
         "source" : "https://item.szlcsc.com/53938.html",
         "status" : "in_stock"
       },
@@ -4092,7 +4092,7 @@
       },
       "lcsc" : "C5342281",
       "mallStock" : {
-        "checkedAt" : 816325978.542057,
+        "checkedAt" : 816330025.680177,
         "source" : "https://so.szlcsc.com/global.html?k=C5342281",
         "status" : "unknown"
       },
@@ -4115,7 +4115,7 @@
       "lcsc" : "C5349668",
       "mallProductID" : 6135083,
       "mallStock" : {
-        "checkedAt" : 816325972.910458,
+        "checkedAt" : 816330016.989548,
         "minimumOrder" : 5,
         "orderMultiple" : 5,
         "package" : "SMD,4.4x4.2mm",
@@ -4142,7 +4142,7 @@
       "lcsc" : "C5349705",
       "mallProductID" : 6135120,
       "mallStock" : {
-        "checkedAt" : 816325973.094132,
+        "checkedAt" : 816330017.118878,
         "minimumOrder" : 5,
         "orderMultiple" : 5,
         "package" : "SMD,7x6.6mm",
@@ -4174,7 +4174,7 @@
       "lcsc" : "C544938",
       "mallProductID" : 565589,
       "mallStock" : {
-        "checkedAt" : 816325973.302784,
+        "checkedAt" : 816330017.100048,
         "minimumOrder" : 1,
         "orderMultiple" : 1,
         "package" : "SO-8",
@@ -4198,11 +4198,11 @@
       "lcsc" : "C59461",
       "mallProductID" : 60514,
       "mallStock" : {
-        "checkedAt" : 816325973.232935,
+        "checkedAt" : 816330017.403948,
         "minimumOrder" : 20,
         "orderMultiple" : 20,
         "package" : "0603",
-        "quantity" : 3248860,
+        "quantity" : 3248820,
         "source" : "https://item.szlcsc.com/60514.html",
         "status" : "in_stock"
       },
@@ -4229,7 +4229,7 @@
       "lcsc" : "C88474",
       "mallProductID" : 89654,
       "mallStock" : {
-        "checkedAt" : 816325973.479739,
+        "checkedAt" : 816330017.430039,
         "minimumOrder" : 5,
         "orderMultiple" : 5,
         "package" : "SOT-23-6",
@@ -4267,7 +4267,7 @@
       },
       "lcsc" : "C98348",
       "mallStock" : {
-        "checkedAt" : 816325978.609021,
+        "checkedAt" : 816330025.744628,
         "source" : "https://so.szlcsc.com/global.html?k=C98348",
         "status" : "unknown"
       },

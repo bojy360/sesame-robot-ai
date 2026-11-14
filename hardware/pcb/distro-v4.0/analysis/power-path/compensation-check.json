@@ -1,0 +1,591 @@
+{
+  "scope": "理想电流模RC传递函数的合理性检查，仅辅助诊断，不可用于真实环路放行",
+  "fixed": {
+    "R14_ohm": 33000,
+    "C6_F": 3.3e-09,
+    "C19_F": 4.7e-11,
+    "compensatorZeroHz": 1461.4778979972023,
+    "compensatorHighPoleApproxHz": 102614.40560405889
+  },
+  "source": "https://www.ti.com/lit/gpn/TPS54531",
+  "limitation": "未包含完整斜坡补偿、采样效应和低压占空比饱和。TI明确提示功率级可能偏离理想电流模，不能据此把真实相位裕度判为通过。",
+  "rows": [
+    {
+      "currentA": 1.0,
+      "outputC_F": 0.000678,
+      "ESR_ohm": 0.01,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1406.6766576321438,
+      "idealizedPhaseMarginDeg": 48.2169708292777
+    },
+    {
+      "currentA": 1.0,
+      "outputC_F": 0.000678,
+      "ESR_ohm": 0.01,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 2314.623114396507,
+      "idealizedPhaseMarginDeg": 63.09549993776719
+    },
+    {
+      "currentA": 1.0,
+      "outputC_F": 0.000678,
+      "ESR_ohm": 0.02,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1410.0563520375258,
+      "idealizedPhaseMarginDeg": 51.6981685781532
+    },
+    {
+      "currentA": 1.0,
+      "outputC_F": 0.000678,
+      "ESR_ohm": 0.02,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 2337.9862380964314,
+      "idealizedPhaseMarginDeg": 68.96438876113005
+    },
+    {
+      "currentA": 1.0,
+      "outputC_F": 0.000678,
+      "ESR_ohm": 0.08,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1506.7416860862486,
+      "idealizedPhaseMarginDeg": 73.7527398812426
+    },
+    {
+      "currentA": 1.0,
+      "outputC_F": 0.000678,
+      "ESR_ohm": 0.08,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 3091.5463341090435,
+      "idealizedPhaseMarginDeg": 110.23685153564482
+    },
+    {
+      "currentA": 1.0,
+      "outputC_F": 0.000842,
+      "ESR_ohm": 0.01,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1223.8941598577308,
+      "idealizedPhaseMarginDeg": 44.50819782147664
+    },
+    {
+      "currentA": 1.0,
+      "outputC_F": 0.000842,
+      "ESR_ohm": 0.01,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 1965.187273187385,
+      "idealizedPhaseMarginDeg": 59.17123885123222
+    },
+    {
+      "currentA": 1.0,
+      "outputC_F": 0.000842,
+      "ESR_ohm": 0.02,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1227.4019096904126,
+      "idealizedPhaseMarginDeg": 48.274868504576034
+    },
+    {
+      "currentA": 1.0,
+      "outputC_F": 0.000842,
+      "ESR_ohm": 0.02,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 1986.3583607172086,
+      "idealizedPhaseMarginDeg": 65.3750993592943
+    },
+    {
+      "currentA": 1.0,
+      "outputC_F": 0.000842,
+      "ESR_ohm": 0.08,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1323.107373232814,
+      "idealizedPhaseMarginDeg": 72.07638793206482
+    },
+    {
+      "currentA": 1.0,
+      "outputC_F": 0.000842,
+      "ESR_ohm": 0.08,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 2663.382675625041,
+      "idealizedPhaseMarginDeg": 108.89841457012393
+    },
+    {
+      "currentA": 1.0,
+      "outputC_F": 0.001006,
+      "ESR_ohm": 0.01,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1096.373251430934,
+      "idealizedPhaseMarginDeg": 41.66986046698125
+    },
+    {
+      "currentA": 1.0,
+      "outputC_F": 0.001006,
+      "ESR_ohm": 0.01,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 1729.1761285425769,
+      "idealizedPhaseMarginDeg": 55.99012665356784
+    },
+    {
+      "currentA": 1.0,
+      "outputC_F": 0.001006,
+      "ESR_ohm": 0.02,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1100.0264292351567,
+      "idealizedPhaseMarginDeg": 45.70481001060102
+    },
+    {
+      "currentA": 1.0,
+      "outputC_F": 0.001006,
+      "ESR_ohm": 0.02,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 1749.10020287011,
+      "idealizedPhaseMarginDeg": 62.521395724911
+    },
+    {
+      "currentA": 1.0,
+      "outputC_F": 0.001006,
+      "ESR_ohm": 0.08,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1196.528525708824,
+      "idealizedPhaseMarginDeg": 71.12189045528413
+    },
+    {
+      "currentA": 1.0,
+      "outputC_F": 0.001006,
+      "ESR_ohm": 0.08,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 2382.3415820126074,
+      "idealizedPhaseMarginDeg": 108.11671215384582
+    },
+    {
+      "currentA": 2.0,
+      "outputC_F": 0.000678,
+      "ESR_ohm": 0.01,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1403.910517000213,
+      "idealizedPhaseMarginDeg": 49.81005275041127
+    },
+    {
+      "currentA": 2.0,
+      "outputC_F": 0.000678,
+      "ESR_ohm": 0.01,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 2310.6463858846437,
+      "idealizedPhaseMarginDeg": 64.04989582058117
+    },
+    {
+      "currentA": 2.0,
+      "outputC_F": 0.000678,
+      "ESR_ohm": 0.02,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1405.6635445208967,
+      "idealizedPhaseMarginDeg": 53.2360822087703
+    },
+    {
+      "currentA": 2.0,
+      "outputC_F": 0.000678,
+      "ESR_ohm": 0.02,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 2330.6568312968366,
+      "idealizedPhaseMarginDeg": 69.84703897379752
+    },
+    {
+      "currentA": 2.0,
+      "outputC_F": 0.000678,
+      "ESR_ohm": 0.08,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1489.5911342620116,
+      "idealizedPhaseMarginDeg": 74.68806838486069
+    },
+    {
+      "currentA": 2.0,
+      "outputC_F": 0.000678,
+      "ESR_ohm": 0.08,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 3027.8335264638145,
+      "idealizedPhaseMarginDeg": 109.9672533764882
+    },
+    {
+      "currentA": 2.0,
+      "outputC_F": 0.000842,
+      "ESR_ohm": 0.01,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1221.729447035193,
+      "idealizedPhaseMarginDeg": 45.984091523829704
+    },
+    {
+      "currentA": 2.0,
+      "outputC_F": 0.000842,
+      "ESR_ohm": 0.01,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 1962.0540440043019,
+      "idealizedPhaseMarginDeg": 60.07400539672949
+    },
+    {
+      "currentA": 2.0,
+      "outputC_F": 0.000842,
+      "ESR_ohm": 0.02,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1223.878363041681,
+      "idealizedPhaseMarginDeg": 49.696980898180385
+    },
+    {
+      "currentA": 2.0,
+      "outputC_F": 0.000842,
+      "ESR_ohm": 0.02,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 1980.5143506638606,
+      "idealizedPhaseMarginDeg": 66.20549851565615
+    },
+    {
+      "currentA": 2.0,
+      "outputC_F": 0.000842,
+      "ESR_ohm": 0.08,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1308.6102781968916,
+      "idealizedPhaseMarginDeg": 72.89456439466302
+    },
+    {
+      "currentA": 2.0,
+      "outputC_F": 0.000842,
+      "ESR_ohm": 0.08,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 2609.843970018217,
+      "idealizedPhaseMarginDeg": 108.56166529192069
+    },
+    {
+      "currentA": 2.0,
+      "outputC_F": 0.001006,
+      "ESR_ohm": 0.01,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1094.5862851794795,
+      "idealizedPhaseMarginDeg": 43.050056668816126
+    },
+    {
+      "currentA": 2.0,
+      "outputC_F": 0.001006,
+      "ESR_ohm": 0.01,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 1726.584348111961,
+      "idealizedPhaseMarginDeg": 56.84745864988602
+    },
+    {
+      "currentA": 2.0,
+      "outputC_F": 0.001006,
+      "ESR_ohm": 0.02,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1097.0568505581432,
+      "idealizedPhaseMarginDeg": 47.032414471797324
+    },
+    {
+      "currentA": 2.0,
+      "outputC_F": 0.001006,
+      "ESR_ohm": 0.02,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 1744.2133764007922,
+      "idealizedPhaseMarginDeg": 63.30635944752612
+    },
+    {
+      "currentA": 2.0,
+      "outputC_F": 0.001006,
+      "ESR_ohm": 0.08,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1183.7251912115976,
+      "idealizedPhaseMarginDeg": 71.84310665690978
+    },
+    {
+      "currentA": 2.0,
+      "outputC_F": 0.001006,
+      "ESR_ohm": 0.08,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 2335.207942116891,
+      "idealizedPhaseMarginDeg": 107.72600500291314
+    },
+    {
+      "currentA": 3.0,
+      "outputC_F": 0.000678,
+      "ESR_ohm": 0.01,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1400.384865560016,
+      "idealizedPhaseMarginDeg": 51.38406063594422
+    },
+    {
+      "currentA": 3.0,
+      "outputC_F": 0.000678,
+      "ESR_ohm": 0.01,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 2306.1273898643276,
+      "idealizedPhaseMarginDeg": 64.99654001335196
+    },
+    {
+      "currentA": 3.0,
+      "outputC_F": 0.000678,
+      "ESR_ohm": 0.02,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1400.5359464358353,
+      "idealizedPhaseMarginDeg": 54.751743433287814
+    },
+    {
+      "currentA": 3.0,
+      "outputC_F": 0.000678,
+      "ESR_ohm": 0.02,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 2322.8215750884137,
+      "idealizedPhaseMarginDeg": 70.72048667778637
+    },
+    {
+      "currentA": 3.0,
+      "outputC_F": 0.000678,
+      "ESR_ohm": 0.08,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1472.1781800080062,
+      "idealizedPhaseMarginDeg": 75.6006524489452
+    },
+    {
+      "currentA": 3.0,
+      "outputC_F": 0.000678,
+      "ESR_ohm": 0.08,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 2966.940156623854,
+      "idealizedPhaseMarginDeg": 109.72538677832972
+    },
+    {
+      "currentA": 3.0,
+      "outputC_F": 0.000842,
+      "ESR_ohm": 0.01,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1219.0236036451192,
+      "idealizedPhaseMarginDeg": 47.44387617578698
+    },
+    {
+      "currentA": 3.0,
+      "outputC_F": 0.000842,
+      "ESR_ohm": 0.01,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 1958.5291684358936,
+      "idealizedPhaseMarginDeg": 60.96950156058547
+    },
+    {
+      "currentA": 3.0,
+      "outputC_F": 0.000842,
+      "ESR_ohm": 0.02,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1219.832669190493,
+      "idealizedPhaseMarginDeg": 51.09999645077116
+    },
+    {
+      "currentA": 3.0,
+      "outputC_F": 0.000842,
+      "ESR_ohm": 0.02,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 1974.307357294219,
+      "idealizedPhaseMarginDeg": 67.0272392210278
+    },
+    {
+      "currentA": 3.0,
+      "outputC_F": 0.000842,
+      "ESR_ohm": 0.08,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1293.98526580438,
+      "idealizedPhaseMarginDeg": 73.694313287117
+    },
+    {
+      "currentA": 3.0,
+      "outputC_F": 0.000842,
+      "ESR_ohm": 0.08,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 2558.753174455267,
+      "idealizedPhaseMarginDeg": 108.25396110857221
+    },
+    {
+      "currentA": 3.0,
+      "outputC_F": 0.001006,
+      "ESR_ohm": 0.01,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1092.389831833163,
+      "idealizedPhaseMarginDeg": 44.41642899244556
+    },
+    {
+      "currentA": 3.0,
+      "outputC_F": 0.001006,
+      "ESR_ohm": 0.01,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 1723.6946013040265,
+      "idealizedPhaseMarginDeg": 57.69808244952479
+    },
+    {
+      "currentA": 3.0,
+      "outputC_F": 0.001006,
+      "ESR_ohm": 0.02,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1093.6931866038617,
+      "idealizedPhaseMarginDeg": 48.34337289833496
+    },
+    {
+      "currentA": 3.0,
+      "outputC_F": 0.001006,
+      "ESR_ohm": 0.02,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 1739.0521872248478,
+      "idealizedPhaseMarginDeg": 64.0832872272694
+    },
+    {
+      "currentA": 3.0,
+      "outputC_F": 0.001006,
+      "ESR_ohm": 0.08,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1170.8735583370112,
+      "idealizedPhaseMarginDeg": 72.54939507616889
+    },
+    {
+      "currentA": 3.0,
+      "outputC_F": 0.001006,
+      "ESR_ohm": 0.08,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 2290.2867723724858,
+      "idealizedPhaseMarginDeg": 107.36541102136906
+    },
+    {
+      "currentA": 5.0,
+      "outputC_F": 0.000678,
+      "ESR_ohm": 0.01,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1391.084933145783,
+      "idealizedPhaseMarginDeg": 54.474825629448176
+    },
+    {
+      "currentA": 5.0,
+      "outputC_F": 0.000678,
+      "ESR_ohm": 0.01,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 2295.478824348991,
+      "idealizedPhaseMarginDeg": 66.86698963076061
+    },
+    {
+      "currentA": 5.0,
+      "outputC_F": 0.000678,
+      "ESR_ohm": 0.02,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1388.1293388276235,
+      "idealizedPhaseMarginDeg": 57.71683116133981
+    },
+    {
+      "currentA": 5.0,
+      "outputC_F": 0.000678,
+      "ESR_ohm": 0.02,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 2305.6650897642367,
+      "idealizedPhaseMarginDeg": 72.44036024312787
+    },
+    {
+      "currentA": 5.0,
+      "outputC_F": 0.000678,
+      "ESR_ohm": 0.08,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1436.6755236047616,
+      "idealizedPhaseMarginDeg": 77.36074402426024
+    },
+    {
+      "currentA": 5.0,
+      "outputC_F": 0.000678,
+      "ESR_ohm": 0.08,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 2852.634429338753,
+      "idealizedPhaseMarginDeg": 109.31579805636608
+    },
+    {
+      "currentA": 5.0,
+      "outputC_F": 0.000842,
+      "ESR_ohm": 0.01,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1212.0100892749833,
+      "idealizedPhaseMarginDeg": 50.31486293137624
+    },
+    {
+      "currentA": 5.0,
+      "outputC_F": 0.000842,
+      "ESR_ohm": 0.01,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 1950.3170503630363,
+      "idealizedPhaseMarginDeg": 62.738960865587885
+    },
+    {
+      "currentA": 5.0,
+      "outputC_F": 0.000842,
+      "ESR_ohm": 0.02,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1210.2128201598362,
+      "idealizedPhaseMarginDeg": 53.84900344844091
+    },
+    {
+      "currentA": 5.0,
+      "outputC_F": 0.000842,
+      "ESR_ohm": 0.02,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 1960.8283387873203,
+      "idealizedPhaseMarginDeg": 68.64521202619031
+    },
+    {
+      "currentA": 5.0,
+      "outputC_F": 0.000842,
+      "ESR_ohm": 0.08,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1264.4204357479866,
+      "idealizedPhaseMarginDeg": 75.24100495129073
+    },
+    {
+      "currentA": 5.0,
+      "outputC_F": 0.000842,
+      "ESR_ohm": 0.08,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 2463.06932692166,
+      "idealizedPhaseMarginDeg": 107.71648588092604
+    },
+    {
+      "currentA": 5.0,
+      "outputC_F": 0.001006,
+      "ESR_ohm": 0.01,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1086.7847108797428,
+      "idealizedPhaseMarginDeg": 47.10735636928706
+    },
+    {
+      "currentA": 5.0,
+      "outputC_F": 0.001006,
+      "ESR_ohm": 0.01,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 1717.031139216851,
+      "idealizedPhaseMarginDeg": 59.37939515801595
+    },
+    {
+      "currentA": 5.0,
+      "outputC_F": 0.001006,
+      "ESR_ohm": 0.02,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1085.8122362092759,
+      "idealizedPhaseMarginDeg": 50.915489519411324
+    },
+    {
+      "currentA": 5.0,
+      "outputC_F": 0.001006,
+      "ESR_ohm": 0.02,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 1727.9253735268735,
+      "idealizedPhaseMarginDeg": 65.61341949864288
+    },
+    {
+      "currentA": 5.0,
+      "outputC_F": 0.001006,
+      "ESR_ohm": 0.08,
+      "gmPowerAperV": 10.0,
+      "crossoverHz": 1145.068939306041,
+      "idealizedPhaseMarginDeg": 73.91910267481816
+    },
+    {
+      "currentA": 5.0,
+      "outputC_F": 0.001006,
+      "ESR_ohm": 0.08,
+      "gmPowerAperV": 20.0,
+      "crossoverHz": 2206.317702153422,
+      "idealizedPhaseMarginDeg": 106.72527227459827
+    }
+  ],
+  "conclusion": "当前参数不是仅凭Cout大于例程就可判错；先不修改补偿，待可靠功率级或原生PSpice基准解决后复核。"
+}

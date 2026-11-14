@@ -1,0 +1,12 @@
+{
+  "case": "load_step_1_to_5A",
+  "solver": "ok",
+  "elapsed_s": 164.83368802070618,
+  "minAfter6msV": 2.845425107365562,
+  "maxAfter6msV": 5.754119165955481,
+  "meanLast1msV": 4.987836524033627,
+  "inductorPeakA": 4.982053779294021,
+  "parameters": {
+    "load": "PWL(0 0 3m 0 3.01m 1 7m 1 7.01m 5 10m 5 10.01m 1 12m 1)"
+  }
+}

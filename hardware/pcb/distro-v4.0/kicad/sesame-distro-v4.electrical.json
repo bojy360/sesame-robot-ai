@@ -225,7 +225,7 @@
     }
   ],
   "designKey" : "19449af3c3671fa7",
-  "evidenceKey" : "6583bc41d8011c41",
+  "evidenceKey" : "-471761673f4acb1c",
   "findings" : [
     {
       "detail" : "USBC1：VBUS → GND；两个 5.1kΩ Rd，未识别到 CC 上的协商器件。",

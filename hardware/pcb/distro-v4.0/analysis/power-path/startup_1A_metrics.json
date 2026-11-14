@@ -1,0 +1,10 @@
+{
+  "case": "startup_1A",
+  "solver": "ok",
+  "elapsed_s": 246.74487781524658,
+  "minAfter6msV": 5.748802122998129,
+  "maxAfter6msV": 5.754119165955481,
+  "meanLast1msV": 5.752900960157271,
+  "inductorPeakA": 3.1848457569441937,
+  "parameters": {}
+}

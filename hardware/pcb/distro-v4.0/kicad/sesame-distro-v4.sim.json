@@ -32,7 +32,7 @@
       "title" : "I²C 控制总线及上拉连接"
     },
     {
-      "basis" : "hardware/pcb/distro-v4.0/README.md：S0～S7 为 CH0/2/4/6/8/10/12/14；S8/S9 为 CH11/15。仅核对连接，负载电流和 PWM 波形待验证。",
+      "basis" : "hardware/pcb/distro-v4.0/README.md：S0～S7 为 CH0/2/4/6/8/10/12/14；S8/S9 为 CH11/15。仅核对连接，负载电流和 PWM 波形待验证。 本地MG90S参数图确认工作电压4.8–6V；最大电流未列出：/Users/boyu/Desktop/硬件/MG90S舵机/。",
       "connections" : [
         [
           "S0.3",
@@ -916,7 +916,15 @@
     "ST7789S直接供电兼容风险：U3标称输出约3.318V，高于手册推荐上限3.3V；需核实模块内部稳压/实际芯片或修正供电设定，并检查反馈容差。",
     "摄像头已确定为艾尔赛 ESP32CAM_V1.1(303ESPCAM01)，原理图含ME6211C33/C28/C15；模块最大输入电流、闪光灯/SD/Wi-Fi峰值与LDO温升未给出，不能用LDO额定输出电流当实际负载。",
     "摄像头5V排针和自身USB VBUS直连；主板供电与摄像头USB同时接入存在反灌风险。README已修正为烧录前断开CN2；未增加硬件电源隔离。",
-    "MG90S 厂家页面未提供可用于本机放行的堵转/最大电流，10路同时工作负载尚未验证。"
+    "MG90S 厂家页面未提供可用于本机放行的堵转/最大电流，10路同时工作负载尚未验证。",
+    "本地硬件资料复核：两张 MG90S 参数图仅给出4.8–6V、扭矩及速度，未提供堵转/启动电流；不能由扭矩推定最大负载。依据：/Users/boyu/Desktop/硬件/MG90S舵机/。",
+    "本地功率上界：PC003持续放电3A，在6.8/7.4/8.4V下即使效率100%、无其他负载，5.76V轨总电流也分别不超过3.542/3.854/4.375A；实际更低，不能以U2的5A标称放行。依据：/Users/boyu/Desktop/硬件/拓竹7.4v电池/产品规格.png；SW101也标3A（拓竹电源开关板/简介.png）。",
+    "本地屏幕资料复核：尺寸图确认 GND VCC SCL SDA RES DC BLK 顺序，但未给模块原理图、背光限流及最大输入电流；ST7789S手册第36/38页为芯片规格，不能代替整模块规格。依据：/Users/boyu/Desktop/硬件/1.3寸TFT彩屏/。",
+    "摄像头资料隔离：ESP32-CAM/esp32-cam产品规格书.pdf的180/310mA属于老款ESP32-CAM，不能用于ESP32CAM_V1.1(303ESPCAM01)的最大电流建模；S3资料未提供该参数。依据：/Users/boyu/Desktop/硬件/ESP32S3-CAM/。",
+    "公开规格补查：BEEMONG模拟MG90S列860mA±10%，按上限0.946A/路作参考压力，10路为9.46A，超过U2标称5A；仅舵机54.4896W，在6.8V电池下理想输入已8.013A，超过PC003持续3A。本地途格斯版本未绑定，不能据此确认其实际最大电流。https://www.beemong.com/product/mg90-mg90s-180-degree",
+    "公开屏幕候选：DisplayModule DM-TFT13-377尺寸/引脚与本地图吻合；第6页逻辑电流最大10mA、背光规格最大40mA，第9页含背光驱动/限流。未确认实物PCB版本，不能直接写成整模块实测最大50mA；供电表typ3.8V与max3.3V矛盾，不采用typ放行。https://makerhero.com/img/files/download/DM-TFT13-377-Datasheet.pdf",
+    "摄像头公开规格边界：ME6211厂家额定输出500mA只能用于LDO容量校核，不能当作艾尔赛ESP32S3-CAM整模块最大输入电流；公开搜索未取得该模块的保证最大值。https://www.microne.com.cn/en/ldo-linear-regulator",
+    "公开数据计算与待实施方案保存在 docs/public-load-research-20261114.json；原板电路和布局未变，不能据资料补齐操作把电气功能改成通过。"
   ],
   "requiredScenarios" : [
     "nominal",
