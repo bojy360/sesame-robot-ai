@@ -721,7 +721,7 @@
         },
         "purchaseSpec" : "100R · 封装 0402（英制） · 厂家料号 0402WGF1000TCE · 厂家 UNI-ROYAL · 精度 ±1% · 功率 62.5mW · 耐压 50V · Note BATP 串 100 欧（规格书） · 工作温度 -55℃~+155℃ · 温度系数 ±100ppm/℃ · Type Thick Film Resistor",
         "purchaseTitle" : "0402-100R 50V ±1% 62.5mW",
-        "purchased" : false,
+        "purchased" : true,
         "quantity" : 1,
         "refs" : [
           "R21"
@@ -757,7 +757,7 @@
         },
         "purchaseSpec" : "4.7k · 封装 0402（英制） · 厂家料号 0402WGF4701TCE · 厂家 UNI-ROYAL · 精度 ±1% · 功率 62.5mW · 耐压 50V · 工作温度 -55℃~+155℃ · 温度系数 ±100ppm/℃ · Type Thick Film Resistor",
         "purchaseTitle" : "0402-4.7K 50V ±1% 62.5mW",
-        "purchased" : false,
+        "purchased" : true,
         "quantity" : 2,
         "refs" : [
           "R1",
@@ -794,7 +794,7 @@
         },
         "purchaseSpec" : "5.1k · 封装 0402（英制） · 厂家料号 0402WGF5101TCE · 厂家 UNI-ROYAL · 精度 ±1% · 功率 62.5mW · 耐压 50V · Note CC 下拉：只要 5V · 工作温度 -55℃~+155℃ · 温度系数 ±100ppm/℃ · Type Thick Film Resistor",
         "purchaseTitle" : "0402-5.1K 50V ±1% 62.5mW",
-        "purchased" : false,
+        "purchased" : true,
         "quantity" : 2,
         "refs" : [
           "R22",
@@ -831,7 +831,7 @@
         },
         "purchaseSpec" : "6.04k 1% · 封装 0402（英制） · 厂家料号 FRC0402F6041TS · 厂家 FOJAN · 精度 1% · 功率 62.5mW · 耐压 50V · Note 2S、1.5MHz（规格书表 7-1） · 工作温度 -55℃~+155℃ · 温度系数 ±100ppm/℃ · 精度 ±1% · Type Thick Film Resistor",
         "purchaseTitle" : "0402-6.04K 50V ±1% 62.5mW",
-        "purchased" : false,
+        "purchased" : true,
         "quantity" : 1,
         "refs" : [
           "R16"
@@ -867,7 +867,7 @@
         },
         "purchaseSpec" : "9.1k 1% · 封装 0402（英制） · 厂家料号 0402WGF9101TCE · 厂家 UNI-ROYAL · 精度 1% · 功率 62.5mW · 耐压 50V · Note ILIM 分压下：1.57V → 输入限 0.71A，电池最大约 0.6A（电池上限 0.8A） · 工作温度 -55℃~+155℃ · 温度系数 ±100ppm/℃ · 精度 ±1% · Type Thick Film Resistor",
         "purchaseTitle" : "0402-9.1K 50V ±1% 62.5mW",
-        "purchased" : false,
+        "purchased" : true,
         "quantity" : 1,
         "refs" : [
           "R18"
@@ -902,7 +902,7 @@
         },
         "purchaseSpec" : "10k · 封装 0402（英制） · 厂家料号 0402WGF1002TCE · 厂家 UNI-ROYAL · 精度 ±1% · 功率 62.5mW · 耐压 50V · 工作温度 -55℃~+155℃ · 温度系数 ±100ppm/℃ · Type Thick Film Resistor\nR17：10k 1% · 封装 0402（英制） · 厂家料号 0402WGF1002TCE · 厂家 UNI-ROYAL · 精度 1% · 功率 62.5mW · 耐压 50V · Note ILIM 分压上：V=1+0.8*Iin · 工作温度 -55℃~+155℃ · 温度系数 ±100ppm/℃ · 精度 ±1% · Type Thick Film Resistor\nR19：10k 1% · 封装 0402（英制） · 厂家料号 0402WGF1002TCE · 厂家 UNI-ROYAL · 精度 1% · 功率 62.5mW · 耐压 50V · Note TS 分压上：电池没有 NTC，固定在常温 · 工作温度 -55℃~+155℃ · 温度系数 ±100ppm/℃ · 精度 ±1% · Type Thick Film Resistor",
         "purchaseTitle" : "0402-10K 50V 62.5mW",
-        "purchased" : false,
+        "purchased" : true,
         "quantity" : 6,
         "refs" : [
           "R5",
@@ -951,7 +951,7 @@
         },
         "purchaseSpec" : "12k 1% · 封装 0402（英制） · 厂家料号 0402WGF1202TCE · 厂家 UNI-ROYAL · 精度 1% · 功率 62.5mW · 耐压 50V · Note TS 分压下：约 55% REGN，在 44.8%~68.4% 的正常区间 · 工作温度 -55℃~+155℃ · 温度系数 ±100ppm/℃ · 精度 ±1% · Type Thick Film Resistor",
         "purchaseTitle" : "0402-12K 50V ±1% 62.5mW",
-        "purchased" : false,
+        "purchased" : true,
         "quantity" : 1,
         "refs" : [
           "R20"
@@ -987,7 +987,7 @@
         },
         "purchaseSpec" : "33k · 封装 0402（英制） · 厂家料号 0402WGF3302TCE · 厂家 UNI-ROYAL · 精度 ±1% · 功率 62.5mW · 耐压 50V · 工作温度 -55℃~+155℃ · 温度系数 ±100ppm/℃ · Type Thick Film Resistor",
         "purchaseTitle" : "0402-33K 50V ±1% 62.5mW",
-        "purchased" : false,
+        "purchased" : true,
         "quantity" : 1,
         "refs" : [
           "R14"
@@ -1023,7 +1023,7 @@
         },
         "purchaseSpec" : "2.2k · RGB_Status_Resistor · 厂家料号 0402WGF2201TCE · 厂家 UNI-ROYAL · 精度 ±1% · 功率 62.5mW · 耐压 50V · Note RGB限流；5V_SERVO供电，每色约1–2mA，PWM调亮度 · 工作温度 -55℃~+155℃ · 商品封装 0402 · 温度系数 ±100ppm/℃ · Type Thick Film Resistor",
         "purchaseTitle" : "0402-2.2K 50V ±1% 62.5mW",
-        "purchased" : false,
+        "purchased" : true,
         "quantity" : 3,
         "refs" : [
           "R25",
@@ -3134,7 +3134,16 @@
     "lcsc:C1567|Capacitor_SMD:C_0402_1005Metric" : true,
     "lcsc:C15850|Capacitor_SMD:C_0805_2012Metric" : true,
     "lcsc:C1613|Capacitor_SMD:C_0603_1608Metric" : true,
+    "lcsc:C25076|Resistor_SMD:R_0402_1005Metric" : true,
+    "lcsc:C25744|Resistor_SMD:R_0402_1005Metric" : true,
+    "lcsc:C25752|Resistor_SMD:R_0402_1005Metric" : true,
+    "lcsc:C25779|Resistor_SMD:R_0402_1005Metric" : true,
+    "lcsc:C25879|sesame_distro:RGB_Status_Resistor" : true,
+    "lcsc:C25900|Resistor_SMD:R_0402_1005Metric" : true,
+    "lcsc:C25905|Resistor_SMD:R_0402_1005Metric" : true,
+    "lcsc:C25926|Resistor_SMD:R_0402_1005Metric" : true,
     "lcsc:C2858031|Capacitor_SMD:C_0402_1005Metric" : true,
+    "lcsc:C2998182|Resistor_SMD:R_0402_1005Metric" : true,
     "lcsc:C307331|Capacitor_SMD:C_0402_1005Metric" : true,
     "lcsc:C307434|Capacitor_SMD:C_0402_1005Metric" : true,
     "lcsc:C3152552|Capacitor_SMD:C_0402_1005Metric" : true,
