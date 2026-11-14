@@ -1,0 +1,680 @@
+{
+  "sourceBoard": "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/kicad/sesame-distro-v4.1.kicad_pcb",
+  "componentCount": 75,
+  "removed": [
+    "H3",
+    "H4"
+  ],
+  "powerPath": "电池直接插CN1 -> F1 -> VBAT -> R24 -> VSYS；不再需要外接开关",
+  "changedFootprints": [
+    {
+      "ref": "C11",
+      "before": {
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "value": "100nF",
+        "position": [
+          137,
+          125.3
+        ]
+      },
+      "after": {
+        "footprint": "Capacitor_SMD:C_0603_1608Metric",
+        "value": "100nF",
+        "position": [
+          139.1676,
+          125.2,
+          90
+        ]
+      },
+      "procurement": "待核对新0603型号"
+    },
+    {
+      "ref": "C14",
+      "before": {
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "value": "10uF",
+        "position": [
+          137,
+          124.1,
+          180
+        ]
+      },
+      "after": {
+        "footprint": "Capacitor_SMD:C_0603_1608Metric",
+        "value": "10uF",
+        "position": [
+          136.935,
+          124.5328
+        ]
+      },
+      "procurement": "待核对新0603型号"
+    },
+    {
+      "ref": "C19",
+      "before": {
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "value": "47pF",
+        "position": [
+          129.2,
+          114.5,
+          90
+        ]
+      },
+      "after": {
+        "footprint": "Capacitor_SMD:C_0603_1608Metric",
+        "value": "47pF",
+        "position": [
+          128.2734,
+          113.9777
+        ]
+      },
+      "procurement": "待核对新0603型号"
+    },
+    {
+      "ref": "C2",
+      "before": {
+        "footprint": "sesame_distro:C_0402_1005Metric_FabOutline",
+        "value": "100nF",
+        "position": [
+          135.76,
+          112,
+          90
+        ]
+      },
+      "after": {
+        "footprint": "Capacitor_SMD:C_0603_1608Metric",
+        "value": "100nF",
+        "position": [
+          135.4572,
+          109.3235
+        ]
+      },
+      "procurement": "待核对新0603型号"
+    },
+    {
+      "ref": "C20",
+      "before": {
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "value": "100nF",
+        "position": [
+          138.4,
+          107.3
+        ]
+      },
+      "after": {
+        "footprint": "Capacitor_SMD:C_0603_1608Metric",
+        "value": "100nF",
+        "position": [
+          138.4442,
+          109.4848
+        ]
+      },
+      "procurement": "待核对新0603型号"
+    },
+    {
+      "ref": "C25",
+      "before": {
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "value": "4.7uF 25V",
+        "position": [
+          142.2,
+          117.9
+        ]
+      },
+      "after": {
+        "footprint": "Capacitor_SMD:C_0603_1608Metric",
+        "value": "4.7uF 25V",
+        "position": [
+          141.6589,
+          117.935
+        ]
+      },
+      "procurement": "待核对新0603型号"
+    },
+    {
+      "ref": "C26",
+      "before": {
+        "footprint": "Capacitor_SMD:C_0603_1608Metric",
+        "value": "10uF 25V",
+        "position": [
+          146.5,
+          107.2
+        ]
+      },
+      "after": {
+        "footprint": "Capacitor_SMD:C_0805_2012Metric",
+        "value": "10uF 25V",
+        "position": [
+          145.5198,
+          106.7392,
+          90
+        ]
+      },
+      "procurement": "沿用本板C12/C13的CL21A106KAYNNNE"
+    },
+    {
+      "ref": "C28",
+      "before": {
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "value": "100nF 50V",
+        "position": [
+          144.5,
+          117.9
+        ]
+      },
+      "after": {
+        "footprint": "Capacitor_SMD:C_0603_1608Metric",
+        "value": "100nF 50V",
+        "position": [
+          144.7333,
+          118.0651
+        ]
+      },
+      "procurement": "待核对新0603型号"
+    },
+    {
+      "ref": "C29",
+      "before": {
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "value": "4.7uF 25V",
+        "position": [
+          144,
+          126.48
+        ]
+      },
+      "after": {
+        "footprint": "Capacitor_SMD:C_0603_1608Metric",
+        "value": "4.7uF 25V",
+        "position": [
+          141.4001,
+          124.7914
+        ]
+      },
+      "procurement": "待核对新0603型号"
+    },
+    {
+      "ref": "C3",
+      "before": {
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "value": "10nF",
+        "position": [
+          128.6,
+          109.95
+        ]
+      },
+      "after": {
+        "footprint": "Capacitor_SMD:C_0603_1608Metric",
+        "value": "10nF",
+        "position": [
+          128.8108,
+          109.1579
+        ]
+      },
+      "procurement": "待核对新0603型号"
+    },
+    {
+      "ref": "C30",
+      "before": {
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "value": "4.7uF 25V",
+        "position": [
+          146.9,
+          126.48
+        ]
+      },
+      "after": {
+        "footprint": "Capacitor_SMD:C_0603_1608Metric",
+        "value": "4.7uF 25V",
+        "position": [
+          136.9311,
+          126.218
+        ]
+      },
+      "procurement": "待核对新0603型号"
+    },
+    {
+      "ref": "C35",
+      "before": {
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "value": "100n",
+        "position": [
+          154.9,
+          119.8
+        ]
+      },
+      "after": {
+        "footprint": "Capacitor_SMD:C_0603_1608Metric",
+        "value": "100n",
+        "position": [
+          155.1832,
+          118.977,
+          90
+        ]
+      },
+      "procurement": "待核对新0603型号"
+    },
+    {
+      "ref": "C5",
+      "before": {
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "value": "1uF",
+        "position": [
+          138,
+          126.3,
+          180
+        ]
+      },
+      "after": {
+        "footprint": "Capacitor_SMD:C_0603_1608Metric",
+        "value": "1uF",
+        "position": [
+          141.3925,
+          126.285
+        ]
+      },
+      "procurement": "待核对新0603型号"
+    },
+    {
+      "ref": "C7",
+      "before": {
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "value": "100nF",
+        "position": [
+          152.67,
+          112.17
+        ]
+      },
+      "after": {
+        "footprint": "Capacitor_SMD:C_0603_1608Metric",
+        "value": "100nF",
+        "position": [
+          148.036,
+          107.2442
+        ]
+      },
+      "procurement": "待核对新0603型号"
+    },
+    {
+      "ref": "C_MUX2",
+      "before": {
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "value": "100nF",
+        "position": [
+          139.9,
+          106.6,
+          90
+        ]
+      },
+      "after": {
+        "footprint": "Capacitor_SMD:C_0603_1608Metric",
+        "value": "100nF",
+        "position": [
+          138.8951,
+          107.6035
+        ]
+      },
+      "procurement": "待核对新0603型号"
+    },
+    {
+      "ref": "C_MUX3",
+      "before": {
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "value": "100nF",
+        "position": [
+          148.6,
+          102.3,
+          90
+        ]
+      },
+      "after": {
+        "footprint": "Capacitor_SMD:C_0603_1608Metric",
+        "value": "100nF",
+        "position": [
+          148.4083,
+          101.8399,
+          90
+        ]
+      },
+      "procurement": "待核对新0603型号"
+    },
+    {
+      "ref": "R1",
+      "before": {
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "value": "4.7k",
+        "position": [
+          139.6,
+          125.33
+        ]
+      },
+      "after": {
+        "footprint": "Resistor_SMD:R_0603_1608Metric",
+        "value": "4.7k",
+        "position": [
+          159.914,
+          107.2
+        ]
+      },
+      "procurement": "待核对新0603型号"
+    },
+    {
+      "ref": "R12",
+      "before": {
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "value": "10k",
+        "position": [
+          129.2,
+          116.6,
+          90
+        ]
+      },
+      "after": {
+        "footprint": "Resistor_SMD:R_0603_1608Metric",
+        "value": "10k",
+        "position": [
+          128.2798,
+          115.4973
+        ]
+      },
+      "procurement": "待核对新0603型号"
+    },
+    {
+      "ref": "R13",
+      "before": {
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "value": "4.7k",
+        "position": [
+          142,
+          125.33
+        ]
+      },
+      "after": {
+        "footprint": "Resistor_SMD:R_0603_1608Metric",
+        "value": "4.7k",
+        "position": [
+          161.046,
+          104.95,
+          90
+        ]
+      },
+      "procurement": "待核对新0603型号"
+    },
+    {
+      "ref": "R14",
+      "before": {
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "value": "33k",
+        "position": [
+          129.2,
+          112.4,
+          90
+        ]
+      },
+      "after": {
+        "footprint": "Resistor_SMD:R_0603_1608Metric",
+        "value": "33k",
+        "position": [
+          128.3198,
+          110.6912
+        ]
+      },
+      "procurement": "待核对新0603型号"
+    },
+    {
+      "ref": "R15",
+      "before": {
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "value": "10k",
+        "position": [
+          156.2,
+          105.6
+        ]
+      },
+      "after": {
+        "footprint": "Resistor_SMD:R_0603_1608Metric",
+        "value": "10k",
+        "position": [
+          156.1895,
+          106.5521,
+          90
+        ]
+      },
+      "procurement": "待核对新0603型号"
+    },
+    {
+      "ref": "R22",
+      "before": {
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "value": "5.1k",
+        "position": [
+          151.7,
+          107.3
+        ]
+      },
+      "after": {
+        "footprint": "Resistor_SMD:R_0603_1608Metric",
+        "value": "5.1k",
+        "position": [
+          150.9987,
+          107.3339
+        ]
+      },
+      "procurement": "待核对新0603型号"
+    },
+    {
+      "ref": "R23",
+      "before": {
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "value": "5.1k",
+        "position": [
+          153.6,
+          107.3
+        ]
+      },
+      "after": {
+        "footprint": "Resistor_SMD:R_0603_1608Metric",
+        "value": "5.1k",
+        "position": [
+          153.9752,
+          107.1243
+        ]
+      },
+      "procurement": "待核对新0603型号"
+    },
+    {
+      "ref": "R25",
+      "before": {
+        "footprint": "sesame_distro:RGB_Status_Resistor",
+        "value": "2.2k",
+        "position": [
+          137.9,
+          104.7,
+          90
+        ]
+      },
+      "after": {
+        "footprint": "Resistor_SMD:R_0603_1608Metric",
+        "value": "2.2k",
+        "position": [
+          142.0343,
+          102.1945
+        ]
+      },
+      "procurement": "待核对新0603型号"
+    },
+    {
+      "ref": "R26",
+      "before": {
+        "footprint": "sesame_distro:RGB_Status_Resistor",
+        "value": "2.2k",
+        "position": [
+          122,
+          99.3
+        ]
+      },
+      "after": {
+        "footprint": "Resistor_SMD:R_0603_1608Metric",
+        "value": "2.2k",
+        "position": [
+          141.7526,
+          100.4261
+        ]
+      },
+      "procurement": "待核对新0603型号"
+    },
+    {
+      "ref": "R27",
+      "before": {
+        "footprint": "sesame_distro:RGB_Status_Resistor",
+        "value": "2.2k",
+        "position": [
+          140,
+          104.7,
+          90
+        ]
+      },
+      "after": {
+        "footprint": "Resistor_SMD:R_0603_1608Metric",
+        "value": "2.2k",
+        "position": [
+          148.0891,
+          105.5387
+        ]
+      },
+      "procurement": "待核对新0603型号"
+    },
+    {
+      "ref": "R5",
+      "before": {
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "value": "10k",
+        "position": [
+          156.2,
+          104.5
+        ]
+      },
+      "after": {
+        "footprint": "sesame_distro:R_0603_1608Metric_NoSilk",
+        "value": "10k",
+        "position": [
+          156.5433,
+          104.2054
+        ]
+      },
+      "procurement": "待核对新0603型号"
+    },
+    {
+      "ref": "R7",
+      "before": {
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "value": "10k",
+        "position": [
+          155.35,
+          109,
+          90
+        ]
+      },
+      "after": {
+        "footprint": "Resistor_SMD:R_0603_1608Metric",
+        "value": "10k",
+        "position": [
+          157.7008,
+          107.2966,
+          90
+        ]
+      },
+      "procurement": "待核对新0603型号"
+    }
+  ],
+  "movedStatusRefs": [
+    "LED3",
+    "Q3",
+    "Q4",
+    "Q5",
+    "R25",
+    "R26",
+    "R27"
+  ],
+  "protectedLayoutRefs": [
+    "USBC1",
+    "CN1",
+    "CN2",
+    "JST1",
+    "U6",
+    "SW1",
+    "SW2",
+    "S0",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S7",
+    "S8",
+    "S9",
+    "MH1",
+    "MH2",
+    "MH3",
+    "MH4"
+  ],
+  "ercViolations": 0,
+  "drcErrors": 0,
+  "unconnected": 0,
+  "drcWarnings": 23,
+  "warningTypes": [
+    {
+      "count": 18,
+      "example": "缓释热焊盘 (花焊盘) 与填充区的连接不完整 (层 B.Cu; 填充区 最小引线数量 2; 实际 1)",
+      "severity": "warning",
+      "type": "starved_thermal"
+    },
+    {
+      "count": 5,
+      "example": "Track has unconnected end",
+      "severity": "warning",
+      "type": "track_dangling"
+    }
+  ],
+  "procurementPendingRefs": [
+    "C11",
+    "C14",
+    "C19",
+    "C2",
+    "C20",
+    "C25",
+    "C28",
+    "C29",
+    "C3",
+    "C30",
+    "C35",
+    "C5",
+    "C7",
+    "C_MUX2",
+    "C_MUX3",
+    "R1",
+    "R12",
+    "R13",
+    "R14",
+    "R15",
+    "R22",
+    "R23",
+    "R25",
+    "R26",
+    "R27",
+    "R5",
+    "R7"
+  ],
+  "manufacturingReleased": false,
+  "electricalFunctionVerified": false,
+  "limitations": [
+    "剩余热焊盘/悬空支线警告未确认放行",
+    "新0603采购型号、有效容量及额定值尚未逐项核验",
+    "改版后的载流、瞬态、温升及实物功能未验证；不得沿用旧版放行结果"
+  ],
+  "backup": "archive/before-hand-solder-20261114-195742",
+  "sourceSHA256": {
+    "sesame-distro-v4.1.kicad_pcb": "b67b1b119f33de3d428ffb6bf07b2f894ebd600482c29a37f3d3dd76a2ab709b",
+    "sesame-distro-v4.1.kicad_sch": "2bcf234f29064f91b436e4be3b518c0e6d41de8d0d2cd7b497495f17d5a98a74"
+  }
+}

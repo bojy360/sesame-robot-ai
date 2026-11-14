@@ -2,16 +2,6 @@
   "bom" : {
     "excluded" : [
       {
-        "reason" : "板上焊线焊盘，不是独立采购元件",
-        "ref" : "H3",
-        "value" : "SW"
-      },
-      {
-        "reason" : "板上焊线焊盘，不是独立采购元件",
-        "ref" : "H4",
-        "value" : "SW"
-      },
-      {
         "reason" : "标了不进 BOM",
         "ref" : "MH1",
         "value" : "M2"
@@ -41,581 +31,32 @@
     "lines" : [
       {
         "category" : "电容",
-        "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/09fe2daf22580a99fa7fea93ccb20fb7.pdf?productCode=C1567",
-        "description" : "Capacitor SMD 0402 (1005 Metric)",
-        "footprint" : "Capacitor_SMD:C_0402_1005Metric",
-        "id" : "lcsc:C1567|Capacitor_SMD:C_0402_1005Metric",
-        "lcsc" : "C1567",
-        "mallRequiredQuantity" : 1,
+        "description" : "Capacitor SMD 0603 (1608 Metric)",
+        "footprint" : "Capacitor_SMD:C_0603_1608Metric",
+        "id" : "47pF|Capacitor_SMD:C_0603_1608Metric|47pF · 封装 0603（英制） · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|工程:采购说明=手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|隐藏:LCSC,MPN,Manufacturer,采购替代依据",
         "mallRowNumber" : 1,
-        "mallStock" : {
-          "checkedAt" : 816342142.409012,
-          "minimumOrder" : 100,
-          "orderMultiple" : 100,
-          "package" : "0402",
-          "quantity" : 199400,
-          "source" : "https://item.szlcsc.com/1919.html",
-          "status" : "in_stock"
-        },
-        "manufacturer" : "FH",
         "missingSpecs" : [
-
+          "耐压",
+          "精度",
+          "介质"
         ],
         "modelRef" : "C19",
         "mount" : "smd",
-        "mpn" : "0402CG470J500NT",
-        "package" : "C_0402_1005Metric",
-        "procurementPackageSize" : "0402",
-        "purchaseInstruction" : "按立创编号 C1567 购买；换品牌或型号前核对以下规格和引脚。",
-        "purchasePackage" : "0402",
-        "purchasePackageSource" : "https://item.szlcsc.com/1919.html",
+        "package" : "C_0603_1608Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
         "purchaseParameters" : {
-          "介质" : "C0G",
-          "数值" : "4.7e-11",
-          "精度" : "±5%",
-          "耐压" : "50V"
+          "数值" : "4.7e-11"
         },
-        "purchaseSpec" : "47pF · 封装 0402（英制） · 厂家料号 0402CG470J500NT · 厂家 FH · 耐压 50V · 精度 ±5% · 介质 C0G",
-        "purchaseTitle" : "0402-47PF 50V ±5%",
+        "purchaseSpec" : "47pF · 封装 0603（英制） · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。",
+        "purchaseTitle" : "0603-47PF",
         "purchased" : false,
         "quantity" : 1,
         "refs" : [
           "C19"
         ],
         "side" : "top",
-        "specificationSource" : "https://www.lcsc.com/product-detail/C1567.html",
+        "specificationSource" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
         "value" : "47pF"
-      },
-      {
-        "category" : "电容",
-        "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C15195",
-        "description" : "Capacitor SMD 0402 (1005 Metric)",
-        "footprint" : "Capacitor_SMD:C_0402_1005Metric",
-        "id" : "lcsc:C15195|Capacitor_SMD:C_0402_1005Metric",
-        "lcsc" : "C15195",
-        "mallRequiredQuantity" : 1,
-        "mallRowNumber" : 2,
-        "mallStock" : {
-          "checkedAt" : 816342142.301106,
-          "minimumOrder" : 100,
-          "orderMultiple" : 100,
-          "package" : "0402",
-          "quantity" : 1317200,
-          "source" : "https://item.szlcsc.com/15869.html",
-          "status" : "in_stock"
-        },
-        "manufacturer" : "Samsung Electro-Mechanics",
-        "missingSpecs" : [
-
-        ],
-        "modelRef" : "C3",
-        "mount" : "smd",
-        "mpn" : "CL05B103KB5NNNC",
-        "package" : "C_0402_1005Metric",
-        "procurementPackageSize" : "0402",
-        "purchaseInstruction" : "按立创编号 C15195 购买；换品牌或型号前核对以下规格和引脚。",
-        "purchasePackage" : "0402",
-        "purchasePackageSource" : "https://item.szlcsc.com/15869.html",
-        "purchaseParameters" : {
-          "介质" : "X7R",
-          "数值" : "1e-08",
-          "精度" : "±10%",
-          "耐压" : "50V"
-        },
-        "purchaseSpec" : "10nF · 封装 0402（英制） · 厂家料号 CL05B103KB5NNNC · 厂家 Samsung Electro-Mechanics · 耐压 50V · 精度 ±10% · 介质 X7R · Note 软启动",
-        "purchaseTitle" : "0402-10NF 50V ±10%",
-        "purchased" : false,
-        "quantity" : 1,
-        "refs" : [
-          "C3"
-        ],
-        "side" : "top",
-        "specificationSource" : "https://www.lcsc.com/product-detail/C15195.html",
-        "value" : "10nF"
-      },
-      {
-        "category" : "电容",
-        "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C307331",
-        "description" : "Capacitor SMD 0402 (1005 Metric)",
-        "footprint" : "Capacitor_SMD:C_0402_1005Metric",
-        "id" : "mall:C307331",
-        "lcsc" : "C307331",
-        "mallRequiredQuantity" : 6,
-        "mallRowNumber" : 4,
-        "mallStock" : {
-          "checkedAt" : 816342144.020333,
-          "minimumOrder" : 100,
-          "orderMultiple" : 100,
-          "package" : "0402",
-          "quantity" : 375600,
-          "source" : "https://item.szlcsc.com/291005.html",
-          "status" : "in_stock"
-        },
-        "manufacturer" : "Samsung Electro-Mechanics",
-        "materials" : [
-          {
-            "category" : "电容",
-            "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C307331",
-            "description" : "Capacitor SMD 0402 (1005 Metric)",
-            "footprint" : "Capacitor_SMD:C_0402_1005Metric",
-            "id" : "lcsc:C307331|Capacitor_SMD:C_0402_1005Metric|工程:LCSC=C307331\u001fMPN=CL05B104KB54PNC\u001fManufacturer=Samsung Electro-Mechanics\u001fTemperature Coefficient=X7R\u001fTolerance=10%\u001fVoltage Rating=50V\u001f采购替代依据=原MC0402B104K500N5RH/C3152552无交付方式；改三星CL05B104KB54PNC/C307331，0402/100nF/50V/±10%/X7R相同。2026-11-14国内商城现货446K+，100个起购，库存随下单变化。|隐藏:",
-            "lcsc" : "C307331",
-            "mallRequiredQuantity" : 6,
-            "mallRowNumber" : 4,
-            "mallStock" : {
-              "checkedAt" : 816342144.020333,
-              "minimumOrder" : 100,
-              "orderMultiple" : 100,
-              "package" : "0402",
-              "quantity" : 375600,
-              "source" : "https://item.szlcsc.com/291005.html",
-              "status" : "in_stock"
-            },
-            "manufacturer" : "Samsung Electro-Mechanics",
-            "missingSpecs" : [
-
-            ],
-            "modelRef" : "C11",
-            "mount" : "smd",
-            "mpn" : "CL05B104KB54PNC",
-            "package" : "C_0402_1005Metric",
-            "procurementPackageSize" : "0402",
-            "purchaseInstruction" : "按立创编号 C307331 购买；换品牌或型号前核对以下规格和引脚。",
-            "purchasePackage" : "0402",
-            "purchasePackageSource" : "https://item.szlcsc.com/291005.html",
-            "purchaseParameters" : {
-              "介质" : "X7R",
-              "数值" : "1.0000000000000001e-07",
-              "精度" : "10%",
-              "耐压" : "50V"
-            },
-            "purchaseSpec" : "100nF · 封装 0402（英制） · 厂家料号 CL05B104KB54PNC · 厂家 Samsung Electro-Mechanics · 耐压 50V · 精度 10% · 介质 X7R · Note 紧贴模组 1、2 脚 · 采购替代依据 原MC0402B104K500N5RH/C3152552无交付方式；改三星CL05B104KB54PNC/C307331，0402/100nF/50V/±10%/X7R相同。2026-11-14国内商城现货446K+，100个起购，库存随下单变化。 · Datasheet https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C307331 · LCSC C307331 · Specification Source Reuse verified PCB material C307331: 0402/100nF/50V/X7R/±10%; exceeds 16V minimum\nC20：100nF · 封装 0402（英制） · 厂家料号 CL05B104KB54PNC · 厂家 Samsung Electro-Mechanics · 耐压 50V · 精度 10% · 介质 X7R · 采购替代依据 原MC0402B104K500N5RH/C3152552无交付方式；改三星CL05B104KB54PNC/C307331，0402/100nF/50V/±10%/X7R相同。2026-11-14国内商城现货446K+，100个起购，库存随下单变化。 · Datasheet https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C307331 · LCSC C307331 · Specification Source Reuse verified PCB material C307331: 0402/100nF/50V/X7R/±10%; exceeds 16V minimum",
-            "purchaseTitle" : "100nF · 50V · 10% · X7R · 0402",
-            "purchased" : false,
-            "quantity" : 4,
-            "refs" : [
-              "C11",
-              "C20",
-              "C_MUX2",
-              "C_MUX3"
-            ],
-            "side" : "top",
-            "specificationSource" : "Reuse verified PCB material C307331: 0402/100nF/50V/X7R/±10%; exceeds 16V minimum",
-            "value" : "100nF"
-          },
-          {
-            "category" : "电容",
-            "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C307331",
-            "description" : "Capacitor SMD 0402 (1005 Metric)",
-            "footprint" : "Capacitor_SMD:C_0402_1005Metric",
-            "id" : "lcsc:C307331|Capacitor_SMD:C_0402_1005Metric|工程:MPN=CL05B104KB54PNC\u001fManufacturer=Samsung Electro-Mechanics\u001fTemperature Coefficient=X7R\u001fTolerance=10%\u001fVoltage Rating=50V\u001f采购替代依据=原MC0402B104K500N5RH/C3152552无交付方式；改三星CL05B104KB54PNC/C307331，0402/100nF/50V/±10%/X7R相同。2026-11-14国内商城现货446K+，100个起购，库存随下单变化。|隐藏:",
-            "lcsc" : "C307331",
-            "mallRequiredQuantity" : 6,
-            "mallRowNumber" : 4,
-            "mallStock" : {
-              "checkedAt" : 816342144.020333,
-              "minimumOrder" : 100,
-              "orderMultiple" : 100,
-              "package" : "0402",
-              "quantity" : 375600,
-              "source" : "https://item.szlcsc.com/291005.html",
-              "status" : "in_stock"
-            },
-            "manufacturer" : "Samsung Electro-Mechanics",
-            "missingSpecs" : [
-
-            ],
-            "modelRef" : "C28",
-            "mount" : "smd",
-            "mpn" : "CL05B104KB54PNC",
-            "package" : "C_0402_1005Metric",
-            "procurementPackageSize" : "0402",
-            "purchaseInstruction" : "按立创编号 C307331 购买；换品牌或型号前核对以下规格和引脚。",
-            "purchasePackage" : "0402",
-            "purchasePackageSource" : "https://item.szlcsc.com/291005.html",
-            "purchaseParameters" : {
-              "介质" : "X7R",
-              "数值" : "1.0000000000000001e-07",
-              "精度" : "10%",
-              "耐压" : "50V"
-            },
-            "purchaseSpec" : "100nF 50V · 封装 0402（英制） · 厂家料号 CL05B104KB54PNC · 厂家 Samsung Electro-Mechanics · 耐压 50V · 精度 10% · 介质 X7R · Note SYS 高频，紧靠芯片 · 采购替代依据 原MC0402B104K500N5RH/C3152552无交付方式；改三星CL05B104KB54PNC/C307331，0402/100nF/50V/±10%/X7R相同。2026-11-14国内商城现货446K+，100个起购，库存随下单变化。 · Datasheet https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C307331 · Specification Source Reuse verified PCB material C307331: 0402/100nF/50V/X7R/±10%; exceeds 16V minimum",
-            "purchaseTitle" : "100nF 50V · 50V · 10% · X7R · 0402",
-            "purchased" : false,
-            "quantity" : 1,
-            "refs" : [
-              "C28"
-            ],
-            "side" : "top",
-            "specificationSource" : "Reuse verified PCB material C307331: 0402/100nF/50V/X7R/±10%; exceeds 16V minimum",
-            "value" : "100nF 50V"
-          },
-          {
-            "category" : "电容",
-            "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C307331",
-            "description" : "Capacitor SMD 0402 (1005 Metric)",
-            "footprint" : "Capacitor_SMD:C_0402_1005Metric",
-            "id" : "lcsc:C307331|Capacitor_SMD:C_0402_1005Metric|工程:LCSC=C307331\u001fMPN=CL05B104KB54PNC\u001fManufacturer=Samsung Electro-Mechanics\u001fTemperature Coefficient=X7R\u001fTolerance=10%\u001fValue=100nF\u001fVoltage Rating=16V\u001f采购替代依据=原MC0402B104K500N5RH/C3152552无交付方式；改三星CL05B104KB54PNC/C307331，0402/100nF/50V/±10%/X7R相同。2026-11-14国内商城现货446K+，100个起购，库存随下单变化。|隐藏:",
-            "lcsc" : "C307331",
-            "mallRequiredQuantity" : 6,
-            "mallRowNumber" : 4,
-            "mallStock" : {
-              "checkedAt" : 816342144.020333,
-              "minimumOrder" : 100,
-              "orderMultiple" : 100,
-              "package" : "0402",
-              "quantity" : 375600,
-              "source" : "https://item.szlcsc.com/291005.html",
-              "status" : "in_stock"
-            },
-            "manufacturer" : "Samsung Electro-Mechanics",
-            "missingSpecs" : [
-
-            ],
-            "modelRef" : "C35",
-            "mount" : "smd",
-            "mpn" : "CL05B104KB54PNC",
-            "package" : "C_0402_1005Metric",
-            "procurementPackageSize" : "0402",
-            "purchaseInstruction" : "按立创编号 C307331 购买；换品牌或型号前核对以下规格和引脚。",
-            "purchasePackage" : "0402",
-            "purchasePackageSource" : "https://item.szlcsc.com/291005.html",
-            "purchaseParameters" : {
-              "介质" : "X7R",
-              "数值" : "1.0000000000000001e-07",
-              "精度" : "10%",
-              "耐压" : "16V"
-            },
-            "purchaseSpec" : "100nF · 封装 0402（英制） · 厂家料号 CL05B104KB54PNC · 厂家 Samsung Electro-Mechanics · 耐压 16V · 精度 10% · 介质 X7R · Note INA226本地去耦，16V X7R ±10% · 采购替代依据 原MC0402B104K500N5RH/C3152552无交付方式；改三星CL05B104KB54PNC/C307331，0402/100nF/50V/±10%/X7R相同。2026-11-14国内商城现货446K+，100个起购，库存随下单变化。 · Datasheet https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C307331 · LCSC C307331 · Specification Source Design requirement: 0402, 100nF, ≥16V X7R; exact purchasable MPN pending · Value 100nF",
-            "purchaseTitle" : "100nF · 16V · 10% · X7R · 0402",
-            "purchased" : false,
-            "quantity" : 1,
-            "refs" : [
-              "C35"
-            ],
-            "side" : "top",
-            "specificationSource" : "Design requirement: 0402, 100nF, ≥16V X7R; exact purchasable MPN pending",
-            "value" : "100nF"
-          }
-        ],
-        "missingSpecs" : [
-
-        ],
-        "modelRef" : "C11",
-        "mount" : "smd",
-        "mpn" : "CL05B104KB54PNC",
-        "package" : "C_0402_1005Metric",
-        "procurementPackageSize" : "0402",
-        "purchaseInstruction" : "同一商城商品合并采购，共 6 个；原始封装、采购修订和位号保留在明细中。",
-        "purchasePackage" : "0402",
-        "purchasePackageSource" : "https://item.szlcsc.com/291005.html",
-        "purchaseParameters" : {
-          "介质" : "X7R",
-          "数值" : "1.0000000000000001e-07",
-          "精度" : "10%"
-        },
-        "purchaseSpec" : "100nF · 封装 0402（英制） · 厂家料号 CL05B104KB54PNC · 厂家 Samsung Electro-Mechanics · 耐压 50V · 精度 10% · 介质 X7R · Note 紧贴模组 1、2 脚 · 采购替代依据 原MC0402B104K500N5RH/C3152552无交付方式；改三星CL05B104KB54PNC/C307331，0402/100nF/50V/±10%/X7R相同。2026-11-14国内商城现货446K+，100个起购，库存随下单变化。 · Datasheet https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C307331 · LCSC C307331 · Specification Source Reuse verified PCB material C307331: 0402/100nF/50V/X7R/±10%; exceeds 16V minimum\nC20：100nF · 封装 0402（英制） · 厂家料号 CL05B104KB54PNC · 厂家 Samsung Electro-Mechanics · 耐压 50V · 精度 10% · 介质 X7R · 采购替代依据 原MC0402B104K500N5RH/C3152552无交付方式；改三星CL05B104KB54PNC/C307331，0402/100nF/50V/±10%/X7R相同。2026-11-14国内商城现货446K+，100个起购，库存随下单变化。 · Datasheet https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C307331 · LCSC C307331 · Specification Source Reuse verified PCB material C307331: 0402/100nF/50V/X7R/±10%; exceeds 16V minimum；100nF 50V · 封装 0402（英制） · 厂家料号 CL05B104KB54PNC · 厂家 Samsung Electro-Mechanics · 耐压 50V · 精度 10% · 介质 X7R · Note SYS 高频，紧靠芯片 · 采购替代依据 原MC0402B104K500N5RH/C3152552无交付方式；改三星CL05B104KB54PNC/C307331，0402/100nF/50V/±10%/X7R相同。2026-11-14国内商城现货446K+，100个起购，库存随下单变化。 · Datasheet https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C307331 · Specification Source Reuse verified PCB material C307331: 0402/100nF/50V/X7R/±10%; exceeds 16V minimum；100nF · 封装 0402（英制） · 厂家料号 CL05B104KB54PNC · 厂家 Samsung Electro-Mechanics · 耐压 16V · 精度 10% · 介质 X7R · Note INA226本地去耦，16V X7R ±10% · 采购替代依据 原MC0402B104K500N5RH/C3152552无交付方式；改三星CL05B104KB54PNC/C307331，0402/100nF/50V/±10%/X7R相同。2026-11-14国内商城现货446K+，100个起购，库存随下单变化。 · Datasheet https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C307331 · LCSC C307331 · Specification Source Design requirement: 0402, 100nF, ≥16V X7R; exact purchasable MPN pending · Value 100nF",
-        "purchaseTitle" : "0402-100NF ±10%",
-        "purchased" : false,
-        "quantity" : 6,
-        "refs" : [
-          "C11",
-          "C20",
-          "C28",
-          "C35",
-          "C_MUX2",
-          "C_MUX3"
-        ],
-        "side" : "top",
-        "specificationSource" : "Reuse verified PCB material C307331: 0402/100nF/50V/X7R/±10%; exceeds 16V minimum",
-        "value" : "100nF"
-      },
-      {
-        "category" : "电容",
-        "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C52923",
-        "description" : "Capacitor SMD 0402 (1005 Metric)",
-        "footprint" : "Capacitor_SMD:C_0402_1005Metric",
-        "id" : "lcsc:C52923|Capacitor_SMD:C_0402_1005Metric",
-        "lcsc" : "C52923",
-        "mallRequiredQuantity" : 1,
-        "mallRowNumber" : 5,
-        "mallStock" : {
-          "checkedAt" : 816342144.605194,
-          "minimumOrder" : 100,
-          "orderMultiple" : 100,
-          "package" : "0402",
-          "quantity" : 1538300,
-          "source" : "https://item.szlcsc.com/53938.html",
-          "status" : "in_stock"
-        },
-        "manufacturer" : "Samsung Electro-Mechanics",
-        "missingSpecs" : [
-
-        ],
-        "modelRef" : "C5",
-        "mount" : "smd",
-        "mpn" : "CL05A105KA5NQNC",
-        "package" : "C_0402_1005Metric",
-        "procurementPackageSize" : "0402",
-        "purchaseInstruction" : "按立创编号 C52923 购买；换品牌或型号前核对以下规格和引脚。",
-        "purchasePackage" : "0402",
-        "purchasePackageSource" : "https://item.szlcsc.com/53938.html",
-        "purchaseParameters" : {
-          "介质" : "X5R",
-          "数值" : "1e-06",
-          "精度" : "±10%",
-          "耐压" : "25V"
-        },
-        "purchaseSpec" : "1uF · 封装 0402（英制） · 厂家料号 CL05A105KA5NQNC · 厂家 Samsung Electro-Mechanics · 耐压 25V · 精度 ±10% · 介质 X5R · Note EN 上电延时，紧贴模组 3 脚",
-        "purchaseTitle" : "0402-1UF 25V ±10%",
-        "purchased" : false,
-        "quantity" : 1,
-        "refs" : [
-          "C5"
-        ],
-        "side" : "top",
-        "specificationSource" : "https://www.lcsc.com/product-detail/C52923.html",
-        "value" : "1uF"
-      },
-      {
-        "category" : "电容",
-        "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/a20f0d599f6995e33dad9b3cf15b6e06.pdf?productCode=C2858031",
-        "description" : "Capacitor SMD 0402 (1005 Metric)",
-        "footprint" : "Capacitor_SMD:C_0402_1005Metric",
-        "id" : "lcsc:C2858031|Capacitor_SMD:C_0402_1005Metric",
-        "lcsc" : "C2858031",
-        "mallRequiredQuantity" : 3,
-        "mallRowNumber" : 6,
-        "mallStock" : {
-          "checkedAt" : 816342143.566685,
-          "minimumOrder" : 10,
-          "orderMultiple" : 10,
-          "package" : "0402",
-          "quantity" : 30210,
-          "source" : "https://item.szlcsc.com/3058877.html",
-          "status" : "in_stock"
-        },
-        "manufacturer" : "muRata",
-        "missingSpecs" : [
-
-        ],
-        "modelRef" : "C25",
-        "mount" : "smd",
-        "mpn" : "GRM155R61E475ME15D",
-        "package" : "C_0402_1005Metric",
-        "procurementPackageSize" : "0402",
-        "purchaseInstruction" : "按立创编号 C2858031 购买；换品牌或型号前核对以下规格和引脚。",
-        "purchasePackage" : "0402",
-        "purchasePackageSource" : "https://item.szlcsc.com/3058877.html",
-        "purchaseParameters" : {
-          "介质" : "X5R",
-          "数值" : "4.7e-06",
-          "精度" : "±20%",
-          "耐压" : "25V"
-        },
-        "purchaseSpec" : "4.7uF 25V · 封装 0402（英制） · 厂家料号 GRM155R61E475ME15D · 厂家 muRata · 耐压 25V · 精度 ±20% · 介质 X5R · Note SYS 输出；0402 25V 料号 GRM155R61E106MA12D 或 CL05A106MA5NUNC\nC29：4.7uF 25V · 封装 0402（英制） · 厂家料号 GRM155R61E475ME15D · 厂家 muRata · 耐压 25V · 精度 ±20% · 介质 X5R · Note BAT 电容，紧靠芯片 BAT 脚；0402 25V 料号 GRM155R61E106MA12D 或 CL05A106MA5NUNC",
-        "purchaseTitle" : "0402-4.7UF 25V ±20%",
-        "purchased" : false,
-        "quantity" : 3,
-        "refs" : [
-          "C25",
-          "C29",
-          "C30"
-        ],
-        "side" : "top",
-        "specificationSource" : "https://www.lcsc.com/product-detail/C2858031.html",
-        "value" : "4.7uF 25V"
-      },
-      {
-        "category" : "电容",
-        "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/65bc266350d348ca20afaa6e412e395a.pdf?productCode=C15525",
-        "description" : "Capacitor SMD 0402 (1005 Metric)",
-        "footprint" : "Capacitor_SMD:C_0402_1005Metric",
-        "id" : "lcsc:C15525|Capacitor_SMD:C_0402_1005Metric",
-        "lcsc" : "C15525",
-        "mallRequiredQuantity" : 1,
-        "mallRowNumber" : 7,
-        "mallStock" : {
-          "checkedAt" : 816342142.360744,
-          "minimumOrder" : 100,
-          "orderMultiple" : 100,
-          "package" : "0402",
-          "quantity" : 4020500,
-          "source" : "https://item.szlcsc.com/16204.html",
-          "status" : "in_stock"
-        },
-        "manufacturer" : "Samsung Electro-Mechanics",
-        "missingSpecs" : [
-
-        ],
-        "modelRef" : "C14",
-        "mount" : "smd",
-        "mpn" : "CL05A106MQ5NUNC",
-        "package" : "C_0402_1005Metric",
-        "procurementPackageSize" : "0402",
-        "purchaseInstruction" : "按立创编号 C15525 购买；换品牌或型号前核对以下规格和引脚。",
-        "purchasePackage" : "0402",
-        "purchasePackageSource" : "https://item.szlcsc.com/16204.html",
-        "purchaseParameters" : {
-          "介质" : "X5R",
-          "数值" : "9.999999999999999e-06",
-          "精度" : "±20%",
-          "耐压" : "6.3V"
-        },
-        "purchaseSpec" : "10uF · 封装 0402（英制） · 厂家料号 CL05A106MQ5NUNC · 厂家 Samsung Electro-Mechanics · 耐压 6.3V · 精度 ±20% · 介质 X5R",
-        "purchaseTitle" : "0402-10UF 6.3V ±20%",
-        "purchased" : false,
-        "quantity" : 1,
-        "refs" : [
-          "C14"
-        ],
-        "side" : "top",
-        "specificationSource" : "https://www.lcsc.com/product-detail/C15525.html",
-        "value" : "10uF"
-      },
-      {
-        "category" : "电容",
-        "datasheet" : "https://www.vishay.com/docs/28548/vjw1bcbascomseries.pdf",
-        "description" : "Capacitor SMD 0402 (1005 Metric)",
-        "footprint" : "Capacitor_SMD:C_0402_1005Metric",
-        "id" : "mall:C3891429",
-        "lcsc" : "C3891429",
-        "mallRequiredQuantity" : 2,
-        "mallRowNumber" : 3,
-        "mallStock" : {
-          "checkedAt" : 816342144.125159,
-          "minimumOrder" : 10,
-          "orderMultiple" : 10,
-          "package" : "0402",
-          "quantity" : 3240,
-          "source" : "https://item.szlcsc.com/4459957.html",
-          "status" : "in_stock"
-        },
-        "manufacturer" : "Vishay",
-        "materials" : [
-          {
-            "category" : "电容",
-            "datasheet" : "https://www.vishay.com/docs/28548/vjw1bcbascomseries.pdf",
-            "description" : "Capacitor SMD 0402 (1005 Metric)",
-            "footprint" : "Capacitor_SMD:C_0402_1005Metric",
-            "id" : "lcsc:C3891429|Capacitor_SMD:C_0402_1005Metric|工程:MPN=VJ0402Y104KXJPW1BC\u001fManufacturer=Vishay\u001fTemperature Coefficient=X7R\u001fTolerance=±10%\u001fVoltage Rating=16V|隐藏:",
-            "lcsc" : "C3891429",
-            "mallRequiredQuantity" : 2,
-            "mallRowNumber" : 3,
-            "mallStock" : {
-              "checkedAt" : 816342144.125159,
-              "minimumOrder" : 10,
-              "orderMultiple" : 10,
-              "package" : "0402",
-              "quantity" : 3240,
-              "source" : "https://item.szlcsc.com/4459957.html",
-              "status" : "in_stock"
-            },
-            "manufacturer" : "Vishay",
-            "missingSpecs" : [
-
-            ],
-            "modelRef" : "C7",
-            "mount" : "smd",
-            "mpn" : "VJ0402Y104KXJPW1BC",
-            "package" : "C_0402_1005Metric",
-            "procurementPackageSize" : "0402",
-            "purchaseInstruction" : "按立创编号 C3891429 购买；换品牌或型号前核对以下规格和引脚。",
-            "purchasePackage" : "0402",
-            "purchasePackageSource" : "https://item.szlcsc.com/4459957.html",
-            "purchaseParameters" : {
-              "介质" : "X7R",
-              "数值" : "1.0000000000000001e-07",
-              "精度" : "±10%",
-              "耐压" : "16V"
-            },
-            "purchaseSpec" : "100nF · 封装 0402（英制） · 厂家料号 VJ0402Y104KXJPW1BC · 厂家 Vishay · 耐压 16V · 精度 ±10% · 介质 X7R · Datasheet https://www.vishay.com/docs/28548/vjw1bcbascomseries.pdf · Specification Source https://www.lcsc.com/product-detail/C3891429.html",
-            "purchaseTitle" : "100nF · 16V · ±10% · X7R · 0402",
-            "purchased" : false,
-            "quantity" : 1,
-            "refs" : [
-              "C7"
-            ],
-            "side" : "top",
-            "specificationSource" : "https://www.lcsc.com/product-detail/C3891429.html",
-            "value" : "100nF"
-          },
-          {
-            "category" : "电容",
-            "datasheet" : "https://www.vishay.com/docs/28548/vjw1bcbascomseries.pdf",
-            "description" : "Capacitor SMD 0402 (1005 Metric)",
-            "footprint" : "sesame_distro:C_0402_1005Metric_FabOutline",
-            "id" : "lcsc:C3891429|sesame_distro:C_0402_1005Metric_FabOutline|工程:MPN=VJ0402Y104KXJPW1BC\u001fManufacturer=Vishay\u001fTemperature Coefficient=X7R\u001fTolerance=±10%\u001fVoltage Rating=16V|隐藏:",
-            "lcsc" : "C3891429",
-            "mallRequiredQuantity" : 2,
-            "mallRowNumber" : 3,
-            "mallStock" : {
-              "checkedAt" : 816342144.125159,
-              "minimumOrder" : 10,
-              "orderMultiple" : 10,
-              "package" : "0402",
-              "quantity" : 3240,
-              "source" : "https://item.szlcsc.com/4459957.html",
-              "status" : "in_stock"
-            },
-            "manufacturer" : "Vishay",
-            "missingSpecs" : [
-
-            ],
-            "modelRef" : "C2",
-            "mount" : "smd",
-            "mpn" : "VJ0402Y104KXJPW1BC",
-            "package" : "C_0402_1005Metric_FabOutline",
-            "procurementPackageSize" : "0402",
-            "purchaseInstruction" : "按立创编号 C3891429 购买；换品牌或型号前核对以下规格和引脚。",
-            "purchasePackage" : "0402",
-            "purchasePackageSource" : "https://item.szlcsc.com/4459957.html",
-            "purchaseParameters" : {
-              "介质" : "X7R",
-              "数值" : "1.0000000000000001e-07",
-              "精度" : "±10%",
-              "耐压" : "16V"
-            },
-            "purchaseSpec" : "100nF · 封装 0402（英制） · 厂家料号 VJ0402Y104KXJPW1BC · 厂家 Vishay · 耐压 16V · 精度 ±10% · 介质 X7R · Datasheet https://www.vishay.com/docs/28548/vjw1bcbascomseries.pdf · Specification Source https://www.lcsc.com/product-detail/C3891429.html",
-            "purchaseTitle" : "100nF · 16V · ±10% · X7R · 0402",
-            "purchased" : false,
-            "quantity" : 1,
-            "refs" : [
-              "C2"
-            ],
-            "side" : "top",
-            "specificationSource" : "https://www.lcsc.com/product-detail/C3891429.html",
-            "value" : "100nF"
-          }
-        ],
-        "missingSpecs" : [
-
-        ],
-        "modelRef" : "C7",
-        "mount" : "smd",
-        "mpn" : "VJ0402Y104KXJPW1BC",
-        "package" : "C_0402_1005Metric / C_0402_1005Metric_FabOutline",
-        "procurementPackageSize" : "0402",
-        "purchaseInstruction" : "同一商城商品合并采购，共 2 个；原始封装、采购修订和位号保留在明细中。",
-        "purchasePackage" : "0402",
-        "purchasePackageSource" : "https://item.szlcsc.com/4459957.html",
-        "purchaseParameters" : {
-          "介质" : "X7R",
-          "数值" : "1.0000000000000001e-07",
-          "精度" : "±10%",
-          "耐压" : "16V"
-        },
-        "purchaseSpec" : "100nF · 封装 0402（英制） · 厂家料号 VJ0402Y104KXJPW1BC · 厂家 Vishay · 耐压 16V · 精度 ±10% · 介质 X7R · Datasheet https://www.vishay.com/docs/28548/vjw1bcbascomseries.pdf · Specification Source https://www.lcsc.com/product-detail/C3891429.html",
-        "purchaseTitle" : "0402-100NF 16V ±10%",
-        "purchased" : false,
-        "quantity" : 2,
-        "refs" : [
-          "C2",
-          "C7"
-        ],
-        "side" : "top",
-        "specificationSource" : "https://www.lcsc.com/product-detail/C3891429.html",
-        "value" : "100nF"
       },
       {
         "category" : "电容",
@@ -625,9 +66,9 @@
         "id" : "lcsc:C1613|Capacitor_SMD:C_0603_1608Metric",
         "lcsc" : "C1613",
         "mallRequiredQuantity" : 1,
-        "mallRowNumber" : 8,
+        "mallRowNumber" : 2,
         "mallStock" : {
-          "checkedAt" : 816342142.644196,
+          "checkedAt" : 816349268.316059,
           "minimumOrder" : 20,
           "orderMultiple" : 20,
           "package" : "0603",
@@ -666,16 +107,283 @@
       },
       {
         "category" : "电容",
+        "description" : "Capacitor SMD 0603 (1608 Metric)",
+        "footprint" : "Capacitor_SMD:C_0603_1608Metric",
+        "id" : "10nF|Capacitor_SMD:C_0603_1608Metric|10nF · 封装 0603（英制） · Note 软启动 · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|工程:采购说明=手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|隐藏:LCSC,MPN,Manufacturer,采购替代依据",
+        "mallRowNumber" : 3,
+        "missingSpecs" : [
+          "耐压",
+          "精度",
+          "介质"
+        ],
+        "modelRef" : "C3",
+        "mount" : "smd",
+        "package" : "C_0603_1608Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "数值" : "1e-08"
+        },
+        "purchaseSpec" : "10nF · 封装 0603（英制） · Note 软启动 · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。",
+        "purchaseTitle" : "0603-10NF",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "C3"
+        ],
+        "side" : "top",
+        "specificationSource" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "value" : "10nF"
+      },
+      {
+        "category" : "电容",
+        "description" : "Capacitor SMD 0603 (1608 Metric)",
+        "footprint" : "Capacitor_SMD:C_0603_1608Metric",
+        "id" : "100nF|Capacitor_SMD:C_0603_1608Metric|100nF · 封装 0603（英制） · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|工程:采购说明=手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|隐藏:LCSC,MPN,Manufacturer,采购替代依据",
+        "mallRowNumber" : 4,
+        "missingSpecs" : [
+          "耐压",
+          "精度",
+          "介质"
+        ],
+        "modelRef" : "C2",
+        "mount" : "smd",
+        "package" : "C_0603_1608Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "数值" : "1.0000000000000001e-07"
+        },
+        "purchaseSpec" : "100nF · 封装 0603（英制） · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。",
+        "purchaseTitle" : "0603-100NF",
+        "purchased" : false,
+        "quantity" : 5,
+        "refs" : [
+          "C2",
+          "C7",
+          "C20",
+          "C_MUX2",
+          "C_MUX3"
+        ],
+        "side" : "top",
+        "specificationSource" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "value" : "100nF"
+      },
+      {
+        "category" : "电容",
+        "description" : "Capacitor SMD 0603 (1608 Metric)",
+        "footprint" : "Capacitor_SMD:C_0603_1608Metric",
+        "id" : "100nF|Capacitor_SMD:C_0603_1608Metric|100nF · 封装 0603（英制） · Note 紧贴模组 1、2 脚 · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|工程:采购说明=手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|隐藏:LCSC,MPN,Manufacturer,采购替代依据",
+        "mallRowNumber" : 5,
+        "missingSpecs" : [
+          "耐压",
+          "精度",
+          "介质"
+        ],
+        "modelRef" : "C11",
+        "mount" : "smd",
+        "package" : "C_0603_1608Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "数值" : "1.0000000000000001e-07"
+        },
+        "purchaseSpec" : "100nF · 封装 0603（英制） · Note 紧贴模组 1、2 脚 · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。",
+        "purchaseTitle" : "0603-100NF",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "C11"
+        ],
+        "side" : "top",
+        "specificationSource" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "value" : "100nF"
+      },
+      {
+        "category" : "电容",
+        "description" : "Capacitor SMD 0603 (1608 Metric)",
+        "footprint" : "Capacitor_SMD:C_0603_1608Metric",
+        "id" : "100nF 50V|Capacitor_SMD:C_0603_1608Metric|100nF 50V · 封装 0603（英制） · 耐压 50V · Note SYS 高频，紧靠芯片 · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|工程:采购说明=手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|隐藏:LCSC,MPN,Manufacturer,采购替代依据",
+        "mallRowNumber" : 6,
+        "missingSpecs" : [
+          "精度",
+          "介质"
+        ],
+        "modelRef" : "C28",
+        "mount" : "smd",
+        "package" : "C_0603_1608Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "数值" : "1.0000000000000001e-07",
+          "耐压" : "50V"
+        },
+        "purchaseSpec" : "100nF 50V · 封装 0603（英制） · 耐压 50V · Note SYS 高频，紧靠芯片 · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。",
+        "purchaseTitle" : "0603-100NF 50V",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "C28"
+        ],
+        "side" : "top",
+        "specificationSource" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "value" : "100nF 50V"
+      },
+      {
+        "category" : "电容",
+        "description" : "Capacitor SMD 0603 (1608 Metric)",
+        "footprint" : "Capacitor_SMD:C_0603_1608Metric",
+        "id" : "100nF|Capacitor_SMD:C_0603_1608Metric|100nF · 封装 0603（英制） · 耐压 16V · 精度 10% · 介质 X7R · Note INA226本地去耦，16V X7R ±10% · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|工程:Temperature Coefficient=X7R\u001fTolerance=10%\u001fValue=100nF\u001fVoltage Rating=16V\u001f采购说明=手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|隐藏:LCSC,MPN,Manufacturer,采购替代依据",
+        "mallRowNumber" : 7,
+        "missingSpecs" : [
+
+        ],
+        "modelRef" : "C35",
+        "mount" : "smd",
+        "package" : "C_0603_1608Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "介质" : "X7R",
+          "数值" : "1.0000000000000001e-07",
+          "精度" : "10%",
+          "耐压" : "16V"
+        },
+        "purchaseSpec" : "100nF · 封装 0603（英制） · 耐压 16V · 精度 10% · 介质 X7R · Note INA226本地去耦，16V X7R ±10% · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。",
+        "purchaseTitle" : "0603-100NF 16V ±10%",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "C35"
+        ],
+        "side" : "top",
+        "specificationSource" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "value" : "100nF"
+      },
+      {
+        "category" : "电容",
+        "description" : "Capacitor SMD 0603 (1608 Metric)",
+        "footprint" : "Capacitor_SMD:C_0603_1608Metric",
+        "id" : "1uF|Capacitor_SMD:C_0603_1608Metric|1uF · 封装 0603（英制） · Note EN 上电延时，紧贴模组 3 脚 · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|工程:采购说明=手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|隐藏:LCSC,MPN,Manufacturer,采购替代依据",
+        "mallRowNumber" : 8,
+        "missingSpecs" : [
+          "耐压",
+          "精度",
+          "介质"
+        ],
+        "modelRef" : "C5",
+        "mount" : "smd",
+        "package" : "C_0603_1608Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "数值" : "1e-06"
+        },
+        "purchaseSpec" : "1uF · 封装 0603（英制） · Note EN 上电延时，紧贴模组 3 脚 · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。",
+        "purchaseTitle" : "0603-1UF",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "C5"
+        ],
+        "side" : "top",
+        "specificationSource" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "value" : "1uF"
+      },
+      {
+        "category" : "电容",
+        "description" : "Capacitor SMD 0603 (1608 Metric)",
+        "footprint" : "Capacitor_SMD:C_0603_1608Metric",
+        "id" : "4.7uF 25V|Capacitor_SMD:C_0603_1608Metric|4.7uF 25V · 封装 0603（英制） · 耐压 25V · Note SYS 输出；0402 25V 料号 GRM155R61E106MA12D 或 CL05A106MA5NUNC · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|工程:采购说明=手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|隐藏:LCSC,MPN,Manufacturer,采购替代依据",
+        "mallRowNumber" : 9,
+        "missingSpecs" : [
+          "精度",
+          "介质"
+        ],
+        "modelRef" : "C25",
+        "mount" : "smd",
+        "package" : "C_0603_1608Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "数值" : "4.7e-06",
+          "耐压" : "25V"
+        },
+        "purchaseSpec" : "4.7uF 25V · 封装 0603（英制） · 耐压 25V · Note SYS 输出；0402 25V 料号 GRM155R61E106MA12D 或 CL05A106MA5NUNC · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。",
+        "purchaseTitle" : "0603-4.7UF 25V",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "C25"
+        ],
+        "side" : "top",
+        "specificationSource" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "value" : "4.7uF 25V"
+      },
+      {
+        "category" : "电容",
+        "description" : "Capacitor SMD 0603 (1608 Metric)",
+        "footprint" : "Capacitor_SMD:C_0603_1608Metric",
+        "id" : "4.7uF 25V|Capacitor_SMD:C_0603_1608Metric|4.7uF 25V · 封装 0603（英制） · 耐压 25V · Note BAT 电容，紧靠芯片 BAT 脚；0402 25V 料号 GRM155R61E106MA12D 或 CL05A106MA5NUNC · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|工程:采购说明=手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|隐藏:LCSC,MPN,Manufacturer,采购替代依据",
+        "mallRowNumber" : 10,
+        "missingSpecs" : [
+          "精度",
+          "介质"
+        ],
+        "modelRef" : "C29",
+        "mount" : "smd",
+        "package" : "C_0603_1608Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "数值" : "4.7e-06",
+          "耐压" : "25V"
+        },
+        "purchaseSpec" : "4.7uF 25V · 封装 0603（英制） · 耐压 25V · Note BAT 电容，紧靠芯片 BAT 脚；0402 25V 料号 GRM155R61E106MA12D 或 CL05A106MA5NUNC · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。",
+        "purchaseTitle" : "0603-4.7UF 25V",
+        "purchased" : false,
+        "quantity" : 2,
+        "refs" : [
+          "C29",
+          "C30"
+        ],
+        "side" : "top",
+        "specificationSource" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "value" : "4.7uF 25V"
+      },
+      {
+        "category" : "电容",
+        "description" : "Capacitor SMD 0603 (1608 Metric)",
+        "footprint" : "Capacitor_SMD:C_0603_1608Metric",
+        "id" : "10uF|Capacitor_SMD:C_0603_1608Metric|10uF · 封装 0603（英制） · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|工程:采购说明=手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|隐藏:LCSC,MPN,Manufacturer,采购替代依据",
+        "mallRowNumber" : 11,
+        "missingSpecs" : [
+          "耐压",
+          "精度",
+          "介质"
+        ],
+        "modelRef" : "C14",
+        "mount" : "smd",
+        "package" : "C_0603_1608Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "数值" : "9.999999999999999e-06"
+        },
+        "purchaseSpec" : "10uF · 封装 0603（英制） · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。",
+        "purchaseTitle" : "0603-10UF",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "C14"
+        ],
+        "side" : "top",
+        "specificationSource" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "value" : "10uF"
+      },
+      {
+        "category" : "电容",
         "datasheet" : "https://product.samsungsem.com/mlcc/CL10A106KA8NRN.do",
         "description" : "Capacitor SMD 0603 (1608 Metric)",
         "footprint" : "Capacitor_SMD:C_0603_1608Metric",
         "id" : "10uF 25V|Capacitor_SMD:C_0603_1608Metric|10uF 25V · 封装 0603（英制） · 厂家料号 CL10A106KA8NRNC · 厂家 Samsung Electro-Mechanics · 耐压 25V · 精度 ±10% · 介质 X5R · Note 同一采购型号：C21=VBUS输入滤波，C22=PMID输入滤波，C26/C27=SYS输出滤波；均为0603 10µF 25V X5R ±10%，CL10A106KA8NRNC · 原型号资料 https://product.samsungsem.com/mlcc/CL10A106MA8NRN.do · 尺寸 0603英制/1608公制，1.60±0.20 × 0.80±0.20 × 0.80±0.20mm · 替代料核验 2026-11-14：C344022/村田GRM188R61E106KA73D与C7500379/国巨CC0603KRX5R8BB106名义参数为0603/10µF/25V/±10%/X5R且查询时有现货。村田参考偏压曲线显示较明显降容；国巨暂缺本型号偏压数据。两者均未获本电源工况的有效容量核验，不写为已批准替代。 · 替代校核 原CL10A106MA8NRNC（±20%）→CL10A106KA8NRNC（±10%）；相同封装尺寸、10µF/25V/X5R；三星0~8.6V典型直流偏压曲线一致，容差范围更紧，作为原选型的精度升级 · 校核范围 保留三星CL10A106KA8NRNC原选型。本次只确认商城自动匹配的±20%型号与采购要求不一致，未确认可放宽容差；跨品牌替代仍需核实VBUS/PMID/SYS工作电压下有效容量及温度、老化与纹波裕量。未变更PCB或原理图。 · 直流偏压参考 三星25℃典型曲线：5V时约4.72µF，8.4V时约2.66µF/颗；不是保证的最小有效容量，温度、老化和批次仍有影响 · 采购说明 暂缓本项下单：必须为CL10A106KA8NRNC（0603，10µF，25V，±10%，X5R）；商城自动推荐CL10A106MA8NRNC/C96446为±20%，不作为本项已核准替代。原±10%型号的国内商城编号尚未核实，不填猜测编号。|工程:MPN=CL10A106KA8NRNC\u001fManufacturer=Samsung Electro-Mechanics\u001fTemperature Coefficient=X5R\u001fTolerance=±10%\u001fVoltage Rating=25V\u001f原型号资料=https://product.samsungsem.com/mlcc/CL10A106MA8NRN.do\u001f尺寸=0603英制/1608公制，1.60±0.20 × 0.80±0.20 × 0.80±0.20mm\u001f替代料核验=2026-11-14：C344022/村田GRM188R61E106KA73D与C7500379/国巨CC0603KRX5R8BB106名义参数为0603/10µF/25V/±10%/X5R且查询时有现货。村田参考偏压曲线显示较明显降容；国巨暂缺本型号偏压数据。两者均未获本电源工况的有效容量核验，不写为已批准替代。\u001f替代校核=原CL10A106MA8NRNC（±20%）→CL10A106KA8NRNC（±10%）；相同封装尺寸、10µF/25V/X5R；三星0~8.6V典型直流偏压曲线一致，容差范围更紧，作为原选型的精度升级\u001f校核范围=保留三星CL10A106KA8NRNC原选型。本次只确认商城自动匹配的±20%型号与采购要求不一致，未确认可放宽容差；跨品牌替代仍需核实VBUS/PMID/SYS工作电压下有效容量及温度、老化与纹波裕量。未变更PCB或原理图。\u001f直流偏压参考=三星25℃典型曲线：5V时约4.72µF，8.4V时约2.66µF/颗；不是保证的最小有效容量，温度、老化和批次仍有影响\u001f采购说明=暂缓本项下单：必须为CL10A106KA8NRNC（0603，10µF，25V，±10%，X5R）；商城自动推荐CL10A106MA8NRNC/C96446为±20%，不作为本项已核准替代。原±10%型号的国内商城编号尚未核实，不填猜测编号。|隐藏:LCSC",
-        "mallRowNumber" : 9,
+        "mallRowNumber" : 12,
         "manufacturer" : "Samsung Electro-Mechanics",
         "missingSpecs" : [
 
         ],
-        "modelRef" : "C26",
+        "modelRef" : "C27",
         "mount" : "smd",
         "mpn" : "CL10A106KA8NRNC",
         "package" : "C_0603_1608Metric",
@@ -689,9 +397,8 @@
         "purchaseSpec" : "10uF 25V · 封装 0603（英制） · 厂家料号 CL10A106KA8NRNC · 厂家 Samsung Electro-Mechanics · 耐压 25V · 精度 ±10% · 介质 X5R · Note 同一采购型号：C21=VBUS输入滤波，C22=PMID输入滤波，C26/C27=SYS输出滤波；均为0603 10µF 25V X5R ±10%，CL10A106KA8NRNC · 原型号资料 https://product.samsungsem.com/mlcc/CL10A106MA8NRN.do · 尺寸 0603英制/1608公制，1.60±0.20 × 0.80±0.20 × 0.80±0.20mm · 替代料核验 2026-11-14：C344022/村田GRM188R61E106KA73D与C7500379/国巨CC0603KRX5R8BB106名义参数为0603/10µF/25V/±10%/X5R且查询时有现货。村田参考偏压曲线显示较明显降容；国巨暂缺本型号偏压数据。两者均未获本电源工况的有效容量核验，不写为已批准替代。 · 替代校核 原CL10A106MA8NRNC（±20%）→CL10A106KA8NRNC（±10%）；相同封装尺寸、10µF/25V/X5R；三星0~8.6V典型直流偏压曲线一致，容差范围更紧，作为原选型的精度升级 · 校核范围 保留三星CL10A106KA8NRNC原选型。本次只确认商城自动匹配的±20%型号与采购要求不一致，未确认可放宽容差；跨品牌替代仍需核实VBUS/PMID/SYS工作电压下有效容量及温度、老化与纹波裕量。未变更PCB或原理图。 · 直流偏压参考 三星25℃典型曲线：5V时约4.72µF，8.4V时约2.66µF/颗；不是保证的最小有效容量，温度、老化和批次仍有影响 · 采购说明 暂缓本项下单：必须为CL10A106KA8NRNC（0603，10µF，25V，±10%，X5R）；商城自动推荐CL10A106MA8NRNC/C96446为±20%，不作为本项已核准替代。原±10%型号的国内商城编号尚未核实，不填猜测编号。",
         "purchaseTitle" : "0603-10UF 25V ±10%",
         "purchased" : false,
-        "quantity" : 2,
+        "quantity" : 1,
         "refs" : [
-          "C26",
           "C27"
         ],
         "side" : "top",
@@ -706,13 +413,13 @@
         "id" : "lcsc:C59461|Capacitor_SMD:C_0603_1608Metric",
         "lcsc" : "C59461",
         "mallRequiredQuantity" : 1,
-        "mallRowNumber" : 10,
+        "mallRowNumber" : 13,
         "mallStock" : {
-          "checkedAt" : 816342144.998197,
+          "checkedAt" : 816349270.404208,
           "minimumOrder" : 20,
           "orderMultiple" : 20,
           "package" : "0603",
-          "quantity" : 3248720,
+          "quantity" : 3248460,
           "source" : "https://item.szlcsc.com/60514.html",
           "status" : "in_stock"
         },
@@ -750,29 +457,126 @@
         "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C15850",
         "description" : "Capacitor SMD 0805 (2012 Metric)",
         "footprint" : "Capacitor_SMD:C_0805_2012Metric",
-        "id" : "lcsc:C15850|Capacitor_SMD:C_0805_2012Metric",
+        "id" : "mall:C15850",
         "lcsc" : "C15850",
-        "mallRequiredQuantity" : 2,
-        "mallRowNumber" : 11,
+        "mallRequiredQuantity" : 3,
+        "mallRowNumber" : 14,
         "mallStock" : {
-          "checkedAt" : 816342142.657839,
+          "checkedAt" : 816349267.994119,
           "minimumOrder" : 20,
           "orderMultiple" : 20,
           "package" : "0805",
-          "quantity" : 1840320,
+          "quantity" : 1840160,
           "source" : "https://item.szlcsc.com/16532.html",
           "status" : "in_stock"
         },
         "manufacturer" : "Samsung Electro-Mechanics",
+        "materials" : [
+          {
+            "category" : "电容",
+            "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C15850",
+            "description" : "Capacitor SMD 0805 (2012 Metric)",
+            "footprint" : "Capacitor_SMD:C_0805_2012Metric",
+            "id" : "lcsc:C15850|Capacitor_SMD:C_0805_2012Metric|工程:MPN=CL21A106KAYNNNE\u001fManufacturer=Samsung Electro-Mechanics\u001fTemperature Coefficient=X5R\u001fTolerance=±10%\u001fVoltage Rating=25V\u001f采购说明=手焊改版采用0805，沿用本板C12/C13已核对的同规格型号；工作电压下有效容量和电源性能仍需复核。|隐藏:",
+            "lcsc" : "C15850",
+            "mallRequiredQuantity" : 3,
+            "mallRowNumber" : 14,
+            "mallStock" : {
+              "checkedAt" : 816349267.994119,
+              "minimumOrder" : 20,
+              "orderMultiple" : 20,
+              "package" : "0805",
+              "quantity" : 1840160,
+              "source" : "https://item.szlcsc.com/16532.html",
+              "status" : "in_stock"
+            },
+            "manufacturer" : "Samsung Electro-Mechanics",
+            "missingSpecs" : [
+
+            ],
+            "modelRef" : "C12",
+            "mount" : "smd",
+            "mpn" : "CL21A106KAYNNNE",
+            "package" : "C_0805_2012Metric",
+            "procurementPackageSize" : "0805",
+            "purchaseInstruction" : "按立创编号 C15850 购买；换品牌或型号前核对以下规格和引脚。",
+            "purchasePackage" : "0805",
+            "purchasePackageSource" : "https://item.szlcsc.com/16532.html",
+            "purchaseParameters" : {
+              "介质" : "X5R",
+              "数值" : "9.999999999999999e-06",
+              "精度" : "±10%",
+              "耐压" : "25V"
+            },
+            "purchaseSpec" : "10uF 25V · 封装 0805（英制） · 厂家料号 CL21A106KAYNNNE · 厂家 Samsung Electro-Mechanics · 耐压 25V · 精度 ±10% · 介质 X5R · Note U3 输入电容 · 采购说明 手焊改版采用0805，沿用本板C12/C13已核对的同规格型号；工作电压下有效容量和电源性能仍需复核。 · Specification Source 沿用PCB4.1现有C12/C13：CL21A106KAYNNNE，0805，10uF/25V/±10%/X5R；https://www.lcsc.com/product-detail/C15850.html\nC13：10uF 25V · 封装 0805（英制） · 厂家料号 CL21A106KAYNNNE · 厂家 Samsung Electro-Mechanics · 耐压 25V · 精度 ±10% · 介质 X5R · Note U2 输入电容，V3.1 用的是 6.3V 0402 · 采购说明 手焊改版采用0805，沿用本板C12/C13已核对的同规格型号；工作电压下有效容量和电源性能仍需复核。 · Specification Source 沿用PCB4.1现有C12/C13：CL21A106KAYNNNE，0805，10uF/25V/±10%/X5R；https://www.lcsc.com/product-detail/C15850.html",
+            "purchaseTitle" : "10uF 25V · 25V · ±10% · X5R · 0805",
+            "purchased" : false,
+            "quantity" : 2,
+            "refs" : [
+              "C12",
+              "C13"
+            ],
+            "side" : "top",
+            "specificationSource" : "沿用PCB4.1现有C12/C13：CL21A106KAYNNNE，0805，10uF/25V/±10%/X5R；https://www.lcsc.com/product-detail/C15850.html",
+            "value" : "10uF 25V"
+          },
+          {
+            "category" : "电容",
+            "datasheet" : "https://product.samsungsem.com/mlcc/CL10A106KA8NRN.do",
+            "description" : "Capacitor SMD 0805 (2012 Metric)",
+            "footprint" : "Capacitor_SMD:C_0805_2012Metric",
+            "id" : "lcsc:C15850|Capacitor_SMD:C_0805_2012Metric|工程:LCSC=C15850\u001fMPN=CL10A106KA8NRNC\u001fManufacturer=Samsung Electro-Mechanics\u001fTemperature Coefficient=X5R\u001fTolerance=±10%\u001fVoltage Rating=25V\u001f原型号资料=https://product.samsungsem.com/mlcc/CL10A106MA8NRN.do\u001f尺寸=0603英制/1608公制，1.60±0.20 × 0.80±0.20 × 0.80±0.20mm\u001f替代料核验=2026-11-14：C344022/村田GRM188R61E106KA73D与C7500379/国巨CC0603KRX5R8BB106名义参数为0603/10µF/25V/±10%/X5R且查询时有现货。村田参考偏压曲线显示较明显降容；国巨暂缺本型号偏压数据。两者均未获本电源工况的有效容量核验，不写为已批准替代。\u001f替代校核=原CL10A106MA8NRNC（±20%）→CL10A106KA8NRNC（±10%）；相同封装尺寸、10µF/25V/X5R；三星0~8.6V典型直流偏压曲线一致，容差范围更紧，作为原选型的精度升级\u001f校核范围=保留三星CL10A106KA8NRNC原选型。本次只确认商城自动匹配的±20%型号与采购要求不一致，未确认可放宽容差；跨品牌替代仍需核实VBUS/PMID/SYS工作电压下有效容量及温度、老化与纹波裕量。未变更PCB或原理图。\u001f直流偏压参考=三星25℃典型曲线：5V时约4.72µF，8.4V时约2.66µF/颗；不是保证的最小有效容量，温度、老化和批次仍有影响\u001f采购说明=暂缓本项下单：必须为CL10A106KA8NRNC（0603，10µF，25V，±10%，X5R）；商城自动推荐CL10A106MA8NRNC/C96446为±20%，不作为本项已核准替代。原±10%型号的国内商城编号尚未核实，不填猜测编号。|隐藏:",
+            "lcsc" : "C15850",
+            "mallRequiredQuantity" : 3,
+            "mallRowNumber" : 14,
+            "mallStock" : {
+              "checkedAt" : 816349267.994119,
+              "minimumOrder" : 20,
+              "orderMultiple" : 20,
+              "package" : "0805",
+              "quantity" : 1840160,
+              "source" : "https://item.szlcsc.com/16532.html",
+              "status" : "in_stock"
+            },
+            "manufacturer" : "Samsung Electro-Mechanics",
+            "missingSpecs" : [
+
+            ],
+            "modelRef" : "C26",
+            "mount" : "smd",
+            "mpn" : "CL10A106KA8NRNC",
+            "package" : "C_0805_2012Metric",
+            "procurementPackageSize" : "0805",
+            "purchaseInstruction" : "按立创编号 C15850 购买；换品牌或型号前核对以下规格和引脚。",
+            "purchasePackage" : "0805",
+            "purchasePackageSource" : "https://item.szlcsc.com/16532.html",
+            "purchaseParameters" : {
+              "介质" : "X5R",
+              "数值" : "9.999999999999999e-06",
+              "精度" : "±10%",
+              "耐压" : "25V"
+            },
+            "purchaseSpec" : "10uF 25V · 封装 0805（英制） · 厂家料号 CL10A106KA8NRNC · 厂家 Samsung Electro-Mechanics · 耐压 25V · 精度 ±10% · 介质 X5R · Note 同一采购型号：C21=VBUS输入滤波，C22=PMID输入滤波，C26/C27=SYS输出滤波；均为0603 10µF 25V X5R ±10%，CL10A106KA8NRNC · 原型号资料 https://product.samsungsem.com/mlcc/CL10A106MA8NRN.do · 尺寸 0603英制/1608公制，1.60±0.20 × 0.80±0.20 × 0.80±0.20mm · 替代料核验 2026-11-14：C344022/村田GRM188R61E106KA73D与C7500379/国巨CC0603KRX5R8BB106名义参数为0603/10µF/25V/±10%/X5R且查询时有现货。村田参考偏压曲线显示较明显降容；国巨暂缺本型号偏压数据。两者均未获本电源工况的有效容量核验，不写为已批准替代。 · 替代校核 原CL10A106MA8NRNC（±20%）→CL10A106KA8NRNC（±10%）；相同封装尺寸、10µF/25V/X5R；三星0~8.6V典型直流偏压曲线一致，容差范围更紧，作为原选型的精度升级 · 校核范围 保留三星CL10A106KA8NRNC原选型。本次只确认商城自动匹配的±20%型号与采购要求不一致，未确认可放宽容差；跨品牌替代仍需核实VBUS/PMID/SYS工作电压下有效容量及温度、老化与纹波裕量。未变更PCB或原理图。 · 直流偏压参考 三星25℃典型曲线：5V时约4.72µF，8.4V时约2.66µF/颗；不是保证的最小有效容量，温度、老化和批次仍有影响 · 采购说明 暂缓本项下单：必须为CL10A106KA8NRNC（0603，10µF，25V，±10%，X5R）；商城自动推荐CL10A106MA8NRNC/C96446为±20%，不作为本项已核准替代。原±10%型号的国内商城编号尚未核实，不填猜测编号。 · Datasheet https://product.samsungsem.com/mlcc/CL10A106KA8NRN.do · LCSC C15850 · Specification Source https://product.samsungsem.com/mlcc/CL10A106KA8NRN.do",
+            "purchaseTitle" : "10uF 25V · 25V · ±10% · X5R · 0805",
+            "purchased" : false,
+            "quantity" : 1,
+            "refs" : [
+              "C26"
+            ],
+            "side" : "top",
+            "specificationSource" : "https://product.samsungsem.com/mlcc/CL10A106KA8NRN.do",
+            "value" : "10uF 25V"
+          }
+        ],
         "missingSpecs" : [
 
         ],
         "modelRef" : "C12",
         "mount" : "smd",
-        "mpn" : "CL21A106KAYNNNE",
+        "mpn" : "CL21A106KAYNNNE / CL10A106KA8NRNC",
         "package" : "C_0805_2012Metric",
         "procurementPackageSize" : "0805",
-        "purchaseInstruction" : "按立创编号 C15850 购买；换品牌或型号前核对以下规格和引脚。",
+        "purchaseInstruction" : "同一商城商品合并采购，共 3 个；原始封装、采购修订和位号保留在明细中。",
         "purchasePackage" : "0805",
         "purchasePackageSource" : "https://item.szlcsc.com/16532.html",
         "purchaseParameters" : {
@@ -781,16 +585,17 @@
           "精度" : "±10%",
           "耐压" : "25V"
         },
-        "purchaseSpec" : "10uF 25V · 封装 0805（英制） · 厂家料号 CL21A106KAYNNNE · 厂家 Samsung Electro-Mechanics · 耐压 25V · 精度 ±10% · 介质 X5R · Note U3 输入电容\nC13：10uF 25V · 封装 0805（英制） · 厂家料号 CL21A106KAYNNNE · 厂家 Samsung Electro-Mechanics · 耐压 25V · 精度 ±10% · 介质 X5R · Note U2 输入电容，V3.1 用的是 6.3V 0402",
+        "purchaseSpec" : "10uF 25V · 封装 0805（英制） · 厂家料号 CL21A106KAYNNNE · 厂家 Samsung Electro-Mechanics · 耐压 25V · 精度 ±10% · 介质 X5R · Note U3 输入电容 · 采购说明 手焊改版采用0805，沿用本板C12/C13已核对的同规格型号；工作电压下有效容量和电源性能仍需复核。 · Specification Source 沿用PCB4.1现有C12/C13：CL21A106KAYNNNE，0805，10uF/25V/±10%/X5R；https://www.lcsc.com/product-detail/C15850.html\nC13：10uF 25V · 封装 0805（英制） · 厂家料号 CL21A106KAYNNNE · 厂家 Samsung Electro-Mechanics · 耐压 25V · 精度 ±10% · 介质 X5R · Note U2 输入电容，V3.1 用的是 6.3V 0402 · 采购说明 手焊改版采用0805，沿用本板C12/C13已核对的同规格型号；工作电压下有效容量和电源性能仍需复核。 · Specification Source 沿用PCB4.1现有C12/C13：CL21A106KAYNNNE，0805，10uF/25V/±10%/X5R；https://www.lcsc.com/product-detail/C15850.html；10uF 25V · 封装 0805（英制） · 厂家料号 CL10A106KA8NRNC · 厂家 Samsung Electro-Mechanics · 耐压 25V · 精度 ±10% · 介质 X5R · Note 同一采购型号：C21=VBUS输入滤波，C22=PMID输入滤波，C26/C27=SYS输出滤波；均为0603 10µF 25V X5R ±10%，CL10A106KA8NRNC · 原型号资料 https://product.samsungsem.com/mlcc/CL10A106MA8NRN.do · 尺寸 0603英制/1608公制，1.60±0.20 × 0.80±0.20 × 0.80±0.20mm · 替代料核验 2026-11-14：C344022/村田GRM188R61E106KA73D与C7500379/国巨CC0603KRX5R8BB106名义参数为0603/10µF/25V/±10%/X5R且查询时有现货。村田参考偏压曲线显示较明显降容；国巨暂缺本型号偏压数据。两者均未获本电源工况的有效容量核验，不写为已批准替代。 · 替代校核 原CL10A106MA8NRNC（±20%）→CL10A106KA8NRNC（±10%）；相同封装尺寸、10µF/25V/X5R；三星0~8.6V典型直流偏压曲线一致，容差范围更紧，作为原选型的精度升级 · 校核范围 保留三星CL10A106KA8NRNC原选型。本次只确认商城自动匹配的±20%型号与采购要求不一致，未确认可放宽容差；跨品牌替代仍需核实VBUS/PMID/SYS工作电压下有效容量及温度、老化与纹波裕量。未变更PCB或原理图。 · 直流偏压参考 三星25℃典型曲线：5V时约4.72µF，8.4V时约2.66µF/颗；不是保证的最小有效容量，温度、老化和批次仍有影响 · 采购说明 暂缓本项下单：必须为CL10A106KA8NRNC（0603，10µF，25V，±10%，X5R）；商城自动推荐CL10A106MA8NRNC/C96446为±20%，不作为本项已核准替代。原±10%型号的国内商城编号尚未核实，不填猜测编号。 · Datasheet https://product.samsungsem.com/mlcc/CL10A106KA8NRN.do · LCSC C15850 · Specification Source https://product.samsungsem.com/mlcc/CL10A106KA8NRN.do",
         "purchaseTitle" : "0805-10UF 25V ±10%",
         "purchased" : false,
-        "quantity" : 2,
+        "quantity" : 3,
         "refs" : [
           "C12",
-          "C13"
+          "C13",
+          "C26"
         ],
         "side" : "top",
-        "specificationSource" : "https://www.lcsc.com/product-detail/C15850.html",
+        "specificationSource" : "沿用PCB4.1现有C12/C13：CL21A106KAYNNNE，0805，10uF/25V/±10%/X5R；https://www.lcsc.com/product-detail/C15850.html",
         "value" : "10uF 25V"
       },
       {
@@ -801,13 +606,13 @@
         "id" : "lcsc:C45783|Capacitor_SMD:C_0805_2012Metric",
         "lcsc" : "C45783",
         "mallRequiredQuantity" : 1,
-        "mallRowNumber" : 12,
+        "mallRowNumber" : 15,
         "mallStock" : {
-          "checkedAt" : 816342144.224351,
+          "checkedAt" : 816349269.733052,
           "minimumOrder" : 20,
           "orderMultiple" : 20,
           "package" : "0805",
-          "quantity" : 424200,
+          "quantity" : 424020,
           "source" : "https://item.szlcsc.com/46786.html",
           "status" : "in_stock"
         },
@@ -848,9 +653,9 @@
         "id" : "lcsc:C2898774|Capacitor_THT:CP_Radial_D8.0mm_P3.50mm|工程:Capacitor Type=有极性导电聚合物固态铝电解电容（E2系列）\u001fDimensions=直径8mm × 高12mm；引线间距3.5mm、线径0.6mm\u001fESR=14mΩ（20℃、100kHz，厂家E2系列10V/820µF/8×12mm表列）\u001fLifetime=2000h @105℃、额定电压\u001fPolarity=有极性；负极条纹接本板负极，不能反接\u001fRipple Current=5.1Arms（105℃、100kHz）\u001f采购说明=820µF 10V ±20%，8×12mm，P=3.5mm，按 E2821M010D120RL / C2898774 购买，不用普通液态电解随意替代|隐藏:",
         "lcsc" : "C2898774",
         "mallRequiredQuantity" : 1,
-        "mallRowNumber" : 13,
+        "mallRowNumber" : 16,
         "mallStock" : {
-          "checkedAt" : 816342143.884596,
+          "checkedAt" : 816349269.189291,
           "minimumOrder" : 5,
           "orderMultiple" : 5,
           "package" : "插件,D8xL12mm",
@@ -889,44 +694,55 @@
       },
       {
         "category" : "电阻",
-        "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25900",
-        "description" : "Resistor SMD 0402 (1005 Metric)",
-        "footprint" : "Resistor_SMD:R_0402_1005Metric",
-        "id" : "lcsc:C25900|Resistor_SMD:R_0402_1005Metric",
-        "lcsc" : "C25900",
-        "mallRequiredQuantity" : 2,
-        "mallRowNumber" : 14,
-        "mallStock" : {
-          "checkedAt" : 816342143.442263,
-          "minimumOrder" : 100,
-          "orderMultiple" : 100,
-          "package" : "0402",
-          "quantity" : 6442700,
-          "source" : "https://item.szlcsc.com/26643.html",
-          "status" : "in_stock"
-        },
-        "manufacturer" : "UNI-ROYAL",
+        "description" : "Resistor SMD 0603 (1608 Metric)",
+        "footprint" : "Resistor_SMD:R_0603_1608Metric",
+        "id" : "2.2k|Resistor_SMD:R_0603_1608Metric|2.2k · 封装 0603（英制） · Note RGB限流；5V_SERVO供电，每色约1–2mA，PWM调亮度 · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|工程:采购说明=手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|隐藏:LCSC,MPN,Manufacturer,采购替代依据",
+        "mallRowNumber" : 17,
         "missingSpecs" : [
-
+          "精度",
+          "功率",
+          "耐压"
+        ],
+        "modelRef" : "R25",
+        "mount" : "smd",
+        "package" : "R_0603_1608Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "数值" : "2200.0"
+        },
+        "purchaseSpec" : "2.2k · 封装 0603（英制） · Note RGB限流；5V_SERVO供电，每色约1–2mA，PWM调亮度 · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。",
+        "purchaseTitle" : "0603-2.2K",
+        "purchased" : false,
+        "quantity" : 3,
+        "refs" : [
+          "R25",
+          "R26",
+          "R27"
+        ],
+        "side" : "top",
+        "specificationSource" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "value" : "2.2k"
+      },
+      {
+        "category" : "电阻",
+        "description" : "Resistor SMD 0603 (1608 Metric)",
+        "footprint" : "Resistor_SMD:R_0603_1608Metric",
+        "id" : "4.7k|Resistor_SMD:R_0603_1608Metric|4.7k · 封装 0603（英制） · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|工程:采购说明=手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|隐藏:LCSC,MPN,Manufacturer,采购替代依据",
+        "mallRowNumber" : 18,
+        "missingSpecs" : [
+          "精度",
+          "功率",
+          "耐压"
         ],
         "modelRef" : "R1",
         "mount" : "smd",
-        "mpn" : "0402WGF4701TCE",
-        "package" : "R_0402_1005Metric",
-        "procurementPackageSize" : "0402",
-        "purchaseInstruction" : "按立创编号 C25900 购买；换品牌或型号前核对以下规格和引脚。",
-        "purchasePackage" : "0402",
-        "purchasePackageSource" : "https://item.szlcsc.com/26643.html",
+        "package" : "R_0603_1608Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
         "purchaseParameters" : {
-          "功率" : "62.5mW",
-          "数值" : "4700.0",
-          "温度系数" : "±100ppm/℃",
-          "电阻类型" : "Thick Film Resistor",
-          "精度" : "±1%",
-          "耐压" : "50V"
+          "数值" : "4700.0"
         },
-        "purchaseSpec" : "4.7k · 封装 0402（英制） · 厂家料号 0402WGF4701TCE · 厂家 UNI-ROYAL · 精度 ±1% · 功率 62.5mW · 耐压 50V · 工作温度 -55℃~+155℃ · 温度系数 ±100ppm/℃ · Type Thick Film Resistor",
-        "purchaseTitle" : "0402-4.7K 50V ±1% 62.5mW",
+        "purchaseSpec" : "4.7k · 封装 0603（英制） · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。",
+        "purchaseTitle" : "0603-4.7K",
         "purchased" : false,
         "quantity" : 2,
         "refs" : [
@@ -934,49 +750,29 @@
           "R13"
         ],
         "side" : "top",
-        "specificationSource" : "https://www.lcsc.com/product-detail/C25900.html",
+        "specificationSource" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
         "value" : "4.7k"
       },
       {
         "category" : "电阻",
-        "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25905",
-        "description" : "Resistor SMD 0402 (1005 Metric)",
-        "footprint" : "Resistor_SMD:R_0402_1005Metric",
-        "id" : "lcsc:C25905|Resistor_SMD:R_0402_1005Metric",
-        "lcsc" : "C25905",
-        "mallRequiredQuantity" : 2,
-        "mallRowNumber" : 15,
-        "mallStock" : {
-          "checkedAt" : 816342143.446759,
-          "minimumOrder" : 100,
-          "orderMultiple" : 100,
-          "package" : "0402",
-          "quantity" : 756800,
-          "source" : "https://item.szlcsc.com/26648.html",
-          "status" : "in_stock"
-        },
-        "manufacturer" : "UNI-ROYAL",
+        "description" : "Resistor SMD 0603 (1608 Metric)",
+        "footprint" : "Resistor_SMD:R_0603_1608Metric",
+        "id" : "5.1k|Resistor_SMD:R_0603_1608Metric|5.1k · 封装 0603（英制） · Note CC 下拉：只要 5V · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|工程:采购说明=手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|隐藏:LCSC,MPN,Manufacturer,采购替代依据",
+        "mallRowNumber" : 19,
         "missingSpecs" : [
-
+          "精度",
+          "功率",
+          "耐压"
         ],
         "modelRef" : "R22",
         "mount" : "smd",
-        "mpn" : "0402WGF5101TCE",
-        "package" : "R_0402_1005Metric",
-        "procurementPackageSize" : "0402",
-        "purchaseInstruction" : "按立创编号 C25905 购买；换品牌或型号前核对以下规格和引脚。",
-        "purchasePackage" : "0402",
-        "purchasePackageSource" : "https://item.szlcsc.com/26648.html",
+        "package" : "R_0603_1608Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
         "purchaseParameters" : {
-          "功率" : "62.5mW",
-          "数值" : "5100.0",
-          "温度系数" : "±100ppm/℃",
-          "电阻类型" : "Thick Film Resistor",
-          "精度" : "±1%",
-          "耐压" : "50V"
+          "数值" : "5100.0"
         },
-        "purchaseSpec" : "5.1k · 封装 0402（英制） · 厂家料号 0402WGF5101TCE · 厂家 UNI-ROYAL · 精度 ±1% · 功率 62.5mW · 耐压 50V · Note CC 下拉：只要 5V · 工作温度 -55℃~+155℃ · 温度系数 ±100ppm/℃ · Type Thick Film Resistor",
-        "purchaseTitle" : "0402-5.1K 50V ±1% 62.5mW",
+        "purchaseSpec" : "5.1k · 封装 0603（英制） · Note CC 下拉：只要 5V · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。",
+        "purchaseTitle" : "0603-5.1K",
         "purchased" : false,
         "quantity" : 2,
         "refs" : [
@@ -984,49 +780,29 @@
           "R23"
         ],
         "side" : "top",
-        "specificationSource" : "https://www.lcsc.com/product-detail/C25905.html",
+        "specificationSource" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
         "value" : "5.1k"
       },
       {
         "category" : "电阻",
-        "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25744",
-        "description" : "Resistor SMD 0402 (1005 Metric)",
-        "footprint" : "Resistor_SMD:R_0402_1005Metric",
-        "id" : "lcsc:C25744|Resistor_SMD:R_0402_1005Metric",
-        "lcsc" : "C25744",
-        "mallRequiredQuantity" : 4,
-        "mallRowNumber" : 16,
-        "mallStock" : {
-          "checkedAt" : 816342143.082217,
-          "minimumOrder" : 100,
-          "orderMultiple" : 100,
-          "package" : "0402",
-          "quantity" : 0,
-          "source" : "https://item.szlcsc.com/26487.html",
-          "status" : "out_of_stock"
-        },
-        "manufacturer" : "UNI-ROYAL",
+        "description" : "Resistor SMD 0603 (1608 Metric)",
+        "footprint" : "Resistor_SMD:R_0603_1608Metric",
+        "id" : "10k|Resistor_SMD:R_0603_1608Metric|10k · 封装 0603（英制） · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|工程:采购说明=手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|隐藏:LCSC,MPN,Manufacturer,采购替代依据",
+        "mallRowNumber" : 20,
         "missingSpecs" : [
-
+          "精度",
+          "功率",
+          "耐压"
         ],
         "modelRef" : "R5",
         "mount" : "smd",
-        "mpn" : "0402WGF1002TCE",
-        "package" : "R_0402_1005Metric",
-        "procurementPackageSize" : "0402",
-        "purchaseInstruction" : "按立创编号 C25744 购买；换品牌或型号前核对以下规格和引脚。",
-        "purchasePackage" : "0402",
-        "purchasePackageSource" : "https://item.szlcsc.com/26487.html",
+        "package" : "R_0603_1608Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
         "purchaseParameters" : {
-          "功率" : "62.5mW",
-          "数值" : "10000.0",
-          "温度系数" : "±100ppm/℃",
-          "电阻类型" : "Thick Film Resistor",
-          "精度" : "±1%",
-          "耐压" : "50V"
+          "数值" : "10000.0"
         },
-        "purchaseSpec" : "10k · 封装 0402（英制） · 厂家料号 0402WGF1002TCE · 厂家 UNI-ROYAL · 精度 ±1% · 功率 62.5mW · 耐压 50V · 工作温度 -55℃~+155℃ · 温度系数 ±100ppm/℃ · Type Thick Film Resistor",
-        "purchaseTitle" : "0402-10K 50V ±1% 62.5mW",
+        "purchaseSpec" : "10k · 封装 0603（英制） · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。",
+        "purchaseTitle" : "0603-10K",
         "purchased" : false,
         "quantity" : 4,
         "refs" : [
@@ -1036,108 +812,37 @@
           "R15"
         ],
         "side" : "top",
-        "specificationSource" : "https://www.lcsc.com/product-detail/C25744.html",
+        "specificationSource" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
         "value" : "10k"
       },
       {
         "category" : "电阻",
-        "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25779",
-        "description" : "Resistor SMD 0402 (1005 Metric)",
-        "footprint" : "Resistor_SMD:R_0402_1005Metric",
-        "id" : "lcsc:C25779|Resistor_SMD:R_0402_1005Metric",
-        "lcsc" : "C25779",
-        "mallRequiredQuantity" : 1,
-        "mallRowNumber" : 17,
-        "mallStock" : {
-          "checkedAt" : 816342143.224211,
-          "minimumOrder" : 100,
-          "orderMultiple" : 100,
-          "package" : "0402",
-          "quantity" : 1527500,
-          "source" : "https://item.szlcsc.com/26522.html",
-          "status" : "in_stock"
-        },
-        "manufacturer" : "UNI-ROYAL",
+        "description" : "Resistor SMD 0603 (1608 Metric)",
+        "footprint" : "Resistor_SMD:R_0603_1608Metric",
+        "id" : "33k|Resistor_SMD:R_0603_1608Metric|33k · 封装 0603（英制） · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|工程:采购说明=手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。|隐藏:LCSC,MPN,Manufacturer,采购替代依据",
+        "mallRowNumber" : 21,
         "missingSpecs" : [
-
+          "精度",
+          "功率",
+          "耐压"
         ],
         "modelRef" : "R14",
         "mount" : "smd",
-        "mpn" : "0402WGF3302TCE",
-        "package" : "R_0402_1005Metric",
-        "procurementPackageSize" : "0402",
-        "purchaseInstruction" : "按立创编号 C25779 购买；换品牌或型号前核对以下规格和引脚。",
-        "purchasePackage" : "0402",
-        "purchasePackageSource" : "https://item.szlcsc.com/26522.html",
+        "package" : "R_0603_1608Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
         "purchaseParameters" : {
-          "功率" : "62.5mW",
-          "数值" : "33000.0",
-          "温度系数" : "±100ppm/℃",
-          "电阻类型" : "Thick Film Resistor",
-          "精度" : "±1%",
-          "耐压" : "50V"
+          "数值" : "33000.0"
         },
-        "purchaseSpec" : "33k · 封装 0402（英制） · 厂家料号 0402WGF3302TCE · 厂家 UNI-ROYAL · 精度 ±1% · 功率 62.5mW · 耐压 50V · 工作温度 -55℃~+155℃ · 温度系数 ±100ppm/℃ · Type Thick Film Resistor",
-        "purchaseTitle" : "0402-33K 50V ±1% 62.5mW",
+        "purchaseSpec" : "33k · 封装 0603（英制） · 采购说明 手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。",
+        "purchaseTitle" : "0603-33K",
         "purchased" : false,
         "quantity" : 1,
         "refs" : [
           "R14"
         ],
         "side" : "top",
-        "specificationSource" : "https://www.lcsc.com/product-detail/C25779.html",
+        "specificationSource" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
         "value" : "33k"
-      },
-      {
-        "category" : "电阻",
-        "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25879",
-        "description" : "Resistor SMD 0402 (1005 Metric)",
-        "footprint" : "sesame_distro:RGB_Status_Resistor",
-        "id" : "lcsc:C25879|sesame_distro:RGB_Status_Resistor",
-        "lcsc" : "C25879",
-        "mallRequiredQuantity" : 3,
-        "mallRowNumber" : 18,
-        "mallStock" : {
-          "checkedAt" : 816342143.365893,
-          "minimumOrder" : 100,
-          "orderMultiple" : 100,
-          "package" : "0402",
-          "quantity" : 1250400,
-          "source" : "https://item.szlcsc.com/26622.html",
-          "status" : "in_stock"
-        },
-        "manufacturer" : "UNI-ROYAL",
-        "missingSpecs" : [
-
-        ],
-        "modelRef" : "R25",
-        "mount" : "smd",
-        "mpn" : "0402WGF2201TCE",
-        "package" : "RGB_Status_Resistor",
-        "procurementPackageSize" : "0402",
-        "purchaseInstruction" : "按立创编号 C25879 购买；换品牌或型号前核对以下规格和引脚。",
-        "purchasePackage" : "0402",
-        "purchasePackageSource" : "https://item.szlcsc.com/26622.html",
-        "purchaseParameters" : {
-          "功率" : "62.5mW",
-          "数值" : "2200.0",
-          "温度系数" : "±100ppm/℃",
-          "电阻类型" : "Thick Film Resistor",
-          "精度" : "±1%",
-          "耐压" : "50V"
-        },
-        "purchaseSpec" : "2.2k · RGB_Status_Resistor · 厂家料号 0402WGF2201TCE · 厂家 UNI-ROYAL · 精度 ±1% · 功率 62.5mW · 耐压 50V · Note RGB限流；5V_SERVO供电，每色约1–2mA，PWM调亮度 · 工作温度 -55℃~+155℃ · 商品封装 0402 · 温度系数 ±100ppm/℃ · Type Thick Film Resistor",
-        "purchaseTitle" : "0402-2.2K 50V ±1% 62.5mW",
-        "purchased" : false,
-        "quantity" : 3,
-        "refs" : [
-          "R25",
-          "R26",
-          "R27"
-        ],
-        "side" : "top",
-        "specificationSource" : "https://www.lcsc.com/product-detail/C25879.html",
-        "value" : "2.2k"
       },
       {
         "category" : "电阻",
@@ -1147,9 +852,9 @@
         "id" : "lcsc:C325695|Resistor_SMD:R_0603_1608Metric",
         "lcsc" : "C325695",
         "mallRequiredQuantity" : 1,
-        "mallRowNumber" : 19,
+        "mallRowNumber" : 22,
         "mallStock" : {
-          "checkedAt" : 816342144.245048,
+          "checkedAt" : 816349269.372639,
           "minimumOrder" : 100,
           "orderMultiple" : 100,
           "package" : "0603",
@@ -1196,9 +901,9 @@
         "id" : "lcsc:C136961|Resistor_SMD:R_0603_1608Metric",
         "lcsc" : "C136961",
         "mallRequiredQuantity" : 1,
-        "mallRowNumber" : 20,
+        "mallRowNumber" : 23,
         "mallStock" : {
-          "checkedAt" : 816342142.014981,
+          "checkedAt" : 816349267.642068,
           "minimumOrder" : 20,
           "orderMultiple" : 20,
           "package" : "0603",
@@ -1243,7 +948,7 @@
         "description" : "Resistor SMD 2512 (6332 Metric)",
         "footprint" : "Resistor_SMD:R_2512_6332Metric",
         "id" : "10mΩ|Resistor_SMD:R_2512_6332Metric|10mΩ · 封装 2512（英制） · 厂家料号 WSLT2512R0100FEA · 厂家 Vishay Dale · 精度 1% · 功率 1W at 70°C · Note 高侧四线取样，10mOhm，至少1W；3A时30mV/90mW，5A时50mV/250mW · Temperature Coefficient ±75ppm/°C|工程:MPN=WSLT2512R0100FEA\u001fManufacturer=Vishay Dale\u001fPower Rating=1W at 70°C\u001fTemperature Coefficient=±75ppm/°C\u001fTolerance=1%\u001fValue=10mΩ|隐藏:",
-        "mallRowNumber" : 21,
+        "mallRowNumber" : 24,
         "manufacturer" : "Vishay Dale",
         "missingSpecs" : [
           "耐压"
@@ -1278,9 +983,9 @@
         "id" : "lcsc:C5349668|Inductor_SMD:L_APV_APH0420|工程:Current - Saturation(Isat)=2.49A（厂家Isat表列Max栏）；3.00A为Typ栏，电感下降约30%\u001fCurrent Rating=2.29A（厂家Irms表列Max栏）；2.80A为Typ栏温升电流，不是无条件持续电流\u001fShielding=闭合磁路一体成型屏蔽结构（合金磁性材料）\u001f测试条件=电感4.7µH ±20%，100kHz/1V；Irms典型条件为20℃环境温升40℃，器件总温度不得超过125℃\u001f采购说明=按完整APH料号及尺寸购买；区分温升电流与饱和电流，不能仅按商品标题中的最大A数替代|隐藏:",
         "lcsc" : "C5349668",
         "mallRequiredQuantity" : 1,
-        "mallRowNumber" : 22,
+        "mallRowNumber" : 25,
         "mallStock" : {
-          "checkedAt" : 816342144.921115,
+          "checkedAt" : 816349270.128275,
           "minimumOrder" : 5,
           "orderMultiple" : 5,
           "package" : "SMD,4.4x4.2mm",
@@ -1325,9 +1030,9 @@
         "id" : "lcsc:C5349705|Inductor_SMD:L_APV_APH0630|工程:Current - Saturation(Isat)=7.47A（厂家Isat表列Max栏）；9.00A为Typ栏，电感下降约30%\u001fCurrent Rating=5.15A（厂家Irms表列Max栏）；6.00A为Typ栏温升电流，不是无条件持续电流\u001fShielding=闭合磁路一体成型屏蔽结构（合金磁性材料）\u001f测试条件=电感4.7µH ±20%，100kHz/1V；Irms典型条件为20℃环境温升40℃，器件总温度不得超过125℃\u001f采购说明=按完整APH料号及尺寸购买；区分温升电流与饱和电流，不能仅按商品标题中的最大A数替代|隐藏:",
         "lcsc" : "C5349705",
         "mallRequiredQuantity" : 1,
-        "mallRowNumber" : 23,
+        "mallRowNumber" : 26,
         "mallStock" : {
-          "checkedAt" : 816342144.759036,
+          "checkedAt" : 816349270.220216,
           "minimumOrder" : 5,
           "orderMultiple" : 5,
           "package" : "SMD,7x6.6mm",
@@ -1372,9 +1077,9 @@
         "id" : "lcsc:C123946|Diode_SMD:D_SMA|工程:Diode Type=肖特基势垒整流二极管，单管\u001fPolarity=有极性；色带端为阴极K，按本板阴极丝印装配|隐藏:",
         "lcsc" : "C123946",
         "mallRequiredQuantity" : 1,
-        "mallRowNumber" : 24,
+        "mallRowNumber" : 27,
         "mallStock" : {
-          "checkedAt" : 816342142.180429,
+          "checkedAt" : 816349267.611065,
           "minimumOrder" : 10,
           "orderMultiple" : 10,
           "package" : "SMA(DO-214AC)",
@@ -1418,9 +1123,9 @@
         "id" : "lcsc:C2990444|Diode_SMD:D_SOD-123F",
         "lcsc" : "C2990444",
         "mallRequiredQuantity" : 1,
-        "mallRowNumber" : 25,
+        "mallRowNumber" : 28,
         "mallStock" : {
-          "checkedAt" : 816342143.876109,
+          "checkedAt" : 816349269.17083,
           "minimumOrder" : 20,
           "orderMultiple" : 20,
           "package" : "SOD-123FL",
@@ -1466,13 +1171,13 @@
         "id" : "lcsc:C191023|Diode_SMD:D_SOD-323|工程:Diode Type=肖特基势垒整流二极管，单管\u001fPolarity=有极性；色带端为阴极K，按本板阴极丝印装配|隐藏:",
         "lcsc" : "C191023",
         "mallRequiredQuantity" : 1,
-        "mallRowNumber" : 26,
+        "mallRowNumber" : 29,
         "mallStock" : {
-          "checkedAt" : 816342143.00155,
+          "checkedAt" : 816349268.364449,
           "minimumOrder" : 50,
           "orderMultiple" : 50,
           "package" : "SOD-323",
-          "quantity" : 2698450,
+          "quantity" : 2697150,
           "source" : "https://item.szlcsc.com/213850.html",
           "status" : "in_stock"
         },
@@ -1512,9 +1217,9 @@
         "id" : "lcsc:C5342281|sesame_distro:RGB_Status_LED_3528|工程:Current Rating=30mA（连续正向电流绝对最大值，须遵守温度降额）\u001fForward Voltage=红色2.0V典型/2.4V最大；绿、蓝3.2V典型/3.6V最大（IF=20mA）\u001fPinout=厂家定义：1=共阳A、2=蓝色K、3=红色K、4=绿色K；已同步修正原理图及PCB网络并通过ERC/DRC\u001f采购说明=按Würth 150141M173100完整料号采购，3528/PLCC4，共阳RGB；不可用任意共阳3528替代；1共阳、2蓝K、3红K、4绿K|隐藏:Voltage - Forward(Vf)",
         "lcsc" : "C5342281",
         "mallRequiredQuantity" : 1,
-        "mallRowNumber" : 27,
+        "mallRowNumber" : 30,
         "mallStock" : {
-          "checkedAt" : 816342146.563607,
+          "checkedAt" : 816349274.36162,
           "source" : "https://so.szlcsc.com/global.html?k=C5342281",
           "status" : "unknown"
         },
@@ -1554,9 +1259,9 @@
         "id" : "lcsc:C110683|sesame_distro:RGB_Status_Driver_SOT523|工程:Bias Resistors=R1=4.7kΩ，R2=47kΩ\u001fCurrent Rating=100mA（绝对最大值）\u001fMPN=PDTC143ZE\u001fManufacturer=Prisemi\u001fPinout=1=输入，2=GND，3=输出\u001fType=NPN\u001fVoltage Rating=50V（VCC 绝对最大值）\u001f输入电压范围（绝对最大值）=-5V~+30V|隐藏:",
         "lcsc" : "C110683",
         "mallRequiredQuantity" : 3,
-        "mallRowNumber" : 28,
+        "mallRowNumber" : 31,
         "mallStock" : {
-          "checkedAt" : 816342142.165349,
+          "checkedAt" : 816349267.636577,
           "minimumOrder" : 20,
           "orderMultiple" : 20,
           "package" : "SOT-523",
@@ -1603,13 +1308,13 @@
         "id" : "lcsc:C88474|Package_TO_SOT_SMD:SOT-23-6",
         "lcsc" : "C88474",
         "mallRequiredQuantity" : 1,
-        "mallRowNumber" : 29,
+        "mallRowNumber" : 32,
         "mallStock" : {
-          "checkedAt" : 816342145.349195,
+          "checkedAt" : 816349270.495592,
           "minimumOrder" : 5,
           "orderMultiple" : 5,
           "package" : "SOT-23-6",
-          "quantity" : 24140,
+          "quantity" : 24040,
           "source" : "https://item.szlcsc.com/89654.html",
           "status" : "in_stock"
         },
@@ -1647,9 +1352,9 @@
         "id" : "lcsc:C15999|Package_TO_SOT_SMD:SOT-666",
         "lcsc" : "C15999",
         "mallRequiredQuantity" : 1,
-        "mallRowNumber" : 30,
+        "mallRowNumber" : 33,
         "mallStock" : {
-          "checkedAt" : 816342142.714318,
+          "checkedAt" : 816349268.10744,
           "minimumOrder" : 5,
           "orderMultiple" : 5,
           "package" : "SOT-666-6",
@@ -1693,7 +1398,7 @@
         "description" : "TSSOP, 10 Pin",
         "footprint" : "Package_SO:TSSOP-10_3x3mm_P0.5mm",
         "id" : "INA226AIDGSR|Package_SO:TSSOP-10_3x3mm_P0.5mm|INA226AIDGSR · TSSOP-10_3x3mm_P0.5mm · 厂家料号 INA226AIDGSR · 厂家 Texas Instruments · 完整订货型号 INA226AIDGSR · Note 电池电压/电流，A1=GND A0=3V3 地址0x41；与PCA9685 0x40不冲突；须适配固件 · Voltage Rating 36V bus; 2.7–5.5V supply|工程:MPN=INA226AIDGSR\u001fManufacturer=Texas Instruments\u001fVoltage Rating=36V bus; 2.7–5.5V supply|隐藏:",
-        "mallRowNumber" : 31,
+        "mallRowNumber" : 34,
         "manufacturer" : "Texas Instruments",
         "missingSpecs" : [
           "供电范围"
@@ -1725,13 +1430,13 @@
         "id" : "lcsc:C2678753|Package_SO:TSSOP-28_4.4x9.7mm_P0.65mm",
         "lcsc" : "C2678753",
         "mallRequiredQuantity" : 1,
-        "mallRowNumber" : 32,
+        "mallRowNumber" : 35,
         "mallStock" : {
-          "checkedAt" : 816342143.59891,
+          "checkedAt" : 816349269.079375,
           "minimumOrder" : 1,
           "orderMultiple" : 1,
           "package" : "TSSOP-28",
-          "quantity" : 2702,
+          "quantity" : 2697,
           "source" : "https://item.szlcsc.com/2770670.html",
           "status" : "in_stock"
         },
@@ -1768,13 +1473,13 @@
         "id" : "lcsc:C2913202|sesame_distro:WIRELM-SMD_ESP32-S3-WROOM-1",
         "lcsc" : "C2913202",
         "mallRequiredQuantity" : 1,
-        "mallRowNumber" : 33,
+        "mallRowNumber" : 36,
         "mallStock" : {
-          "checkedAt" : 816342143.891283,
+          "checkedAt" : 816349268.949229,
           "minimumOrder" : 1,
           "orderMultiple" : 1,
           "package" : "SMD,25.5x18mm",
-          "quantity" : 16140,
+          "quantity" : 16139,
           "source" : "https://item.szlcsc.com/3198300.html",
           "status" : "in_stock"
         },
@@ -1812,9 +1517,9 @@
         "id" : "lcsc:C544938|sesame_distro:HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm_ThermalVias_Ring020",
         "lcsc" : "C544938",
         "mallRequiredQuantity" : 1,
-        "mallRowNumber" : 34,
+        "mallRowNumber" : 37,
         "mallStock" : {
-          "checkedAt" : 816342144.985828,
+          "checkedAt" : 816349270.381913,
           "minimumOrder" : 1,
           "orderMultiple" : 1,
           "package" : "SO-8",
@@ -1856,9 +1561,9 @@
         "id" : "lcsc:C41367229|Fuse:Fuse_1206_3216Metric|工程:Breaking Capacity=150A @32V DC（厂家规定测试条件）\u001fFuse Type=慢断/延时型（Time-Lag，料号后缀T）；不是快断\u001fMelting I2t=3.17A²·s（典型预熔I²t，10×额定电流测试）\u001f待核实=原设计保护要求与当前慢断料号是否一致，尚未做故障电流/熔断配合验证\u001f采购说明=BHFUSE BSMD1206C-1500T，1206陶瓷贴片、5A、32V DC、慢断；若原设计要求快断，先核对保护配合，不能仅按5A任意替换|隐藏:",
         "lcsc" : "C41367229",
         "mallRequiredQuantity" : 1,
-        "mallRowNumber" : 35,
+        "mallRowNumber" : 38,
         "mallStock" : {
-          "checkedAt" : 816342144.256377,
+          "checkedAt" : 816349269.639997,
           "minimumOrder" : 10,
           "orderMultiple" : 10,
           "package" : "1206",
@@ -1903,13 +1608,13 @@
         "id" : "lcsc:C165948|sesame_distro:USB_C_Receptacle_HRO_TYPE-C-31-M-12_FabOutline|工程:Current Rating=5A（连接器厂家额定值；不是本板获准输入5A）\u001fDimensions=壳体8.94×7.35×3.16mm\u001fMating Part=USB Type-C 公头/USB-C线缆；按实际电流和数据需求选合规线缆\u001fOrientation=卧式/直角板边插入，前插后贴，带通孔固定脚与定位柱\u001fPitch=后排16个SMD引脚，基本节距0.50mm；部分位置非等距，必须按TYPE-C-31-M-12图纸焊盘图匹配\u001fVoltage Rating=20V（连接器厂家额定值；实际供电受整板电路限制）\u001f采购说明=HRO TYPE-C-31-M-12，16P USB-C母座；不要买24P、沉板、无定位柱或仅外形相似版本；5A仅座子额定，需整板及线缆分别满足要求|隐藏:",
         "lcsc" : "C165948",
         "mallRequiredQuantity" : 1,
-        "mallRowNumber" : 36,
+        "mallRowNumber" : 39,
         "mallStock" : {
-          "checkedAt" : 816342143.010691,
+          "checkedAt" : 816349268.389048,
           "minimumOrder" : 5,
           "orderMultiple" : 5,
           "package" : "SMD",
-          "quantity" : 517660,
+          "quantity" : 517640,
           "source" : "https://item.szlcsc.com/177331.html",
           "status" : "in_stock"
         },
@@ -1952,9 +1657,9 @@
         "id" : "lcsc:C22391422|Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical|工程:Gender=板端公针座，单排2位，红色\u001fMating Part=XY-XH2.54-2A41 两位胶壳 + XY-XH2.54-31 母端子（供应商列为配套；整套订购并确认同系列2.50mm）\u001fOrientation=立式，线端从顶部插入\u001fPinout=本板1=BAT+、2=BAT-；接电池前用万用表确认线序\u001fPitch=2.50mm（厂家图纸；不是料号文字中的2.54mm）\u001f配套资料来源=https://item.szlcsc.com/23969685.html\u001f采购说明=固定按 XY-XH2.54-2A11-R / C22391422 买；厂家图标2.50±0.10mm，商城2.54mm字段与图纸冲突，以厂家图纸为准；线端配套型号来自供应商说明，未经实物插合验证|隐藏:",
         "lcsc" : "C22391422",
         "mallRequiredQuantity" : 1,
-        "mallRowNumber" : 37,
+        "mallRowNumber" : 40,
         "mallStock" : {
-          "checkedAt" : 816342143.090799,
+          "checkedAt" : 816349268.803901,
           "minimumOrder" : 50,
           "orderMultiple" : 50,
           "package" : "插件,P=2.54mm",
@@ -2001,9 +1706,9 @@
         "id" : "lcsc:C163033|sesame_distro:JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical_Ring020_Silk015|工程:Gender=ZH系列板端公针座\u001fMating Part=JST ZHR-2 线端胶壳 + 2枚 SZH-002T-P0.5 压接母端子（AWG28~26、绝缘外径0.8~1.1mm）；更细线用 SZH-003T-P0.5（AWG32~28、外径0.5~0.9mm）\u001fOrientation=立式/顶部插入\u001fPitch=1.50mm\u001f采购说明=买 ZH 1.5mm 2P 配套线，不买PH 2.0mm或XH 2.5mm；线端胶壳和端子需另购，预压线成品须核对线序|隐藏:",
         "lcsc" : "C163033",
         "mallRequiredQuantity" : 1,
-        "mallRowNumber" : 38,
+        "mallRowNumber" : 41,
         "mallStock" : {
-          "checkedAt" : 816342142.824896,
+          "checkedAt" : 816349268.377405,
           "minimumOrder" : 10,
           "orderMultiple" : 10,
           "package" : "插件,P=1.5mm",
@@ -2050,9 +1755,9 @@
         "id" : "lcsc:C157978|sesame_distro:JST_ZH_B7B-ZR_1x07_P1.50mm_Vertical_Ring020_Silk015|工程:Gender=ZH系列板端公针座\u001fMating Part=JST ZHR-7 线端胶壳 + 7枚 SZH-002T-P0.5 压接母端子（AWG28~26、绝缘外径0.8~1.1mm）；更细线用 SZH-003T-P0.5（AWG32~28、外径0.5~0.9mm）\u001fOrientation=立式/顶部插入\u001fPitch=1.50mm\u001f采购说明=买 ZH 1.5mm 7P 配套线，不买PH 2.0mm或XH 2.5mm；线端胶壳和端子需另购，预压线成品须核对线序|隐藏:",
         "lcsc" : "C157978",
         "mallRequiredQuantity" : 1,
-        "mallRowNumber" : 39,
+        "mallRowNumber" : 42,
         "mallStock" : {
-          "checkedAt" : 816342142.426031,
+          "checkedAt" : 816349267.988722,
           "minimumOrder" : 5,
           "orderMultiple" : 5,
           "package" : "插件,P=1.5mm",
@@ -2099,9 +1804,9 @@
         "id" : "lcsc:C52016391|sesame_distro:ServoHeader_1x03_Dense|工程:Current Rating=3A\u001fGender=公排针\u001fMPN=HX PH254-01-03-Z-L11.5 pcb pin header\u001fManufacturer=韩下\u001fMating Part=2.54mm单排1×3、金属触点为母孔的JR舵机插头（常见舵机自带），不是板端公针；接口形式参考Pololu 1924\u001fOrientation=直式\u001fPin Count=1x03\u001fPitch=2.54mm\u001fWithstanding Voltage=AC1000V（试验值，不是额定工作电压）\u001f配套资料来源=https://www.pololu.com/product/1924 ; https://www.pololu.com/category/23/rc-servos\u001f采购说明=板端按 HX PH254-01-03-Z-L11.5 / C52016391 买；需要另配线时买JR 3芯2.54mm母插头，核对GND/电源/信号线序及支路电流；厂家未给工作额定电压，AC1000V仅耐压试验值；配套线未经实物插合与载流验证\u001f针总长=11.5mm|隐藏:Voltage Rating (Max)",
         "lcsc" : "C52016391",
         "mallRequiredQuantity" : 10,
-        "mallRowNumber" : 40,
+        "mallRowNumber" : 43,
         "mallStock" : {
-          "checkedAt" : 816342144.452422,
+          "checkedAt" : 816349269.992376,
           "minimumOrder" : 20,
           "orderMultiple" : 20,
           "package" : "插件,P=2.54mm",
@@ -2167,13 +1872,13 @@
         "id" : "lcsc:C49234124|sesame_distro:KEY-SMD_L4.0-W3.0-LS4.9-1|工程:Current Rating=50mA（额定开关负载）\u001fDimensions=本体4×3mm，含引脚长约4.9mm，高2.0±0.1mm\u001fOperating Force=1.6N\u001fOrientation=顶按式，按压方向垂直PCB\u001fSwitch Type=SPST-NO，瞬时常开，两脚轻触，松手复位\u001fVoltage Rating=12V DC\u001f采购说明=HX 3x4x2-2P-1.6N，SMD两脚、顶按、高2mm；不买侧按或其它高度|隐藏:",
         "lcsc" : "C49234124",
         "mallRequiredQuantity" : 2,
-        "mallRowNumber" : 41,
+        "mallRowNumber" : 44,
         "mallStock" : {
-          "checkedAt" : 816342144.485669,
+          "checkedAt" : 816349269.850707,
           "minimumOrder" : 20,
           "orderMultiple" : 20,
           "package" : "SMD,4x3mm",
-          "quantity" : 186200,
+          "quantity" : 186160,
           "source" : "https://item.szlcsc.com/51650185.html",
           "status" : "in_stock"
         },
@@ -2249,6 +1954,20 @@
         "Pitch" : "1.50mm",
         "Specification Source" : "https://www.jst.com/wp-content/uploads/2021/01/eZH-new.pdf",
         "采购说明" : "买 ZH 1.5mm 7P 配套线，不买PH 2.0mm或XH 2.5mm；线端胶壳和端子需另购，预压线成品须核对线序"
+      },
+      "suppressed" : [
+
+      ]
+    },
+    "C15850" : {
+      "fields" : {
+        "MPN" : "CL21A106KAYNNNE",
+        "Manufacturer" : "Samsung Electro-Mechanics",
+        "Specification Source" : "沿用PCB4.1现有C12/C13：CL21A106KAYNNNE，0805，10uF/25V/±10%/X5R；https://www.lcsc.com/product-detail/C15850.html",
+        "Temperature Coefficient" : "X5R",
+        "Tolerance" : "±10%",
+        "Voltage Rating" : "25V",
+        "采购说明" : "手焊改版采用0805，沿用本板C12/C13已核对的同规格型号；工作电压下有效容量和电源性能仍需复核。"
       },
       "suppressed" : [
 
@@ -2500,18 +2219,67 @@
   "parts" : {
     "C11" : {
       "fields" : {
-        "LCSC" : "C307331"
+        "Specification Source" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "采购说明" : "手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。"
       },
       "suppressed" : [
-
+        "LCSC",
+        "MPN",
+        "Manufacturer",
+        "Datasheet",
+        "采购替代依据"
+      ]
+    },
+    "C14" : {
+      "fields" : {
+        "Specification Source" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "采购说明" : "手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。"
+      },
+      "suppressed" : [
+        "LCSC",
+        "MPN",
+        "Manufacturer",
+        "Datasheet",
+        "采购替代依据"
+      ]
+    },
+    "C19" : {
+      "fields" : {
+        "Specification Source" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "采购说明" : "手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。"
+      },
+      "suppressed" : [
+        "LCSC",
+        "MPN",
+        "Manufacturer",
+        "Datasheet",
+        "采购替代依据"
+      ]
+    },
+    "C2" : {
+      "fields" : {
+        "Specification Source" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "采购说明" : "手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。"
+      },
+      "suppressed" : [
+        "LCSC",
+        "MPN",
+        "Manufacturer",
+        "Datasheet",
+        "采购替代依据"
       ]
     },
     "C20" : {
       "fields" : {
-        "LCSC" : "C307331"
+        "Specification Source" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "采购说明" : "手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。"
       },
       "suppressed" : [
-
+        "LCSC",
+        "MPN",
+        "Manufacturer",
+        "Datasheet",
+        "采购替代依据"
       ]
     },
     "C21" : {
@@ -2558,9 +2326,23 @@
         "LCSC"
       ]
     },
+    "C25" : {
+      "fields" : {
+        "Specification Source" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "采购说明" : "手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。"
+      },
+      "suppressed" : [
+        "LCSC",
+        "MPN",
+        "Manufacturer",
+        "Datasheet",
+        "采购替代依据"
+      ]
+    },
     "C26" : {
       "fields" : {
         "Datasheet" : "https://product.samsungsem.com/mlcc/CL10A106KA8NRN.do",
+        "LCSC" : "C15850",
         "MPN" : "CL10A106KA8NRNC",
         "Manufacturer" : "Samsung Electro-Mechanics",
         "Note" : "同一采购型号：C21=VBUS输入滤波，C22=PMID输入滤波，C26/C27=SYS输出滤波；均为0603 10µF 25V X5R ±10%，CL10A106KA8NRNC",
@@ -2577,7 +2359,7 @@
         "采购说明" : "暂缓本项下单：必须为CL10A106KA8NRNC（0603，10µF，25V，±10%，X5R）；商城自动推荐CL10A106MA8NRNC/C96446为±20%，不作为本项已核准替代。原±10%型号的国内商城编号尚未核实，不填猜测编号。"
       },
       "suppressed" : [
-        "LCSC"
+
       ]
     },
     "C27" : {
@@ -2602,33 +2384,125 @@
         "LCSC"
       ]
     },
+    "C28" : {
+      "fields" : {
+        "Specification Source" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "采购说明" : "手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。"
+      },
+      "suppressed" : [
+        "LCSC",
+        "MPN",
+        "Manufacturer",
+        "Datasheet",
+        "采购替代依据"
+      ]
+    },
+    "C29" : {
+      "fields" : {
+        "Specification Source" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "采购说明" : "手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。"
+      },
+      "suppressed" : [
+        "LCSC",
+        "MPN",
+        "Manufacturer",
+        "Datasheet",
+        "采购替代依据"
+      ]
+    },
+    "C3" : {
+      "fields" : {
+        "Specification Source" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "采购说明" : "手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。"
+      },
+      "suppressed" : [
+        "LCSC",
+        "MPN",
+        "Manufacturer",
+        "Datasheet",
+        "采购替代依据"
+      ]
+    },
+    "C30" : {
+      "fields" : {
+        "Specification Source" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "采购说明" : "手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。"
+      },
+      "suppressed" : [
+        "LCSC",
+        "MPN",
+        "Manufacturer",
+        "Datasheet",
+        "采购替代依据"
+      ]
+    },
     "C35" : {
       "fields" : {
-        "LCSC" : "C307331",
-        "Specification Source" : "Design requirement: 0402, 100nF, ≥16V X7R; exact purchasable MPN pending",
+        "Specification Source" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
         "Temperature Coefficient" : "X7R",
         "Tolerance" : "10%",
         "Value" : "100nF",
-        "Voltage Rating" : "16V"
+        "Voltage Rating" : "16V",
+        "采购说明" : "手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。"
       },
       "suppressed" : [
-
+        "LCSC",
+        "MPN",
+        "Manufacturer",
+        "Datasheet",
+        "采购替代依据"
+      ]
+    },
+    "C5" : {
+      "fields" : {
+        "Specification Source" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "采购说明" : "手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。"
+      },
+      "suppressed" : [
+        "LCSC",
+        "MPN",
+        "Manufacturer",
+        "Datasheet",
+        "采购替代依据"
+      ]
+    },
+    "C7" : {
+      "fields" : {
+        "Specification Source" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "采购说明" : "手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。"
+      },
+      "suppressed" : [
+        "LCSC",
+        "MPN",
+        "Manufacturer",
+        "Datasheet",
+        "采购替代依据"
       ]
     },
     "C_MUX2" : {
       "fields" : {
-        "LCSC" : "C307331"
+        "Specification Source" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "采购说明" : "手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。"
       },
       "suppressed" : [
-
+        "LCSC",
+        "MPN",
+        "Manufacturer",
+        "Datasheet",
+        "采购替代依据"
       ]
     },
     "C_MUX3" : {
       "fields" : {
-        "LCSC" : "C307331"
+        "Specification Source" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "采购说明" : "手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。"
       },
       "suppressed" : [
-
+        "LCSC",
+        "MPN",
+        "Manufacturer",
+        "Datasheet",
+        "采购替代依据"
       ]
     },
     "H3" : {
@@ -2661,6 +2535,97 @@
 
       ]
     },
+    "R1" : {
+      "fields" : {
+        "Specification Source" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "采购说明" : "手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。"
+      },
+      "suppressed" : [
+        "LCSC",
+        "MPN",
+        "Manufacturer",
+        "Datasheet",
+        "采购替代依据"
+      ]
+    },
+    "R12" : {
+      "fields" : {
+        "Specification Source" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "采购说明" : "手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。"
+      },
+      "suppressed" : [
+        "LCSC",
+        "MPN",
+        "Manufacturer",
+        "Datasheet",
+        "采购替代依据"
+      ]
+    },
+    "R13" : {
+      "fields" : {
+        "Specification Source" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "采购说明" : "手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。"
+      },
+      "suppressed" : [
+        "LCSC",
+        "MPN",
+        "Manufacturer",
+        "Datasheet",
+        "采购替代依据"
+      ]
+    },
+    "R14" : {
+      "fields" : {
+        "Specification Source" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "采购说明" : "手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。"
+      },
+      "suppressed" : [
+        "LCSC",
+        "MPN",
+        "Manufacturer",
+        "Datasheet",
+        "采购替代依据"
+      ]
+    },
+    "R15" : {
+      "fields" : {
+        "Specification Source" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "采购说明" : "手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。"
+      },
+      "suppressed" : [
+        "LCSC",
+        "MPN",
+        "Manufacturer",
+        "Datasheet",
+        "采购替代依据"
+      ]
+    },
+    "R22" : {
+      "fields" : {
+        "Specification Source" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "采购说明" : "手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。"
+      },
+      "suppressed" : [
+        "LCSC",
+        "MPN",
+        "Manufacturer",
+        "Datasheet",
+        "采购替代依据"
+      ]
+    },
+    "R23" : {
+      "fields" : {
+        "Specification Source" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "采购说明" : "手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。"
+      },
+      "suppressed" : [
+        "LCSC",
+        "MPN",
+        "Manufacturer",
+        "Datasheet",
+        "采购替代依据"
+      ]
+    },
     "R24" : {
       "fields" : {
         "Datasheet" : "https://www.vishay.com/docs/30121/wslt2512.pdf",
@@ -2674,6 +2639,71 @@
       },
       "suppressed" : [
 
+      ]
+    },
+    "R25" : {
+      "fields" : {
+        "Specification Source" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "采购说明" : "手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。"
+      },
+      "suppressed" : [
+        "LCSC",
+        "MPN",
+        "Manufacturer",
+        "Datasheet",
+        "采购替代依据"
+      ]
+    },
+    "R26" : {
+      "fields" : {
+        "Specification Source" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "采购说明" : "手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。"
+      },
+      "suppressed" : [
+        "LCSC",
+        "MPN",
+        "Manufacturer",
+        "Datasheet",
+        "采购替代依据"
+      ]
+    },
+    "R27" : {
+      "fields" : {
+        "Specification Source" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "采购说明" : "手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。"
+      },
+      "suppressed" : [
+        "LCSC",
+        "MPN",
+        "Manufacturer",
+        "Datasheet",
+        "采购替代依据"
+      ]
+    },
+    "R5" : {
+      "fields" : {
+        "Specification Source" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "采购说明" : "手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。"
+      },
+      "suppressed" : [
+        "LCSC",
+        "MPN",
+        "Manufacturer",
+        "Datasheet",
+        "采购替代依据"
+      ]
+    },
+    "R7" : {
+      "fields" : {
+        "Specification Source" : "用户授权的PCB4.1手焊封装改版；只确认焊盘尺寸，替代物料尚未核验。",
+        "采购说明" : "手焊改版已升级为0603；原0402采购料号不适用，新型号待按原容量/阻值、耐压、精度、介质及有效容量精确核验，禁止按旧清单采购。"
+      },
+      "suppressed" : [
+        "LCSC",
+        "MPN",
+        "Manufacturer",
+        "Datasheet",
+        "采购替代依据"
       ]
     },
     "U11" : {
@@ -2709,7 +2739,7 @@
       "lcsc" : "C110683",
       "mallProductID" : 111908,
       "mallStock" : {
-        "checkedAt" : 816342142.165349,
+        "checkedAt" : 816349267.636577,
         "minimumOrder" : 20,
         "orderMultiple" : 20,
         "package" : "SOT-523",
@@ -2753,7 +2783,7 @@
       "lcsc" : "C123946",
       "mallProductID" : 125219,
       "mallStock" : {
-        "checkedAt" : 816342142.180429,
+        "checkedAt" : 816349267.611065,
         "minimumOrder" : 10,
         "orderMultiple" : 10,
         "package" : "SMA(DO-214AC)",
@@ -2780,7 +2810,7 @@
       "lcsc" : "C136961",
       "mallProductID" : 148277,
       "mallStock" : {
-        "checkedAt" : 816342142.014981,
+        "checkedAt" : 816349267.642068,
         "minimumOrder" : 20,
         "orderMultiple" : 20,
         "package" : "0603",
@@ -2828,11 +2858,11 @@
       "lcsc" : "C15195",
       "mallProductID" : 15869,
       "mallStock" : {
-        "checkedAt" : 816342142.301106,
+        "checkedAt" : 816349267.651281,
         "minimumOrder" : 100,
         "orderMultiple" : 100,
         "package" : "0402",
-        "quantity" : 1317200,
+        "quantity" : 1316500,
         "source" : "https://item.szlcsc.com/15869.html",
         "status" : "in_stock"
       },
@@ -2852,11 +2882,11 @@
       "lcsc" : "C15525",
       "mallProductID" : 16204,
       "mallStock" : {
-        "checkedAt" : 816342142.360744,
+        "checkedAt" : 816349267.754788,
         "minimumOrder" : 100,
         "orderMultiple" : 100,
         "package" : "0402",
-        "quantity" : 4020500,
+        "quantity" : 4020400,
         "source" : "https://item.szlcsc.com/16204.html",
         "status" : "in_stock"
       },
@@ -2876,11 +2906,11 @@
       "lcsc" : "C1567",
       "mallProductID" : 1919,
       "mallStock" : {
-        "checkedAt" : 816342142.409012,
+        "checkedAt" : 816349267.983373,
         "minimumOrder" : 100,
         "orderMultiple" : 100,
         "package" : "0402",
-        "quantity" : 199400,
+        "quantity" : 199000,
         "source" : "https://item.szlcsc.com/1919.html",
         "status" : "in_stock"
       },
@@ -2912,7 +2942,7 @@
       "lcsc" : "C157978",
       "mallProductID" : 169326,
       "mallStock" : {
-        "checkedAt" : 816342142.426031,
+        "checkedAt" : 816349267.988722,
         "minimumOrder" : 5,
         "orderMultiple" : 5,
         "package" : "插件,P=1.5mm",
@@ -2936,11 +2966,11 @@
       "lcsc" : "C15850",
       "mallProductID" : 16532,
       "mallStock" : {
-        "checkedAt" : 816342142.657839,
+        "checkedAt" : 816349267.994119,
         "minimumOrder" : 20,
         "orderMultiple" : 20,
         "package" : "0805",
-        "quantity" : 1840320,
+        "quantity" : 1840160,
         "source" : "https://item.szlcsc.com/16532.html",
         "status" : "in_stock"
       },
@@ -2965,7 +2995,7 @@
       "lcsc" : "C15999",
       "mallProductID" : 16681,
       "mallStock" : {
-        "checkedAt" : 816342142.714318,
+        "checkedAt" : 816349268.10744,
         "minimumOrder" : 5,
         "orderMultiple" : 5,
         "package" : "SOT-666-6",
@@ -2989,7 +3019,7 @@
       "lcsc" : "C1613",
       "mallProductID" : 1965,
       "mallStock" : {
-        "checkedAt" : 816342142.644196,
+        "checkedAt" : 816349268.316059,
         "minimumOrder" : 20,
         "orderMultiple" : 20,
         "package" : "0603",
@@ -3025,7 +3055,7 @@
       "lcsc" : "C163033",
       "mallProductID" : 174414,
       "mallStock" : {
-        "checkedAt" : 816342142.824896,
+        "checkedAt" : 816349268.377405,
         "minimumOrder" : 10,
         "orderMultiple" : 10,
         "package" : "插件,P=1.5mm",
@@ -3053,11 +3083,11 @@
       "lcsc" : "C165948",
       "mallProductID" : 177331,
       "mallStock" : {
-        "checkedAt" : 816342143.010691,
+        "checkedAt" : 816349268.389048,
         "minimumOrder" : 5,
         "orderMultiple" : 5,
         "package" : "SMD",
-        "quantity" : 517660,
+        "quantity" : 517640,
         "source" : "https://item.szlcsc.com/177331.html",
         "status" : "in_stock"
       },
@@ -3079,11 +3109,11 @@
       "lcsc" : "C191023",
       "mallProductID" : 213850,
       "mallStock" : {
-        "checkedAt" : 816342143.00155,
+        "checkedAt" : 816349268.364449,
         "minimumOrder" : 50,
         "orderMultiple" : 50,
         "package" : "SOD-323",
-        "quantity" : 2698450,
+        "quantity" : 2697150,
         "source" : "https://item.szlcsc.com/213850.html",
         "status" : "in_stock"
       },
@@ -3114,7 +3144,7 @@
       "lcsc" : "C22391422",
       "mallProductID" : 23969685,
       "mallStock" : {
-        "checkedAt" : 816342143.090799,
+        "checkedAt" : 816349268.803901,
         "minimumOrder" : 50,
         "orderMultiple" : 50,
         "package" : "插件,P=2.54mm",
@@ -3211,7 +3241,7 @@
       "lcsc" : "C25744",
       "mallProductID" : 26487,
       "mallStock" : {
-        "checkedAt" : 816342143.082217,
+        "checkedAt" : 816349268.448267,
         "minimumOrder" : 100,
         "orderMultiple" : 100,
         "package" : "0402",
@@ -3265,11 +3295,11 @@
       "lcsc" : "C25779",
       "mallProductID" : 26522,
       "mallStock" : {
-        "checkedAt" : 816342143.224211,
+        "checkedAt" : 816349268.707882,
         "minimumOrder" : 100,
         "orderMultiple" : 100,
         "package" : "0402",
-        "quantity" : 1527500,
+        "quantity" : 1527400,
         "source" : "https://item.szlcsc.com/26522.html",
         "status" : "in_stock"
       },
@@ -3292,11 +3322,11 @@
       "lcsc" : "C25879",
       "mallProductID" : 26622,
       "mallStock" : {
-        "checkedAt" : 816342143.365893,
+        "checkedAt" : 816349268.810917,
         "minimumOrder" : 100,
         "orderMultiple" : 100,
         "package" : "0402",
-        "quantity" : 1250400,
+        "quantity" : 1250000,
         "source" : "https://item.szlcsc.com/26622.html",
         "status" : "in_stock"
       },
@@ -3319,11 +3349,11 @@
       "lcsc" : "C25900",
       "mallProductID" : 26643,
       "mallStock" : {
-        "checkedAt" : 816342143.442263,
+        "checkedAt" : 816349268.81577,
         "minimumOrder" : 100,
         "orderMultiple" : 100,
         "package" : "0402",
-        "quantity" : 6442700,
+        "quantity" : 6440900,
         "source" : "https://item.szlcsc.com/26643.html",
         "status" : "in_stock"
       },
@@ -3346,11 +3376,11 @@
       "lcsc" : "C25905",
       "mallProductID" : 26648,
       "mallStock" : {
-        "checkedAt" : 816342143.446759,
+        "checkedAt" : 816349268.863216,
         "minimumOrder" : 100,
         "orderMultiple" : 100,
         "package" : "0402",
-        "quantity" : 756800,
+        "quantity" : 746500,
         "source" : "https://item.szlcsc.com/26648.html",
         "status" : "in_stock"
       },
@@ -3401,11 +3431,11 @@
       "lcsc" : "C2678753",
       "mallProductID" : 2770670,
       "mallStock" : {
-        "checkedAt" : 816342143.59891,
+        "checkedAt" : 816349269.079375,
         "minimumOrder" : 1,
         "orderMultiple" : 1,
         "package" : "TSSOP-28",
-        "quantity" : 2702,
+        "quantity" : 2697,
         "source" : "https://item.szlcsc.com/2770670.html",
         "status" : "in_stock"
       },
@@ -3425,11 +3455,11 @@
       "lcsc" : "C2858031",
       "mallProductID" : 3058877,
       "mallStock" : {
-        "checkedAt" : 816342143.566685,
+        "checkedAt" : 816349268.923667,
         "minimumOrder" : 10,
         "orderMultiple" : 10,
         "package" : "0402",
-        "quantity" : 30210,
+        "quantity" : 30190,
         "source" : "https://item.szlcsc.com/3058877.html",
         "status" : "in_stock"
       },
@@ -3483,7 +3513,7 @@
       "lcsc" : "C2898774",
       "mallProductID" : 3146455,
       "mallStock" : {
-        "checkedAt" : 816342143.884596,
+        "checkedAt" : 816349269.189291,
         "minimumOrder" : 5,
         "orderMultiple" : 5,
         "package" : "插件,D8xL12mm",
@@ -3513,11 +3543,11 @@
       "lcsc" : "C2913202",
       "mallProductID" : 3198300,
       "mallStock" : {
-        "checkedAt" : 816342143.891283,
+        "checkedAt" : 816349268.949229,
         "minimumOrder" : 1,
         "orderMultiple" : 1,
         "package" : "SMD,25.5x18mm",
-        "quantity" : 16140,
+        "quantity" : 16139,
         "source" : "https://item.szlcsc.com/3198300.html",
         "status" : "in_stock"
       },
@@ -3543,7 +3573,7 @@
       "lcsc" : "C2990444",
       "mallProductID" : 3449878,
       "mallStock" : {
-        "checkedAt" : 816342143.876109,
+        "checkedAt" : 816349269.17083,
         "minimumOrder" : 20,
         "orderMultiple" : 20,
         "package" : "SOD-123FL",
@@ -3594,11 +3624,11 @@
       "lcsc" : "C307331",
       "mallProductID" : 291005,
       "mallStock" : {
-        "checkedAt" : 816342144.020333,
+        "checkedAt" : 816349269.324589,
         "minimumOrder" : 100,
         "orderMultiple" : 100,
         "package" : "0402",
-        "quantity" : 375600,
+        "quantity" : 372200,
         "source" : "https://item.szlcsc.com/291005.html",
         "status" : "in_stock"
       },
@@ -3657,7 +3687,7 @@
       "lcsc" : "C325695",
       "mallProductID" : 305900,
       "mallStock" : {
-        "checkedAt" : 816342144.245048,
+        "checkedAt" : 816349269.372639,
         "minimumOrder" : 100,
         "orderMultiple" : 100,
         "package" : "0603",
@@ -3681,7 +3711,7 @@
       "lcsc" : "C3891429",
       "mallProductID" : 4459957,
       "mallStock" : {
-        "checkedAt" : 816342144.125159,
+        "checkedAt" : 816349269.60798,
         "minimumOrder" : 10,
         "orderMultiple" : 10,
         "package" : "0402",
@@ -3709,7 +3739,7 @@
       "lcsc" : "C41367229",
       "mallProductID" : 43118982,
       "mallStock" : {
-        "checkedAt" : 816342144.256377,
+        "checkedAt" : 816349269.639997,
         "minimumOrder" : 10,
         "orderMultiple" : 10,
         "package" : "1206",
@@ -3733,11 +3763,11 @@
       "lcsc" : "C45783",
       "mallProductID" : 46786,
       "mallStock" : {
-        "checkedAt" : 816342144.224351,
+        "checkedAt" : 816349269.733052,
         "minimumOrder" : 20,
         "orderMultiple" : 20,
         "package" : "0805",
-        "quantity" : 424200,
+        "quantity" : 424020,
         "source" : "https://item.szlcsc.com/46786.html",
         "status" : "in_stock"
       },
@@ -3767,11 +3797,11 @@
       "lcsc" : "C49234124",
       "mallProductID" : 51650185,
       "mallStock" : {
-        "checkedAt" : 816342144.485669,
+        "checkedAt" : 816349269.850707,
         "minimumOrder" : 20,
         "orderMultiple" : 20,
         "package" : "SMD,4x3mm",
-        "quantity" : 186200,
+        "quantity" : 186160,
         "source" : "https://item.szlcsc.com/51650185.html",
         "status" : "in_stock"
       },
@@ -3801,7 +3831,7 @@
       "lcsc" : "C52016391",
       "mallProductID" : 54760436,
       "mallStock" : {
-        "checkedAt" : 816342144.452422,
+        "checkedAt" : 816349269.992376,
         "minimumOrder" : 20,
         "orderMultiple" : 20,
         "package" : "插件,P=2.54mm",
@@ -3825,11 +3855,11 @@
       "lcsc" : "C52923",
       "mallProductID" : 53938,
       "mallStock" : {
-        "checkedAt" : 816342144.605194,
+        "checkedAt" : 816349269.691523,
         "minimumOrder" : 100,
         "orderMultiple" : 100,
         "package" : "0402",
-        "quantity" : 1538300,
+        "quantity" : 1537400,
         "source" : "https://item.szlcsc.com/53938.html",
         "status" : "in_stock"
       },
@@ -3853,7 +3883,7 @@
       },
       "lcsc" : "C5342281",
       "mallStock" : {
-        "checkedAt" : 816342146.563607,
+        "checkedAt" : 816349274.36162,
         "source" : "https://so.szlcsc.com/global.html?k=C5342281",
         "status" : "unknown"
       },
@@ -3876,7 +3906,7 @@
       "lcsc" : "C5349668",
       "mallProductID" : 6135083,
       "mallStock" : {
-        "checkedAt" : 816342144.921115,
+        "checkedAt" : 816349270.128275,
         "minimumOrder" : 5,
         "orderMultiple" : 5,
         "package" : "SMD,4.4x4.2mm",
@@ -3903,7 +3933,7 @@
       "lcsc" : "C5349705",
       "mallProductID" : 6135120,
       "mallStock" : {
-        "checkedAt" : 816342144.759036,
+        "checkedAt" : 816349270.220216,
         "minimumOrder" : 5,
         "orderMultiple" : 5,
         "package" : "SMD,7x6.6mm",
@@ -3935,7 +3965,7 @@
       "lcsc" : "C544938",
       "mallProductID" : 565589,
       "mallStock" : {
-        "checkedAt" : 816342144.985828,
+        "checkedAt" : 816349270.381913,
         "minimumOrder" : 1,
         "orderMultiple" : 1,
         "package" : "SO-8",
@@ -3959,11 +3989,11 @@
       "lcsc" : "C59461",
       "mallProductID" : 60514,
       "mallStock" : {
-        "checkedAt" : 816342144.998197,
+        "checkedAt" : 816349270.404208,
         "minimumOrder" : 20,
         "orderMultiple" : 20,
         "package" : "0603",
-        "quantity" : 3248720,
+        "quantity" : 3248460,
         "source" : "https://item.szlcsc.com/60514.html",
         "status" : "in_stock"
       },
@@ -3990,11 +4020,11 @@
       "lcsc" : "C88474",
       "mallProductID" : 89654,
       "mallStock" : {
-        "checkedAt" : 816342145.349195,
+        "checkedAt" : 816349270.495592,
         "minimumOrder" : 5,
         "orderMultiple" : 5,
         "package" : "SOT-23-6",
-        "quantity" : 24140,
+        "quantity" : 24040,
         "source" : "https://item.szlcsc.com/89654.html",
         "status" : "in_stock"
       },

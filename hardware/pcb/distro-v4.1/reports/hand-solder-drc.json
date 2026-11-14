@@ -1,0 +1,399 @@
+{
+  "byType": [
+    {
+      "count": 18,
+      "example": "缓释热焊盘 (花焊盘) 与填充区的连接不完整 (层 B.Cu; 填充区 最小引线数量 2; 实际 1)",
+      "severity": "warning",
+      "type": "starved_thermal"
+    },
+    {
+      "count": 5,
+      "example": "Track has unconnected end",
+      "severity": "warning",
+      "type": "track_dangling"
+    }
+  ],
+  "errors": 0,
+  "parity": 0,
+  "problems": [
+    {
+      "description": "Track has unconnected end",
+      "index": 0,
+      "items": [
+        "走线 [VSYS] (F.Cu), 长度: 1.1511 mm"
+      ],
+      "kicadPositionMM": [
+        148.5,
+        111.4
+      ],
+      "refs": [],
+      "severity": "warning",
+      "type": "track_dangling"
+    },
+    {
+      "description": "Track has unconnected end",
+      "index": 1,
+      "items": [
+        "走线 [3V3] (F.Cu), 长度: 0.4694 mm"
+      ],
+      "kicadPositionMM": [
+        154.0681,
+        127.2735
+      ],
+      "refs": [],
+      "severity": "warning",
+      "type": "track_dangling"
+    },
+    {
+      "description": "Track has unconnected end",
+      "index": 2,
+      "items": [
+        "走线 [3V3] (In2.Cu), 长度: 0.8515 mm"
+      ],
+      "kicadPositionMM": [
+        159.3965,
+        122.035
+      ],
+      "refs": [],
+      "severity": "warning",
+      "type": "track_dangling"
+    },
+    {
+      "description": "Track has unconnected end",
+      "index": 3,
+      "items": [
+        "走线 [IO14] (F.Cu), 长度: 0.6194 mm"
+      ],
+      "kicadPositionMM": [
+        126.3365,
+        102.186
+      ],
+      "refs": [],
+      "severity": "warning",
+      "type": "track_dangling"
+    },
+    {
+      "description": "Track has unconnected end",
+      "index": 4,
+      "items": [
+        "走线 [IO14] (B.Cu), 长度: 5.1325 mm"
+      ],
+      "kicadPositionMM": [
+        131.6417,
+        118.3335
+      ],
+      "refs": [],
+      "severity": "warning",
+      "type": "track_dangling"
+    },
+    {
+      "description": "缓释热焊盘 (花焊盘) 与填充区的连接不完整 (层 B.Cu; 填充区 最小引线数量 2; 实际 1)",
+      "index": 5,
+      "items": [
+        "填充区[GND]在 B.Cu 上, 优先级 0",
+        "U2 的PTH 焊盘 9 [GND]"
+      ],
+      "kicadPositionMM": [
+        97.65,
+        98.425
+      ],
+      "refs": [
+        "U2"
+      ],
+      "severity": "warning",
+      "type": "starved_thermal"
+    },
+    {
+      "description": "缓释热焊盘 (花焊盘) 与填充区的连接不完整 (层 F.Cu; 填充区 最小引线数量 2; 实际 1)",
+      "index": 6,
+      "items": [
+        "填充区[GND]在 F.Cu 上, 优先级 0",
+        "F.Cu 上 U1 的焊盘 1 [GND]"
+      ],
+      "kicadPositionMM": [
+        97.65,
+        98.425
+      ],
+      "refs": [
+        "U1"
+      ],
+      "severity": "warning",
+      "type": "starved_thermal"
+    },
+    {
+      "description": "缓释热焊盘 (花焊盘) 与填充区的连接不完整 (层 In2.Cu; 填充区 最小引线数量 2; 实际 1)",
+      "index": 7,
+      "items": [
+        "填充区[GND]在 In2.Cu 上, 优先级 0",
+        "U6 的PTH 焊盘 1 [GND]"
+      ],
+      "kicadPositionMM": [
+        97.65,
+        98.425
+      ],
+      "refs": [
+        "U6"
+      ],
+      "severity": "warning",
+      "type": "starved_thermal"
+    },
+    {
+      "description": "缓释热焊盘 (花焊盘) 与填充区的连接不完整 (层 In2.Cu; 填充区 最小引线数量 2; 实际 1)",
+      "index": 8,
+      "items": [
+        "填充区[GND]在 In2.Cu 上, 优先级 0",
+        "S9 的PTH 焊盘 1 [GND]"
+      ],
+      "kicadPositionMM": [
+        97.65,
+        98.425
+      ],
+      "refs": [
+        "S9"
+      ],
+      "severity": "warning",
+      "type": "starved_thermal"
+    },
+    {
+      "description": "缓释热焊盘 (花焊盘) 与填充区的连接不完整 (层 F.Cu; 填充区 最小引线数量 2; 实际 1)",
+      "index": 9,
+      "items": [
+        "填充区[GND]在 F.Cu 上, 优先级 0",
+        "F.Cu 上 C30 的焊盘 2 [GND]"
+      ],
+      "kicadPositionMM": [
+        97.65,
+        98.425
+      ],
+      "refs": [
+        "C30"
+      ],
+      "severity": "warning",
+      "type": "starved_thermal"
+    },
+    {
+      "description": "缓释热焊盘 (花焊盘) 与填充区的连接不完整 (层 F.Cu; 填充区 最小引线数量 2; 实际 1)",
+      "index": 10,
+      "items": [
+        "填充区[GND]在 F.Cu 上, 优先级 0",
+        "F.Cu 上 C17 的焊盘 1 [GND]"
+      ],
+      "kicadPositionMM": [
+        97.65,
+        98.425
+      ],
+      "refs": [
+        "C17"
+      ],
+      "severity": "warning",
+      "type": "starved_thermal"
+    },
+    {
+      "description": "缓释热焊盘 (花焊盘) 与填充区的连接不完整 (层 F.Cu; 填充区 最小引线数量 2; 实际 1)",
+      "index": 11,
+      "items": [
+        "填充区[GND]在 F.Cu 上, 优先级 0",
+        "F.Cu 上 U11 的焊盘 1 [GND]"
+      ],
+      "kicadPositionMM": [
+        97.65,
+        98.425
+      ],
+      "refs": [
+        "U11"
+      ],
+      "severity": "warning",
+      "type": "starved_thermal"
+    },
+    {
+      "description": "缓释热焊盘 (花焊盘) 与填充区的连接不完整 (层 F.Cu; 填充区 最小引线数量 2; 实际 1)",
+      "index": 12,
+      "items": [
+        "填充区[GND]在 F.Cu 上, 优先级 0",
+        "CN1 的PTH 焊盘 2 [GND]"
+      ],
+      "kicadPositionMM": [
+        97.65,
+        98.425
+      ],
+      "refs": [
+        "CN1"
+      ],
+      "severity": "warning",
+      "type": "starved_thermal"
+    },
+    {
+      "description": "缓释热焊盘 (花焊盘) 与填充区的连接不完整 (层 F.Cu; 填充区 最小引线数量 2; 实际 1)",
+      "index": 13,
+      "items": [
+        "填充区[GND]在 F.Cu 上, 优先级 0",
+        "F.Cu 上 C_MUX3 的焊盘 1 [GND]"
+      ],
+      "kicadPositionMM": [
+        97.65,
+        98.425
+      ],
+      "refs": [
+        "C_MUX3"
+      ],
+      "severity": "warning",
+      "type": "starved_thermal"
+    },
+    {
+      "description": "缓释热焊盘 (花焊盘) 与填充区的连接不完整 (层 F.Cu; 填充区 最小引线数量 2; 实际 1)",
+      "index": 14,
+      "items": [
+        "填充区[GND]在 F.Cu 上, 优先级 0",
+        "F.Cu 上 U2 的焊盘 7 [GND]"
+      ],
+      "kicadPositionMM": [
+        97.65,
+        98.425
+      ],
+      "refs": [
+        "U2"
+      ],
+      "severity": "warning",
+      "type": "starved_thermal"
+    },
+    {
+      "description": "缓释热焊盘 (花焊盘) 与填充区的连接不完整 (层 F.Cu; 填充区 最小引线数量 2; 实际 1)",
+      "index": 15,
+      "items": [
+        "填充区[GND]在 F.Cu 上, 优先级 0",
+        "USBC1 的PTH 焊盘 SH [GND]"
+      ],
+      "kicadPositionMM": [
+        97.65,
+        98.425
+      ],
+      "refs": [
+        "USBC1"
+      ],
+      "severity": "warning",
+      "type": "starved_thermal"
+    },
+    {
+      "description": "缓释热焊盘 (花焊盘) 与填充区的连接不完整 (层 F.Cu; 填充区 最小引线数量 2; 实际 1)",
+      "index": 16,
+      "items": [
+        "填充区[GND]在 F.Cu 上, 优先级 0",
+        "F.Cu 上 U5 的焊盘 23 [GND]"
+      ],
+      "kicadPositionMM": [
+        97.65,
+        98.425
+      ],
+      "refs": [
+        "U5"
+      ],
+      "severity": "warning",
+      "type": "starved_thermal"
+    },
+    {
+      "description": "缓释热焊盘 (花焊盘) 与填充区的连接不完整 (层 F.Cu; 填充区 最小引线数量 2; 实际 1)",
+      "index": 17,
+      "items": [
+        "填充区[GND]在 F.Cu 上, 优先级 0",
+        "JST1 的PTH 焊盘 1 [GND]"
+      ],
+      "kicadPositionMM": [
+        97.65,
+        98.425
+      ],
+      "refs": [
+        "JST1"
+      ],
+      "severity": "warning",
+      "type": "starved_thermal"
+    },
+    {
+      "description": "缓释热焊盘 (花焊盘) 与填充区的连接不完整 (层 F.Cu; 填充区 最小引线数量 2; 实际 1)",
+      "index": 18,
+      "items": [
+        "填充区[GND]在 F.Cu 上, 优先级 0",
+        "F.Cu 上 R22 的焊盘 2 [GND]"
+      ],
+      "kicadPositionMM": [
+        97.65,
+        98.425
+      ],
+      "refs": [
+        "R22"
+      ],
+      "severity": "warning",
+      "type": "starved_thermal"
+    },
+    {
+      "description": "缓释热焊盘 (花焊盘) 与填充区的连接不完整 (层 F.Cu; 填充区 最小引线数量 2; 实际 1)",
+      "index": 19,
+      "items": [
+        "填充区[GND]在 F.Cu 上, 优先级 0",
+        "F.Cu 上 R12 的焊盘 1 [GND]"
+      ],
+      "kicadPositionMM": [
+        97.65,
+        98.425
+      ],
+      "refs": [
+        "R12"
+      ],
+      "severity": "warning",
+      "type": "starved_thermal"
+    },
+    {
+      "description": "缓释热焊盘 (花焊盘) 与填充区的连接不完整 (层 F.Cu; 填充区 最小引线数量 2; 实际 1)",
+      "index": 20,
+      "items": [
+        "填充区[GND]在 F.Cu 上, 优先级 0",
+        "F.Cu 上 C11 的焊盘 1 [GND]"
+      ],
+      "kicadPositionMM": [
+        97.65,
+        98.425
+      ],
+      "refs": [
+        "C11"
+      ],
+      "severity": "warning",
+      "type": "starved_thermal"
+    },
+    {
+      "description": "缓释热焊盘 (花焊盘) 与填充区的连接不完整 (层 F.Cu; 填充区 最小引线数量 2; 实际 1)",
+      "index": 21,
+      "items": [
+        "填充区[GND]在 F.Cu 上, 优先级 0",
+        "U6 的PTH 焊盘 1 [GND]"
+      ],
+      "kicadPositionMM": [
+        97.65,
+        98.425
+      ],
+      "refs": [
+        "U6"
+      ],
+      "severity": "warning",
+      "type": "starved_thermal"
+    },
+    {
+      "description": "缓释热焊盘 (花焊盘) 与填充区的连接不完整 (层 F.Cu; 填充区 最小引线数量 2; 实际 1)",
+      "index": 22,
+      "items": [
+        "填充区[GND]在 F.Cu 上, 优先级 0",
+        "F.Cu 上 C14 的焊盘 2 [GND]"
+      ],
+      "kicadPositionMM": [
+        97.65,
+        98.425
+      ],
+      "refs": [
+        "C14"
+      ],
+      "severity": "warning",
+      "type": "starved_thermal"
+    }
+  ],
+  "truncated": 0,
+  "unconnected": 0,
+  "warnings": 23
+}

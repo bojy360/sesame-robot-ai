@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/kicad/sesame-distro-v4.1.kicad_sch</source>
-    <date>2026-11-14T17:27:17</date>
+    <date>2026-11-15T04:42:47</date>
     <tool>Eeschema 10.0.6</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -54,15 +54,15 @@
     </comp>
     <comp ref="C2">
       <value>100nF</value>
-      <footprint>sesame_distro:C_0402_1005Metric_FabOutline</footprint>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
       <fields>
-        <field name="LCSC">C3891429</field>
-        <field name="Footprint">sesame_distro:C_0402_1005Metric_FabOutline</field>
+        <field name="LCSC"/>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
-      <property name="LCSC" value="C3891429"/>
+      <property name="LCSC" value=""/>
       <property name="Sheetname" value="sesame-distro-v4.1"/>
       <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
       <property name="ki_keywords" value="cap capacitor"/>
@@ -80,16 +80,16 @@
     </comp>
     <comp ref="C3">
       <value>10nF</value>
-      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
       <fields>
-        <field name="LCSC">C15195</field>
+        <field name="LCSC"/>
         <field name="Note">软启动</field>
-        <field name="Footprint">Capacitor_SMD:C_0402_1005Metric</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
-      <property name="LCSC" value="C15195"/>
+      <property name="LCSC" value=""/>
       <property name="Note" value="软启动"/>
       <property name="Sheetname" value="sesame-distro-v4.1"/>
       <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
@@ -108,16 +108,16 @@
     </comp>
     <comp ref="C5">
       <value>1uF</value>
-      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
       <fields>
-        <field name="LCSC">C52923</field>
+        <field name="LCSC"/>
         <field name="Note">EN 上电延时，紧贴模组 3 脚</field>
-        <field name="Footprint">Capacitor_SMD:C_0402_1005Metric</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
-      <property name="LCSC" value="C52923"/>
+      <property name="LCSC" value=""/>
       <property name="Note" value="EN 上电延时，紧贴模组 3 脚"/>
       <property name="Sheetname" value="sesame-distro-v4.1"/>
       <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
@@ -162,15 +162,15 @@
     </comp>
     <comp ref="C7">
       <value>100nF</value>
-      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
       <fields>
-        <field name="LCSC">C3891429</field>
-        <field name="Footprint">Capacitor_SMD:C_0402_1005Metric</field>
+        <field name="LCSC"/>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
-      <property name="LCSC" value="C3891429"/>
+      <property name="LCSC" value=""/>
       <property name="Sheetname" value="sesame-distro-v4.1"/>
       <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
       <property name="ki_keywords" value="cap capacitor"/>
@@ -216,16 +216,16 @@
     </comp>
     <comp ref="C11">
       <value>100nF</value>
-      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
       <fields>
-        <field name="LCSC">C3152552</field>
+        <field name="LCSC"/>
         <field name="Note">紧贴模组 1、2 脚</field>
-        <field name="Footprint">Capacitor_SMD:C_0402_1005Metric</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
-      <property name="LCSC" value="C3152552"/>
+      <property name="LCSC" value=""/>
       <property name="Note" value="紧贴模组 1、2 脚"/>
       <property name="Sheetname" value="sesame-distro-v4.1"/>
       <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
@@ -300,15 +300,15 @@
     </comp>
     <comp ref="C14">
       <value>10uF</value>
-      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
       <fields>
-        <field name="LCSC">C15525</field>
-        <field name="Footprint">Capacitor_SMD:C_0402_1005Metric</field>
+        <field name="LCSC"/>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
-      <property name="LCSC" value="C15525"/>
+      <property name="LCSC" value=""/>
       <property name="Sheetname" value="sesame-distro-v4.1"/>
       <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
       <property name="ki_keywords" value="cap capacitor"/>
@@ -352,15 +352,15 @@
     </comp>
     <comp ref="C19">
       <value>47pF</value>
-      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
       <fields>
-        <field name="LCSC">C1567</field>
-        <field name="Footprint">Capacitor_SMD:C_0402_1005Metric</field>
+        <field name="LCSC"/>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
-      <property name="LCSC" value="C1567"/>
+      <property name="LCSC" value=""/>
       <property name="Sheetname" value="sesame-distro-v4.1"/>
       <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
       <property name="ki_keywords" value="cap capacitor"/>
@@ -378,15 +378,15 @@
     </comp>
     <comp ref="C20">
       <value>100nF</value>
-      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
       <fields>
-        <field name="LCSC">C3152552</field>
-        <field name="Footprint">Capacitor_SMD:C_0402_1005Metric</field>
+        <field name="LCSC"/>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
-      <property name="LCSC" value="C3152552"/>
+      <property name="LCSC" value=""/>
       <property name="Sheetname" value="sesame-distro-v4.1"/>
       <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
       <property name="ki_keywords" value="cap capacitor"/>
@@ -404,16 +404,16 @@
     </comp>
     <comp ref="C25">
       <value>4.7uF 25V</value>
-      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
       <fields>
-        <field name="LCSC">C2858031</field>
+        <field name="LCSC"/>
         <field name="Note">SYS 输出；0402 25V 料号 GRM155R61E106MA12D 或 CL05A106MA5NUNC</field>
-        <field name="Footprint">Capacitor_SMD:C_0402_1005Metric</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
-      <property name="LCSC" value="C2858031"/>
+      <property name="LCSC" value=""/>
       <property name="Note" value="SYS 输出；0402 25V 料号 GRM155R61E106MA12D 或 CL05A106MA5NUNC"/>
       <property name="Sheetname" value="sesame-distro-v4.1"/>
       <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
@@ -432,7 +432,7 @@
     </comp>
     <comp ref="C26">
       <value>10uF 25V</value>
-      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <footprint>Capacitor_SMD:C_0805_2012Metric</footprint>
       <datasheet>https://product.samsungsem.com/mlcc/CL10A106KA8NRN.do</datasheet>
       <fields>
         <field name="LCSC"/>
@@ -442,7 +442,7 @@
         <field name="Tolerance">±10%</field>
         <field name="Temperature Coefficient">X5R</field>
         <field name="Note">SYS 输出</field>
-        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
         <field name="Datasheet">https://product.samsungsem.com/mlcc/CL10A106KA8NRN.do</field>
         <field name="Description"/>
       </fields>
@@ -510,16 +510,16 @@
     </comp>
     <comp ref="C28">
       <value>100nF 50V</value>
-      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
       <fields>
-        <field name="LCSC">C307331</field>
+        <field name="LCSC"/>
         <field name="Note">SYS 高频，紧靠芯片</field>
-        <field name="Footprint">Capacitor_SMD:C_0402_1005Metric</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
-      <property name="LCSC" value="C307331"/>
+      <property name="LCSC" value=""/>
       <property name="Note" value="SYS 高频，紧靠芯片"/>
       <property name="Sheetname" value="sesame-distro-v4.1"/>
       <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
@@ -538,16 +538,16 @@
     </comp>
     <comp ref="C29">
       <value>4.7uF 25V</value>
-      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
       <fields>
-        <field name="LCSC">C2858031</field>
+        <field name="LCSC"/>
         <field name="Note">BAT 电容，紧靠芯片 BAT 脚；0402 25V 料号 GRM155R61E106MA12D 或 CL05A106MA5NUNC</field>
-        <field name="Footprint">Capacitor_SMD:C_0402_1005Metric</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
-      <property name="LCSC" value="C2858031"/>
+      <property name="LCSC" value=""/>
       <property name="Note" value="BAT 电容，紧靠芯片 BAT 脚；0402 25V 料号 GRM155R61E106MA12D 或 CL05A106MA5NUNC"/>
       <property name="Sheetname" value="sesame-distro-v4.1"/>
       <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
@@ -566,16 +566,16 @@
     </comp>
     <comp ref="C30">
       <value>4.7uF 25V</value>
-      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
       <fields>
-        <field name="LCSC">C2858031</field>
+        <field name="LCSC"/>
         <field name="Note">BAT 电容，紧靠芯片 BAT 脚；0402 25V 料号 GRM155R61E106MA12D 或 CL05A106MA5NUNC</field>
-        <field name="Footprint">Capacitor_SMD:C_0402_1005Metric</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
-      <property name="LCSC" value="C2858031"/>
+      <property name="LCSC" value=""/>
       <property name="Note" value="BAT 电容，紧靠芯片 BAT 脚；0402 25V 料号 GRM155R61E106MA12D 或 CL05A106MA5NUNC"/>
       <property name="Sheetname" value="sesame-distro-v4.1"/>
       <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
@@ -594,10 +594,10 @@
     </comp>
     <comp ref="C35">
       <value>100n</value>
-      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
       <fields>
         <field name="Note">INA226本地去耦，16V X7R ±10%</field>
-        <field name="Footprint">Capacitor_SMD:C_0402_1005Metric</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -676,15 +676,15 @@
     </comp>
     <comp ref="C_MUX2">
       <value>100nF</value>
-      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
       <fields>
-        <field name="LCSC">C3152552</field>
-        <field name="Footprint">Capacitor_SMD:C_0402_1005Metric</field>
+        <field name="LCSC"/>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
-      <property name="LCSC" value="C3152552"/>
+      <property name="LCSC" value=""/>
       <property name="Sheetname" value="sesame-distro-v4.1"/>
       <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
       <property name="ki_keywords" value="cap capacitor"/>
@@ -702,15 +702,15 @@
     </comp>
     <comp ref="C_MUX3">
       <value>100nF</value>
-      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
       <fields>
-        <field name="LCSC">C3152552</field>
-        <field name="Footprint">Capacitor_SMD:C_0402_1005Metric</field>
+        <field name="LCSC"/>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
-      <property name="LCSC" value="C3152552"/>
+      <property name="LCSC" value=""/>
       <property name="Sheetname" value="sesame-distro-v4.1"/>
       <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
       <property name="ki_keywords" value="cap capacitor"/>
@@ -832,58 +832,6 @@
           <pins>
             <pin num="1"/>
             <pin num="2"/>
-          </pins>
-        </unit>
-      </units>
-    </comp>
-    <comp ref="H3">
-      <value>SW</value>
-      <footprint>sesame_distro:WirePad_3.0x3.0_D1.5</footprint>
-      <fields>
-        <field name="Note">外接开关电池侧 VBAT</field>
-        <field name="Footprint">sesame_distro:WirePad_3.0x3.0_D1.5</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <libsource lib="Connector" part="TestPoint" description="test point"/>
-      <property name="Note" value="外接开关电池侧 VBAT"/>
-      <property name="Sheetname" value="sesame-distro-v4.1"/>
-      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
-      <property name="exclude_from_pos_files"/>
-      <property name="ki_keywords" value="test point tp"/>
-      <property name="ki_fp_filters" value="Pin* Test*"/>
-      <sheetpath names="/" tstamps="/"/>
-      <tstamps>2efdedb1-6e62-5270-8daa-788d6fa1972a</tstamps>
-      <units>
-        <unit name="A">
-          <pins>
-            <pin num="1"/>
-          </pins>
-        </unit>
-      </units>
-    </comp>
-    <comp ref="H4">
-      <value>SW</value>
-      <footprint>sesame_distro:WirePad_3.0x3.0_D1.5</footprint>
-      <fields>
-        <field name="Note">外接开关负载侧 SW_BAT，串采样电阻后供电</field>
-        <field name="Footprint">sesame_distro:WirePad_3.0x3.0_D1.5</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <libsource lib="Connector" part="TestPoint" description="test point"/>
-      <property name="Note" value="外接开关负载侧 SW_BAT，串采样电阻后供电"/>
-      <property name="Sheetname" value="sesame-distro-v4.1"/>
-      <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
-      <property name="exclude_from_pos_files"/>
-      <property name="ki_keywords" value="test point tp"/>
-      <property name="ki_fp_filters" value="Pin* Test*"/>
-      <sheetpath names="/" tstamps="/"/>
-      <tstamps>7afe0ee5-0d46-52fb-82c1-2cc98359878f</tstamps>
-      <units>
-        <unit name="A">
-          <pins>
-            <pin num="1"/>
           </pins>
         </unit>
       </units>
@@ -1162,15 +1110,15 @@
     </comp>
     <comp ref="R1">
       <value>4.7k</value>
-      <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
-        <field name="LCSC">C25900</field>
-        <field name="Footprint">Resistor_SMD:R_0402_1005Metric</field>
+        <field name="LCSC"/>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="R" description="Resistor"/>
-      <property name="LCSC" value="C25900"/>
+      <property name="LCSC" value=""/>
       <property name="Sheetname" value="sesame-distro-v4.1"/>
       <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
       <property name="ki_keywords" value="R res resistor"/>
@@ -1216,15 +1164,15 @@
     </comp>
     <comp ref="R5">
       <value>10k</value>
-      <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
+      <footprint>sesame_distro:R_0603_1608Metric_NoSilk</footprint>
       <fields>
-        <field name="LCSC">C25744</field>
-        <field name="Footprint">Resistor_SMD:R_0402_1005Metric</field>
+        <field name="LCSC"/>
+        <field name="Footprint">sesame_distro:R_0603_1608Metric_NoSilk</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="R" description="Resistor"/>
-      <property name="LCSC" value="C25744"/>
+      <property name="LCSC" value=""/>
       <property name="Sheetname" value="sesame-distro-v4.1"/>
       <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
       <property name="ki_keywords" value="R res resistor"/>
@@ -1270,15 +1218,15 @@
     </comp>
     <comp ref="R7">
       <value>10k</value>
-      <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
-        <field name="LCSC">C25744</field>
-        <field name="Footprint">Resistor_SMD:R_0402_1005Metric</field>
+        <field name="LCSC"/>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="R" description="Resistor"/>
-      <property name="LCSC" value="C25744"/>
+      <property name="LCSC" value=""/>
       <property name="Sheetname" value="sesame-distro-v4.1"/>
       <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
       <property name="ki_keywords" value="R res resistor"/>
@@ -1296,15 +1244,15 @@
     </comp>
     <comp ref="R12">
       <value>10k</value>
-      <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
-        <field name="LCSC">C25744</field>
-        <field name="Footprint">Resistor_SMD:R_0402_1005Metric</field>
+        <field name="LCSC"/>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="R" description="Resistor"/>
-      <property name="LCSC" value="C25744"/>
+      <property name="LCSC" value=""/>
       <property name="Sheetname" value="sesame-distro-v4.1"/>
       <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
       <property name="ki_keywords" value="R res resistor"/>
@@ -1322,15 +1270,15 @@
     </comp>
     <comp ref="R13">
       <value>4.7k</value>
-      <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
-        <field name="LCSC">C25900</field>
-        <field name="Footprint">Resistor_SMD:R_0402_1005Metric</field>
+        <field name="LCSC"/>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="R" description="Resistor"/>
-      <property name="LCSC" value="C25900"/>
+      <property name="LCSC" value=""/>
       <property name="Sheetname" value="sesame-distro-v4.1"/>
       <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
       <property name="ki_keywords" value="R res resistor"/>
@@ -1348,15 +1296,15 @@
     </comp>
     <comp ref="R14">
       <value>33k</value>
-      <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
-        <field name="LCSC">C25779</field>
-        <field name="Footprint">Resistor_SMD:R_0402_1005Metric</field>
+        <field name="LCSC"/>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="R" description="Resistor"/>
-      <property name="LCSC" value="C25779"/>
+      <property name="LCSC" value=""/>
       <property name="Sheetname" value="sesame-distro-v4.1"/>
       <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
       <property name="ki_keywords" value="R res resistor"/>
@@ -1374,15 +1322,15 @@
     </comp>
     <comp ref="R15">
       <value>10k</value>
-      <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
-        <field name="LCSC">C25744</field>
-        <field name="Footprint">Resistor_SMD:R_0402_1005Metric</field>
+        <field name="LCSC"/>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="R" description="Resistor"/>
-      <property name="LCSC" value="C25744"/>
+      <property name="LCSC" value=""/>
       <property name="Sheetname" value="sesame-distro-v4.1"/>
       <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
       <property name="ki_keywords" value="R res resistor"/>
@@ -1400,16 +1348,16 @@
     </comp>
     <comp ref="R22">
       <value>5.1k</value>
-      <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
-        <field name="LCSC">C25905</field>
+        <field name="LCSC"/>
         <field name="Note">CC 下拉：只要 5V</field>
-        <field name="Footprint">Resistor_SMD:R_0402_1005Metric</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="R" description="Resistor"/>
-      <property name="LCSC" value="C25905"/>
+      <property name="LCSC" value=""/>
       <property name="Note" value="CC 下拉：只要 5V"/>
       <property name="Sheetname" value="sesame-distro-v4.1"/>
       <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
@@ -1428,16 +1376,16 @@
     </comp>
     <comp ref="R23">
       <value>5.1k</value>
-      <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
-        <field name="LCSC">C25905</field>
+        <field name="LCSC"/>
         <field name="Note">CC 下拉：只要 5V</field>
-        <field name="Footprint">Resistor_SMD:R_0402_1005Metric</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="R" description="Resistor"/>
-      <property name="LCSC" value="C25905"/>
+      <property name="LCSC" value=""/>
       <property name="Note" value="CC 下拉：只要 5V"/>
       <property name="Sheetname" value="sesame-distro-v4.1"/>
       <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
@@ -1482,16 +1430,16 @@
     </comp>
     <comp ref="R25">
       <value>2.2k</value>
-      <footprint>sesame_distro:RGB_Status_Resistor</footprint>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
-        <field name="LCSC">C25879</field>
+        <field name="LCSC"/>
         <field name="Note">RGB限流；5V_SERVO供电，每色约1–2mA，PWM调亮度</field>
-        <field name="Footprint">sesame_distro:RGB_Status_Resistor</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="R" description="Resistor"/>
-      <property name="LCSC" value="C25879"/>
+      <property name="LCSC" value=""/>
       <property name="Note" value="RGB限流；5V_SERVO供电，每色约1–2mA，PWM调亮度"/>
       <property name="Sheetname" value="sesame-distro-v4.1"/>
       <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
@@ -1510,16 +1458,16 @@
     </comp>
     <comp ref="R26">
       <value>2.2k</value>
-      <footprint>sesame_distro:RGB_Status_Resistor</footprint>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
-        <field name="LCSC">C25879</field>
+        <field name="LCSC"/>
         <field name="Note">RGB限流；5V_SERVO供电，每色约1–2mA，PWM调亮度</field>
-        <field name="Footprint">sesame_distro:RGB_Status_Resistor</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="R" description="Resistor"/>
-      <property name="LCSC" value="C25879"/>
+      <property name="LCSC" value=""/>
       <property name="Note" value="RGB限流；5V_SERVO供电，每色约1–2mA，PWM调亮度"/>
       <property name="Sheetname" value="sesame-distro-v4.1"/>
       <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
@@ -1538,16 +1486,16 @@
     </comp>
     <comp ref="R27">
       <value>2.2k</value>
-      <footprint>sesame_distro:RGB_Status_Resistor</footprint>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
-        <field name="LCSC">C25879</field>
+        <field name="LCSC"/>
         <field name="Note">RGB限流；5V_SERVO供电，每色约1–2mA，PWM调亮度</field>
-        <field name="Footprint">sesame_distro:RGB_Status_Resistor</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="R" description="Resistor"/>
-      <property name="LCSC" value="C25879"/>
+      <property name="LCSC" value=""/>
       <property name="Note" value="RGB限流；5V_SERVO供电，每色约1–2mA，PWM调亮度"/>
       <property name="Sheetname" value="sesame-distro-v4.1"/>
       <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
@@ -2267,23 +2215,6 @@
     </comp>
   </components>
   <libparts>
-    <libpart lib="Connector" part="TestPoint">
-      <description>test point</description>
-      <footprints>
-        <fp>Pin*</fp>
-        <fp>Test*</fp>
-      </footprints>
-      <fields>
-        <field name="Reference">TP</field>
-        <field name="Value">TestPoint</field>
-        <field name="Footprint"/>
-        <field name="Datasheet"/>
-        <field name="Description">test point</field>
-      </fields>
-      <pins>
-        <pin num="1" name="1" type="passive"/>
-      </pins>
-    </libpart>
     <libpart lib="Connector_Generic" part="Conn_01x02">
       <description>Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)</description>
       <footprints>
@@ -2775,9 +2706,6 @@
     </libpart>
   </libparts>
   <libraries>
-    <library logical="Connector">
-      <uri>${KICAD10_SYMBOL_DIR}/Connector.kicad_sym</uri>
-    </library>
     <library logical="Connector_Generic">
       <uri>${KICAD10_SYMBOL_DIR}/Connector_Generic.kicad_sym</uri>
     </library>
@@ -3082,64 +3010,60 @@
       <node ref="Q3" pin="3" pinfunction="C_3" pintype="passive"/>
       <node ref="R25" pin="2" pintype="passive"/>
     </net>
-    <net code="44" name="SW_BAT" class="Power_HI">
-      <node ref="H4" pin="1" pinfunction="1_1" pintype="passive"/>
-      <node ref="R24" pin="1" pintype="passive"/>
-      <node ref="U11" pin="10" pinfunction="Vin+_10" pintype="input"/>
-      <node ref="U11" pin="8" pinfunction="Vbus_8" pintype="input"/>
-    </net>
-    <net code="45" name="U2_BOOT" class="Default">
+    <net code="44" name="U2_BOOT" class="Default">
       <node ref="C2" pin="2" pintype="passive"/>
       <node ref="U2" pin="1" pinfunction="BOOT_1" pintype="passive"/>
     </net>
-    <net code="46" name="U2_COMP" class="Default">
+    <net code="45" name="U2_COMP" class="Default">
       <node ref="C19" pin="1" pintype="passive"/>
       <node ref="C6" pin="1" pintype="passive"/>
       <node ref="U2" pin="6" pinfunction="COMP_6" pintype="passive"/>
     </net>
-    <net code="47" name="U2_COMP_RC" class="Default">
+    <net code="46" name="U2_COMP_RC" class="Default">
       <node ref="C6" pin="2" pintype="passive"/>
       <node ref="R14" pin="1" pintype="passive"/>
     </net>
-    <net code="48" name="U2_SS" class="Default">
+    <net code="47" name="U2_SS" class="Default">
       <node ref="C3" pin="2" pintype="passive"/>
       <node ref="U2" pin="4" pinfunction="SS_4" pintype="passive"/>
     </net>
-    <net code="49" name="U3_BS" class="Default">
+    <net code="48" name="U3_BS" class="Default">
       <node ref="C7" pin="2" pintype="passive"/>
       <node ref="U3" pin="1" pinfunction="BS_1" pintype="passive"/>
     </net>
-    <net code="50" name="U3_FB" class="Default">
+    <net code="49" name="U3_FB" class="Default">
       <node ref="R6" pin="1" pintype="passive"/>
       <node ref="R7" pin="2" pintype="passive"/>
       <node ref="U3" pin="3" pinfunction="FB_3" pintype="passive"/>
     </net>
-    <net code="51" name="U3_LX" class="Power">
+    <net code="50" name="U3_LX" class="Power">
       <node ref="C7" pin="1" pintype="passive"/>
       <node ref="U3" pin="6" pinfunction="LX_6" pintype="passive"/>
       <node ref="U4" pin="1" pinfunction="1_1" pintype="passive"/>
     </net>
-    <net code="52" name="USB_DN" class="Default">
+    <net code="51" name="USB_DN" class="Default">
       <node ref="U1" pin="13" pinfunction="IO19_13" pintype="passive"/>
       <node ref="U10" pin="3" pinfunction="I/O2_3" pintype="passive"/>
       <node ref="U10" pin="4" pinfunction="I/O2_4" pintype="passive"/>
       <node ref="USBC1" pin="A7" pinfunction="D-_A7" pintype="passive"/>
       <node ref="USBC1" pin="B7" pinfunction="D-_B7" pintype="passive"/>
     </net>
-    <net code="53" name="USB_DP" class="Default">
+    <net code="52" name="USB_DP" class="Default">
       <node ref="U1" pin="14" pinfunction="IO20_14" pintype="passive"/>
       <node ref="U10" pin="1" pinfunction="I/O1_1" pintype="passive"/>
       <node ref="U10" pin="6" pinfunction="I/O1_6" pintype="passive"/>
       <node ref="USBC1" pin="A6" pinfunction="D+_A6" pintype="passive"/>
       <node ref="USBC1" pin="B6" pinfunction="D+_B6" pintype="passive"/>
     </net>
-    <net code="54" name="VBAT" class="Power_HI">
+    <net code="53" name="VBAT" class="Power_HI">
       <node ref="C29" pin="1" pintype="passive"/>
       <node ref="C30" pin="1" pintype="passive"/>
       <node ref="F1" pin="2" pintype="passive"/>
-      <node ref="H3" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R24" pin="1" pintype="passive"/>
+      <node ref="U11" pin="10" pinfunction="Vin+_10" pintype="input"/>
+      <node ref="U11" pin="8" pinfunction="Vbus_8" pintype="input"/>
     </net>
-    <net code="55" name="VBUS" class="Power_HI">
+    <net code="54" name="VBUS" class="Power_HI">
       <node ref="C_MUX3" pin="2" pintype="passive"/>
       <node ref="D3" pin="1" pinfunction="K_1" pintype="passive"/>
       <node ref="U10" pin="5" pinfunction="VBUS_5" pintype="passive"/>
@@ -3148,12 +3072,12 @@
       <node ref="USBC1" pin="B4" pinfunction="VBUS_B4" pintype="passive"/>
       <node ref="USBC1" pin="B9" pinfunction="VBUS_B9" pintype="passive"/>
     </net>
-    <net code="56" name="VSENSE" class="Default">
+    <net code="55" name="VSENSE" class="Default">
       <node ref="R12" pin="2" pintype="passive"/>
       <node ref="R2" pin="2" pintype="passive"/>
       <node ref="U2" pin="5" pinfunction="VSENSE_5" pintype="passive"/>
     </net>
-    <net code="57" name="VSYS" class="Power_HI">
+    <net code="56" name="VSYS" class="Power_HI">
       <node ref="C12" pin="2" pintype="passive"/>
       <node ref="C13" pin="2" pintype="passive"/>
       <node ref="C25" pin="1" pintype="passive"/>
@@ -3167,82 +3091,82 @@
       <node ref="U3" pin="4" pinfunction="EN_4" pintype="passive"/>
       <node ref="U3" pin="5" pinfunction="IN_5" pintype="passive"/>
     </net>
-    <net code="58" name="unconnected-(U1-IO3-Pad15)" class="Default">
+    <net code="57" name="unconnected-(U1-IO3-Pad15)" class="Default">
       <node ref="U1" pin="15" pinfunction="IO3_15" pintype="passive+no_connect"/>
     </net>
-    <net code="59" name="unconnected-(U1-IO21-Pad23)" class="Default">
+    <net code="58" name="unconnected-(U1-IO21-Pad23)" class="Default">
       <node ref="U1" pin="23" pinfunction="IO21_23" pintype="passive+no_connect"/>
     </net>
-    <net code="60" name="unconnected-(U1-IO35-Pad28)" class="Default">
+    <net code="59" name="unconnected-(U1-IO35-Pad28)" class="Default">
       <node ref="U1" pin="28" pinfunction="IO35_28" pintype="passive+no_connect"/>
     </net>
-    <net code="61" name="unconnected-(U1-IO36-Pad29)" class="Default">
+    <net code="60" name="unconnected-(U1-IO36-Pad29)" class="Default">
       <node ref="U1" pin="29" pinfunction="IO36_29" pintype="passive+no_connect"/>
     </net>
-    <net code="62" name="unconnected-(U1-IO37-Pad30)" class="Default">
+    <net code="61" name="unconnected-(U1-IO37-Pad30)" class="Default">
       <node ref="U1" pin="30" pinfunction="IO37_30" pintype="passive+no_connect"/>
     </net>
-    <net code="63" name="unconnected-(U1-IO38-Pad31)" class="Default">
+    <net code="62" name="unconnected-(U1-IO38-Pad31)" class="Default">
       <node ref="U1" pin="31" pinfunction="IO38_31" pintype="passive+no_connect"/>
     </net>
-    <net code="64" name="unconnected-(U1-IO39-Pad32)" class="Default">
+    <net code="63" name="unconnected-(U1-IO39-Pad32)" class="Default">
       <node ref="U1" pin="32" pinfunction="IO39_32" pintype="passive+no_connect"/>
     </net>
-    <net code="65" name="unconnected-(U1-IO40-Pad33)" class="Default">
+    <net code="64" name="unconnected-(U1-IO40-Pad33)" class="Default">
       <node ref="U1" pin="33" pinfunction="IO40_33" pintype="passive+no_connect"/>
     </net>
-    <net code="66" name="unconnected-(U1-IO41-Pad34)" class="Default">
+    <net code="65" name="unconnected-(U1-IO41-Pad34)" class="Default">
       <node ref="U1" pin="34" pinfunction="IO41_34" pintype="passive+no_connect"/>
     </net>
-    <net code="67" name="unconnected-(U1-IO42-Pad35)" class="Default">
+    <net code="66" name="unconnected-(U1-IO42-Pad35)" class="Default">
       <node ref="U1" pin="35" pinfunction="IO42_35" pintype="passive+no_connect"/>
     </net>
-    <net code="68" name="unconnected-(U1-IO45-Pad26)" class="Default">
+    <net code="67" name="unconnected-(U1-IO45-Pad26)" class="Default">
       <node ref="U1" pin="26" pinfunction="IO45_26" pintype="passive+no_connect"/>
     </net>
-    <net code="69" name="unconnected-(U1-IO46-Pad16)" class="Default">
+    <net code="68" name="unconnected-(U1-IO46-Pad16)" class="Default">
       <node ref="U1" pin="16" pinfunction="IO46_16" pintype="passive+no_connect"/>
     </net>
-    <net code="70" name="unconnected-(U1-IO47-Pad24)" class="Default">
+    <net code="69" name="unconnected-(U1-IO47-Pad24)" class="Default">
       <node ref="U1" pin="24" pinfunction="IO47_24" pintype="passive+no_connect"/>
     </net>
-    <net code="71" name="unconnected-(U1-IO48-Pad25)" class="Default">
+    <net code="70" name="unconnected-(U1-IO48-Pad25)" class="Default">
       <node ref="U1" pin="25" pinfunction="IO48_25" pintype="passive+no_connect"/>
     </net>
-    <net code="72" name="unconnected-(U1-RXD0-Pad36)" class="Default">
+    <net code="71" name="unconnected-(U1-RXD0-Pad36)" class="Default">
       <node ref="U1" pin="36" pinfunction="RXD0_36" pintype="passive+no_connect"/>
     </net>
-    <net code="73" name="unconnected-(U1-TXD0-Pad37)" class="Default">
+    <net code="72" name="unconnected-(U1-TXD0-Pad37)" class="Default">
       <node ref="U1" pin="37" pinfunction="TXD0_37" pintype="passive+no_connect"/>
     </net>
-    <net code="74" name="unconnected-(U2-EN-Pad3)" class="Default">
+    <net code="73" name="unconnected-(U2-EN-Pad3)" class="Default">
       <node ref="U2" pin="3" pinfunction="EN_3" pintype="passive+no_connect"/>
     </net>
-    <net code="75" name="unconnected-(U5-LED1-Pad7)" class="Default">
+    <net code="74" name="unconnected-(U5-LED1-Pad7)" class="Default">
       <node ref="U5" pin="7" pinfunction="LED1_7" pintype="passive+no_connect"/>
     </net>
-    <net code="76" name="unconnected-(U5-LED3-Pad9)" class="Default">
+    <net code="75" name="unconnected-(U5-LED3-Pad9)" class="Default">
       <node ref="U5" pin="9" pinfunction="LED3_9" pintype="passive+no_connect"/>
     </net>
-    <net code="77" name="unconnected-(U5-LED5-Pad11)" class="Default">
+    <net code="76" name="unconnected-(U5-LED5-Pad11)" class="Default">
       <node ref="U5" pin="11" pinfunction="LED5_11" pintype="passive+no_connect"/>
     </net>
-    <net code="78" name="unconnected-(U5-LED7-Pad13)" class="Default">
+    <net code="77" name="unconnected-(U5-LED7-Pad13)" class="Default">
       <node ref="U5" pin="13" pinfunction="LED7_13" pintype="passive+no_connect"/>
     </net>
-    <net code="79" name="unconnected-(U5-LED9-Pad16)" class="Default">
+    <net code="78" name="unconnected-(U5-LED9-Pad16)" class="Default">
       <node ref="U5" pin="16" pinfunction="LED9_16" pintype="passive+no_connect"/>
     </net>
-    <net code="80" name="unconnected-(U5-LED13-Pad20)" class="Default">
+    <net code="79" name="unconnected-(U5-LED13-Pad20)" class="Default">
       <node ref="U5" pin="20" pinfunction="LED13_20" pintype="passive+no_connect"/>
     </net>
-    <net code="81" name="unconnected-(U11-~{Alert}-Pad3)" class="Default">
+    <net code="80" name="unconnected-(U11-~{Alert}-Pad3)" class="Default">
       <node ref="U11" pin="3" pinfunction="~{Alert}_3" pintype="open_collector+no_connect"/>
     </net>
-    <net code="82" name="unconnected-(USBC1-SBU1-PadA8)" class="Default">
+    <net code="81" name="unconnected-(USBC1-SBU1-PadA8)" class="Default">
       <node ref="USBC1" pin="A8" pinfunction="SBU1_A8" pintype="passive+no_connect"/>
     </net>
-    <net code="83" name="unconnected-(USBC1-SBU2-PadB8)" class="Default">
+    <net code="82" name="unconnected-(USBC1-SBU2-PadB8)" class="Default">
       <node ref="USBC1" pin="B8" pinfunction="SBU2_B8" pintype="passive+no_connect"/>
     </net>
   </nets>
