@@ -2,6 +2,16 @@
   "bom" : {
     "excluded" : [
       {
+        "reason" : "板上焊线焊盘，不是独立采购元件",
+        "ref" : "H3",
+        "value" : "SW"
+      },
+      {
+        "reason" : "板上焊线焊盘，不是独立采购元件",
+        "ref" : "H4",
+        "value" : "SW"
+      },
+      {
         "reason" : "标了不进 BOM",
         "ref" : "MH1",
         "value" : "M2"
@@ -1342,7 +1352,7 @@
         "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/011ec3e8cb1e825f6961d29bc4db4c7a.pdf?productCode=C2286",
         "description" : "LED SMD 0603 (1608 Metric)",
         "footprint" : "LED_SMD:LED_0603_1608Metric",
-        "id" : "lcsc:C2286|LED_SMD:LED_0603_1608Metric|工程:Current Rating=25mA（Ta=25℃绝对最大值，并受40mW最大功耗及温度降额限制）\u001fPolarity=厂家图编号1=A正极、2=K负极，绿色标记端=K；本板KiCad焊盘1=K、2=A，编号体系不同，按极性对应安装\u001fPower Rating=40mW（Ta=25℃绝对最大值）\u001fReverse Voltage=5V（绝对最大反向电压）\u001fTest Current=20mA（光电参数测试条件，不是运行电流设定）\u001f采购说明=0603英制/1608公制，1.6×0.8×0.6mm，正贴单色LED；正向压降见本项参数，不按5V反向耐压选供电|隐藏:Forward Current",
+        "id" : "lcsc:C2286|LED_SMD:LED_0603_1608Metric|工程:Current Rating=25mA（Ta=25℃绝对最大值，并受40mW最大功耗及温度降额限制）\u001fPinout=厂商图端子1=A、2=K；KiCad LED_0603封装焊盘1=K、2=A。编号体系不同，不能按数字1机械对齐；按阴极标记对位：LED1阴极接GND，LED2阴极接CHG_STAT。嘉立创料库零度方向及实物贴装预览尚未验证。\u001fPolarity=厂家图编号1=A正极、2=K负极，绿色标记端=K；本板KiCad焊盘1=K、2=A，编号体系不同，按极性对应安装\u001fPower Rating=40mW（Ta=25℃绝对最大值）\u001fReverse Voltage=5V（绝对最大反向电压）\u001fTest Current=20mA（光电参数测试条件，不是运行电流设定）\u001f采购说明=0603英制/1608公制，1.6×0.8×0.6mm，正贴单色LED；正向压降见本项参数，不按5V反向耐压选供电|隐藏:Forward Current",
         "lcsc" : "C2286",
         "manufacturer" : "Hubei KENTO Elec",
         "missingSpecs" : [
@@ -1360,7 +1370,7 @@
           "颜色/波长" : "Red",
           "额定电流" : "25mA（Ta=25℃绝对最大值，并受40mW最大功耗及温度降额限制）"
         },
-        "purchaseSpec" : "KT-0603R · LED_0603_1608Metric · 厂家料号 KT-0603R · 厂家 Hubei KENTO Elec · 颜色/波长 Red · 额定电流 25mA（Ta=25℃绝对最大值，并受40mW最大功耗及温度降额限制） · 正向压降 1.8V~2.4V · 极性/引脚 厂家图编号1=A正极、2=K负极，绿色标记端=K；本板KiCad焊盘1=K、2=A，编号体系不同，按极性对应安装 · Note 3.3V 电源指示 · Power Rating 40mW（Ta=25℃绝对最大值） · Reverse Voltage 5V（绝对最大反向电压） · Test Current 20mA（光电参数测试条件，不是运行电流设定） · 采购说明 0603英制/1608公制，1.6×0.8×0.6mm，正贴单色LED；正向压降见本项参数，不按5V反向耐压选供电 · Diode Configuration Discrete Diode · Lamp Holder Type 1.6mm x 0.8mm square LED · Lens Color Water Clear · Luminous Intensity 300mcd · 工作温度 -40℃~+85℃ · 商品封装 0603 · Peak Wavelength 645nm · Specification Source https://datasheet.lcsc.com/datasheet/pdf/011ec3e8cb1e825f6961d29bc4db4c7a.pdf?productCode=C2286 · Viewing Angle 120° · Wavelength 615nm~630nm",
+        "purchaseSpec" : "KT-0603R · LED_0603_1608Metric · 厂家料号 KT-0603R · 厂家 Hubei KENTO Elec · 颜色/波长 Red · 额定电流 25mA（Ta=25℃绝对最大值，并受40mW最大功耗及温度降额限制） · 正向压降 1.8V~2.4V · 极性/引脚 厂家图编号1=A正极、2=K负极，绿色标记端=K；本板KiCad焊盘1=K、2=A，编号体系不同，按极性对应安装 · Note 3.3V 电源指示 · Pinout 厂商图端子1=A、2=K；KiCad LED_0603封装焊盘1=K、2=A。编号体系不同，不能按数字1机械对齐；按阴极标记对位：LED1阴极接GND，LED2阴极接CHG_STAT。嘉立创料库零度方向及实物贴装预览尚未验证。 · Power Rating 40mW（Ta=25℃绝对最大值） · Reverse Voltage 5V（绝对最大反向电压） · Test Current 20mA（光电参数测试条件，不是运行电流设定） · 采购说明 0603英制/1608公制，1.6×0.8×0.6mm，正贴单色LED；正向压降见本项参数，不按5V反向耐压选供电 · Diode Configuration Discrete Diode · Lamp Holder Type 1.6mm x 0.8mm square LED · Lens Color Water Clear · Luminous Intensity 300mcd · 工作温度 -40℃~+85℃ · 商品封装 0603 · Peak Wavelength 645nm · Specification Source https://datasheet.lcsc.com/datasheet/pdf/011ec3e8cb1e825f6961d29bc4db4c7a.pdf?productCode=C2286 · Viewing Angle 120° · Wavelength 615nm~630nm",
         "purchaseTitle" : "KT-0603R · 正向压降 1.8V~2.4V · 颜色/波长 Red · 额定电流 25mA（Ta=25℃绝对最大值，并受40mW最大功耗及温度降额限制）",
         "purchased" : false,
         "quantity" : 1,
@@ -1376,7 +1386,7 @@
         "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/26e5131f4b051119ebc8b24acf5eb4fa.pdf?productCode=C2289",
         "description" : "LED SMD 0603 (1608 Metric)",
         "footprint" : "LED_SMD:LED_0603_1608Metric",
-        "id" : "lcsc:C2289|LED_SMD:LED_0603_1608Metric|工程:Current Rating=25mA（Ta=25℃绝对最大值，并受40mW最大功耗及温度降额限制）\u001fPolarity=厂家图编号1=A正极、2=K负极，绿色标记端=K；本板KiCad焊盘1=K、2=A，编号体系不同，按极性对应安装\u001fPower Rating=40mW（Ta=25℃绝对最大值）\u001fReverse Voltage=5V（绝对最大反向电压）\u001fTest Current=20mA（光电参数测试条件，不是运行电流设定）\u001f采购说明=0603英制/1608公制，1.6×0.8×0.6mm，正贴单色LED；正向压降见本项参数，不按5V反向耐压选供电|隐藏:Forward Current",
+        "id" : "lcsc:C2289|LED_SMD:LED_0603_1608Metric|工程:Current Rating=25mA（Ta=25℃绝对最大值，并受40mW最大功耗及温度降额限制）\u001fPinout=厂商图端子1=A、2=K；KiCad LED_0603封装焊盘1=K、2=A。编号体系不同，不能按数字1机械对齐；按阴极标记对位：LED1阴极接GND，LED2阴极接CHG_STAT。嘉立创料库零度方向及实物贴装预览尚未验证。\u001fPolarity=厂家图编号1=A正极、2=K负极，绿色标记端=K；本板KiCad焊盘1=K、2=A，编号体系不同，按极性对应安装\u001fPower Rating=40mW（Ta=25℃绝对最大值）\u001fReverse Voltage=5V（绝对最大反向电压）\u001fTest Current=20mA（光电参数测试条件，不是运行电流设定）\u001f采购说明=0603英制/1608公制，1.6×0.8×0.6mm，正贴单色LED；正向压降见本项参数，不按5V反向耐压选供电|隐藏:Forward Current",
         "lcsc" : "C2289",
         "manufacturer" : "Hubei KENTO Elec",
         "missingSpecs" : [
@@ -1394,7 +1404,7 @@
           "颜色/波长" : "Yellow Green",
           "额定电流" : "25mA（Ta=25℃绝对最大值，并受40mW最大功耗及温度降额限制）"
         },
-        "purchaseSpec" : "KT-0603YG · LED_0603_1608Metric · 厂家料号 KT-0603YG · 厂家 Hubei KENTO Elec · 颜色/波长 Yellow Green · 额定电流 25mA（Ta=25℃绝对最大值，并受40mW最大功耗及温度降额限制） · 正向压降 2V~2.2V · 极性/引脚 厂家图编号1=A正极、2=K负极，绿色标记端=K；本板KiCad焊盘1=K、2=A，编号体系不同，按极性对应安装 · Note 充电灯：亮=充电中，灭=充满或没在充，1Hz 闪=故障 · Power Rating 40mW（Ta=25℃绝对最大值） · Reverse Voltage 5V（绝对最大反向电压） · Test Current 20mA（光电参数测试条件，不是运行电流设定） · 采购说明 0603英制/1608公制，1.6×0.8×0.6mm，正贴单色LED；正向压降见本项参数，不按5V反向耐压选供电 · Diode Configuration Discrete Diode · Installation method Top-mount · Lamp Holder Type 1.6mm x 0.8mm square LED · Lens Color Water Clear · Luminous Intensity 30mcd~42mcd · 工作温度 -40℃~+85℃ · 商品封装 0603 · Peak Wavelength 576nm · Specification Source https://datasheet.lcsc.com/datasheet/pdf/26e5131f4b051119ebc8b24acf5eb4fa.pdf?productCode=C2289 · Viewing Angle 120° · Wavelength 567nm~573nm",
+        "purchaseSpec" : "KT-0603YG · LED_0603_1608Metric · 厂家料号 KT-0603YG · 厂家 Hubei KENTO Elec · 颜色/波长 Yellow Green · 额定电流 25mA（Ta=25℃绝对最大值，并受40mW最大功耗及温度降额限制） · 正向压降 2V~2.2V · 极性/引脚 厂家图编号1=A正极、2=K负极，绿色标记端=K；本板KiCad焊盘1=K、2=A，编号体系不同，按极性对应安装 · Note 充电灯：亮=充电中，灭=充满或没在充，1Hz 闪=故障 · Pinout 厂商图端子1=A、2=K；KiCad LED_0603封装焊盘1=K、2=A。编号体系不同，不能按数字1机械对齐；按阴极标记对位：LED1阴极接GND，LED2阴极接CHG_STAT。嘉立创料库零度方向及实物贴装预览尚未验证。 · Power Rating 40mW（Ta=25℃绝对最大值） · Reverse Voltage 5V（绝对最大反向电压） · Test Current 20mA（光电参数测试条件，不是运行电流设定） · 采购说明 0603英制/1608公制，1.6×0.8×0.6mm，正贴单色LED；正向压降见本项参数，不按5V反向耐压选供电 · Diode Configuration Discrete Diode · Installation method Top-mount · Lamp Holder Type 1.6mm x 0.8mm square LED · Lens Color Water Clear · Luminous Intensity 30mcd~42mcd · 工作温度 -40℃~+85℃ · 商品封装 0603 · Peak Wavelength 576nm · Specification Source https://datasheet.lcsc.com/datasheet/pdf/26e5131f4b051119ebc8b24acf5eb4fa.pdf?productCode=C2289 · Viewing Angle 120° · Wavelength 567nm~573nm",
         "purchaseTitle" : "KT-0603YG · 正向压降 2V~2.2V · 颜色/波长 Yellow Green · 额定电流 25mA（Ta=25℃绝对最大值，并受40mW最大功耗及温度降额限制）",
         "purchased" : false,
         "quantity" : 1,
@@ -1773,8 +1783,8 @@
         "category" : "连接器",
         "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/b2e703aa9fce7953dfb0131ef882a6f6.pdf?productCode=C163033",
         "description" : "JST ZH series connector, B2B-ZR",
-        "footprint" : "sesame_distro:JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical_Ring020",
-        "id" : "lcsc:C163033|sesame_distro:JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical_Ring020|工程:Gender=ZH系列板端公针座\u001fMating Part=JST ZHR-2 线端胶壳 + 2枚 SZH-002T-P0.5 压接母端子（AWG28~26、绝缘外径0.8~1.1mm）；更细线用 SZH-003T-P0.5（AWG32~28、外径0.5~0.9mm）\u001fOrientation=立式/顶部插入\u001fPitch=1.50mm\u001f采购说明=买 ZH 1.5mm 2P 配套线，不买PH 2.0mm或XH 2.5mm；线端胶壳和端子需另购，预压线成品须核对线序|隐藏:",
+        "footprint" : "sesame_distro:JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical_Ring020_Silk015",
+        "id" : "lcsc:C163033|sesame_distro:JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical_Ring020_Silk015|工程:Gender=ZH系列板端公针座\u001fMating Part=JST ZHR-2 线端胶壳 + 2枚 SZH-002T-P0.5 压接母端子（AWG28~26、绝缘外径0.8~1.1mm）；更细线用 SZH-003T-P0.5（AWG32~28、外径0.5~0.9mm）\u001fOrientation=立式/顶部插入\u001fPitch=1.50mm\u001f采购说明=买 ZH 1.5mm 2P 配套线，不买PH 2.0mm或XH 2.5mm；线端胶壳和端子需另购，预压线成品须核对线序|隐藏:",
         "lcsc" : "C163033",
         "manufacturer" : "JST",
         "missingSpecs" : [
@@ -1783,7 +1793,7 @@
         "modelRef" : "CN2",
         "mount" : "tht",
         "mpn" : "B2B-ZR-3.4(LF)(SN)",
-        "package" : "JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical_Ring020",
+        "package" : "JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical_Ring020_Silk015",
         "purchaseInstruction" : "按立创编号 C163033 购买；换品牌或型号前核对以下规格和引脚。",
         "purchaseParameters" : {
           "公母/接口类型" : "ZH系列板端公针座",
@@ -1794,7 +1804,7 @@
           "额定电压" : "50V",
           "额定电流" : "1A"
         },
-        "purchaseSpec" : "ZH1.5-2P CAM · JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical_Ring020 · 厂家料号 B2B-ZR-3.4(LF)(SN) · 厂家 JST · 针数/排数 1x02 · 间距 1.50mm · 公母/接口类型 ZH系列板端公针座 · 插接方向 立式/顶部插入 · 额定电压 50V · 额定电流 1A · 配套端子/插头 JST ZHR-2 线端胶壳 + 2枚 SZH-002T-P0.5 压接母端子（AWG28~26、绝缘外径0.8~1.1mm）；更细线用 SZH-003T-P0.5（AWG32~28、外径0.5~0.9mm） · Note ESP32S3-CAM 供电座，JST B2B-ZR-3.4（1.6 mm 板用长焊脚）：1 脚 CAM_5V（5V_SERVO 经 D2，约 5.3V）、2 脚 GND；和 XH2.54 的电池座 CN1 尺寸不同，插不错 · 采购说明 买 ZH 1.5mm 2P 配套线，不买PH 2.0mm或XH 2.5mm；线端胶壳和端子需另购，预压线成品须核对线序 · 颜色 White · Connector Type Through Hole · Contact Material Brass · Contact Plating Tin · Flame Retardant Rating UL94V-0 · Number of PINs 2P · Number of PINs Per Row 2 · Number of Rows 1 · 工作温度 -25℃~+85℃ · 商品封装 Through Hole,P=1.5mm · Pin Structure 1x2P · Plastic Material Glass fiber reinforced PA66 · Reference Series ZH · Specification Source https://www.jst.com/wp-content/uploads/2021/01/eZH-new.pdf · X-Length of Bottom Edge on Board (Spacing Line) 4.5mm",
+        "purchaseSpec" : "ZH1.5-2P CAM · JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical_Ring020_Silk015 · 厂家料号 B2B-ZR-3.4(LF)(SN) · 厂家 JST · 针数/排数 1x02 · 间距 1.50mm · 公母/接口类型 ZH系列板端公针座 · 插接方向 立式/顶部插入 · 额定电压 50V · 额定电流 1A · 配套端子/插头 JST ZHR-2 线端胶壳 + 2枚 SZH-002T-P0.5 压接母端子（AWG28~26、绝缘外径0.8~1.1mm）；更细线用 SZH-003T-P0.5（AWG32~28、外径0.5~0.9mm） · Note ESP32S3-CAM 供电座，JST B2B-ZR-3.4（1.6 mm 板用长焊脚）：1 脚 CAM_5V（5V_SERVO 经 D2，约 5.3V）、2 脚 GND；和 XH2.54 的电池座 CN1 尺寸不同，插不错 · 采购说明 买 ZH 1.5mm 2P 配套线，不买PH 2.0mm或XH 2.5mm；线端胶壳和端子需另购，预压线成品须核对线序 · 颜色 White · Connector Type Through Hole · Contact Material Brass · Contact Plating Tin · Flame Retardant Rating UL94V-0 · Number of PINs 2P · Number of PINs Per Row 2 · Number of Rows 1 · 工作温度 -25℃~+85℃ · 商品封装 Through Hole,P=1.5mm · Pin Structure 1x2P · Plastic Material Glass fiber reinforced PA66 · Reference Series ZH · Specification Source https://www.jst.com/wp-content/uploads/2021/01/eZH-new.pdf · X-Length of Bottom Edge on Board (Spacing Line) 4.5mm",
         "purchaseTitle" : "ZH1.5-2P CAM · 额定电压 50V · 针数/排数 1x02 · 间距 1.50mm",
         "purchased" : false,
         "quantity" : 1,
@@ -1809,8 +1819,8 @@
         "category" : "连接器",
         "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/ea5d0349a6c3a16363d489da6a84290b.pdf?productCode=C157978",
         "description" : "JST ZH series connector, B7B-ZR",
-        "footprint" : "sesame_distro:JST_ZH_B7B-ZR_1x07_P1.50mm_Vertical_Ring020",
-        "id" : "lcsc:C157978|sesame_distro:JST_ZH_B7B-ZR_1x07_P1.50mm_Vertical_Ring020|工程:Gender=ZH系列板端公针座\u001fMating Part=JST ZHR-7 线端胶壳 + 7枚 SZH-002T-P0.5 压接母端子（AWG28~26、绝缘外径0.8~1.1mm）；更细线用 SZH-003T-P0.5（AWG32~28、外径0.5~0.9mm）\u001fOrientation=立式/顶部插入\u001fPitch=1.50mm\u001f采购说明=买 ZH 1.5mm 7P 配套线，不买PH 2.0mm或XH 2.5mm；线端胶壳和端子需另购，预压线成品须核对线序|隐藏:",
+        "footprint" : "sesame_distro:JST_ZH_B7B-ZR_1x07_P1.50mm_Vertical_Ring020_Silk015",
+        "id" : "lcsc:C157978|sesame_distro:JST_ZH_B7B-ZR_1x07_P1.50mm_Vertical_Ring020_Silk015|工程:Gender=ZH系列板端公针座\u001fMating Part=JST ZHR-7 线端胶壳 + 7枚 SZH-002T-P0.5 压接母端子（AWG28~26、绝缘外径0.8~1.1mm）；更细线用 SZH-003T-P0.5（AWG32~28、外径0.5~0.9mm）\u001fOrientation=立式/顶部插入\u001fPitch=1.50mm\u001f采购说明=买 ZH 1.5mm 7P 配套线，不买PH 2.0mm或XH 2.5mm；线端胶壳和端子需另购，预压线成品须核对线序|隐藏:",
         "lcsc" : "C157978",
         "manufacturer" : "JST",
         "missingSpecs" : [
@@ -1819,7 +1829,7 @@
         "modelRef" : "JST1",
         "mount" : "tht",
         "mpn" : "B7B-ZR(LF)(SN)",
-        "package" : "JST_ZH_B7B-ZR_1x07_P1.50mm_Vertical_Ring020",
+        "package" : "JST_ZH_B7B-ZR_1x07_P1.50mm_Vertical_Ring020_Silk015",
         "purchaseInstruction" : "按立创编号 C157978 购买；换品牌或型号前核对以下规格和引脚。",
         "purchaseParameters" : {
           "公母/接口类型" : "ZH系列板端公针座",
@@ -1830,7 +1840,7 @@
           "额定电压" : "50V",
           "额定电流" : "1A"
         },
-        "purchaseSpec" : "ZH1.5-7P TFT · JST_ZH_B7B-ZR_1x07_P1.50mm_Vertical_Ring020 · 厂家料号 B7B-ZR(LF)(SN) · 厂家 JST · 针数/排数 1x07 · 间距 1.50mm · 公母/接口类型 ZH系列板端公针座 · 插接方向 立式/顶部插入 · 额定电压 50V · 额定电流 1A · 配套端子/插头 JST ZHR-7 线端胶壳 + 7枚 SZH-002T-P0.5 压接母端子（AWG28~26、绝缘外径0.8~1.1mm）；更细线用 SZH-003T-P0.5（AWG32~28、外径0.5~0.9mm） · Note 1.3 寸 ST7789 TFT 屏：GND VCC(3V3) SCL(IO11) SDA(IO12) RES(IO15) DC(IO14) BLK(IO13)，和屏幕排针同序，固件 n16r8 接法 · 采购说明 买 ZH 1.5mm 7P 配套线，不买PH 2.0mm或XH 2.5mm；线端胶壳和端子需另购，预压线成品须核对线序 · 颜色 White · Connector Type Through Hole · Contact Material Brass · Contact Plating Tin · Flame Retardant Rating UL94V-0 · Number of PINs 7P · Number of PINs Per Row 7 · Number of Rows 1 · 工作温度 -25℃~+85℃ · 商品封装 Through Hole,P=1.5mm · Pin Structure 1x7P · Plastic Material Glass fiber reinforced PA66 · Reference Series ZH · Specification Source https://www.jst.com/wp-content/uploads/2021/01/eZH-new.pdf · X-Length of Bottom Edge on Board (Spacing Line) 12mm",
+        "purchaseSpec" : "ZH1.5-7P TFT · JST_ZH_B7B-ZR_1x07_P1.50mm_Vertical_Ring020_Silk015 · 厂家料号 B7B-ZR(LF)(SN) · 厂家 JST · 针数/排数 1x07 · 间距 1.50mm · 公母/接口类型 ZH系列板端公针座 · 插接方向 立式/顶部插入 · 额定电压 50V · 额定电流 1A · 配套端子/插头 JST ZHR-7 线端胶壳 + 7枚 SZH-002T-P0.5 压接母端子（AWG28~26、绝缘外径0.8~1.1mm）；更细线用 SZH-003T-P0.5（AWG32~28、外径0.5~0.9mm） · Note 1.3 寸 ST7789 TFT 屏：GND VCC(3V3) SCL(IO11) SDA(IO12) RES(IO15) DC(IO14) BLK(IO13)，和屏幕排针同序，固件 n16r8 接法 · 采购说明 买 ZH 1.5mm 7P 配套线，不买PH 2.0mm或XH 2.5mm；线端胶壳和端子需另购，预压线成品须核对线序 · 颜色 White · Connector Type Through Hole · Contact Material Brass · Contact Plating Tin · Flame Retardant Rating UL94V-0 · Number of PINs 7P · Number of PINs Per Row 7 · Number of Rows 1 · 工作温度 -25℃~+85℃ · 商品封装 Through Hole,P=1.5mm · Pin Structure 1x7P · Plastic Material Glass fiber reinforced PA66 · Reference Series ZH · Specification Source https://www.jst.com/wp-content/uploads/2021/01/eZH-new.pdf · X-Length of Bottom Edge on Board (Spacing Line) 12mm",
         "purchaseTitle" : "ZH1.5-7P TFT · 额定电压 50V · 针数/排数 1x07 · 间距 1.50mm",
         "purchased" : false,
         "quantity" : 1,
@@ -1934,56 +1944,6 @@
           "BOOT",
           "RST"
         ]
-      },
-      {
-        "category" : "焊盘",
-        "description" : "Solder pad for the power switch wire",
-        "footprint" : "sesame_distro:WirePad_3.0x3.0_D1.5",
-        "id" : "SW|sesame_distro:WirePad_3.0x3.0_D1.5|SW · WirePad_3.0x3.0_D1.5 · 板上焊线位置，无独立元件；按连接需求购买导线 · Note 电源开关焊线孔，接SYS；不是地线。与另一焊孔通过外接开关相连 · 待核实 配套线束厂家未给出可核验线径/AWG，不能从1.5mm孔径推断允许电流；长度需按实际装配确定 · 采购说明 此项是PCB焊线孔，无独立电子元件。按工程已有方案使用拓竹SW101（XA007）开关板及配套XH2P线束，两根线各取正极，负极剪短绝缘；开关标12.6V/3A，舵机堵转可能超过3A|工程:待核实=配套线束厂家未给出可核验线径/AWG，不能从1.5mm孔径推断允许电流；长度需按实际装配确定\u001f采购说明=此项是PCB焊线孔，无独立电子元件。按工程已有方案使用拓竹SW101（XA007）开关板及配套XH2P线束，两根线各取正极，负极剪短绝缘；开关标12.6V/3A，舵机堵转可能超过3A|隐藏:",
-        "missingSpecs" : [
-          "线径"
-        ],
-        "mount" : "tht",
-        "package" : "WirePad_3.0x3.0_D1.5",
-        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
-        "purchaseParameters" : {
-
-        },
-        "purchaseSpec" : "SW · WirePad_3.0x3.0_D1.5 · 板上焊线位置，无独立元件；按连接需求购买导线 · Note 电源开关焊线孔，接SYS；不是地线。与另一焊孔通过外接开关相连 · 待核实 配套线束厂家未给出可核验线径/AWG，不能从1.5mm孔径推断允许电流；长度需按实际装配确定 · 采购说明 此项是PCB焊线孔，无独立电子元件。按工程已有方案使用拓竹SW101（XA007）开关板及配套XH2P线束，两根线各取正极，负极剪短绝缘；开关标12.6V/3A，舵机堵转可能超过3A",
-        "purchaseTitle" : "SW",
-        "purchased" : false,
-        "quantity" : 1,
-        "refs" : [
-          "H3"
-        ],
-        "side" : "top",
-        "specificationSource" : "工程README「电源和充电」及当前PCB网络：H3=SYS、H4=VSYS；线径未取得厂家资料",
-        "value" : "SW"
-      },
-      {
-        "category" : "焊盘",
-        "description" : "Solder pad for the power switch wire",
-        "footprint" : "sesame_distro:WirePad_3.0x3.0_D1.5",
-        "id" : "SW|sesame_distro:WirePad_3.0x3.0_D1.5|SW · WirePad_3.0x3.0_D1.5 · 板上焊线位置，无独立元件；按连接需求购买导线 · Note 电源开关焊线孔，接VSYS；不是地线。与另一焊孔通过外接开关相连 · 待核实 配套线束厂家未给出可核验线径/AWG，不能从1.5mm孔径推断允许电流；长度需按实际装配确定 · 采购说明 此项是PCB焊线孔，无独立电子元件。按工程已有方案使用拓竹SW101（XA007）开关板及配套XH2P线束，两根线各取正极，负极剪短绝缘；开关标12.6V/3A，舵机堵转可能超过3A|工程:待核实=配套线束厂家未给出可核验线径/AWG，不能从1.5mm孔径推断允许电流；长度需按实际装配确定\u001f采购说明=此项是PCB焊线孔，无独立电子元件。按工程已有方案使用拓竹SW101（XA007）开关板及配套XH2P线束，两根线各取正极，负极剪短绝缘；开关标12.6V/3A，舵机堵转可能超过3A|隐藏:",
-        "missingSpecs" : [
-          "线径"
-        ],
-        "mount" : "tht",
-        "package" : "WirePad_3.0x3.0_D1.5",
-        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
-        "purchaseParameters" : {
-
-        },
-        "purchaseSpec" : "SW · WirePad_3.0x3.0_D1.5 · 板上焊线位置，无独立元件；按连接需求购买导线 · Note 电源开关焊线孔，接VSYS；不是地线。与另一焊孔通过外接开关相连 · 待核实 配套线束厂家未给出可核验线径/AWG，不能从1.5mm孔径推断允许电流；长度需按实际装配确定 · 采购说明 此项是PCB焊线孔，无独立电子元件。按工程已有方案使用拓竹SW101（XA007）开关板及配套XH2P线束，两根线各取正极，负极剪短绝缘；开关标12.6V/3A，舵机堵转可能超过3A",
-        "purchaseTitle" : "SW",
-        "purchased" : false,
-        "quantity" : 1,
-        "refs" : [
-          "H4"
-        ],
-        "side" : "top",
-        "specificationSource" : "工程README「电源和充电」及当前PCB网络：H3=SYS、H4=VSYS；线径未取得厂家资料",
-        "value" : "SW"
       }
     ]
   },
@@ -2084,6 +2044,7 @@
     "C2286" : {
       "fields" : {
         "Current Rating" : "25mA（Ta=25℃绝对最大值，并受40mW最大功耗及温度降额限制）",
+        "Pinout" : "厂商图端子1=A、2=K；KiCad LED_0603封装焊盘1=K、2=A。编号体系不同，不能按数字1机械对齐；按阴极标记对位：LED1阴极接GND，LED2阴极接CHG_STAT。嘉立创料库零度方向及实物贴装预览尚未验证。",
         "Polarity" : "厂家图编号1=A正极、2=K负极，绿色标记端=K；本板KiCad焊盘1=K、2=A，编号体系不同，按极性对应安装",
         "Power Rating" : "40mW（Ta=25℃绝对最大值）",
         "Reverse Voltage" : "5V（绝对最大反向电压）",
@@ -2098,6 +2059,7 @@
     "C2289" : {
       "fields" : {
         "Current Rating" : "25mA（Ta=25℃绝对最大值，并受40mW最大功耗及温度降额限制）",
+        "Pinout" : "厂商图端子1=A、2=K；KiCad LED_0603封装焊盘1=K、2=A。编号体系不同，不能按数字1机械对齐；按阴极标记对位：LED1阴极接GND，LED2阴极接CHG_STAT。嘉立创料库零度方向及实物贴装预览尚未验证。",
         "Polarity" : "厂家图编号1=A正极、2=K负极，绿色标记端=K；本板KiCad焊盘1=K、2=A，编号体系不同，按极性对应安装",
         "Power Rating" : "40mW（Ta=25℃绝对最大值）",
         "Reverse Voltage" : "5V（绝对最大反向电压）",
