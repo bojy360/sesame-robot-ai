@@ -732,43 +732,6 @@
       },
       {
         "category" : "电阻",
-        "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C11702",
-        "description" : "Resistor SMD 0402 (1005 Metric)",
-        "footprint" : "Resistor_SMD:R_0402_1005Metric",
-        "id" : "lcsc:C11702|Resistor_SMD:R_0402_1005Metric",
-        "lcsc" : "C11702",
-        "manufacturer" : "UNI-ROYAL",
-        "missingSpecs" : [
-
-        ],
-        "modelRef" : "R3",
-        "mount" : "smd",
-        "mpn" : "0402WGF1001TCE",
-        "package" : "R_0402_1005Metric",
-        "procurementPackageSize" : "0402",
-        "purchaseInstruction" : "按立创编号 C11702 购买；换品牌或型号前核对以下规格和引脚。",
-        "purchaseParameters" : {
-          "功率" : "62.5mW",
-          "数值" : "1000.0",
-          "温度系数" : "±100ppm/℃",
-          "电阻类型" : "Thick Film Resistor",
-          "精度" : "±1%",
-          "耐压" : "50V"
-        },
-        "purchaseSpec" : "1k · 封装 0402（英制） · 厂家料号 0402WGF1001TCE · 厂家 UNI-ROYAL · 精度 ±1% · 功率 62.5mW · 耐压 50V · 工作温度 -55℃~+155℃ · 温度系数 ±100ppm/℃ · Type Thick Film Resistor\nR24：1k · 封装 0402（英制） · 厂家料号 0402WGF1001TCE · 厂家 UNI-ROYAL · 精度 ±1% · 功率 62.5mW · 耐压 50V · Note 充电灯限流 · 工作温度 -55℃~+155℃ · 温度系数 ±100ppm/℃ · Type Thick Film Resistor",
-        "purchaseTitle" : "0402-1K 50V ±1% 62.5mW",
-        "purchased" : false,
-        "quantity" : 2,
-        "refs" : [
-          "R3",
-          "R24"
-        ],
-        "side" : "top",
-        "specificationSource" : "https://www.lcsc.com/product-detail/C11702.html",
-        "value" : "1k"
-      },
-      {
-        "category" : "电阻",
         "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25900",
         "description" : "Resistor SMD 0402 (1005 Metric)",
         "footprint" : "Resistor_SMD:R_0402_1005Metric",
@@ -1346,74 +1309,6 @@
         "side" : "top",
         "specificationSource" : "https://datasheet.lcsc.com/datasheet/pdf/c7a6590686b7be2f86b8eed4480e569c.pdf?productCode=C191023",
         "value" : "1N5819WS"
-      },
-      {
-        "category" : "指示灯",
-        "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/011ec3e8cb1e825f6961d29bc4db4c7a.pdf?productCode=C2286",
-        "description" : "LED SMD 0603 (1608 Metric)",
-        "footprint" : "LED_SMD:LED_0603_1608Metric",
-        "id" : "lcsc:C2286|LED_SMD:LED_0603_1608Metric|工程:Current Rating=25mA（Ta=25℃绝对最大值，并受40mW最大功耗及温度降额限制）\u001fPinout=厂商图端子1=A、2=K；KiCad LED_0603封装焊盘1=K、2=A。编号体系不同，不能按数字1机械对齐；按阴极标记对位：LED1阴极接GND，LED2阴极接CHG_STAT。嘉立创料库零度方向及实物贴装预览尚未验证。\u001fPolarity=厂家图编号1=A正极、2=K负极，绿色标记端=K；本板KiCad焊盘1=K、2=A，编号体系不同，按极性对应安装\u001fPower Rating=40mW（Ta=25℃绝对最大值）\u001fReverse Voltage=5V（绝对最大反向电压）\u001fTest Current=20mA（光电参数测试条件，不是运行电流设定）\u001f采购说明=0603英制/1608公制，1.6×0.8×0.6mm，正贴单色LED；正向压降见本项参数，不按5V反向耐压选供电|隐藏:Forward Current",
-        "lcsc" : "C2286",
-        "manufacturer" : "Hubei KENTO Elec",
-        "missingSpecs" : [
-
-        ],
-        "modelRef" : "LED1",
-        "mount" : "smd",
-        "mpn" : "KT-0603R",
-        "package" : "LED_0603_1608Metric",
-        "procurementPackageSize" : "0603",
-        "purchaseInstruction" : "按立创编号 C2286 购买；换品牌或型号前核对以下规格和引脚。",
-        "purchaseParameters" : {
-          "极性/引脚" : "厂家图编号1=A正极、2=K负极，绿色标记端=K；本板KiCad焊盘1=K、2=A，编号体系不同，按极性对应安装",
-          "正向压降" : "1.8V~2.4V",
-          "颜色/波长" : "Red",
-          "额定电流" : "25mA（Ta=25℃绝对最大值，并受40mW最大功耗及温度降额限制）"
-        },
-        "purchaseSpec" : "KT-0603R · LED_0603_1608Metric · 厂家料号 KT-0603R · 厂家 Hubei KENTO Elec · 颜色/波长 Red · 额定电流 25mA（Ta=25℃绝对最大值，并受40mW最大功耗及温度降额限制） · 正向压降 1.8V~2.4V · 极性/引脚 厂家图编号1=A正极、2=K负极，绿色标记端=K；本板KiCad焊盘1=K、2=A，编号体系不同，按极性对应安装 · Note 3.3V 电源指示 · Pinout 厂商图端子1=A、2=K；KiCad LED_0603封装焊盘1=K、2=A。编号体系不同，不能按数字1机械对齐；按阴极标记对位：LED1阴极接GND，LED2阴极接CHG_STAT。嘉立创料库零度方向及实物贴装预览尚未验证。 · Power Rating 40mW（Ta=25℃绝对最大值） · Reverse Voltage 5V（绝对最大反向电压） · Test Current 20mA（光电参数测试条件，不是运行电流设定） · 采购说明 0603英制/1608公制，1.6×0.8×0.6mm，正贴单色LED；正向压降见本项参数，不按5V反向耐压选供电 · Diode Configuration Discrete Diode · Lamp Holder Type 1.6mm x 0.8mm square LED · Lens Color Water Clear · Luminous Intensity 300mcd · 工作温度 -40℃~+85℃ · 商品封装 0603 · Peak Wavelength 645nm · Specification Source https://datasheet.lcsc.com/datasheet/pdf/011ec3e8cb1e825f6961d29bc4db4c7a.pdf?productCode=C2286 · Viewing Angle 120° · Wavelength 615nm~630nm",
-        "purchaseTitle" : "KT-0603R · 正向压降 1.8V~2.4V · 颜色/波长 Red · 额定电流 25mA（Ta=25℃绝对最大值，并受40mW最大功耗及温度降额限制）",
-        "purchased" : false,
-        "quantity" : 1,
-        "refs" : [
-          "LED1"
-        ],
-        "side" : "top",
-        "specificationSource" : "https://datasheet.lcsc.com/datasheet/pdf/011ec3e8cb1e825f6961d29bc4db4c7a.pdf?productCode=C2286",
-        "value" : "KT-0603R"
-      },
-      {
-        "category" : "指示灯",
-        "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/26e5131f4b051119ebc8b24acf5eb4fa.pdf?productCode=C2289",
-        "description" : "LED SMD 0603 (1608 Metric)",
-        "footprint" : "LED_SMD:LED_0603_1608Metric",
-        "id" : "lcsc:C2289|LED_SMD:LED_0603_1608Metric|工程:Current Rating=25mA（Ta=25℃绝对最大值，并受40mW最大功耗及温度降额限制）\u001fPinout=厂商图端子1=A、2=K；KiCad LED_0603封装焊盘1=K、2=A。编号体系不同，不能按数字1机械对齐；按阴极标记对位：LED1阴极接GND，LED2阴极接CHG_STAT。嘉立创料库零度方向及实物贴装预览尚未验证。\u001fPolarity=厂家图编号1=A正极、2=K负极，绿色标记端=K；本板KiCad焊盘1=K、2=A，编号体系不同，按极性对应安装\u001fPower Rating=40mW（Ta=25℃绝对最大值）\u001fReverse Voltage=5V（绝对最大反向电压）\u001fTest Current=20mA（光电参数测试条件，不是运行电流设定）\u001f采购说明=0603英制/1608公制，1.6×0.8×0.6mm，正贴单色LED；正向压降见本项参数，不按5V反向耐压选供电|隐藏:Forward Current",
-        "lcsc" : "C2289",
-        "manufacturer" : "Hubei KENTO Elec",
-        "missingSpecs" : [
-
-        ],
-        "modelRef" : "LED2",
-        "mount" : "smd",
-        "mpn" : "KT-0603YG",
-        "package" : "LED_0603_1608Metric",
-        "procurementPackageSize" : "0603",
-        "purchaseInstruction" : "按立创编号 C2289 购买；换品牌或型号前核对以下规格和引脚。",
-        "purchaseParameters" : {
-          "极性/引脚" : "厂家图编号1=A正极、2=K负极，绿色标记端=K；本板KiCad焊盘1=K、2=A，编号体系不同，按极性对应安装",
-          "正向压降" : "2V~2.2V",
-          "颜色/波长" : "Yellow Green",
-          "额定电流" : "25mA（Ta=25℃绝对最大值，并受40mW最大功耗及温度降额限制）"
-        },
-        "purchaseSpec" : "KT-0603YG · LED_0603_1608Metric · 厂家料号 KT-0603YG · 厂家 Hubei KENTO Elec · 颜色/波长 Yellow Green · 额定电流 25mA（Ta=25℃绝对最大值，并受40mW最大功耗及温度降额限制） · 正向压降 2V~2.2V · 极性/引脚 厂家图编号1=A正极、2=K负极，绿色标记端=K；本板KiCad焊盘1=K、2=A，编号体系不同，按极性对应安装 · Note 充电灯：亮=充电中，灭=充满或没在充，1Hz 闪=故障 · Pinout 厂商图端子1=A、2=K；KiCad LED_0603封装焊盘1=K、2=A。编号体系不同，不能按数字1机械对齐；按阴极标记对位：LED1阴极接GND，LED2阴极接CHG_STAT。嘉立创料库零度方向及实物贴装预览尚未验证。 · Power Rating 40mW（Ta=25℃绝对最大值） · Reverse Voltage 5V（绝对最大反向电压） · Test Current 20mA（光电参数测试条件，不是运行电流设定） · 采购说明 0603英制/1608公制，1.6×0.8×0.6mm，正贴单色LED；正向压降见本项参数，不按5V反向耐压选供电 · Diode Configuration Discrete Diode · Installation method Top-mount · Lamp Holder Type 1.6mm x 0.8mm square LED · Lens Color Water Clear · Luminous Intensity 30mcd~42mcd · 工作温度 -40℃~+85℃ · 商品封装 0603 · Peak Wavelength 576nm · Specification Source https://datasheet.lcsc.com/datasheet/pdf/26e5131f4b051119ebc8b24acf5eb4fa.pdf?productCode=C2289 · Viewing Angle 120° · Wavelength 567nm~573nm",
-        "purchaseTitle" : "KT-0603YG · 正向压降 2V~2.2V · 颜色/波长 Yellow Green · 额定电流 25mA（Ta=25℃绝对最大值，并受40mW最大功耗及温度降额限制）",
-        "purchased" : false,
-        "quantity" : 1,
-        "refs" : [
-          "LED2"
-        ],
-        "side" : "top",
-        "specificationSource" : "https://datasheet.lcsc.com/datasheet/pdf/26e5131f4b051119ebc8b24acf5eb4fa.pdf?productCode=C2289",
-        "value" : "KT-0603YG"
       },
       {
         "category" : "指示灯",

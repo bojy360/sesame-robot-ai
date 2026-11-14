@@ -6471,37 +6471,16 @@
 	(global_label "EN" (shape passive) (at 403.86 154.94 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "a8ddac91-c17f-53a8-a18c-4027aae51e21") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 403.86 154.94 0) (effects (font (size 1.27 1.27)) (hide yes))))
 	(wire (pts (xy 416.56 154.94) (xy 419.1 154.94)) (stroke (width 0) (type default)) (uuid "68cad14f-a917-5df4-9fc7-f777cfef729e"))
 	(global_label "GND" (shape passive) (at 419.1 154.94 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "1240d084-f9a9-51c1-bd35-3d5e7639fb39") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 419.1 154.94 0) (effects (font (size 1.27 1.27)) (hide yes))))
-	(symbol (lib_id "Device:LED") (at 444.5 154.94 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "6c29f961-f5db-5e13-a87b-11863bb40c41")
-		(property "Reference" "LED1" (at 444.5 152.17 0) (effects (font (size 1.27 1.27))))
-		(property "Value" "KT-0603R" (at 444.5 159.426 0) (effects (font (size 1.27 1.27))))
-		(property "Footprint" "LED_SMD:LED_0603_1608Metric" (at 444.5 161.726 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Datasheet" "" (at 444.5 161.726 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Description" "" (at 444.5 161.726 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "LCSC" "C2286" (at 444.5 161.726 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Note" "3.3V 电源指示" (at 444.5 161.726 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "595e850d-1ad4-568b-81f8-89f070cf9319"))
-		(pin "2" (uuid "a38bdf9b-d359-537f-b939-775a5fa217b2"))
-		(instances (project "sesame-distro-v4" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "LED1") (unit 1))))
-	)
-	(wire (pts (xy 440.69 154.94) (xy 438.15 154.94)) (stroke (width 0) (type default)) (uuid "474b9d2c-bb04-5f96-86cd-0e7970e3257f"))
-	(global_label "GND" (shape passive) (at 438.15 154.94 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "5d177ae2-7b75-51af-884e-b11aaec65349") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 438.15 154.94 0) (effects (font (size 1.27 1.27)) (hide yes))))
-	(wire (pts (xy 448.31 154.94) (xy 450.85 154.94)) (stroke (width 0) (type default)) (uuid "c3f28670-0ac5-56c6-8523-4757b4acb8fb"))
-	(global_label "LED_A" (shape passive) (at 450.85 154.94 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "2c1845dc-f3e5-55eb-8ee6-cabc5b34a8bd") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 450.85 154.94 0) (effects (font (size 1.27 1.27)) (hide yes))))
-	(symbol (lib_id "Device:R") (at 467.36 165.1 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "1be61920-752d-546c-9f9f-9044dd0343b3")
-		(property "Reference" "R3" (at 467.36 159.79 0) (effects (font (size 1.27 1.27))))
-		(property "Value" "1k" (at 467.36 171.11 0) (effects (font (size 1.27 1.27))))
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 467.36 173.41 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Datasheet" "" (at 467.36 173.41 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Description" "" (at 467.36 173.41 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "LCSC" "C11702" (at 467.36 173.41 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "03c15795-2ec4-5eed-9d59-478a038b1ac0"))
-		(pin "2" (uuid "3ac0cd6e-ffca-5990-b9e7-76b24de52081"))
-		(instances (project "sesame-distro-v4" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "R3") (unit 1))))
-	)
-	(wire (pts (xy 467.36 161.29) (xy 467.36 158.75)) (stroke (width 0) (type default)) (uuid "de23ade4-86d8-5112-8647-a35850bf28b3"))
-	(global_label "3V3" (shape passive) (at 467.36 158.75 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "9a1d4420-ab01-56bb-ba66-e4d69a4917e5") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 467.36 158.75 0) (effects (font (size 1.27 1.27)) (hide yes))))
-	(wire (pts (xy 467.36 168.91) (xy 467.36 171.45)) (stroke (width 0) (type default)) (uuid "caefcd9f-350a-5c2b-b226-90d59263f179"))
-	(global_label "LED_A" (shape passive) (at 467.36 171.45 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "af1d6879-0412-5429-87eb-7c8023f1a7b2") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 467.36 171.45 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
 	(rectangle (start 344 30) (end 494 186.87) (stroke (width 0.3) (type dash)) (fill (type none)) (uuid "d838b0a2-d657-5eec-9957-0c65fb875d78"))
 	(text "扩展排针 / 屏幕座 / 摄像头供电" (exclude_from_sim no) (at 346 204.87 0) (effects (font (size 3 3) (bold yes)) (justify left bottom)) (uuid "a57db22d-ca79-5301-b044-5bc5875c4c35"))
 	(text "U6 扩展：GND 3V3 5V IO1 IO2 IO4 IO5 IO6 IO7 IO10（空着的 GPIO）；JST1 屏幕：GND 3V3 IO11 IO12 IO15 IO14 IO13" (exclude_from_sim no) (at 346 209.87 0) (effects (font (size 2 2)) (justify left bottom)) (uuid "c08e6fcd-1264-5f0b-84d7-40ae301f4175"))
@@ -7077,8 +7056,8 @@
 		(pin "29" (uuid "a3e9e533-6dcb-472e-bf09-66abaded9bbe"))
 		(instances (project "sesame-distro-v4" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "U9") (unit 1))))
 	)
-	(wire (pts (xy 71.12 408.94) (xy 73.66 408.94)) (stroke (width 0) (type default)) (uuid "683d6d4f-100a-4fc0-9402-535f1ae5d4f8"))
-	(global_label "CHG_STAT" (shape passive) (at 73.66 408.94 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "b6370bf4-33f8-4bfe-bf20-7b9662f15395") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 73.66 408.94 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	
+	
 	(wire (pts (xy 50.8 378.46) (xy 48.26 378.46)) (stroke (width 0) (type default)) (uuid "4bfb6b73-e239-471a-9df5-2f6f36e1a86d"))
 	(global_label "VBUS" (shape passive) (at 48.26 378.46 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "9a4fc0c3-1c38-4025-932c-7547713837a7") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 48.26 378.46 0) (effects (font (size 1.27 1.27)) (hide yes))))
 	(wire (pts (xy 71.12 383.54) (xy 73.66 383.54)) (stroke (width 0) (type default)) (uuid "adda4c73-c952-465a-b8f8-f6b39ab6a6a3"))
@@ -7502,38 +7481,16 @@
 	(global_label "CC2" (shape passive) (at 142.24 430.53 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "795ac80b-e298-4248-923a-5c18e4d17e0d") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 142.24 430.53 0) (effects (font (size 1.27 1.27)) (hide yes))))
 	(wire (pts (xy 142.24 440.69) (xy 142.24 443.23)) (stroke (width 0) (type default)) (uuid "cd1d57da-cd56-43ec-9012-9354e42f47cf"))
 	(global_label "GND" (shape passive) (at 142.24 443.23 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "5db6480f-9bbe-4066-b8a4-5778684dc841") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 142.24 443.23 0) (effects (font (size 1.27 1.27)) (hide yes))))
-	(symbol (lib_id "Device:R") (at 162.56 436.88 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "cd0cffd0-7d7f-44db-adeb-01fb2e2634bf")
-		(property "Reference" "R24" (at 165.56 430.88 0) (effects (font (size 1.27 1.27))))
-		(property "Value" "1k" (at 165.56 433.42 0) (effects (font (size 1.27 1.27))))
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 165.56 436.88 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Datasheet" "" (at 165.56 436.88 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Description" "" (at 165.56 436.88 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "LCSC" "C11702" (at 165.56 436.88 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Note" "充电灯限流" (at 165.56 436.88 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "89eda50e-64e2-4923-9064-3cb5c2b397cd"))
-		(pin "2" (uuid "73a5d222-4f6d-4b02-9fc9-37acadb49a54"))
-		(instances (project "sesame-distro-v4" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "R24") (unit 1))))
-	)
-	(wire (pts (xy 162.56 433.07) (xy 162.56 430.53)) (stroke (width 0) (type default)) (uuid "043e1a3f-b34e-4e02-8562-a78e55dbe700"))
-	(global_label "3V3" (shape passive) (at 162.56 430.53 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "7e51abbe-6906-4426-8a43-bab34f7c8c99") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 162.56 430.53 0) (effects (font (size 1.27 1.27)) (hide yes))))
-	(wire (pts (xy 162.56 440.69) (xy 162.56 443.23)) (stroke (width 0) (type default)) (uuid "8b033d31-6317-4b9d-8847-4bd7a862cef3"))
-	(global_label "CHG_LED_A" (shape passive) (at 162.56 443.23 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "57811159-bcba-44de-90f7-470bbb832ab2") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 162.56 443.23 0) (effects (font (size 1.27 1.27)) (hide yes))))
-	(symbol (lib_id "Device:LED") (at 182.88 436.88 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "80030d69-96d1-4a11-9068-5d3fa166b14e")
-		(property "Reference" "LED2" (at 185.88 430.88 0) (effects (font (size 1.27 1.27))))
-		(property "Value" "KT-0603YG" (at 185.88 433.42 0) (effects (font (size 1.27 1.27))))
-		(property "Footprint" "LED_SMD:LED_0603_1608Metric" (at 185.88 436.88 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Datasheet" "" (at 185.88 436.88 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Description" "" (at 185.88 436.88 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "LCSC" "C2289" (at 185.88 436.88 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Note" "充电灯：亮=充电中，灭=充满或没在充，1Hz 闪=故障" (at 185.88 436.88 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "17c960ae-a2ac-47fb-a375-0b0df29b534c"))
-		(pin "2" (uuid "dd5c88bd-ba80-4dc4-8520-cc33cbb0635c"))
-		(instances (project "sesame-distro-v4" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "LED2") (unit 1))))
-	)
-	(wire (pts (xy 179.07 436.88) (xy 176.53 436.88)) (stroke (width 0) (type default)) (uuid "bde7234f-8cad-4fd0-aa3b-928783ff8a89"))
-	(global_label "CHG_STAT" (shape passive) (at 176.53 436.88 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "e6126fb5-9220-439a-903c-d6c271c151dc") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 176.53 436.88 0) (effects (font (size 1.27 1.27)) (hide yes))))
-	(wire (pts (xy 186.69 436.88) (xy 189.23 436.88)) (stroke (width 0) (type default)) (uuid "3b1be1dc-92a8-4ff9-a4db-d5b3395d1268"))
-	(global_label "CHG_LED_A" (shape passive) (at 189.23 436.88 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "ce1d148c-dad3-4290-9bfe-709afc8fd4c6") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 189.23 436.88 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
 	(symbol (lib_id "Device:Fuse") (at 203.2 436.88 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "4bb33ec8-b7d1-4209-a599-b111cd5a9d35")
 		(property "Reference" "F1" (at 206.2 430.88 0) (effects (font (size 1.27 1.27))))
 		(property "Value" "5A" (at 206.2 433.42 0) (effects (font (size 1.27 1.27))))
@@ -7745,4 +7702,6 @@
 	(wire (pts (xy 546.1 393.7) (xy 543.56 393.7)) (stroke (width 0) (type default)) (uuid "a379b1bf-1f2a-5466-8ff3-20e6ba8355b2"))
 	(global_label "RGB_G_K" (shape passive) (at 543.56 393.7 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "999084be-229a-5910-be6a-350d0d83514b") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 543.56 393.7 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (text "RGB STATUS：IO16 红 / IO17 绿 / IO18 蓝；高电平点亮；5V_SERVO供电；复位熄灭" (at 342.9 353.06 0) (effects (font (size 2 2)) (justify left bottom)) (uuid "5f4c9aa6-bf31-54d7-a250-1bc15728ec0f"))
+
+	(no_connect (at 71.12 408.94) (uuid "2c341c99-65c0-4012-b087-039d3fe97900"))
 )
