@@ -1,0 +1,110 @@
+{
+  "automaticActions": [],
+  "blocking": [],
+  "board": "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/kicad/sesame-distro-v4.1.kicad_pcb",
+  "canExportAssemblyReview": false,
+  "checkEngine": "kicad",
+  "current": true,
+  "electricalDCVerified": false,
+  "electricalFunctionVerified": false,
+  "electricalSignalVerified": false,
+  "electricalTransientVerified": false,
+  "fab": "KiCad 工程规则",
+  "items": [
+    {
+      "blocksAssembly": false,
+      "blocksManufacturing": false,
+      "blocksProduction": false,
+      "id": "1.1",
+      "moreProblems": 0,
+      "problems": [],
+      "scope": "manufacturing",
+      "status": "pass",
+      "summary": "没有问题（查的是存盘的原理图，原理图编辑器里没保存的修改不算）",
+      "title": "ERC 电气规则"
+    },
+    {
+      "blocksAssembly": false,
+      "blocksManufacturing": false,
+      "blocksProduction": false,
+      "id": "1.2",
+      "moreProblems": 0,
+      "problems": [],
+      "scope": "manufacturing",
+      "status": "pass",
+      "summary": "一致",
+      "title": "原理图和 PCB 一致"
+    },
+    {
+      "blocksAssembly": false,
+      "blocksManufacturing": false,
+      "blocksProduction": false,
+      "id": "2.1",
+      "moreProblems": 0,
+      "problems": [],
+      "scope": "manufacturing",
+      "status": "pass",
+      "summary": "0 个错误，0 个警告（KiCad 10.0.6）",
+      "title": "KiCad DRC"
+    },
+    {
+      "blocksAssembly": false,
+      "blocksManufacturing": false,
+      "blocksProduction": false,
+      "id": "2.2",
+      "moreProblems": 0,
+      "problems": [],
+      "scope": "manufacturing",
+      "status": "pass",
+      "summary": "全部连通",
+      "title": "全部布通"
+    },
+    {
+      "blocksAssembly": false,
+      "blocksManufacturing": false,
+      "blocksProduction": false,
+      "id": "5.1",
+      "moreProblems": 0,
+      "problems": [],
+      "scope": "manufacturing",
+      "status": "skipped",
+      "summary": "检查完成后可导出",
+      "title": "KiCad 导出生产文件"
+    },
+    {
+      "blocksAssembly": false,
+      "blocksManufacturing": false,
+      "blocksProduction": false,
+      "id": "5.2",
+      "moreProblems": 0,
+      "problems": [],
+      "scope": "manufacturing",
+      "status": "skipped",
+      "summary": "导出后检查",
+      "title": "制造文件完整性"
+    },
+    {
+      "blocksAssembly": false,
+      "blocksManufacturing": false,
+      "blocksProduction": false,
+      "id": "5.4",
+      "moreProblems": 0,
+      "problems": [],
+      "scope": "assembly",
+      "status": "skipped",
+      "summary": "导出后检查",
+      "title": "贴装文件一致性"
+    }
+  ],
+  "mode": "unified",
+  "readyForAssembly": false,
+  "readyForBareBoard": false,
+  "readyForProduction": true,
+  "readyToOrder": false,
+  "releaseSummary": "KiCad 检查完成，可导出打板资料；电路功能需单独仿真或样板验证",
+  "unverified": [
+    "5.1 KiCad 导出生产文件：检查完成后可导出",
+    "5.2 制造文件完整性：导出后检查",
+    "5.4 贴装文件一致性：导出后检查"
+  ]
+}

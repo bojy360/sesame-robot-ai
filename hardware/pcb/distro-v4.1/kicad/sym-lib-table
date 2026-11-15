@@ -1,4 +1,1 @@
-(sym_lib_table
-  (version 7)
-  (lib (name "sesame_distro")(type "KiCad")(uri "${KIPRJMOD}/lib/sesame_distro.kicad_sym")(options "")(descr ""))
-)
+(sym_lib_table (version 7) (lib (name "sesame_distro") (type "KiCad") (uri "${KIPRJMOD}/lib/sesame_distro.kicad_sym") (options "") (descr "")) (lib (name "Draft") (type "KiCad") (uri "${KIPRJMOD}/lib/Draft.kicad_sym") (options "") (descr "LM66100: TI SLVSEZ8A pin map, project-local electrical draft")))

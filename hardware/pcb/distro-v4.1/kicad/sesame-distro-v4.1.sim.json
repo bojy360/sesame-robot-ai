@@ -4,12 +4,12 @@
     "outer_um" : 35,
     "plating_um" : 20
   },
-  "description" : "V4.1 电池供电与端口边界直流模型；双降压为带输入功率守恒和占空比上限的反馈平均模型，不能替代开关/补偿/固件/实物验证。电池PC003为用户资料，舵机与外设电流是扫描预算，不是实测。 运行边界：CN1插座端带载电压6.4–8.45V；不得把6.4V空载电池电压减去内阻压降后再当作正常运行下限。外部电池内阻与过载另存诊断扫描。 用户确认舵机分时工作，整机持续输入预算3A；1.8A舵机总电流为工程验证包络，不代表十路同时工作。逐接口集中负载检验铜路最差分配。 平均模型的固定压降已替换为占空比加权导通电阻及续流压降，不用固定250mV代表所有负载。 屏幕购买页仅标3.3V，新增保守上限筛查；现有±5%逻辑窗口不代表屏幕厂家容差。",
-  "designKey" : "5b253c7a232947ff",
+  "description" : "V4.1 电池供电与端口边界直流模型；双降压为带输入功率守恒和占空比上限的反馈平均模型，不能替代开关/补偿/固件/实物验证。电池PC003为用户资料，舵机与外设电流是扫描预算，不是实测。 运行边界：CN1插座端带载电压6.4–8.45V；不得把6.4V空载电池电压减去内阻压降后再当作正常运行下限。外部电池内阻与过载另存诊断扫描。 用户确认舵机分时工作，整机持续输入预算3A；1.8A舵机总电流为工程验证包络，不代表十路同时工作。逐接口集中负载检验铜路最差分配。 平均模型的固定压降已替换为占空比加权导通电阻及续流压降，不用固定250mV代表所有负载。 屏幕购买页仅标3.3V，新增保守上限筛查；现有±5%逻辑窗口不代表屏幕厂家容差。 电气修改草案：R6=43kΩ使逻辑标称3.18V；新增AP63205固定5V和LM66100供相机，D2不贴。新增器件是平均直流模型，未完成厂商开关/反向切换瞬态验证，不能据此宣称整板电气功能通过。 本轮复核：F1典型冷阻22mΩ并独立扫描50mΩ；新增80/90%效率、GPIO低电平及最高输入最大负载。所有数值依工程预算，半导体热额定与模块规格未知逐项保留。 2026-11-15：SPI默认10MHz；铜路局部补强不移动任何85个封装/接口/板框；LM66100补独立宏模型回归，PWM覆盖S0-S9，USB增加板级分段路径依据，原有未验证缺口保持阻断。 2026-11-15商城现货替换：C27改0805 C15850；LED3改TUOZHAN C2827321，按真实1蓝K/2共阳/3绿K/4红K同步端点与静态应力；动态、光学和实物验证缺口保留。",
+  "designKey" : "-154343921e0c130",
   "draft" : false,
   "functions" : [
     {
-      "basis" : "用户PC003电池3A持续；用户MG90S产品图4.8–6V；相机5V名义输入采用4.5–5.5V工程筛查窗口（非厂家保证容差），非USB总线规格。未知机械负载采用扫描，不把扫描值当实测。",
+      "basis" : "用户PC003电池3A持续；用户MG90S产品图4.8–6V；相机5V名义输入采用4.5–5.5V工程筛查窗口（非厂家保证容差），非USB总线规格。未知机械负载采用扫描，不把扫描值当实测。 草案共享逻辑轨设为3.18V，3.0–3.3V为逻辑/屏幕保守交集；相机由独立AP63205供电。",
       "expect" : {
         "measures" : {
           "battery_current" : [
@@ -23,8 +23,8 @@
             5.5
           ],
           "3V3" : [
-            3.135,
-            3.465
+            3,
+            3.3
           ],
           "5V_SERVO" : [
             4.8,
@@ -42,7 +42,9 @@
         "L1",
         "U4",
         "D1",
-        "D2"
+        "U12",
+        "U13",
+        "L2"
       ],
       "scenarios" : [
         "idle",
@@ -62,7 +64,11 @@
         "concentrated_S6",
         "concentrated_S7",
         "concentrated_S8",
-        "concentrated_S9"
+        "concentrated_S9",
+        "loss_sensitivity",
+        "cold_fuse_sensitivity",
+        "gpio_low",
+        "full_supply_rated_load"
       ],
       "title" : "2S电池下的电源轨与3A电流预算"
     },
@@ -163,7 +169,11 @@
         "concentrated_S6",
         "concentrated_S7",
         "concentrated_S8",
-        "concentrated_S9"
+        "concentrated_S9",
+        "loss_sensitivity",
+        "cold_fuse_sensitivity",
+        "gpio_low",
+        "full_supply_rated_load"
       ],
       "title" : "仅3.3V屏幕的保守供电上限筛查（模块容差待明确）"
     }
@@ -223,10 +233,9 @@
       }
     },
     "C14" : {
-      "approx" : "",
       "rating" : {
-        "note" : "https://www.lcsc.com/product-detail/C19702.html",
-        "voltage" : 10
+        "note" : "Murata GRM21BR60J107ME15L / C141660,100uF0805; DC偏压后的有效容量另作敏感性分析，直流开路模型不验证瞬态。",
+        "voltage" : 6.3
       }
     },
     "C17" : {
@@ -274,7 +283,7 @@
     "C27" : {
       "approx" : "",
       "rating" : {
-        "note" : "https://product.samsungsem.com/mlcc/CL10A106KA8NRN.do",
+        "note" : "三星CL21A106KAYNNNE，0805/10uF/25V/±10%/X5R，C15850；名义电容不等于直流偏压下的有效容量。https://item.szlcsc.com/16532.html",
         "voltage" : 25
       }
     },
@@ -313,6 +322,48 @@
         "voltage" : 50
       }
     },
+    "C36" : {
+      "rating" : {
+        "note" : "Samsung CL21A106KAYNNNE / C15850,10uF0805",
+        "voltage" : 25
+      }
+    },
+    "C37" : {
+      "rating" : {
+        "note" : "Samsung CL21A476MPYNNNE / C41796773,47uF0805; 标称容量不能代替5V偏压有效容量。",
+        "voltage" : 10
+      }
+    },
+    "C38" : {
+      "rating" : {
+        "note" : "Samsung CL21A476MPYNNNE / C41796773,47uF0805; 标称容量不能代替5V偏压有效容量。",
+        "voltage" : 10
+      }
+    },
+    "C39" : {
+      "rating" : {
+        "note" : "Samsung CL21A476MPYNNNE / C41796773,47uF0805; 标称容量不能代替5V偏压有效容量。",
+        "voltage" : 10
+      }
+    },
+    "C40" : {
+      "rating" : {
+        "note" : "Samsung CL21B104KBCNNNC / C1711,100nF0805",
+        "voltage" : 50
+      }
+    },
+    "C41" : {
+      "rating" : {
+        "note" : "Samsung CL21A106KAYNNNE / C15850,10uF0805",
+        "voltage" : 25
+      }
+    },
+    "C42" : {
+      "rating" : {
+        "note" : "Murata GRM21BR60J107ME15L / C141660,100uF0805; DC偏压后的有效容量另作敏感性分析，直流开路模型不验证瞬态。",
+        "voltage" : 6.3
+      }
+    },
     "C5" : {
       "approx" : "",
       "rating" : {
@@ -343,6 +394,38 @@
     },
     "CN1" : {
       "approx" : "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+      "dcScope" : {
+        "basis" : "外部端口已逐脚核对PCB连接，供电/负载由工况在真实端点注入；端口高阻仅防止浮空，不用它模拟接触或信号接收。 来源：https://datasheet.lcsc.com/datasheet/pdf/875288c1a398d453b556f4881bd9feac.pdf?productCode=C22391422",
+        "limitations" : [
+          "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
         "current" : 3,
         "note" : "https://datasheet.lcsc.com/datasheet/pdf/875288c1a398d453b556f4881bd9feac.pdf?productCode=C22391422",
@@ -354,6 +437,38 @@
     },
     "CN2" : {
       "approx" : "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+      "dcScope" : {
+        "basis" : "外部端口已逐脚核对PCB连接，供电/负载由工况在真实端点注入；端口高阻仅防止浮空，不用它模拟接触或信号接收。 来源：https://www.jst.com/wp-content/uploads/2021/01/eZH-new.pdf",
+        "limitations" : [
+          "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
         "current" : 1,
         "note" : "https://www.jst.com/wp-content/uploads/2021/01/eZH-new.pdf",
@@ -379,28 +494,84 @@
     },
     "D1" : {
       "approx" : "肖特基静态模型；平均模型中续流二极管的开关电流与损耗另行保守核算。",
+      "dcScope" : {
+        "basis" : "复核实际供电/地与信号端点；按本器件approx说明作为已声明的供电预算、静态通路或高阻边界，不模拟数字内部行为，静态结果仅适用于这些边界。 来源：https://datasheet.lcsc.com/datasheet/pdf/8e5367e0102255fd797aee5f39887b29.pdf?productCode=C123946",
+        "limitations" : [
+          "肖特基静态模型；平均模型中续流二极管的开关电流与损耗另行保守核算。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
         "current" : 5,
-        "note" : "https://datasheet.lcsc.com/datasheet/pdf/8e5367e0102255fd797aee5f39887b29.pdf?productCode=C123946"
+        "note" : "https://datasheet.lcsc.com/datasheet/pdf/8e5367e0102255fd797aee5f39887b29.pdf?productCode=C123946",
+        "voltage" : 40
       },
       "spice" : [
         "D {2} {1} SCH54"
       ]
     },
-    "D2" : {
-      "approx" : "按规格边界拟合的肖特基静态模型；压降另做0.2–0.6V灵敏度扫描。",
-      "rating" : {
-        "current" : 1,
-        "note" : "https://datasheet.lcsc.com/datasheet/pdf/c7a6590686b7be2f86b8eed4480e569c.pdf?productCode=C191023"
-      },
-      "spice" : [
-        "D {2} {1} SCH19"
-      ]
-    },
     "D3" : {
       "approx" : "仅验证正常5V下的高阻边界，ESD/浪涌钳位不在该模型覆盖内。",
+      "dcScope" : {
+        "basis" : "复核实际供电/地与信号端点；按本器件approx说明作为已声明的供电预算、静态通路或高阻边界，不模拟数字内部行为，静态结果仅适用于这些边界。 来源：https://www.lcsc.com/product-detail/C2990444.html",
+        "limitations" : [
+          "仅验证正常5V下的高阻边界，ESD/浪涌钳位不在该模型覆盖内。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
-        "note" : "https://www.lcsc.com/product-detail/C2990444.html"
+        "note" : "https://www.lcsc.com/product-detail/C2990444.html",
+        "voltage" : 20
       },
       "spice" : [
         "R {1} {2} 1e9"
@@ -408,6 +579,38 @@
     },
     "F1" : {
       "approx" : "保险丝电阻10–50mΩ灵敏度扫描；不是厂家保证值，不模拟熔断曲线。",
+      "dcScope" : {
+        "basis" : "BHFUSE BSMD1206CT Rev2024.08 p2：BSMD1206C-1500T=5A、典型冷阻22mΩ（25℃、测量电流<0.1In）；另以50mΩ做条件敏感度，非厂家热态保证上界。 来源：https://datasheet.lcsc.com/datasheet/pdf/86a95d06fffe79299a74f0d60816952e.pdf?productCode=C41367229",
+        "limitations" : [
+          "保险丝电阻10–50mΩ灵敏度扫描；不是厂家保证值，不模拟熔断曲线。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
         "current" : 5,
         "note" : "https://datasheet.lcsc.com/datasheet/pdf/86a95d06fffe79299a74f0d60816952e.pdf?productCode=C41367229",
@@ -419,6 +622,38 @@
     },
     "JST1" : {
       "approx" : "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+      "dcScope" : {
+        "basis" : "外部端口已逐脚核对PCB连接，供电/负载由工况在真实端点注入；端口高阻仅防止浮空，不用它模拟接触或信号接收。 来源：https://www.jst.com/wp-content/uploads/2021/01/eZH-new.pdf",
+        "limitations" : [
+          "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
         "current" : 1,
         "note" : "https://www.jst.com/wp-content/uploads/2021/01/eZH-new.pdf",
@@ -430,28 +665,242 @@
     },
     "L1" : {
       "approx" : "直流采用33mΩ DCR；开关纹波/饱和与补偿另行计算，非本直流模型验证。",
+      "dcScope" : {
+        "basis" : "按精确采购型号DCR建立I×R和I²R稳态压降/铜损模型；不将直流电流当作电感峰值。 来源：https://www.apvind.com/public/upload/20261005/3438d10fc273e41084e6f29cfdc5182e.pdf",
+        "limitations" : [
+          "直流采用33mΩ DCR；开关纹波/饱和与补偿另行计算，非本直流模型验证。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
+        "current" : 5.15,
         "note" : "https://www.apvind.com/public/upload/20261005/3438d10fc273e41084e6f29cfdc5182e.pdf"
       },
       "spice" : [
         "R {1} {2} .033"
       ]
     },
-    "LED3" : {
-      "approx" : "RGB二极管按正向电压边界拟合；亮度、色差和热瞬态未模拟。",
+    "L2" : {
+      "approx" : "仅105mΩ直流DCR；电感电流纹波、饱和与热额定另需验证。",
+      "dcScope" : {
+        "basis" : "按精确采购型号DCR建立I×R和I²R稳态压降/铜损模型；不将直流电流当作电感峰值。 来源：APH0420T4R7M/C5349668，4.7uH ±20%,DCR105mΩ；厂家Irms表列2.29A(Max)/2.80A(Typ)，Isat2.49A(Max)/3.00A(Typ)，实际热与纹波仍未完整验证。 https://www.apvind.com/public/upload/20261005/3438d10fc273e41084e6f29cfdc5182e.pdf",
+        "limitations" : [
+          "仅105mΩ直流DCR；电感电流纹波、饱和与热额定另需验证。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
-        "note" : "https://www.we-online.com/components/products/datasheet/150141M173100.pdf"
+        "current" : 2.29,
+        "note" : "APH0420T4R7M/C5349668，4.7uH ±20%,DCR105mΩ；厂家Irms表列2.29A(Max)/2.80A(Typ)，Isat2.49A(Max)/3.00A(Typ)，实际热与纹波仍未完整验证。 https://www.apvind.com/public/upload/20261005/3438d10fc273e41084e6f29cfdc5182e.pdf"
       },
       "spice" : [
-        "D {1} {2} LED_GB",
-        "D {1} {3} LED_RED",
-        "D {1} {4} LED_GB"
+        "R {1} {2} .105"
+      ]
+    },
+    "LED3" : {
+      "approx" : "拓展光电S4-3528RGBTA-A，共阳2、蓝K1、绿K3、红K4；延用保守RGB二极管直流近似核算2.2k限流通路，未拟合本型号完整I-V/光学/热瞬态。",
+      "dcScope" : {
+        "basis" : "已核对本型号真实脚号并同步原理图/PCB。R25/R26/R27=2.2kΩ±1%；即便5V_SERVO按6.25V且二极管压降取0，每色电流上界6.25/2178=2.87mA，低于25℃30mA绝对最大；二极管静态近似仅用于直流通路与限流核算，不作为亮度/I-V曲线或热模型认证。 https://datasheet.lcsc.com/datasheet/pdf/341ab1a3675a770275b38577ba3ea83d.pdf?productCode=C2827321",
+        "limitations" : [
+          "拓展光电S4-3528RGBTA-A，共阳2、蓝K1、绿K3、红K4；延用保守RGB二极管直流近似核算2.2k限流通路，未拟合本型号完整I-V/光学/热瞬态。",
+          "温度降额、亮度/色差、样板逐色点亮和瞬态仍未验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
+      "rating" : {
+        "note" : "https://datasheet.lcsc.com/datasheet/pdf/341ab1a3675a770275b38577ba3ea83d.pdf?productCode=C2827321；红60mW，绿/蓝各90mW@25℃，整件保守按最小单色60mW核查，不把三色额定功率相加；需按温度降额",
+        "power" : 0.06
+      },
+      "spice" : [
+        "D {2} {1} LED_GB",
+        "D {2} {4} LED_RED",
+        "D {2} {3} LED_GB"
+      ],
+      "stressLimits" : [
+        {
+          "basis" : "拓展光电S4-3528RGBTA-A厂家规格书第2~4页；每色连续30mA@25℃，反压5V；20mA时红Vf最大2.4V、绿蓝3.4V；低电流Vf及温升不由此验证。 https://datasheet.lcsc.com/datasheet/pdf/341ab1a3675a770275b38577ba3ea83d.pdf?productCode=C2827321",
+          "pins" : [
+            "1"
+          ],
+          "quantity" : "current",
+          "range" : [
+            0,
+            0.03
+          ]
+        },
+        {
+          "basis" : "拓展光电S4-3528RGBTA-A厂家规格书第2~4页；每色连续30mA@25℃，反压5V；20mA时红Vf最大2.4V、绿蓝3.4V；低电流Vf及温升不由此验证。 https://datasheet.lcsc.com/datasheet/pdf/341ab1a3675a770275b38577ba3ea83d.pdf?productCode=C2827321",
+          "pins" : [
+            "4"
+          ],
+          "quantity" : "current",
+          "range" : [
+            0,
+            0.03
+          ]
+        },
+        {
+          "basis" : "拓展光电S4-3528RGBTA-A厂家规格书第2~4页；每色连续30mA@25℃，反压5V；20mA时红Vf最大2.4V、绿蓝3.4V；低电流Vf及温升不由此验证。 https://datasheet.lcsc.com/datasheet/pdf/341ab1a3675a770275b38577ba3ea83d.pdf?productCode=C2827321",
+          "pins" : [
+            "3"
+          ],
+          "quantity" : "current",
+          "range" : [
+            0,
+            0.03
+          ]
+        },
+        {
+          "basis" : "拓展光电S4-3528RGBTA-A厂家规格书第2~4页；每色连续30mA@25℃，反压5V；20mA时红Vf最大2.4V、绿蓝3.4V；低电流Vf及温升不由此验证。 https://datasheet.lcsc.com/datasheet/pdf/341ab1a3675a770275b38577ba3ea83d.pdf?productCode=C2827321",
+          "pins" : [
+            "2",
+            "1"
+          ],
+          "quantity" : "voltage",
+          "range" : [
+            -5,
+            3.4
+          ]
+        },
+        {
+          "basis" : "拓展光电S4-3528RGBTA-A厂家规格书第2~4页；每色连续30mA@25℃，反压5V；20mA时红Vf最大2.4V、绿蓝3.4V；低电流Vf及温升不由此验证。 https://datasheet.lcsc.com/datasheet/pdf/341ab1a3675a770275b38577ba3ea83d.pdf?productCode=C2827321",
+          "pins" : [
+            "2",
+            "4"
+          ],
+          "quantity" : "voltage",
+          "range" : [
+            -5,
+            2.4
+          ]
+        },
+        {
+          "basis" : "拓展光电S4-3528RGBTA-A厂家规格书第2~4页；每色连续30mA@25℃，反压5V；20mA时红Vf最大2.4V、绿蓝3.4V；低电流Vf及温升不由此验证。 https://datasheet.lcsc.com/datasheet/pdf/341ab1a3675a770275b38577ba3ea83d.pdf?productCode=C2827321",
+          "pins" : [
+            "2",
+            "3"
+          ],
+          "quantity" : "voltage",
+          "range" : [
+            -5,
+            3.4
+          ]
+        }
       ]
     },
     "Q3" : {
       "approx" : "PDTC143ZE内置电阻4.7k/47k与保守NPN模型，用于限流/静态导通校核。",
+      "dcScope" : {
+        "basis" : "精确PDTC143ZE的4.7k/47k内阻已核对；LED串联2.2k将输出电流限制在毫安级，静态BJT用于已声明GPIO高低边界，不验证动态。 来源：https://www.lcsc.com/product-detail/C110683.html",
+        "limitations" : [
+          "PDTC143ZE内置电阻4.7k/47k与保守NPN模型，用于限流/静态导通校核。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
-        "note" : "https://www.lcsc.com/product-detail/C110683.html"
+        "current" : 0.1,
+        "note" : "Prisemi PDTC143ZE Rev06.2 p2，25℃绝对最大IO100mA、VCC50V、Pd150mW；不是推荐工作点，热降额未验证。 https://datasheet.lcsc.com/lcsc/2004271702_Shanghai-Prisemi-Elec-PDTC143ZE_C110683.pdf",
+        "power" : 0.15,
+        "voltage" : 50
       },
       "spice" : [
         "R {1} int_Q3 4.7k",
@@ -461,8 +910,43 @@
     },
     "Q4" : {
       "approx" : "PDTC143ZE内置电阻4.7k/47k与保守NPN模型，用于限流/静态导通校核。",
+      "dcScope" : {
+        "basis" : "精确PDTC143ZE的4.7k/47k内阻已核对；LED串联2.2k将输出电流限制在毫安级，静态BJT用于已声明GPIO高低边界，不验证动态。 来源：https://www.lcsc.com/product-detail/C110683.html",
+        "limitations" : [
+          "PDTC143ZE内置电阻4.7k/47k与保守NPN模型，用于限流/静态导通校核。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
-        "note" : "https://www.lcsc.com/product-detail/C110683.html"
+        "current" : 0.1,
+        "note" : "Prisemi PDTC143ZE Rev06.2 p2，25℃绝对最大IO100mA、VCC50V、Pd150mW；不是推荐工作点，热降额未验证。 https://datasheet.lcsc.com/lcsc/2004271702_Shanghai-Prisemi-Elec-PDTC143ZE_C110683.pdf",
+        "power" : 0.15,
+        "voltage" : 50
       },
       "spice" : [
         "R {1} int_Q4 4.7k",
@@ -472,8 +956,43 @@
     },
     "Q5" : {
       "approx" : "PDTC143ZE内置电阻4.7k/47k与保守NPN模型，用于限流/静态导通校核。",
+      "dcScope" : {
+        "basis" : "精确PDTC143ZE的4.7k/47k内阻已核对；LED串联2.2k将输出电流限制在毫安级，静态BJT用于已声明GPIO高低边界，不验证动态。 来源：https://www.lcsc.com/product-detail/C110683.html",
+        "limitations" : [
+          "PDTC143ZE内置电阻4.7k/47k与保守NPN模型，用于限流/静态导通校核。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
-        "note" : "https://www.lcsc.com/product-detail/C110683.html"
+        "current" : 0.1,
+        "note" : "Prisemi PDTC143ZE Rev06.2 p2，25℃绝对最大IO100mA、VCC50V、Pd150mW；不是推荐工作点，热降额未验证。 https://datasheet.lcsc.com/lcsc/2004271702_Shanghai-Prisemi-Elec-PDTC143ZE_C110683.pdf",
+        "power" : 0.15,
+        "voltage" : 50
       },
       "spice" : [
         "R {1} int_Q5 4.7k",
@@ -492,6 +1011,38 @@
     },
     "R12" : {
       "approx" : "实际采购1%电阻的制造容差扫描，标称来自PCB。",
+      "dcScope" : {
+        "basis" : "复核实际反馈阻值、供应商精度和REF公差，直接电阻模型与Vref×(1+Rtop/Rbot)核对；参数由各工况显式给出。 来源：https://www.lcsc.com/product-detail/C25804.html",
+        "limitations" : [
+          "实际采购1%电阻的制造容差扫描，标称来自PCB。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
         "current" : 0.0031622776601683794,
         "note" : "https://www.lcsc.com/product-detail/C25804.html",
@@ -531,6 +1082,38 @@
     },
     "R2" : {
       "approx" : "实际采购0.1%电阻的制造容差扫描，标称来自PCB。",
+      "dcScope" : {
+        "basis" : "复核实际反馈阻值、供应商精度和REF公差，直接电阻模型与Vref×(1+Rtop/Rbot)核对；参数由各工况显式给出。 来源：https://www.lcsc.com/product-detail/C861476.html",
+        "limitations" : [
+          "实际采购0.1%电阻的制造容差扫描，标称来自PCB。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
         "current" : 0.0013176156917368248,
         "note" : "https://www.lcsc.com/product-detail/C861476.html",
@@ -562,7 +1145,9 @@
     "R24" : {
       "approx" : "",
       "rating" : {
-        "note" : "Vishay WSLT2512 datasheet 30121, 20-Mar-2024; 10mΩ, 2512, 1W, ±1%; PCB uses standard 2512 land pattern, nominal terminal coverage checked"
+        "note" : "Vishay WSL2512R0100FEA，1W@70℃、10mΩ±1%、最大工作压sqrt(P×R)=0.1V；70℃以上按WSL曲线降额，不沿用旧WSLT275℃范围。https://www.vishay.com/docs/30100/wsl.pdf",
+        "power" : 1,
+        "voltage" : 0.1
       }
     },
     "R25" : {
@@ -603,9 +1188,41 @@
     },
     "R6" : {
       "approx" : "实际采购0.1%反馈电阻；只缩小电阻比误差，不消除U3反馈基准公差。",
+      "dcScope" : {
+        "basis" : "复核实际反馈阻值、供应商精度和REF公差，直接电阻模型与Vref×(1+Rtop/Rbot)核对；参数由各工况显式给出。 来源：RT0603BRD0743KL; C326726; 43kΩ, 0.1%,100mW,75V",
+        "limitations" : [
+          "实际采购0.1%反馈电阻；只缩小电阻比误差，不消除U3反馈基准公差。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
-        "current" : 0.0014857676530210897,
-        "note" : "https://www.lcsc.com/product-detail/C861415.html; 0603, 0.1%, 100mW, 25ppm/°C",
+        "current" : 0.0015249857033260467,
+        "note" : "RT0603BRD0743KL; C326726; 43kΩ, 0.1%,100mW,75V",
         "power" : 0.1,
         "voltage" : 75
       },
@@ -615,6 +1232,38 @@
     },
     "R7" : {
       "approx" : "实际采购0.1%反馈电阻；只缩小电阻比误差，不消除U3反馈基准公差。",
+      "dcScope" : {
+        "basis" : "复核实际反馈阻值、供应商精度和REF公差，直接电阻模型与Vref×(1+Rtop/Rbot)核对；参数由各工况显式给出。 来源：https://www.lcsc.com/product-detail/C95204.html; 0603, 0.1%, 100mW, 25ppm/°C",
+        "limitations" : [
+          "实际采购0.1%反馈电阻；只缩小电阻比误差，不消除U3反馈基准公差。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
         "current" : 0.0031622776601683794,
         "note" : "https://www.lcsc.com/product-detail/C95204.html; 0603, 0.1%, 100mW, 25ppm/°C",
@@ -627,6 +1276,38 @@
     },
     "S0" : {
       "approx" : "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+      "dcScope" : {
+        "basis" : "外部端口已逐脚核对PCB连接，供电/负载由工况在真实端点注入；端口高阻仅防止浮空，不用它模拟接触或信号接收。 来源：https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391",
+        "limitations" : [
+          "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
         "current" : 3,
         "note" : "https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391"
@@ -637,6 +1318,38 @@
     },
     "S1" : {
       "approx" : "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+      "dcScope" : {
+        "basis" : "外部端口已逐脚核对PCB连接，供电/负载由工况在真实端点注入；端口高阻仅防止浮空，不用它模拟接触或信号接收。 来源：https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391",
+        "limitations" : [
+          "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
         "current" : 3,
         "note" : "https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391"
@@ -647,6 +1360,38 @@
     },
     "S2" : {
       "approx" : "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+      "dcScope" : {
+        "basis" : "外部端口已逐脚核对PCB连接，供电/负载由工况在真实端点注入；端口高阻仅防止浮空，不用它模拟接触或信号接收。 来源：https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391",
+        "limitations" : [
+          "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
         "current" : 3,
         "note" : "https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391"
@@ -657,6 +1402,38 @@
     },
     "S3" : {
       "approx" : "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+      "dcScope" : {
+        "basis" : "外部端口已逐脚核对PCB连接，供电/负载由工况在真实端点注入；端口高阻仅防止浮空，不用它模拟接触或信号接收。 来源：https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391",
+        "limitations" : [
+          "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
         "current" : 3,
         "note" : "https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391"
@@ -667,6 +1444,38 @@
     },
     "S4" : {
       "approx" : "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+      "dcScope" : {
+        "basis" : "外部端口已逐脚核对PCB连接，供电/负载由工况在真实端点注入；端口高阻仅防止浮空，不用它模拟接触或信号接收。 来源：https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391",
+        "limitations" : [
+          "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
         "current" : 3,
         "note" : "https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391"
@@ -677,6 +1486,38 @@
     },
     "S5" : {
       "approx" : "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+      "dcScope" : {
+        "basis" : "外部端口已逐脚核对PCB连接，供电/负载由工况在真实端点注入；端口高阻仅防止浮空，不用它模拟接触或信号接收。 来源：https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391",
+        "limitations" : [
+          "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
         "current" : 3,
         "note" : "https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391"
@@ -687,6 +1528,38 @@
     },
     "S6" : {
       "approx" : "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+      "dcScope" : {
+        "basis" : "外部端口已逐脚核对PCB连接，供电/负载由工况在真实端点注入；端口高阻仅防止浮空，不用它模拟接触或信号接收。 来源：https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391",
+        "limitations" : [
+          "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
         "current" : 3,
         "note" : "https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391"
@@ -697,6 +1570,38 @@
     },
     "S7" : {
       "approx" : "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+      "dcScope" : {
+        "basis" : "外部端口已逐脚核对PCB连接，供电/负载由工况在真实端点注入；端口高阻仅防止浮空，不用它模拟接触或信号接收。 来源：https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391",
+        "limitations" : [
+          "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
         "current" : 3,
         "note" : "https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391"
@@ -707,6 +1612,38 @@
     },
     "S8" : {
       "approx" : "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+      "dcScope" : {
+        "basis" : "外部端口已逐脚核对PCB连接，供电/负载由工况在真实端点注入；端口高阻仅防止浮空，不用它模拟接触或信号接收。 来源：https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391",
+        "limitations" : [
+          "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
         "current" : 3,
         "note" : "https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391"
@@ -717,6 +1654,38 @@
     },
     "S9" : {
       "approx" : "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+      "dcScope" : {
+        "basis" : "外部端口已逐脚核对PCB连接，供电/负载由工况在真实端点注入；端口高阻仅防止浮空，不用它模拟接触或信号接收。 来源：https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391",
+        "limitations" : [
+          "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
         "current" : 3,
         "note" : "https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391"
@@ -727,8 +1696,42 @@
     },
     "SW1" : {
       "approx" : "按键释放状态；按下与启动模式另以连接/固件测试验证。",
+      "dcScope" : {
+        "basis" : "全部当前直流工况均声明按键释放；高阻为常开静态边界，按下/去抖/启动时序不在此声明内。 来源：https://datasheet.lcsc.com/datasheet/pdf/8419980f86ad7fa6d6b25b919ce24a4a.pdf?productCode=C49234124",
+        "limitations" : [
+          "按键释放状态；按下与启动模式另以连接/固件测试验证。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
-        "note" : "https://datasheet.lcsc.com/datasheet/pdf/8419980f86ad7fa6d6b25b919ce24a4a.pdf?productCode=C49234124"
+        "current" : 0.05,
+        "note" : "https://datasheet.lcsc.com/datasheet/pdf/8419980f86ad7fa6d6b25b919ce24a4a.pdf?productCode=C49234124",
+        "voltage" : 12
       },
       "spice" : [
         "R {1} {2} 1e12"
@@ -736,8 +1739,42 @@
     },
     "SW2" : {
       "approx" : "按键释放状态；按下与启动模式另以连接/固件测试验证。",
+      "dcScope" : {
+        "basis" : "全部当前直流工况均声明按键释放；高阻为常开静态边界，按下/去抖/启动时序不在此声明内。 来源：https://datasheet.lcsc.com/datasheet/pdf/8419980f86ad7fa6d6b25b919ce24a4a.pdf?productCode=C49234124",
+        "limitations" : [
+          "按键释放状态；按下与启动模式另以连接/固件测试验证。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
-        "note" : "https://datasheet.lcsc.com/datasheet/pdf/8419980f86ad7fa6d6b25b919ce24a4a.pdf?productCode=C49234124"
+        "current" : 0.05,
+        "note" : "https://datasheet.lcsc.com/datasheet/pdf/8419980f86ad7fa6d6b25b919ce24a4a.pdf?productCode=C49234124",
+        "voltage" : 12
       },
       "spice" : [
         "R {1} {2} 1e12"
@@ -745,6 +1782,38 @@
     },
     "U1" : {
       "approx" : "ESP32供电预算和RGB GPIO静态状态；不模拟启动固件、RF、USB协议和SPI时序。 已连接但未声明输出状态的GPIO以1TΩ高阻边界处理，不验证其逻辑状态。",
+      "dcScope" : {
+        "basis" : "复核实际供电/地与信号端点；按本器件approx说明作为已声明的供电预算、静态通路或高阻边界，不模拟数字内部行为，静态结果仅适用于这些边界。 来源：https://www.lcsc.com/product-detail/C2913202.html",
+        "limitations" : [
+          "ESP32供电预算和RGB GPIO静态状态；不模拟启动固件、RF、USB协议和SPI时序。 已连接但未声明输出状态的GPIO以1TΩ高阻边界处理，不验证其逻辑状态。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
         "note" : "https://www.lcsc.com/product-detail/C2913202.html"
       },
@@ -775,21 +1844,185 @@
         "R {27} 0 1e12",
         "R {38} 0 1e12",
         "R {39} 0 1e12"
+      ],
+      "stressLimits" : [
+        {
+          "basis" : "Espressif ESP32-S3-WROOM-1推荐供电3.0–3.6V；包含仅USB的断电模式",
+          "pins" : [
+            "2",
+            "1"
+          ],
+          "quantity" : "voltage",
+          "range" : [
+            -0.001,
+            3.6
+          ],
+          "scenarios" : [
+            "idle",
+            "normal",
+            "low_supply",
+            "full_supply",
+            "rated_budget",
+            "upper_tolerance",
+            "lower_tolerance",
+            "battery_and_usb",
+            "usb_only",
+            "concentrated_S0",
+            "concentrated_S1",
+            "concentrated_S2",
+            "concentrated_S3",
+            "concentrated_S4",
+            "concentrated_S5",
+            "concentrated_S6",
+            "concentrated_S7",
+            "concentrated_S8",
+            "concentrated_S9",
+            "loss_sensitivity",
+            "cold_fuse_sensitivity",
+            "gpio_low",
+            "full_supply_rated_load"
+          ]
+        },
+        {
+          "basis" : "Espressif ESP32-S3-WROOM-1推荐供电3.0–3.6V；仅适用于主板带电工况",
+          "pins" : [
+            "2",
+            "1"
+          ],
+          "quantity" : "voltage",
+          "range" : [
+            3,
+            3.6
+          ],
+          "scenarios" : [
+            "idle",
+            "normal",
+            "low_supply",
+            "full_supply",
+            "rated_budget",
+            "upper_tolerance",
+            "lower_tolerance",
+            "battery_and_usb",
+            "concentrated_S0",
+            "concentrated_S1",
+            "concentrated_S2",
+            "concentrated_S3",
+            "concentrated_S4",
+            "concentrated_S5",
+            "concentrated_S6",
+            "concentrated_S7",
+            "concentrated_S8",
+            "concentrated_S9",
+            "loss_sensitivity",
+            "cold_fuse_sensitivity",
+            "gpio_low",
+            "full_supply_rated_load"
+          ]
+        }
       ]
     },
     "U10" : {
       "approx" : "USBLC6仅直流通路和漏电边界，不验证高速完整性/ESD。",
+      "dcScope" : {
+        "basis" : "复核实际供电/地与信号端点；按本器件approx说明作为已声明的供电预算、静态通路或高阻边界，不模拟数字内部行为，静态结果仅适用于这些边界。 来源：https://www.lcsc.com/product-detail/C15999.html",
+        "limitations" : [
+          "USBLC6仅直流通路和漏电边界，不验证高速完整性/ESD。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
-        "note" : "https://www.lcsc.com/product-detail/C15999.html"
+        "note" : "ST USBLC6-2：按25℃泄漏测试点VRM=5.25V作为本次正常DC边界，IRM<=150nA；不将6V击穿或17V脉冲钳位作正常供电上限。不是通用持续电流或热额定认证。 https://datasheet.lcsc.com/datasheet/pdf/0d3a2ab954b34651a0695e7ccf534db0.pdf?productCode=C15999"
       },
       "spice" : [
         "R {1} {6} .05",
         "R {3} {4} .05",
         "R {5} {2} 1e9"
+      ],
+      "stressLimits" : [
+        {
+          "basis" : "按厂家25℃泄漏测试点VRM=5.25V作为本次VBUS正常DC校核边界，含0V关机；不声称这是所有引脚的绝对最大电压。",
+          "pins" : [
+            "5",
+            "2"
+          ],
+          "quantity" : "voltage",
+          "range" : [
+            -0.001,
+            5.25
+          ]
+        },
+        {
+          "basis" : "ST USBLC6-2 Table2：25℃、VRM5.25V时IRM<=150nA；仅VBUS稳态漏电，不验证数据引脚瞬态或ESD。",
+          "pins" : [
+            "5"
+          ],
+          "quantity" : "current",
+          "range" : [
+            0,
+            1.5e-07
+          ]
+        }
       ]
     },
     "U11" : {
       "approx" : "INA226高阻采样、供电及开漏总线边界；不模拟数字转换、校准寄存器或I2C协议。",
+      "dcScope" : {
+        "basis" : "复核实际供电/地与信号端点；按本器件approx说明作为已声明的供电预算、静态通路或高阻边界，不模拟数字内部行为，静态结果仅适用于这些边界。 来源：TI INA226 datasheet SBOS547C; DGS0010A VSSOP10",
+        "limitations" : [
+          "INA226高阻采样、供电及开漏总线边界；不模拟数字转换、校准寄存器或I2C协议。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
         "note" : "TI INA226 datasheet SBOS547C; DGS0010A VSSOP10"
       },
@@ -800,34 +2033,636 @@
         "R {4} {1,7} 1e9",
         "R {5} {1,7} 1e9",
         "R {6} {2} 1e9"
+      ],
+      "stressLimits" : [
+        {
+          "basis" : "TI INA226推荐VS2.7–5.5V，采样共模单列；包含仅USB的断电模式",
+          "pins" : [
+            "2",
+            "7"
+          ],
+          "quantity" : "voltage",
+          "range" : [
+            -0.001,
+            5.5
+          ],
+          "scenarios" : [
+            "idle",
+            "normal",
+            "low_supply",
+            "full_supply",
+            "rated_budget",
+            "upper_tolerance",
+            "lower_tolerance",
+            "battery_and_usb",
+            "usb_only",
+            "concentrated_S0",
+            "concentrated_S1",
+            "concentrated_S2",
+            "concentrated_S3",
+            "concentrated_S4",
+            "concentrated_S5",
+            "concentrated_S6",
+            "concentrated_S7",
+            "concentrated_S8",
+            "concentrated_S9",
+            "loss_sensitivity",
+            "cold_fuse_sensitivity",
+            "gpio_low",
+            "full_supply_rated_load"
+          ]
+        },
+        {
+          "basis" : "TI INA226推荐VS2.7–5.5V，采样共模单列；仅适用于主板带电工况",
+          "pins" : [
+            "2",
+            "7"
+          ],
+          "quantity" : "voltage",
+          "range" : [
+            2.7,
+            5.5
+          ],
+          "scenarios" : [
+            "idle",
+            "normal",
+            "low_supply",
+            "full_supply",
+            "rated_budget",
+            "upper_tolerance",
+            "lower_tolerance",
+            "battery_and_usb",
+            "concentrated_S0",
+            "concentrated_S1",
+            "concentrated_S2",
+            "concentrated_S3",
+            "concentrated_S4",
+            "concentrated_S5",
+            "concentrated_S6",
+            "concentrated_S7",
+            "concentrated_S8",
+            "concentrated_S9",
+            "loss_sensitivity",
+            "cold_fuse_sensitivity",
+            "gpio_low",
+            "full_supply_rated_load"
+          ]
+        },
+        {
+          "basis" : "TI INA226 IN+/IN−/VBUS的0–36V推荐共模范围",
+          "pins" : [
+            "8",
+            "7"
+          ],
+          "quantity" : "voltage",
+          "range" : [
+            0,
+            36
+          ]
+        },
+        {
+          "basis" : "TI INA226 IN+/IN−/VBUS的0–36V推荐共模范围",
+          "pins" : [
+            "9",
+            "7"
+          ],
+          "quantity" : "voltage",
+          "range" : [
+            0,
+            36
+          ]
+        },
+        {
+          "basis" : "TI INA226 IN+/IN−/VBUS的0–36V推荐共模范围",
+          "pins" : [
+            "10",
+            "7"
+          ],
+          "quantity" : "voltage",
+          "range" : [
+            0,
+            36
+          ]
+        }
+      ]
+    },
+    "U12" : {
+      "approx" : "AP63205反馈平均直流模型；基准4.95–5.05V按数据手册CCM范围，导通电阻/效率为工程假设；不验证轻载PFM、补偿、启动、纹波与保护。",
+      "dcScope" : {
+        "basis" : "核对输入/地/开关/反馈真实端点、反馈电阻和基准；AVG_BUCK输入功率=Pout/EFF，反馈误差与占空比上限显式存在。仅用于声明输入、效率和负载预算下的稳态边界；无控制环动态。 来源：https://www.diodes.com/datasheet/download/AP63200-AP63201-AP63203-AP63205.pdf",
+        "limitations" : [
+          "AP63205反馈平均直流模型；基准4.95–5.05V按数据手册CCM范围，导通电阻/效率为工程假设；不验证轻载PFM、补偿、启动、纹波与保护。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
+      "rating" : {
+        "current" : 2,
+        "note" : "https://www.diodes.com/datasheet/download/AP63200-AP63201-AP63203-AP63205.pdf",
+        "voltage" : 32
+      },
+      "spice" : [
+        "X {3} {4} {5} {1} AVG_BUCK REF={p:refcam} EFF={p:effcam} DMAX=.95 RDS=.125 RLOW=.068 VD=0",
+        "R {2} {4} 1e9",
+        "B {6} {5} V=5*min(max(v({3},{4})/3.8,0),1)"
+      ],
+      "stressLimits" : [
+        {
+          "basis" : "Diodes AP63205推荐VIN3.8–32V；包含仅USB的断电模式",
+          "pins" : [
+            "3",
+            "4"
+          ],
+          "quantity" : "voltage",
+          "range" : [
+            -0.001,
+            32
+          ],
+          "scenarios" : [
+            "idle",
+            "normal",
+            "low_supply",
+            "full_supply",
+            "rated_budget",
+            "upper_tolerance",
+            "lower_tolerance",
+            "battery_and_usb",
+            "usb_only",
+            "concentrated_S0",
+            "concentrated_S1",
+            "concentrated_S2",
+            "concentrated_S3",
+            "concentrated_S4",
+            "concentrated_S5",
+            "concentrated_S6",
+            "concentrated_S7",
+            "concentrated_S8",
+            "concentrated_S9",
+            "loss_sensitivity",
+            "cold_fuse_sensitivity",
+            "gpio_low",
+            "full_supply_rated_load"
+          ]
+        },
+        {
+          "basis" : "Diodes AP63205推荐VIN3.8–32V；仅适用于主板带电工况",
+          "pins" : [
+            "3",
+            "4"
+          ],
+          "quantity" : "voltage",
+          "range" : [
+            3.8,
+            32
+          ],
+          "scenarios" : [
+            "idle",
+            "normal",
+            "low_supply",
+            "full_supply",
+            "rated_budget",
+            "upper_tolerance",
+            "lower_tolerance",
+            "battery_and_usb",
+            "concentrated_S0",
+            "concentrated_S1",
+            "concentrated_S2",
+            "concentrated_S3",
+            "concentrated_S4",
+            "concentrated_S5",
+            "concentrated_S6",
+            "concentrated_S7",
+            "concentrated_S8",
+            "concentrated_S9",
+            "loss_sensitivity",
+            "cold_fuse_sensitivity",
+            "gpio_low",
+            "full_supply_rated_load"
+          ]
+        }
+      ]
+    },
+    "U13" : {
+      "approx" : "仅正向导通静态模型，按5V/125°C最大导通电阻120mΩ；CE已接VOUT，未建模反向检测延时、关断和热保护。按现有流程相机USB烧录须拔CN2，不验证双供电热插拔。 未用ST第5脚留空，不纳入电气网表。",
+      "dcScope" : {
+        "basis" : "核对VIN/VOUT/GND/CE接法，当前正常正向带电模式用0.12Ω估算；参数来自5V/125℃规格，实际输入容差的误差保留，非双供电切换保证。 来源：https://www.ti.com/lit/ds/symlink/lm66100.pdf",
+        "limitations" : [
+          "仅正向导通静态模型，按5V/125°C最大导通电阻120mΩ；CE已接VOUT，未建模反向检测延时、关断和热保护。按现有流程相机USB烧录须拔CN2，不验证双供电热插拔。 未用ST第5脚留空，不纳入电气网表。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
+      "rating" : {
+        "current" : 1.5,
+        "note" : "https://www.ti.com/lit/ds/symlink/lm66100.pdf",
+        "voltage" : 5.5
+      },
+      "spice" : [
+        "R {1} {6} .12",
+        "R {3} {2,4} 1e9"
+      ],
+      "stressLimits" : [
+        {
+          "basis" : "TI LM66100推荐VIN1.5–5.5V；包含仅USB的断电模式",
+          "pins" : [
+            "1",
+            "2"
+          ],
+          "quantity" : "voltage",
+          "range" : [
+            -0.001,
+            5.5
+          ],
+          "scenarios" : [
+            "idle",
+            "normal",
+            "low_supply",
+            "full_supply",
+            "rated_budget",
+            "upper_tolerance",
+            "lower_tolerance",
+            "battery_and_usb",
+            "usb_only",
+            "concentrated_S0",
+            "concentrated_S1",
+            "concentrated_S2",
+            "concentrated_S3",
+            "concentrated_S4",
+            "concentrated_S5",
+            "concentrated_S6",
+            "concentrated_S7",
+            "concentrated_S8",
+            "concentrated_S9",
+            "loss_sensitivity",
+            "cold_fuse_sensitivity",
+            "gpio_low",
+            "full_supply_rated_load"
+          ]
+        },
+        {
+          "basis" : "TI LM66100推荐VIN1.5–5.5V；仅适用于主板带电工况",
+          "pins" : [
+            "1",
+            "2"
+          ],
+          "quantity" : "voltage",
+          "range" : [
+            1.5,
+            5.5
+          ],
+          "scenarios" : [
+            "idle",
+            "normal",
+            "low_supply",
+            "full_supply",
+            "rated_budget",
+            "upper_tolerance",
+            "lower_tolerance",
+            "battery_and_usb",
+            "concentrated_S0",
+            "concentrated_S1",
+            "concentrated_S2",
+            "concentrated_S3",
+            "concentrated_S4",
+            "concentrated_S5",
+            "concentrated_S6",
+            "concentrated_S7",
+            "concentrated_S8",
+            "concentrated_S9",
+            "loss_sensitivity",
+            "cold_fuse_sensitivity",
+            "gpio_low",
+            "full_supply_rated_load"
+          ]
+        }
       ]
     },
     "U2" : {
       "approx" : "带实际反馈、输入功率守恒与90%占空比上限的平均直流模型；芯片与续流二极管合计损耗，不验证实际补偿稳定性。 dropout按保证90%占空比、RDS(on)上界200mΩ和续流压降550mV作保守筛查；另保留20mΩ数值输出阻抗，实际动态见独立开关宏模型。",
+      "dcScope" : {
+        "basis" : "核对输入/地/开关/反馈真实端点、反馈电阻和基准；AVG_BUCK输入功率=Pout/EFF，反馈误差与占空比上限显式存在。仅用于声明输入、效率和负载预算下的稳态边界；无控制环动态。 来源：https://www.lcsc.com/product-detail/C544938.html",
+        "limitations" : [
+          "带实际反馈、输入功率守恒与90%占空比上限的平均直流模型；芯片与续流二极管合计损耗，不验证实际补偿稳定性。 dropout按保证90%占空比、RDS(on)上界200mΩ和续流压降550mV作保守筛查；另保留20mΩ数值输出阻抗，实际动态见独立开关宏模型。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
-        "note" : "https://www.lcsc.com/product-detail/C544938.html"
+        "current" : 5,
+        "note" : "TI TPS54531推荐VIN3.5–28V、5A输出；功耗热校核需要实际PCB热条件，不填猜测Pmax。 https://www.ti.com/lit/ds/symlink/tps54531.pdf",
+        "voltage" : 28
       },
       "spice" : [
         "X {2} {7,9} {8} {5} AVG_BUCK REF={p:ref2} EFF={p:eff2} DMAX=.9 RDS=.2 RLOW=0 VD=.55",
         "B {4} {7,9} V=.8*min(max(v({2},{7,9})/3.5,0),1)",
         "B {1} {8} V=5.3*min(max(v({2},{7,9})/3.5,0),1)",
         "R {3} {7,9} 1e9"
+      ],
+      "stressLimits" : [
+        {
+          "basis" : "TI TPS54531推荐输入3.5–28V；包含仅USB的断电模式",
+          "pins" : [
+            "2",
+            "7"
+          ],
+          "quantity" : "voltage",
+          "range" : [
+            -0.001,
+            28
+          ],
+          "scenarios" : [
+            "idle",
+            "normal",
+            "low_supply",
+            "full_supply",
+            "rated_budget",
+            "upper_tolerance",
+            "lower_tolerance",
+            "battery_and_usb",
+            "usb_only",
+            "concentrated_S0",
+            "concentrated_S1",
+            "concentrated_S2",
+            "concentrated_S3",
+            "concentrated_S4",
+            "concentrated_S5",
+            "concentrated_S6",
+            "concentrated_S7",
+            "concentrated_S8",
+            "concentrated_S9",
+            "loss_sensitivity",
+            "cold_fuse_sensitivity",
+            "gpio_low",
+            "full_supply_rated_load"
+          ]
+        },
+        {
+          "basis" : "TI TPS54531推荐输入3.5–28V；仅适用于主板带电工况",
+          "pins" : [
+            "2",
+            "7"
+          ],
+          "quantity" : "voltage",
+          "range" : [
+            3.5,
+            28
+          ],
+          "scenarios" : [
+            "idle",
+            "normal",
+            "low_supply",
+            "full_supply",
+            "rated_budget",
+            "upper_tolerance",
+            "lower_tolerance",
+            "battery_and_usb",
+            "concentrated_S0",
+            "concentrated_S1",
+            "concentrated_S2",
+            "concentrated_S3",
+            "concentrated_S4",
+            "concentrated_S5",
+            "concentrated_S6",
+            "concentrated_S7",
+            "concentrated_S8",
+            "concentrated_S9",
+            "loss_sensitivity",
+            "cold_fuse_sensitivity",
+            "gpio_low",
+            "full_supply_rated_load"
+          ]
+        }
       ]
     },
     "U3" : {
       "approx" : "带实际反馈、输入功率守恒及占空比限制的平均模型；瞬态不等同Silergy厂商开关模型。 dropout计入典型上/下管130/120mΩ；非厂家保证极限，当前工况距占空比上限有明显余量。",
+      "dcScope" : {
+        "basis" : "核对输入/地/开关/反馈真实端点、反馈电阻和基准；AVG_BUCK输入功率=Pout/EFF，反馈误差与占空比上限显式存在。仅用于声明输入、效率和负载预算下的稳态边界；无控制环动态。 来源：https://www.lcsc.com/product-detail/C88474.html",
+        "limitations" : [
+          "带实际反馈、输入功率守恒及占空比限制的平均模型；瞬态不等同Silergy厂商开关模型。 dropout计入典型上/下管130/120mΩ；非厂家保证极限，当前工况距占空比上限有明显余量。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
-        "note" : "https://www.lcsc.com/product-detail/C88474.html"
+        "current" : 2,
+        "note" : "Silergy SY8120B1：VIN4.5–18V，2A输出；Pd0.6W仅25℃绝对最大，环境/封装热降额未验证。 https://datasheet.lcsc.com/datasheet/pdf/1a73960ee12443e8876a93b8fb6fffac.pdf?productCode=C88474",
+        "power" : 0.6,
+        "voltage" : 18
       },
       "spice" : [
         "X {5} {2} {6} {3} AVG_BUCK REF={p:ref3} EFF={p:eff3} DMAX=.95 RDS=.13 RLOW=.12 VD=0",
         "R {4} {5} 1e9",
         "B {1} {6} V=3.3*min(max(v({5},{2})/4.5,0),1)"
+      ],
+      "stressLimits" : [
+        {
+          "basis" : "Silergy SY8120B1推荐输入4.5–18V；包含仅USB的断电模式",
+          "pins" : [
+            "5",
+            "2"
+          ],
+          "quantity" : "voltage",
+          "range" : [
+            -0.001,
+            18
+          ],
+          "scenarios" : [
+            "idle",
+            "normal",
+            "low_supply",
+            "full_supply",
+            "rated_budget",
+            "upper_tolerance",
+            "lower_tolerance",
+            "battery_and_usb",
+            "usb_only",
+            "concentrated_S0",
+            "concentrated_S1",
+            "concentrated_S2",
+            "concentrated_S3",
+            "concentrated_S4",
+            "concentrated_S5",
+            "concentrated_S6",
+            "concentrated_S7",
+            "concentrated_S8",
+            "concentrated_S9",
+            "loss_sensitivity",
+            "cold_fuse_sensitivity",
+            "gpio_low",
+            "full_supply_rated_load"
+          ]
+        },
+        {
+          "basis" : "Silergy SY8120B1推荐输入4.5–18V；仅适用于主板带电工况",
+          "pins" : [
+            "5",
+            "2"
+          ],
+          "quantity" : "voltage",
+          "range" : [
+            4.5,
+            18
+          ],
+          "scenarios" : [
+            "idle",
+            "normal",
+            "low_supply",
+            "full_supply",
+            "rated_budget",
+            "upper_tolerance",
+            "lower_tolerance",
+            "battery_and_usb",
+            "concentrated_S0",
+            "concentrated_S1",
+            "concentrated_S2",
+            "concentrated_S3",
+            "concentrated_S4",
+            "concentrated_S5",
+            "concentrated_S6",
+            "concentrated_S7",
+            "concentrated_S8",
+            "concentrated_S9",
+            "loss_sensitivity",
+            "cold_fuse_sensitivity",
+            "gpio_low",
+            "full_supply_rated_load"
+          ]
+        }
       ]
     },
     "U4" : {
       "approx" : "直流采用105mΩ DCR；动态与磁芯饱和另行计算。",
+      "dcScope" : {
+        "basis" : "按精确采购型号DCR建立I×R和I²R稳态压降/铜损模型；不将直流电流当作电感峰值。 来源：https://www.apvind.com/public/upload/20261005/3438d10fc273e41084e6f29cfdc5182e.pdf",
+        "limitations" : [
+          "直流采用105mΩ DCR；动态与磁芯饱和另行计算。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
+        "current" : 2.29,
         "note" : "https://www.apvind.com/public/upload/20261005/3438d10fc273e41084e6f29cfdc5182e.pdf"
       },
       "spice" : [
@@ -836,6 +2671,38 @@
     },
     "U5" : {
       "approx" : "PCA9685静态供电与PWM高/低电平边界，不验证I2C或PWM时序。",
+      "dcScope" : {
+        "basis" : "复核实际供电/地与信号端点；按本器件approx说明作为已声明的供电预算、静态通路或高阻边界，不模拟数字内部行为，静态结果仅适用于这些边界。 来源：https://www.lcsc.com/product-detail/C2678753.html",
+        "limitations" : [
+          "PCA9685静态供电与PWM高/低电平边界，不验证I2C或PWM时序。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
         "note" : "https://www.lcsc.com/product-detail/C2678753.html"
       },
@@ -853,12 +2720,121 @@
         "E {22} {14} {28} {14} {p:pwm_level}",
         "R {26} {14} 1e9",
         "R {27} {14} 1e9"
+      ],
+      "stressLimits" : [
+        {
+          "basis" : "NXP PCA9685推荐供电2.3–5.5V；包含仅USB的断电模式",
+          "pins" : [
+            "28",
+            "14"
+          ],
+          "quantity" : "voltage",
+          "range" : [
+            -0.001,
+            5.5
+          ],
+          "scenarios" : [
+            "idle",
+            "normal",
+            "low_supply",
+            "full_supply",
+            "rated_budget",
+            "upper_tolerance",
+            "lower_tolerance",
+            "battery_and_usb",
+            "usb_only",
+            "concentrated_S0",
+            "concentrated_S1",
+            "concentrated_S2",
+            "concentrated_S3",
+            "concentrated_S4",
+            "concentrated_S5",
+            "concentrated_S6",
+            "concentrated_S7",
+            "concentrated_S8",
+            "concentrated_S9",
+            "loss_sensitivity",
+            "cold_fuse_sensitivity",
+            "gpio_low",
+            "full_supply_rated_load"
+          ]
+        },
+        {
+          "basis" : "NXP PCA9685推荐供电2.3–5.5V；仅适用于主板带电工况",
+          "pins" : [
+            "28",
+            "14"
+          ],
+          "quantity" : "voltage",
+          "range" : [
+            2.3,
+            5.5
+          ],
+          "scenarios" : [
+            "idle",
+            "normal",
+            "low_supply",
+            "full_supply",
+            "rated_budget",
+            "upper_tolerance",
+            "lower_tolerance",
+            "battery_and_usb",
+            "concentrated_S0",
+            "concentrated_S1",
+            "concentrated_S2",
+            "concentrated_S3",
+            "concentrated_S4",
+            "concentrated_S5",
+            "concentrated_S6",
+            "concentrated_S7",
+            "concentrated_S8",
+            "concentrated_S9",
+            "loss_sensitivity",
+            "cold_fuse_sensitivity",
+            "gpio_low",
+            "full_supply_rated_load"
+          ]
+        }
       ]
     },
     "USBC1" : {
       "approx" : "USB为数据端口，VBUS来源在工况中独立注入；不模拟数据协议。",
+      "dcScope" : {
+        "basis" : "外部端口已逐脚核对PCB连接，供电/负载由工况在真实端点注入；端口高阻仅防止浮空，不用它模拟接触或信号接收。 来源：https://datasheet.lcsc.com/datasheet/pdf/9e56b777c022540fcce7c7f67825f55e.pdf?productCode=C165948",
+        "limitations" : [
+          "USB为数据端口，VBUS来源在工况中独立注入；不模拟数据协议。",
+          "本声明不是器件模型精度或全使用条件认证；瞬态、温升、协议和未知外设负载须独立验证。"
+        ],
+        "scenarios" : [
+          "idle",
+          "normal",
+          "low_supply",
+          "full_supply",
+          "rated_budget",
+          "upper_tolerance",
+          "lower_tolerance",
+          "battery_and_usb",
+          "usb_only",
+          "concentrated_S0",
+          "concentrated_S1",
+          "concentrated_S2",
+          "concentrated_S3",
+          "concentrated_S4",
+          "concentrated_S5",
+          "concentrated_S6",
+          "concentrated_S7",
+          "concentrated_S8",
+          "concentrated_S9",
+          "loss_sensitivity",
+          "cold_fuse_sensitivity",
+          "gpio_low",
+          "full_supply_rated_load"
+        ]
+      },
       "rating" : {
-        "note" : "https://datasheet.lcsc.com/datasheet/pdf/9e56b777c022540fcce7c7f67825f55e.pdf?productCode=C165948"
+        "current" : 5,
+        "note" : "https://datasheet.lcsc.com/datasheet/pdf/9e56b777c022540fcce7c7f67825f55e.pdf?productCode=C165948",
+        "voltage" : 20
       },
       "spice" : [
         "R {A4,A9,B4,B9} {A1,A12,B1,B12,SH} 1e12"
@@ -887,11 +2863,15 @@
     "concentrated_S6",
     "concentrated_S7",
     "concentrated_S8",
-    "concentrated_S9"
+    "concentrated_S9",
+    "loss_sensitivity",
+    "cold_fuse_sensitivity",
+    "gpio_low",
+    "full_supply_rated_load"
   ],
   "scenarios" : [
     {
-      "description" : "CN1端带载供电边界；十路舵机每路电流为工程预算。高低公差按实际R2/R12精度及芯片反馈基准范围组合。 R6/R7精度0.1%；U3基准0.588–0.612V。",
+      "description" : "CN1端带载供电边界；十路舵机每路电流为工程预算。高低公差按实际R2/R12精度及芯片反馈基准范围组合。 R6/R7精度0.1%；U3基准0.588–0.612V。 草案逻辑轨判据3.0–3.3V取ESP32推荐下限与屏幕保守上限交集，不代表屏幕模块厂家容差；相机独立5V。",
       "expect" : {
         "measures" : {
           "battery_current" : [
@@ -905,8 +2885,8 @@
             5.5
           ],
           "3V3" : [
-            3.135,
-            3.465
+            3,
+            3.3
           ],
           "5V_SERVO" : [
             4.8,
@@ -919,7 +2899,8 @@
         "cam_a" : 0.08,
         "eff2" : 0.85,
         "eff3" : 0.85,
-        "fuse_r" : 0.02,
+        "effcam" : 0.85,
+        "fuse_r" : 0.022,
         "led_on" : 1,
         "mcu_a" : 0.08,
         "pack_r" : 1e-06,
@@ -928,8 +2909,9 @@
         "rbot3" : 10000,
         "ref2" : 0.8,
         "ref3" : 0.6,
+        "refcam" : 5,
         "rtop" : 57600,
-        "rtop3" : 45300,
+        "rtop3" : 43000,
         "servo_a" : 0.02,
         "tft_a" : 0.03,
         "vbatt" : 7.4
@@ -955,7 +2937,7 @@
       "title" : "idle"
     },
     {
-      "description" : "CN1端带载供电边界；十路舵机每路电流为工程预算。高低公差按实际R2/R12精度及芯片反馈基准范围组合。 R6/R7精度0.1%；U3基准0.588–0.612V。",
+      "description" : "CN1端带载供电边界；十路舵机每路电流为工程预算。高低公差按实际R2/R12精度及芯片反馈基准范围组合。 R6/R7精度0.1%；U3基准0.588–0.612V。 草案逻辑轨判据3.0–3.3V取ESP32推荐下限与屏幕保守上限交集，不代表屏幕模块厂家容差；相机独立5V。",
       "expect" : {
         "measures" : {
           "battery_current" : [
@@ -969,8 +2951,8 @@
             5.5
           ],
           "3V3" : [
-            3.135,
-            3.465
+            3,
+            3.3
           ],
           "5V_SERVO" : [
             4.8,
@@ -983,7 +2965,8 @@
         "cam_a" : 0.35,
         "eff2" : 0.85,
         "eff3" : 0.85,
-        "fuse_r" : 0.02,
+        "effcam" : 0.85,
+        "fuse_r" : 0.022,
         "led_on" : 1,
         "mcu_a" : 0.35,
         "pack_r" : 1e-06,
@@ -992,8 +2975,9 @@
         "rbot3" : 10000,
         "ref2" : 0.8,
         "ref3" : 0.6,
+        "refcam" : 5,
         "rtop" : 57600,
-        "rtop3" : 45300,
+        "rtop3" : 43000,
         "servo_a" : 0.15,
         "tft_a" : 0.08,
         "vbatt" : 7.4
@@ -1019,7 +3003,7 @@
       "title" : "normal"
     },
     {
-      "description" : "CN1端带载供电边界；十路舵机每路电流为工程预算。高低公差按实际R2/R12精度及芯片反馈基准范围组合。 R6/R7精度0.1%；U3基准0.588–0.612V。",
+      "description" : "CN1端带载供电边界；十路舵机每路电流为工程预算。高低公差按实际R2/R12精度及芯片反馈基准范围组合。 R6/R7精度0.1%；U3基准0.588–0.612V。 草案逻辑轨判据3.0–3.3V取ESP32推荐下限与屏幕保守上限交集，不代表屏幕模块厂家容差；相机独立5V。",
       "expect" : {
         "measures" : {
           "battery_current" : [
@@ -1033,8 +3017,8 @@
             5.5
           ],
           "3V3" : [
-            3.135,
-            3.465
+            3,
+            3.3
           ],
           "5V_SERVO" : [
             4.8,
@@ -1047,7 +3031,8 @@
         "cam_a" : 0.35,
         "eff2" : 0.85,
         "eff3" : 0.85,
-        "fuse_r" : 0.02,
+        "effcam" : 0.85,
+        "fuse_r" : 0.022,
         "led_on" : 1,
         "mcu_a" : 0.35,
         "pack_r" : 1e-06,
@@ -1056,8 +3041,9 @@
         "rbot3" : 10000,
         "ref2" : 0.8,
         "ref3" : 0.6,
+        "refcam" : 5,
         "rtop" : 57600,
-        "rtop3" : 45300,
+        "rtop3" : 43000,
         "servo_a" : 0.15,
         "tft_a" : 0.08,
         "vbatt" : 6.4
@@ -1083,7 +3069,7 @@
       "title" : "low_supply"
     },
     {
-      "description" : "CN1端带载供电边界；十路舵机每路电流为工程预算。高低公差按实际R2/R12精度及芯片反馈基准范围组合。 R6/R7精度0.1%；U3基准0.588–0.612V。",
+      "description" : "CN1端带载供电边界；十路舵机每路电流为工程预算。高低公差按实际R2/R12精度及芯片反馈基准范围组合。 R6/R7精度0.1%；U3基准0.588–0.612V。 草案逻辑轨判据3.0–3.3V取ESP32推荐下限与屏幕保守上限交集，不代表屏幕模块厂家容差；相机独立5V。",
       "expect" : {
         "measures" : {
           "battery_current" : [
@@ -1097,8 +3083,8 @@
             5.5
           ],
           "3V3" : [
-            3.135,
-            3.465
+            3,
+            3.3
           ],
           "5V_SERVO" : [
             4.8,
@@ -1111,7 +3097,8 @@
         "cam_a" : 0.35,
         "eff2" : 0.85,
         "eff3" : 0.85,
-        "fuse_r" : 0.02,
+        "effcam" : 0.85,
+        "fuse_r" : 0.022,
         "led_on" : 1,
         "mcu_a" : 0.35,
         "pack_r" : 1e-06,
@@ -1120,8 +3107,9 @@
         "rbot3" : 10000,
         "ref2" : 0.8,
         "ref3" : 0.6,
+        "refcam" : 5,
         "rtop" : 57600,
-        "rtop3" : 45300,
+        "rtop3" : 43000,
         "servo_a" : 0.15,
         "tft_a" : 0.08,
         "vbatt" : 8.45
@@ -1147,7 +3135,7 @@
       "title" : "full_supply"
     },
     {
-      "description" : "CN1端带载供电边界；十路舵机每路电流为工程预算。高低公差按实际R2/R12精度及芯片反馈基准范围组合。 R6/R7精度0.1%；U3基准0.588–0.612V。",
+      "description" : "CN1端带载供电边界；十路舵机每路电流为工程预算。高低公差按实际R2/R12精度及芯片反馈基准范围组合。 R6/R7精度0.1%；U3基准0.588–0.612V。 草案逻辑轨判据3.0–3.3V取ESP32推荐下限与屏幕保守上限交集，不代表屏幕模块厂家容差；相机独立5V。",
       "expect" : {
         "measures" : {
           "battery_current" : [
@@ -1161,8 +3149,8 @@
             5.5
           ],
           "3V3" : [
-            3.135,
-            3.465
+            3,
+            3.3
           ],
           "5V_SERVO" : [
             4.8,
@@ -1175,7 +3163,8 @@
         "cam_a" : 0.5,
         "eff2" : 0.85,
         "eff3" : 0.85,
-        "fuse_r" : 0.02,
+        "effcam" : 0.85,
+        "fuse_r" : 0.022,
         "led_on" : 1,
         "mcu_a" : 0.5,
         "pack_r" : 1e-06,
@@ -1184,8 +3173,9 @@
         "rbot3" : 10000,
         "ref2" : 0.8,
         "ref3" : 0.6,
+        "refcam" : 5,
         "rtop" : 57600,
-        "rtop3" : 45300,
+        "rtop3" : 43000,
         "servo_a" : 0.18,
         "tft_a" : 0.12,
         "vbatt" : 6.4
@@ -1211,7 +3201,7 @@
       "title" : "rated_budget"
     },
     {
-      "description" : "CN1端带载供电边界；十路舵机每路电流为工程预算。高低公差按实际R2/R12精度及芯片反馈基准范围组合。 R6/R7精度0.1%；U3基准0.588–0.612V。",
+      "description" : "CN1端带载供电边界；十路舵机每路电流为工程预算。高低公差按实际R2/R12精度及芯片反馈基准范围组合。 R6/R7精度0.1%；U3基准0.588–0.612V。 草案逻辑轨判据3.0–3.3V取ESP32推荐下限与屏幕保守上限交集，不代表屏幕模块厂家容差；相机独立5V。",
       "expect" : {
         "measures" : {
           "battery_current" : [
@@ -1225,8 +3215,8 @@
             5.5
           ],
           "3V3" : [
-            3.135,
-            3.465
+            3,
+            3.3
           ],
           "5V_SERVO" : [
             4.8,
@@ -1239,7 +3229,8 @@
         "cam_a" : 0.08,
         "eff2" : 0.85,
         "eff3" : 0.85,
-        "fuse_r" : 0.02,
+        "effcam" : 0.85,
+        "fuse_r" : 0.022,
         "led_on" : 1,
         "mcu_a" : 0.08,
         "pack_r" : 1e-06,
@@ -1248,8 +3239,9 @@
         "rbot3" : 9990,
         "ref2" : 0.8280000000000001,
         "ref3" : 0.612,
+        "refcam" : 5.05,
         "rtop" : 57657.59999999999,
-        "rtop3" : 45345.299999999996,
+        "rtop3" : 43042.99999999999,
         "servo_a" : 0.02,
         "tft_a" : 0.03,
         "vbatt" : 8.45
@@ -1275,7 +3267,7 @@
       "title" : "upper_tolerance"
     },
     {
-      "description" : "CN1端带载供电边界；十路舵机每路电流为工程预算。高低公差按实际R2/R12精度及芯片反馈基准范围组合。 R6/R7精度0.1%；U3基准0.588–0.612V。",
+      "description" : "CN1端带载供电边界；十路舵机每路电流为工程预算。高低公差按实际R2/R12精度及芯片反馈基准范围组合。 R6/R7精度0.1%；U3基准0.588–0.612V。 草案逻辑轨判据3.0–3.3V取ESP32推荐下限与屏幕保守上限交集，不代表屏幕模块厂家容差；相机独立5V。",
       "expect" : {
         "measures" : {
           "battery_current" : [
@@ -1289,8 +3281,8 @@
             5.5
           ],
           "3V3" : [
-            3.135,
-            3.465
+            3,
+            3.3
           ],
           "5V_SERVO" : [
             4.8,
@@ -1303,7 +3295,8 @@
         "cam_a" : 0.5,
         "eff2" : 0.85,
         "eff3" : 0.85,
-        "fuse_r" : 0.02,
+        "effcam" : 0.85,
+        "fuse_r" : 0.022,
         "led_on" : 1,
         "mcu_a" : 0.5,
         "pack_r" : 1e-06,
@@ -1312,8 +3305,9 @@
         "rbot3" : 10009.999999999998,
         "ref2" : 0.772,
         "ref3" : 0.588,
+        "refcam" : 4.95,
         "rtop" : 57542.4,
-        "rtop3" : 45254.7,
+        "rtop3" : 42957,
         "servo_a" : 0.18,
         "tft_a" : 0.12,
         "vbatt" : 6.4
@@ -1339,7 +3333,7 @@
       "title" : "lower_tolerance"
     },
     {
-      "description" : "CN1端带载供电边界；十路舵机每路电流为工程预算。高低公差按实际R2/R12精度及芯片反馈基准范围组合。 R6/R7精度0.1%；U3基准0.588–0.612V。",
+      "description" : "CN1端带载供电边界；十路舵机每路电流为工程预算。高低公差按实际R2/R12精度及芯片反馈基准范围组合。 R6/R7精度0.1%；U3基准0.588–0.612V。 草案逻辑轨判据3.0–3.3V取ESP32推荐下限与屏幕保守上限交集，不代表屏幕模块厂家容差；相机独立5V。",
       "expect" : {
         "measures" : {
           "battery_current" : [
@@ -1353,8 +3347,8 @@
             5.5
           ],
           "3V3" : [
-            3.135,
-            3.465
+            3,
+            3.3
           ],
           "5V_SERVO" : [
             4.8,
@@ -1367,7 +3361,8 @@
         "cam_a" : 0.35,
         "eff2" : 0.85,
         "eff3" : 0.85,
-        "fuse_r" : 0.02,
+        "effcam" : 0.85,
+        "fuse_r" : 0.022,
         "led_on" : 1,
         "mcu_a" : 0.35,
         "pack_r" : 1e-06,
@@ -1376,8 +3371,9 @@
         "rbot3" : 10000,
         "ref2" : 0.8,
         "ref3" : 0.6,
+        "refcam" : 5,
         "rtop" : 57600,
-        "rtop3" : 45300,
+        "rtop3" : 43000,
         "servo_a" : 0.15,
         "tft_a" : 0.08,
         "vbatt" : 7.4
@@ -1403,7 +3399,7 @@
       "title" : "battery_and_usb"
     },
     {
-      "description" : "CN1端带载供电边界；十路舵机每路电流为工程预算。高低公差按实际R2/R12精度及芯片反馈基准范围组合。 R6/R7精度0.1%；U3基准0.588–0.612V。",
+      "description" : "CN1端带载供电边界；十路舵机每路电流为工程预算。高低公差按实际R2/R12精度及芯片反馈基准范围组合。 R6/R7精度0.1%；U3基准0.588–0.612V。 草案逻辑轨判据3.0–3.3V取ESP32推荐下限与屏幕保守上限交集，不代表屏幕模块厂家容差；相机独立5V。",
       "expect" : {
         "measures" : {
           "battery_current" : [
@@ -1435,7 +3431,8 @@
         "cam_a" : 0,
         "eff2" : 0.85,
         "eff3" : 0.85,
-        "fuse_r" : 0.02,
+        "effcam" : 0.85,
+        "fuse_r" : 0.022,
         "led_on" : 1,
         "mcu_a" : 0,
         "pack_r" : 1000000000,
@@ -1444,8 +3441,9 @@
         "rbot3" : 10000,
         "ref2" : 0.8,
         "ref3" : 0.6,
+        "refcam" : 5,
         "rtop" : 57600,
-        "rtop3" : 45300,
+        "rtop3" : 43000,
         "servo_a" : 0,
         "tft_a" : 0,
         "vbatt" : 0
@@ -1471,7 +3469,7 @@
       "title" : "usb_only"
     },
     {
-      "description" : "总舵机电流1.8A全部集中于单一接口的铜路包络；不是MG90S实测运行电流，也不是实际动作声明。相机0.5A，逻辑约0.63A，CN1带载6.4V。 R6/R7精度0.1%；U3基准0.588–0.612V。",
+      "description" : "总舵机电流1.8A全部集中于单一接口的铜路包络；不是MG90S实测运行电流，也不是实际动作声明。相机0.5A，逻辑约0.63A，CN1带载6.4V。 R6/R7精度0.1%；U3基准0.588–0.612V。 草案逻辑轨判据3.0–3.3V取ESP32推荐下限与屏幕保守上限交集，不代表屏幕模块厂家容差；相机独立5V。",
       "expect" : {
         "measures" : {
           "battery_current" : [
@@ -1485,8 +3483,8 @@
             5.5
           ],
           "3V3" : [
-            3.135,
-            3.465
+            3,
+            3.3
           ],
           "5V_SERVO" : [
             4.8,
@@ -1499,7 +3497,8 @@
         "cam_a" : 0.5,
         "eff2" : 0.85,
         "eff3" : 0.85,
-        "fuse_r" : 0.02,
+        "effcam" : 0.85,
+        "fuse_r" : 0.022,
         "led_on" : 1,
         "mcu_a" : 0.5,
         "pack_r" : 1e-06,
@@ -1508,8 +3507,9 @@
         "rbot3" : 10000,
         "ref2" : 0.8,
         "ref3" : 0.6,
+        "refcam" : 5,
         "rtop" : 57600,
-        "rtop3" : 45300,
+        "rtop3" : 43000,
         "servo_a" : 0.18,
         "tft_a" : 0.12,
         "vbatt" : 6.4
@@ -1535,7 +3535,7 @@
       "title" : "舵机总预算集中S0"
     },
     {
-      "description" : "总舵机电流1.8A全部集中于单一接口的铜路包络；不是MG90S实测运行电流，也不是实际动作声明。相机0.5A，逻辑约0.63A，CN1带载6.4V。 R6/R7精度0.1%；U3基准0.588–0.612V。",
+      "description" : "总舵机电流1.8A全部集中于单一接口的铜路包络；不是MG90S实测运行电流，也不是实际动作声明。相机0.5A，逻辑约0.63A，CN1带载6.4V。 R6/R7精度0.1%；U3基准0.588–0.612V。 草案逻辑轨判据3.0–3.3V取ESP32推荐下限与屏幕保守上限交集，不代表屏幕模块厂家容差；相机独立5V。",
       "expect" : {
         "measures" : {
           "battery_current" : [
@@ -1549,8 +3549,8 @@
             5.5
           ],
           "3V3" : [
-            3.135,
-            3.465
+            3,
+            3.3
           ],
           "5V_SERVO" : [
             4.8,
@@ -1563,7 +3563,8 @@
         "cam_a" : 0.5,
         "eff2" : 0.85,
         "eff3" : 0.85,
-        "fuse_r" : 0.02,
+        "effcam" : 0.85,
+        "fuse_r" : 0.022,
         "led_on" : 1,
         "mcu_a" : 0.5,
         "pack_r" : 1e-06,
@@ -1572,8 +3573,9 @@
         "rbot3" : 10000,
         "ref2" : 0.8,
         "ref3" : 0.6,
+        "refcam" : 5,
         "rtop" : 57600,
-        "rtop3" : 45300,
+        "rtop3" : 43000,
         "servo_a" : 0.18,
         "tft_a" : 0.12,
         "vbatt" : 6.4
@@ -1599,7 +3601,7 @@
       "title" : "舵机总预算集中S1"
     },
     {
-      "description" : "总舵机电流1.8A全部集中于单一接口的铜路包络；不是MG90S实测运行电流，也不是实际动作声明。相机0.5A，逻辑约0.63A，CN1带载6.4V。 R6/R7精度0.1%；U3基准0.588–0.612V。",
+      "description" : "总舵机电流1.8A全部集中于单一接口的铜路包络；不是MG90S实测运行电流，也不是实际动作声明。相机0.5A，逻辑约0.63A，CN1带载6.4V。 R6/R7精度0.1%；U3基准0.588–0.612V。 草案逻辑轨判据3.0–3.3V取ESP32推荐下限与屏幕保守上限交集，不代表屏幕模块厂家容差；相机独立5V。",
       "expect" : {
         "measures" : {
           "battery_current" : [
@@ -1613,8 +3615,8 @@
             5.5
           ],
           "3V3" : [
-            3.135,
-            3.465
+            3,
+            3.3
           ],
           "5V_SERVO" : [
             4.8,
@@ -1627,7 +3629,8 @@
         "cam_a" : 0.5,
         "eff2" : 0.85,
         "eff3" : 0.85,
-        "fuse_r" : 0.02,
+        "effcam" : 0.85,
+        "fuse_r" : 0.022,
         "led_on" : 1,
         "mcu_a" : 0.5,
         "pack_r" : 1e-06,
@@ -1636,8 +3639,9 @@
         "rbot3" : 10000,
         "ref2" : 0.8,
         "ref3" : 0.6,
+        "refcam" : 5,
         "rtop" : 57600,
-        "rtop3" : 45300,
+        "rtop3" : 43000,
         "servo_a" : 0.18,
         "tft_a" : 0.12,
         "vbatt" : 6.4
@@ -1663,7 +3667,7 @@
       "title" : "舵机总预算集中S2"
     },
     {
-      "description" : "总舵机电流1.8A全部集中于单一接口的铜路包络；不是MG90S实测运行电流，也不是实际动作声明。相机0.5A，逻辑约0.63A，CN1带载6.4V。 R6/R7精度0.1%；U3基准0.588–0.612V。",
+      "description" : "总舵机电流1.8A全部集中于单一接口的铜路包络；不是MG90S实测运行电流，也不是实际动作声明。相机0.5A，逻辑约0.63A，CN1带载6.4V。 R6/R7精度0.1%；U3基准0.588–0.612V。 草案逻辑轨判据3.0–3.3V取ESP32推荐下限与屏幕保守上限交集，不代表屏幕模块厂家容差；相机独立5V。",
       "expect" : {
         "measures" : {
           "battery_current" : [
@@ -1677,8 +3681,8 @@
             5.5
           ],
           "3V3" : [
-            3.135,
-            3.465
+            3,
+            3.3
           ],
           "5V_SERVO" : [
             4.8,
@@ -1691,7 +3695,8 @@
         "cam_a" : 0.5,
         "eff2" : 0.85,
         "eff3" : 0.85,
-        "fuse_r" : 0.02,
+        "effcam" : 0.85,
+        "fuse_r" : 0.022,
         "led_on" : 1,
         "mcu_a" : 0.5,
         "pack_r" : 1e-06,
@@ -1700,8 +3705,9 @@
         "rbot3" : 10000,
         "ref2" : 0.8,
         "ref3" : 0.6,
+        "refcam" : 5,
         "rtop" : 57600,
-        "rtop3" : 45300,
+        "rtop3" : 43000,
         "servo_a" : 0.18,
         "tft_a" : 0.12,
         "vbatt" : 6.4
@@ -1727,7 +3733,7 @@
       "title" : "舵机总预算集中S3"
     },
     {
-      "description" : "总舵机电流1.8A全部集中于单一接口的铜路包络；不是MG90S实测运行电流，也不是实际动作声明。相机0.5A，逻辑约0.63A，CN1带载6.4V。 R6/R7精度0.1%；U3基准0.588–0.612V。",
+      "description" : "总舵机电流1.8A全部集中于单一接口的铜路包络；不是MG90S实测运行电流，也不是实际动作声明。相机0.5A，逻辑约0.63A，CN1带载6.4V。 R6/R7精度0.1%；U3基准0.588–0.612V。 草案逻辑轨判据3.0–3.3V取ESP32推荐下限与屏幕保守上限交集，不代表屏幕模块厂家容差；相机独立5V。",
       "expect" : {
         "measures" : {
           "battery_current" : [
@@ -1741,8 +3747,8 @@
             5.5
           ],
           "3V3" : [
-            3.135,
-            3.465
+            3,
+            3.3
           ],
           "5V_SERVO" : [
             4.8,
@@ -1755,7 +3761,8 @@
         "cam_a" : 0.5,
         "eff2" : 0.85,
         "eff3" : 0.85,
-        "fuse_r" : 0.02,
+        "effcam" : 0.85,
+        "fuse_r" : 0.022,
         "led_on" : 1,
         "mcu_a" : 0.5,
         "pack_r" : 1e-06,
@@ -1764,8 +3771,9 @@
         "rbot3" : 10000,
         "ref2" : 0.8,
         "ref3" : 0.6,
+        "refcam" : 5,
         "rtop" : 57600,
-        "rtop3" : 45300,
+        "rtop3" : 43000,
         "servo_a" : 0.18,
         "tft_a" : 0.12,
         "vbatt" : 6.4
@@ -1791,7 +3799,7 @@
       "title" : "舵机总预算集中S4"
     },
     {
-      "description" : "总舵机电流1.8A全部集中于单一接口的铜路包络；不是MG90S实测运行电流，也不是实际动作声明。相机0.5A，逻辑约0.63A，CN1带载6.4V。 R6/R7精度0.1%；U3基准0.588–0.612V。",
+      "description" : "总舵机电流1.8A全部集中于单一接口的铜路包络；不是MG90S实测运行电流，也不是实际动作声明。相机0.5A，逻辑约0.63A，CN1带载6.4V。 R6/R7精度0.1%；U3基准0.588–0.612V。 草案逻辑轨判据3.0–3.3V取ESP32推荐下限与屏幕保守上限交集，不代表屏幕模块厂家容差；相机独立5V。",
       "expect" : {
         "measures" : {
           "battery_current" : [
@@ -1805,8 +3813,8 @@
             5.5
           ],
           "3V3" : [
-            3.135,
-            3.465
+            3,
+            3.3
           ],
           "5V_SERVO" : [
             4.8,
@@ -1819,7 +3827,8 @@
         "cam_a" : 0.5,
         "eff2" : 0.85,
         "eff3" : 0.85,
-        "fuse_r" : 0.02,
+        "effcam" : 0.85,
+        "fuse_r" : 0.022,
         "led_on" : 1,
         "mcu_a" : 0.5,
         "pack_r" : 1e-06,
@@ -1828,8 +3837,9 @@
         "rbot3" : 10000,
         "ref2" : 0.8,
         "ref3" : 0.6,
+        "refcam" : 5,
         "rtop" : 57600,
-        "rtop3" : 45300,
+        "rtop3" : 43000,
         "servo_a" : 0.18,
         "tft_a" : 0.12,
         "vbatt" : 6.4
@@ -1855,7 +3865,7 @@
       "title" : "舵机总预算集中S5"
     },
     {
-      "description" : "总舵机电流1.8A全部集中于单一接口的铜路包络；不是MG90S实测运行电流，也不是实际动作声明。相机0.5A，逻辑约0.63A，CN1带载6.4V。 R6/R7精度0.1%；U3基准0.588–0.612V。",
+      "description" : "总舵机电流1.8A全部集中于单一接口的铜路包络；不是MG90S实测运行电流，也不是实际动作声明。相机0.5A，逻辑约0.63A，CN1带载6.4V。 R6/R7精度0.1%；U3基准0.588–0.612V。 草案逻辑轨判据3.0–3.3V取ESP32推荐下限与屏幕保守上限交集，不代表屏幕模块厂家容差；相机独立5V。",
       "expect" : {
         "measures" : {
           "battery_current" : [
@@ -1869,8 +3879,8 @@
             5.5
           ],
           "3V3" : [
-            3.135,
-            3.465
+            3,
+            3.3
           ],
           "5V_SERVO" : [
             4.8,
@@ -1883,7 +3893,8 @@
         "cam_a" : 0.5,
         "eff2" : 0.85,
         "eff3" : 0.85,
-        "fuse_r" : 0.02,
+        "effcam" : 0.85,
+        "fuse_r" : 0.022,
         "led_on" : 1,
         "mcu_a" : 0.5,
         "pack_r" : 1e-06,
@@ -1892,8 +3903,9 @@
         "rbot3" : 10000,
         "ref2" : 0.8,
         "ref3" : 0.6,
+        "refcam" : 5,
         "rtop" : 57600,
-        "rtop3" : 45300,
+        "rtop3" : 43000,
         "servo_a" : 0.18,
         "tft_a" : 0.12,
         "vbatt" : 6.4
@@ -1919,7 +3931,7 @@
       "title" : "舵机总预算集中S6"
     },
     {
-      "description" : "总舵机电流1.8A全部集中于单一接口的铜路包络；不是MG90S实测运行电流，也不是实际动作声明。相机0.5A，逻辑约0.63A，CN1带载6.4V。 R6/R7精度0.1%；U3基准0.588–0.612V。",
+      "description" : "总舵机电流1.8A全部集中于单一接口的铜路包络；不是MG90S实测运行电流，也不是实际动作声明。相机0.5A，逻辑约0.63A，CN1带载6.4V。 R6/R7精度0.1%；U3基准0.588–0.612V。 草案逻辑轨判据3.0–3.3V取ESP32推荐下限与屏幕保守上限交集，不代表屏幕模块厂家容差；相机独立5V。",
       "expect" : {
         "measures" : {
           "battery_current" : [
@@ -1933,8 +3945,8 @@
             5.5
           ],
           "3V3" : [
-            3.135,
-            3.465
+            3,
+            3.3
           ],
           "5V_SERVO" : [
             4.8,
@@ -1947,7 +3959,8 @@
         "cam_a" : 0.5,
         "eff2" : 0.85,
         "eff3" : 0.85,
-        "fuse_r" : 0.02,
+        "effcam" : 0.85,
+        "fuse_r" : 0.022,
         "led_on" : 1,
         "mcu_a" : 0.5,
         "pack_r" : 1e-06,
@@ -1956,8 +3969,9 @@
         "rbot3" : 10000,
         "ref2" : 0.8,
         "ref3" : 0.6,
+        "refcam" : 5,
         "rtop" : 57600,
-        "rtop3" : 45300,
+        "rtop3" : 43000,
         "servo_a" : 0.18,
         "tft_a" : 0.12,
         "vbatt" : 6.4
@@ -1983,7 +3997,7 @@
       "title" : "舵机总预算集中S7"
     },
     {
-      "description" : "总舵机电流1.8A全部集中于单一接口的铜路包络；不是MG90S实测运行电流，也不是实际动作声明。相机0.5A，逻辑约0.63A，CN1带载6.4V。 R6/R7精度0.1%；U3基准0.588–0.612V。",
+      "description" : "总舵机电流1.8A全部集中于单一接口的铜路包络；不是MG90S实测运行电流，也不是实际动作声明。相机0.5A，逻辑约0.63A，CN1带载6.4V。 R6/R7精度0.1%；U3基准0.588–0.612V。 草案逻辑轨判据3.0–3.3V取ESP32推荐下限与屏幕保守上限交集，不代表屏幕模块厂家容差；相机独立5V。",
       "expect" : {
         "measures" : {
           "battery_current" : [
@@ -1997,8 +4011,8 @@
             5.5
           ],
           "3V3" : [
-            3.135,
-            3.465
+            3,
+            3.3
           ],
           "5V_SERVO" : [
             4.8,
@@ -2011,7 +4025,8 @@
         "cam_a" : 0.5,
         "eff2" : 0.85,
         "eff3" : 0.85,
-        "fuse_r" : 0.02,
+        "effcam" : 0.85,
+        "fuse_r" : 0.022,
         "led_on" : 1,
         "mcu_a" : 0.5,
         "pack_r" : 1e-06,
@@ -2020,8 +4035,9 @@
         "rbot3" : 10000,
         "ref2" : 0.8,
         "ref3" : 0.6,
+        "refcam" : 5,
         "rtop" : 57600,
-        "rtop3" : 45300,
+        "rtop3" : 43000,
         "servo_a" : 0.18,
         "tft_a" : 0.12,
         "vbatt" : 6.4
@@ -2047,7 +4063,7 @@
       "title" : "舵机总预算集中S8"
     },
     {
-      "description" : "总舵机电流1.8A全部集中于单一接口的铜路包络；不是MG90S实测运行电流，也不是实际动作声明。相机0.5A，逻辑约0.63A，CN1带载6.4V。 R6/R7精度0.1%；U3基准0.588–0.612V。",
+      "description" : "总舵机电流1.8A全部集中于单一接口的铜路包络；不是MG90S实测运行电流，也不是实际动作声明。相机0.5A，逻辑约0.63A，CN1带载6.4V。 R6/R7精度0.1%；U3基准0.588–0.612V。 草案逻辑轨判据3.0–3.3V取ESP32推荐下限与屏幕保守上限交集，不代表屏幕模块厂家容差；相机独立5V。",
       "expect" : {
         "measures" : {
           "battery_current" : [
@@ -2061,8 +4077,8 @@
             5.5
           ],
           "3V3" : [
-            3.135,
-            3.465
+            3,
+            3.3
           ],
           "5V_SERVO" : [
             4.8,
@@ -2075,7 +4091,8 @@
         "cam_a" : 0.5,
         "eff2" : 0.85,
         "eff3" : 0.85,
-        "fuse_r" : 0.02,
+        "effcam" : 0.85,
+        "fuse_r" : 0.022,
         "led_on" : 1,
         "mcu_a" : 0.5,
         "pack_r" : 1e-06,
@@ -2084,8 +4101,9 @@
         "rbot3" : 10000,
         "ref2" : 0.8,
         "ref3" : 0.6,
+        "refcam" : 5,
         "rtop" : 57600,
-        "rtop3" : 45300,
+        "rtop3" : 43000,
         "servo_a" : 0.18,
         "tft_a" : 0.12,
         "vbatt" : 6.4
@@ -2109,6 +4127,270 @@
         "I {pad:JST1.2} {pad:JST1.1} {p:tft_a}"
       ],
       "title" : "舵机总预算集中S9"
+    },
+    {
+      "description" : "工程参数敏感度/静态边界；效率不是厂家保证下限，负载仍为已声明预算；不验证时序。",
+      "expect" : {
+        "measures" : {
+          "battery_current" : [
+            0,
+            3
+          ]
+        },
+        "nets" : {
+          "/CAM_5V" : [
+            4.5,
+            5.5
+          ],
+          "3V3" : [
+            3,
+            3.3
+          ],
+          "5V_SERVO" : [
+            4.8,
+            6
+          ]
+        }
+      },
+      "id" : "loss_sensitivity",
+      "params" : {
+        "cam_a" : 0.5,
+        "eff2" : 0.8,
+        "eff3" : 0.8,
+        "effcam" : 0.8,
+        "fuse_r" : 0.05,
+        "led_on" : 1,
+        "mcu_a" : 0.5,
+        "pack_r" : 1e-06,
+        "pwm_level" : 1,
+        "rbot" : 10000,
+        "rbot3" : 10000,
+        "ref2" : 0.8,
+        "ref3" : 0.6,
+        "refcam" : 5,
+        "rtop" : 57600,
+        "rtop3" : 43000,
+        "servo_a" : 0.18,
+        "tft_a" : 0.12,
+        "vbatt" : 6.4
+      },
+      "spice" : [
+        "V ext_cell {pad:CN1.2} {p:vbatt}",
+        "R ext_cell {pad:CN1.1} {p:pack_r}",
+        "V ext_usb {pad:USBC1.A1} 0",
+        "R ext_usb {pad:USBC1.A4} 1e6",
+        "I {pad:S0.2} {pad:S0.1} {p:servo_a}",
+        "I {pad:S1.2} {pad:S1.1} {p:servo_a}",
+        "I {pad:S2.2} {pad:S2.1} {p:servo_a}",
+        "I {pad:S3.2} {pad:S3.1} {p:servo_a}",
+        "I {pad:S4.2} {pad:S4.1} {p:servo_a}",
+        "I {pad:S5.2} {pad:S5.1} {p:servo_a}",
+        "I {pad:S6.2} {pad:S6.1} {p:servo_a}",
+        "I {pad:S7.2} {pad:S7.1} {p:servo_a}",
+        "I {pad:S8.2} {pad:S8.1} {p:servo_a}",
+        "I {pad:S9.2} {pad:S9.1} {p:servo_a}",
+        "I {pad:CN2.1} {pad:CN2.2} {p:cam_a}",
+        "I {pad:JST1.2} {pad:JST1.1} {p:tft_a}"
+      ],
+      "title" : "损耗敏感度：80%效率和50mΩ保险丝"
+    },
+    {
+      "description" : "工程参数敏感度/静态边界；效率不是厂家保证下限，负载仍为已声明预算；不验证时序。",
+      "expect" : {
+        "measures" : {
+          "battery_current" : [
+            0,
+            3
+          ]
+        },
+        "nets" : {
+          "/CAM_5V" : [
+            4.5,
+            5.5
+          ],
+          "3V3" : [
+            3,
+            3.3
+          ],
+          "5V_SERVO" : [
+            4.8,
+            6
+          ]
+        }
+      },
+      "id" : "cold_fuse_sensitivity",
+      "params" : {
+        "cam_a" : 0.5,
+        "eff2" : 0.9,
+        "eff3" : 0.9,
+        "effcam" : 0.9,
+        "fuse_r" : 0.022,
+        "led_on" : 1,
+        "mcu_a" : 0.5,
+        "pack_r" : 1e-06,
+        "pwm_level" : 1,
+        "rbot" : 10000,
+        "rbot3" : 10000,
+        "ref2" : 0.8,
+        "ref3" : 0.6,
+        "refcam" : 5,
+        "rtop" : 57600,
+        "rtop3" : 43000,
+        "servo_a" : 0.18,
+        "tft_a" : 0.12,
+        "vbatt" : 6.4
+      },
+      "spice" : [
+        "V ext_cell {pad:CN1.2} {p:vbatt}",
+        "R ext_cell {pad:CN1.1} {p:pack_r}",
+        "V ext_usb {pad:USBC1.A1} 0",
+        "R ext_usb {pad:USBC1.A4} 1e6",
+        "I {pad:S0.2} {pad:S0.1} {p:servo_a}",
+        "I {pad:S1.2} {pad:S1.1} {p:servo_a}",
+        "I {pad:S2.2} {pad:S2.1} {p:servo_a}",
+        "I {pad:S3.2} {pad:S3.1} {p:servo_a}",
+        "I {pad:S4.2} {pad:S4.1} {p:servo_a}",
+        "I {pad:S5.2} {pad:S5.1} {p:servo_a}",
+        "I {pad:S6.2} {pad:S6.1} {p:servo_a}",
+        "I {pad:S7.2} {pad:S7.1} {p:servo_a}",
+        "I {pad:S8.2} {pad:S8.1} {p:servo_a}",
+        "I {pad:S9.2} {pad:S9.1} {p:servo_a}",
+        "I {pad:CN2.1} {pad:CN2.2} {p:cam_a}",
+        "I {pad:JST1.2} {pad:JST1.1} {p:tft_a}"
+      ],
+      "title" : "损耗敏感度：冷态22mΩ和90%效率"
+    },
+    {
+      "description" : "工程参数敏感度/静态边界；效率不是厂家保证下限，负载仍为已声明预算；不验证时序。",
+      "expect" : {
+        "measures" : {
+          "battery_current" : [
+            0,
+            3
+          ]
+        },
+        "nets" : {
+          "/CAM_5V" : [
+            4.5,
+            5.5
+          ],
+          "3V3" : [
+            3,
+            3.3
+          ],
+          "5V_SERVO" : [
+            4.8,
+            6
+          ]
+        }
+      },
+      "id" : "gpio_low",
+      "params" : {
+        "cam_a" : 0.35,
+        "eff2" : 0.85,
+        "eff3" : 0.85,
+        "effcam" : 0.85,
+        "fuse_r" : 0.022,
+        "led_on" : 0,
+        "mcu_a" : 0.35,
+        "pack_r" : 1e-06,
+        "pwm_level" : 0,
+        "rbot" : 10000,
+        "rbot3" : 10000,
+        "ref2" : 0.8,
+        "ref3" : 0.6,
+        "refcam" : 5,
+        "rtop" : 57600,
+        "rtop3" : 43000,
+        "servo_a" : 0.15,
+        "tft_a" : 0.08,
+        "vbatt" : 7.4
+      },
+      "spice" : [
+        "V ext_cell {pad:CN1.2} {p:vbatt}",
+        "R ext_cell {pad:CN1.1} {p:pack_r}",
+        "V ext_usb {pad:USBC1.A1} 0",
+        "R ext_usb {pad:USBC1.A4} 1e6",
+        "I {pad:S0.2} {pad:S0.1} {p:servo_a}",
+        "I {pad:S1.2} {pad:S1.1} {p:servo_a}",
+        "I {pad:S2.2} {pad:S2.1} {p:servo_a}",
+        "I {pad:S3.2} {pad:S3.1} {p:servo_a}",
+        "I {pad:S4.2} {pad:S4.1} {p:servo_a}",
+        "I {pad:S5.2} {pad:S5.1} {p:servo_a}",
+        "I {pad:S6.2} {pad:S6.1} {p:servo_a}",
+        "I {pad:S7.2} {pad:S7.1} {p:servo_a}",
+        "I {pad:S8.2} {pad:S8.1} {p:servo_a}",
+        "I {pad:S9.2} {pad:S9.1} {p:servo_a}",
+        "I {pad:CN2.1} {pad:CN2.2} {p:cam_a}",
+        "I {pad:JST1.2} {pad:JST1.1} {p:tft_a}"
+      ],
+      "title" : "GPIO低电平静态边界"
+    },
+    {
+      "description" : "工程参数敏感度/静态边界；效率不是厂家保证下限，负载仍为已声明预算；不验证时序。",
+      "expect" : {
+        "measures" : {
+          "battery_current" : [
+            0,
+            3
+          ]
+        },
+        "nets" : {
+          "/CAM_5V" : [
+            4.5,
+            5.5
+          ],
+          "3V3" : [
+            3,
+            3.3
+          ],
+          "5V_SERVO" : [
+            4.8,
+            6
+          ]
+        }
+      },
+      "id" : "full_supply_rated_load",
+      "params" : {
+        "cam_a" : 0.5,
+        "eff2" : 0.85,
+        "eff3" : 0.85,
+        "effcam" : 0.85,
+        "fuse_r" : 0.022,
+        "led_on" : 1,
+        "mcu_a" : 0.5,
+        "pack_r" : 1e-06,
+        "pwm_level" : 1,
+        "rbot" : 10000,
+        "rbot3" : 10000,
+        "ref2" : 0.8,
+        "ref3" : 0.6,
+        "refcam" : 5,
+        "rtop" : 57600,
+        "rtop3" : 43000,
+        "servo_a" : 0.18,
+        "tft_a" : 0.12,
+        "vbatt" : 8.45
+      },
+      "spice" : [
+        "V ext_cell {pad:CN1.2} {p:vbatt}",
+        "R ext_cell {pad:CN1.1} {p:pack_r}",
+        "V ext_usb {pad:USBC1.A1} 0",
+        "R ext_usb {pad:USBC1.A4} 1e6",
+        "I {pad:S0.2} {pad:S0.1} {p:servo_a}",
+        "I {pad:S1.2} {pad:S1.1} {p:servo_a}",
+        "I {pad:S2.2} {pad:S2.1} {p:servo_a}",
+        "I {pad:S3.2} {pad:S3.1} {p:servo_a}",
+        "I {pad:S4.2} {pad:S4.1} {p:servo_a}",
+        "I {pad:S5.2} {pad:S5.1} {p:servo_a}",
+        "I {pad:S6.2} {pad:S6.1} {p:servo_a}",
+        "I {pad:S7.2} {pad:S7.1} {p:servo_a}",
+        "I {pad:S8.2} {pad:S8.1} {p:servo_a}",
+        "I {pad:S9.2} {pad:S9.1} {p:servo_a}",
+        "I {pad:CN2.1} {pad:CN2.2} {p:cam_a}",
+        "I {pad:JST1.2} {pad:JST1.1} {p:tft_a}"
+      ],
+      "title" : "最高输入和最大持续负载"
     }
   ],
   "setup" : {
@@ -2119,8 +4401,8 @@
         5.5
       ],
       "3V3" : [
-        3.135,
-        3.465
+        3,
+        3.3
       ],
       "5V_SERVO" : [
         4.8,
@@ -2141,6 +4423,530 @@
       }
     ]
   },
+  "signalChecks" : [
+    {
+      "basis" : "实际PCB上拉R1=4.7k；firmware/espidf/main/servo_controller.cpp和power_monitor.cpp均400kHz；TI INA226 VOL<=0.4V@3mA，NXP PCA9685和ESP32输入阈值取更严格0.75/0.25VDD；总Cb=50pF为待实测工程预算，漏电3µA保守预算。 https://www.ti.com/lit/an/slva689/slva689.pdf",
+      "endpoints" : [
+        "U1.12",
+        "U11.4",
+        "U5.27"
+      ],
+      "ground" : "U1.1",
+      "id" : "i2c_sda",
+      "kind" : "i2c",
+      "limitations" : [
+        "仅验证声明50pF电容与3µA漏电预算；实际器件、走线、线缆和探头总电容需要核实。",
+        "不验证ACK、仲裁、地址寄存器、固件或协议时序。"
+      ],
+      "parameters" : {
+        "capacitance" : 5e-11,
+        "leakageCurrent" : 3e-06,
+        "pullupTolerance" : 0.01,
+        "riseTimeMax" : 3e-07,
+        "sinkCurrent" : 0.003,
+        "vihFraction" : 0.75,
+        "vilFraction" : 0.25,
+        "volMax" : 0.4
+      },
+      "pullups" : [
+        "R1"
+      ],
+      "scenarios" : [
+        "normal",
+        "lower_tolerance",
+        "upper_tolerance"
+      ],
+      "supply" : "U1.2",
+      "title" : "400kHz I²C SDA电气预算"
+    },
+    {
+      "basis" : "实际PCB上拉R13=4.7k；firmware/espidf/main/servo_controller.cpp和power_monitor.cpp均400kHz；TI INA226 VOL<=0.4V@3mA，NXP PCA9685和ESP32输入阈值取更严格0.75/0.25VDD；总Cb=50pF为待实测工程预算，漏电3µA保守预算。 https://www.ti.com/lit/an/slva689/slva689.pdf",
+      "endpoints" : [
+        "U1.17",
+        "U11.5",
+        "U5.26"
+      ],
+      "ground" : "U1.1",
+      "id" : "i2c_scl",
+      "kind" : "i2c",
+      "limitations" : [
+        "仅验证声明50pF电容与3µA漏电预算；实际器件、走线、线缆和探头总电容需要核实。",
+        "不验证ACK、仲裁、地址寄存器、固件或协议时序。"
+      ],
+      "parameters" : {
+        "capacitance" : 5e-11,
+        "leakageCurrent" : 3e-06,
+        "pullupTolerance" : 0.01,
+        "riseTimeMax" : 3e-07,
+        "sinkCurrent" : 0.003,
+        "vihFraction" : 0.75,
+        "vilFraction" : 0.25,
+        "volMax" : 0.4
+      },
+      "pullups" : [
+        "R13"
+      ],
+      "scenarios" : [
+        "normal",
+        "lower_tolerance",
+        "upper_tolerance"
+      ],
+      "supply" : "U1.2",
+      "title" : "400kHz I²C SCL电气预算"
+    },
+    {
+      "basis" : "现有ST7789S V1.3第42页Table6判据不变：写周期>=66ns、高低脉宽>=15ns、建立保持>=10ns。Kconfig及n16r8/supermini默认配置均改10MHz，mode3/50%占空比；ESP-IDF6.1的n16r8+st7789固件已编译验证，未刷机。模块芯片/底板、端到端电平/边沿仍需确认。",
+      "endpoints" : [
+        "U1.19",
+        "JST1.3"
+      ],
+      "ground" : "U1.1",
+      "id" : "spi_st7789s_timing",
+      "kind" : "spi_timing",
+      "limitations" : [
+        "仅声明范围筛查，不代替实测、数字协议或模块认证"
+      ],
+      "parameters" : {
+        "clockPeriodMin" : 6.6e-08,
+        "dataHoldMin" : 1e-08,
+        "dataSetupMin" : 1e-08,
+        "dutyCycle" : 0.5,
+        "frequencyHz" : 10000000,
+        "highWidthMin" : 1.5e-08,
+        "lowWidthMin" : 1.5e-08
+      },
+      "scenarios" : [
+        "normal",
+        "upper_tolerance",
+        "lower_tolerance"
+      ],
+      "sourceFiles" : {
+        "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/main/Kconfig.projbuild" : "e334dbfdfdabe61e8acc67b871d4226243195d1a14f151798a508d8f8500b367",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/main/oled_display.cpp" : "b15433dc3dd27f2d78be2cc39c28b65818246ef020346aa513be966e03f31c11",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/sdkconfig.n16r8" : "8542ef110d3ffc8b3a881dafd9970ea72f812066b65d15c6b0936f551ee8e035",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/sdkconfig.supermini" : "f8215d1791858adcf5d915d096b527c696d9547beace1233ff532b9891c8e202",
+        "/Users/boyu/Desktop/硬件/1.3寸TFT彩屏/ST7789S数据手册.pdf" : "eacb8a705366f1e2702d3f31cd0120df3b8a8cc124e94b20d79156c17a01fbe9"
+      },
+      "supply" : "U1.2",
+      "title" : "SPI默认10MHz与现有ST7789S手册时序筛查",
+      "unverifiedReasons" : [
+        "屏幕模块底板与精确芯片版本未确认；发送延迟、线缆负载、边沿和偏斜尚无保证。"
+      ]
+    },
+    {
+      "basis" : "servo_controller.cpp：PCA9685 prescale121，25MHz为NXP典型值，4096计数。腿部AngleToTicks双重整数截断，云台SetGimbal为lround；本项用500–2500us、102–512计数的完整0–180°包络覆盖二者，云台实际角度钳位更窄，不代表所有通道都执行向下取整。25MHz下包络为497.76–2498.56us，周期19.98848ms。NXP VOH仅在规定负载条件保证，MG90S原厂页未给接收阈值与脉宽保证，仍未验证。 https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf https://towerpro.com.tw/product/mg90s-3/",
+      "endpoints" : [
+        "U5.6",
+        "S0.3"
+      ],
+      "ground" : "U1.1",
+      "id" : "pwm_nominal_timing",
+      "kind" : "pwm_timing",
+      "limitations" : [
+        "仅声明范围筛查，不代替实测、数字协议或模块认证",
+        "覆盖固件角度路径的全量程包络，不覆盖任意SetChannelTicks直接计数API、掉电恢复或实际机械行程安全。"
+      ],
+      "parameters" : {
+        "conversionPeriod" : 0.02,
+        "oscillatorHz" : 25000000,
+        "prescale" : 121,
+        "pulseMax" : 0.0025,
+        "pulseMin" : 0.0005,
+        "steps" : 4096
+      },
+      "scenarios" : [
+        "normal",
+        "upper_tolerance",
+        "lower_tolerance"
+      ],
+      "sourceFiles" : {
+        "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/main/servo_controller.cpp" : "7a1aa4b799955aec772c55f7bbef74a699884f40a8d8b99ac029f4e4f5813e59",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/sdkconfig.n16r8" : "8542ef110d3ffc8b3a881dafd9970ea72f812066b65d15c6b0936f551ee8e035",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/evidence/electrical-draft/reports/verification-sources/pca9685.pdf" : "237d47f339cac4c3a0d56a5f0b4d3c93df71e3eb43f36ac57ea4ff38e6b2e585"
+      },
+      "supply" : "U1.2",
+      "title" : "PWM固件计数与接收规格核对",
+      "unverifiedReasons" : [
+        "缺实际MG90S接收门限、脉宽规格与PCA9685时钟校准；25cm线缆及接地噪声须测量。"
+      ]
+    },
+    {
+      "basis" : "Espressif官方ESP32-S3 PCB指南要求90Ω±10%、等长并行、连续参考层及换层回流；USB为12Mbps全速。几何来自本板KiCad数据，铜总长包含分支，仅作为排查证据。 https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/pcb-layout-design.html 2026-11-15只读PCB中心线最短路径：U1.14至A6为39.4562mm，U1.13至A7为46.3565mm，均2次换层，板级差约6.9003mm；相邻内层GND投影空缺筛查约2.144/1.201mm。见usb-board-paths.json，不把铜几何当通道阻抗/电长度。",
+      "endpoints" : [
+        "U1.14",
+        "USBC1.A6",
+        "USBC1.B6",
+        "U10.1",
+        "U10.6"
+      ],
+      "ground" : "U1.1",
+      "id" : "usb_geometry_evidence",
+      "kind" : "usb_layout",
+      "limitations" : [
+        "仅声明范围筛查，不代替实测、数字协议或模块认证"
+      ],
+      "pairedEndpoints" : [
+        "U1.13",
+        "USBC1.A7",
+        "USBC1.B7",
+        "U10.3",
+        "U10.4"
+      ],
+      "parameters" : {
+
+      },
+      "scenarios" : [
+        "normal",
+        "upper_tolerance",
+        "lower_tolerance"
+      ],
+      "sourceFiles" : {
+        "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/main/main.cpp" : "9809a2131130f1831b737d7769212ebcfa908925188bca59f7554dd45e9ac934",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/sdkconfig.n16r8" : "8542ef110d3ffc8b3a881dafd9970ea72f812066b65d15c6b0936f551ee8e035",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/evidence/electrical-draft/reports/calculate-usb-board-paths.py" : "3b061a0e7932a6c5932e518d8bea5f0d3a4bbee68ea20fc659441edbaba332e2",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/evidence/electrical-draft/reports/usb-board-paths.json" : "5269a4ab3c0139bd1b3d1190234e17d7e4dd0c9a4aa47982bf19151a65814bfb"
+      },
+      "supply" : "U1.2",
+      "title" : "USB实际铜几何与官方要求核对",
+      "unverifiedReasons" : [
+        "缺制造商实际介电叠层、差分阻抗求解和通道/USBLC6寄生模型；未做眼图和枚举。",
+        "板级路径已分段提取；局部相邻内层GND投影存在空缺，须结合实际叠层确认参考/换层回流。未取得阻抗或眼图，不能放行。"
+      ]
+    },
+    {
+      "basis" : "servo_controller.cpp：PCA9685 prescale121，25MHz为NXP典型值，4096计数。腿部AngleToTicks双重整数截断，云台SetGimbal为lround；本项用500–2500us、102–512计数的完整0–180°包络覆盖二者，云台实际角度钳位更窄，不代表所有通道都执行向下取整。25MHz下包络为497.76–2498.56us，周期19.98848ms。NXP VOH仅在规定负载条件保证，MG90S原厂页未给接收阈值与脉宽保证，仍未验证。 https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf https://towerpro.com.tw/product/mg90s-3/",
+      "endpoints" : [
+        "U5.8",
+        "S1.3"
+      ],
+      "ground" : "U1.1",
+      "id" : "pwm_channel_1",
+      "kind" : "pwm_timing",
+      "limitations" : [
+        "仅声明范围筛查，不代替实测、数字协议或模块认证",
+        "覆盖固件角度路径的全量程包络，不覆盖任意SetChannelTicks直接计数API、掉电恢复或实际机械行程安全。"
+      ],
+      "parameters" : {
+        "conversionPeriod" : 0.02,
+        "oscillatorHz" : 25000000,
+        "prescale" : 121,
+        "pulseMax" : 0.0025,
+        "pulseMin" : 0.0005,
+        "steps" : 4096
+      },
+      "scenarios" : [
+        "normal",
+        "upper_tolerance",
+        "lower_tolerance"
+      ],
+      "sourceFiles" : {
+        "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/main/servo_controller.cpp" : "7a1aa4b799955aec772c55f7bbef74a699884f40a8d8b99ac029f4e4f5813e59",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/sdkconfig.n16r8" : "8542ef110d3ffc8b3a881dafd9970ea72f812066b65d15c6b0936f551ee8e035",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/evidence/electrical-draft/reports/verification-sources/pca9685.pdf" : "237d47f339cac4c3a0d56a5f0b4d3c93df71e3eb43f36ac57ea4ff38e6b2e585"
+      },
+      "supply" : "U1.2",
+      "title" : "PWM S1连接、计数与接收规格核对",
+      "unverifiedReasons" : [
+        "缺实际MG90S接收门限、脉宽规格与PCA9685时钟校准；25cm线缆及接地噪声须测量。"
+      ]
+    },
+    {
+      "basis" : "servo_controller.cpp：PCA9685 prescale121，25MHz为NXP典型值，4096计数。腿部AngleToTicks双重整数截断，云台SetGimbal为lround；本项用500–2500us、102–512计数的完整0–180°包络覆盖二者，云台实际角度钳位更窄，不代表所有通道都执行向下取整。25MHz下包络为497.76–2498.56us，周期19.98848ms。NXP VOH仅在规定负载条件保证，MG90S原厂页未给接收阈值与脉宽保证，仍未验证。 https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf https://towerpro.com.tw/product/mg90s-3/",
+      "endpoints" : [
+        "U5.10",
+        "S2.3"
+      ],
+      "ground" : "U1.1",
+      "id" : "pwm_channel_2",
+      "kind" : "pwm_timing",
+      "limitations" : [
+        "仅声明范围筛查，不代替实测、数字协议或模块认证",
+        "覆盖固件角度路径的全量程包络，不覆盖任意SetChannelTicks直接计数API、掉电恢复或实际机械行程安全。"
+      ],
+      "parameters" : {
+        "conversionPeriod" : 0.02,
+        "oscillatorHz" : 25000000,
+        "prescale" : 121,
+        "pulseMax" : 0.0025,
+        "pulseMin" : 0.0005,
+        "steps" : 4096
+      },
+      "scenarios" : [
+        "normal",
+        "upper_tolerance",
+        "lower_tolerance"
+      ],
+      "sourceFiles" : {
+        "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/main/servo_controller.cpp" : "7a1aa4b799955aec772c55f7bbef74a699884f40a8d8b99ac029f4e4f5813e59",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/sdkconfig.n16r8" : "8542ef110d3ffc8b3a881dafd9970ea72f812066b65d15c6b0936f551ee8e035",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/evidence/electrical-draft/reports/verification-sources/pca9685.pdf" : "237d47f339cac4c3a0d56a5f0b4d3c93df71e3eb43f36ac57ea4ff38e6b2e585"
+      },
+      "supply" : "U1.2",
+      "title" : "PWM S2连接、计数与接收规格核对",
+      "unverifiedReasons" : [
+        "缺实际MG90S接收门限、脉宽规格与PCA9685时钟校准；25cm线缆及接地噪声须测量。"
+      ]
+    },
+    {
+      "basis" : "servo_controller.cpp：PCA9685 prescale121，25MHz为NXP典型值，4096计数。腿部AngleToTicks双重整数截断，云台SetGimbal为lround；本项用500–2500us、102–512计数的完整0–180°包络覆盖二者，云台实际角度钳位更窄，不代表所有通道都执行向下取整。25MHz下包络为497.76–2498.56us，周期19.98848ms。NXP VOH仅在规定负载条件保证，MG90S原厂页未给接收阈值与脉宽保证，仍未验证。 https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf https://towerpro.com.tw/product/mg90s-3/",
+      "endpoints" : [
+        "U5.12",
+        "S3.3"
+      ],
+      "ground" : "U1.1",
+      "id" : "pwm_channel_3",
+      "kind" : "pwm_timing",
+      "limitations" : [
+        "仅声明范围筛查，不代替实测、数字协议或模块认证",
+        "覆盖固件角度路径的全量程包络，不覆盖任意SetChannelTicks直接计数API、掉电恢复或实际机械行程安全。"
+      ],
+      "parameters" : {
+        "conversionPeriod" : 0.02,
+        "oscillatorHz" : 25000000,
+        "prescale" : 121,
+        "pulseMax" : 0.0025,
+        "pulseMin" : 0.0005,
+        "steps" : 4096
+      },
+      "scenarios" : [
+        "normal",
+        "upper_tolerance",
+        "lower_tolerance"
+      ],
+      "sourceFiles" : {
+        "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/main/servo_controller.cpp" : "7a1aa4b799955aec772c55f7bbef74a699884f40a8d8b99ac029f4e4f5813e59",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/sdkconfig.n16r8" : "8542ef110d3ffc8b3a881dafd9970ea72f812066b65d15c6b0936f551ee8e035",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/evidence/electrical-draft/reports/verification-sources/pca9685.pdf" : "237d47f339cac4c3a0d56a5f0b4d3c93df71e3eb43f36ac57ea4ff38e6b2e585"
+      },
+      "supply" : "U1.2",
+      "title" : "PWM S3连接、计数与接收规格核对",
+      "unverifiedReasons" : [
+        "缺实际MG90S接收门限、脉宽规格与PCA9685时钟校准；25cm线缆及接地噪声须测量。"
+      ]
+    },
+    {
+      "basis" : "servo_controller.cpp：PCA9685 prescale121，25MHz为NXP典型值，4096计数。腿部AngleToTicks双重整数截断，云台SetGimbal为lround；本项用500–2500us、102–512计数的完整0–180°包络覆盖二者，云台实际角度钳位更窄，不代表所有通道都执行向下取整。25MHz下包络为497.76–2498.56us，周期19.98848ms。NXP VOH仅在规定负载条件保证，MG90S原厂页未给接收阈值与脉宽保证，仍未验证。 https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf https://towerpro.com.tw/product/mg90s-3/",
+      "endpoints" : [
+        "U5.15",
+        "S4.3"
+      ],
+      "ground" : "U1.1",
+      "id" : "pwm_channel_4",
+      "kind" : "pwm_timing",
+      "limitations" : [
+        "仅声明范围筛查，不代替实测、数字协议或模块认证",
+        "覆盖固件角度路径的全量程包络，不覆盖任意SetChannelTicks直接计数API、掉电恢复或实际机械行程安全。"
+      ],
+      "parameters" : {
+        "conversionPeriod" : 0.02,
+        "oscillatorHz" : 25000000,
+        "prescale" : 121,
+        "pulseMax" : 0.0025,
+        "pulseMin" : 0.0005,
+        "steps" : 4096
+      },
+      "scenarios" : [
+        "normal",
+        "upper_tolerance",
+        "lower_tolerance"
+      ],
+      "sourceFiles" : {
+        "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/main/servo_controller.cpp" : "7a1aa4b799955aec772c55f7bbef74a699884f40a8d8b99ac029f4e4f5813e59",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/sdkconfig.n16r8" : "8542ef110d3ffc8b3a881dafd9970ea72f812066b65d15c6b0936f551ee8e035",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/evidence/electrical-draft/reports/verification-sources/pca9685.pdf" : "237d47f339cac4c3a0d56a5f0b4d3c93df71e3eb43f36ac57ea4ff38e6b2e585"
+      },
+      "supply" : "U1.2",
+      "title" : "PWM S4连接、计数与接收规格核对",
+      "unverifiedReasons" : [
+        "缺实际MG90S接收门限、脉宽规格与PCA9685时钟校准；25cm线缆及接地噪声须测量。"
+      ]
+    },
+    {
+      "basis" : "servo_controller.cpp：PCA9685 prescale121，25MHz为NXP典型值，4096计数。腿部AngleToTicks双重整数截断，云台SetGimbal为lround；本项用500–2500us、102–512计数的完整0–180°包络覆盖二者，云台实际角度钳位更窄，不代表所有通道都执行向下取整。25MHz下包络为497.76–2498.56us，周期19.98848ms。NXP VOH仅在规定负载条件保证，MG90S原厂页未给接收阈值与脉宽保证，仍未验证。 https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf https://towerpro.com.tw/product/mg90s-3/",
+      "endpoints" : [
+        "U5.17",
+        "S5.3"
+      ],
+      "ground" : "U1.1",
+      "id" : "pwm_channel_5",
+      "kind" : "pwm_timing",
+      "limitations" : [
+        "仅声明范围筛查，不代替实测、数字协议或模块认证",
+        "覆盖固件角度路径的全量程包络，不覆盖任意SetChannelTicks直接计数API、掉电恢复或实际机械行程安全。"
+      ],
+      "parameters" : {
+        "conversionPeriod" : 0.02,
+        "oscillatorHz" : 25000000,
+        "prescale" : 121,
+        "pulseMax" : 0.0025,
+        "pulseMin" : 0.0005,
+        "steps" : 4096
+      },
+      "scenarios" : [
+        "normal",
+        "upper_tolerance",
+        "lower_tolerance"
+      ],
+      "sourceFiles" : {
+        "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/main/servo_controller.cpp" : "7a1aa4b799955aec772c55f7bbef74a699884f40a8d8b99ac029f4e4f5813e59",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/sdkconfig.n16r8" : "8542ef110d3ffc8b3a881dafd9970ea72f812066b65d15c6b0936f551ee8e035",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/evidence/electrical-draft/reports/verification-sources/pca9685.pdf" : "237d47f339cac4c3a0d56a5f0b4d3c93df71e3eb43f36ac57ea4ff38e6b2e585"
+      },
+      "supply" : "U1.2",
+      "title" : "PWM S5连接、计数与接收规格核对",
+      "unverifiedReasons" : [
+        "缺实际MG90S接收门限、脉宽规格与PCA9685时钟校准；25cm线缆及接地噪声须测量。"
+      ]
+    },
+    {
+      "basis" : "servo_controller.cpp：PCA9685 prescale121，25MHz为NXP典型值，4096计数。腿部AngleToTicks双重整数截断，云台SetGimbal为lround；本项用500–2500us、102–512计数的完整0–180°包络覆盖二者，云台实际角度钳位更窄，不代表所有通道都执行向下取整。25MHz下包络为497.76–2498.56us，周期19.98848ms。NXP VOH仅在规定负载条件保证，MG90S原厂页未给接收阈值与脉宽保证，仍未验证。 https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf https://towerpro.com.tw/product/mg90s-3/",
+      "endpoints" : [
+        "U5.19",
+        "S6.3"
+      ],
+      "ground" : "U1.1",
+      "id" : "pwm_channel_6",
+      "kind" : "pwm_timing",
+      "limitations" : [
+        "仅声明范围筛查，不代替实测、数字协议或模块认证",
+        "覆盖固件角度路径的全量程包络，不覆盖任意SetChannelTicks直接计数API、掉电恢复或实际机械行程安全。"
+      ],
+      "parameters" : {
+        "conversionPeriod" : 0.02,
+        "oscillatorHz" : 25000000,
+        "prescale" : 121,
+        "pulseMax" : 0.0025,
+        "pulseMin" : 0.0005,
+        "steps" : 4096
+      },
+      "scenarios" : [
+        "normal",
+        "upper_tolerance",
+        "lower_tolerance"
+      ],
+      "sourceFiles" : {
+        "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/main/servo_controller.cpp" : "7a1aa4b799955aec772c55f7bbef74a699884f40a8d8b99ac029f4e4f5813e59",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/sdkconfig.n16r8" : "8542ef110d3ffc8b3a881dafd9970ea72f812066b65d15c6b0936f551ee8e035",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/evidence/electrical-draft/reports/verification-sources/pca9685.pdf" : "237d47f339cac4c3a0d56a5f0b4d3c93df71e3eb43f36ac57ea4ff38e6b2e585"
+      },
+      "supply" : "U1.2",
+      "title" : "PWM S6连接、计数与接收规格核对",
+      "unverifiedReasons" : [
+        "缺实际MG90S接收门限、脉宽规格与PCA9685时钟校准；25cm线缆及接地噪声须测量。"
+      ]
+    },
+    {
+      "basis" : "servo_controller.cpp：PCA9685 prescale121，25MHz为NXP典型值，4096计数。腿部AngleToTicks双重整数截断，云台SetGimbal为lround；本项用500–2500us、102–512计数的完整0–180°包络覆盖二者，云台实际角度钳位更窄，不代表所有通道都执行向下取整。25MHz下包络为497.76–2498.56us，周期19.98848ms。NXP VOH仅在规定负载条件保证，MG90S原厂页未给接收阈值与脉宽保证，仍未验证。 https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf https://towerpro.com.tw/product/mg90s-3/",
+      "endpoints" : [
+        "U5.21",
+        "S7.3"
+      ],
+      "ground" : "U1.1",
+      "id" : "pwm_channel_7",
+      "kind" : "pwm_timing",
+      "limitations" : [
+        "仅声明范围筛查，不代替实测、数字协议或模块认证",
+        "覆盖固件角度路径的全量程包络，不覆盖任意SetChannelTicks直接计数API、掉电恢复或实际机械行程安全。"
+      ],
+      "parameters" : {
+        "conversionPeriod" : 0.02,
+        "oscillatorHz" : 25000000,
+        "prescale" : 121,
+        "pulseMax" : 0.0025,
+        "pulseMin" : 0.0005,
+        "steps" : 4096
+      },
+      "scenarios" : [
+        "normal",
+        "upper_tolerance",
+        "lower_tolerance"
+      ],
+      "sourceFiles" : {
+        "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/main/servo_controller.cpp" : "7a1aa4b799955aec772c55f7bbef74a699884f40a8d8b99ac029f4e4f5813e59",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/sdkconfig.n16r8" : "8542ef110d3ffc8b3a881dafd9970ea72f812066b65d15c6b0936f551ee8e035",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/evidence/electrical-draft/reports/verification-sources/pca9685.pdf" : "237d47f339cac4c3a0d56a5f0b4d3c93df71e3eb43f36ac57ea4ff38e6b2e585"
+      },
+      "supply" : "U1.2",
+      "title" : "PWM S7连接、计数与接收规格核对",
+      "unverifiedReasons" : [
+        "缺实际MG90S接收门限、脉宽规格与PCA9685时钟校准；25cm线缆及接地噪声须测量。"
+      ]
+    },
+    {
+      "basis" : "servo_controller.cpp：PCA9685 prescale121，25MHz为NXP典型值，4096计数。腿部AngleToTicks双重整数截断，云台SetGimbal为lround；本项用500–2500us、102–512计数的完整0–180°包络覆盖二者，云台实际角度钳位更窄，不代表所有通道都执行向下取整。25MHz下包络为497.76–2498.56us，周期19.98848ms。NXP VOH仅在规定负载条件保证，MG90S原厂页未给接收阈值与脉宽保证，仍未验证。 https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf https://towerpro.com.tw/product/mg90s-3/",
+      "endpoints" : [
+        "U5.18",
+        "S8.3"
+      ],
+      "ground" : "U1.1",
+      "id" : "pwm_channel_8",
+      "kind" : "pwm_timing",
+      "limitations" : [
+        "仅声明范围筛查，不代替实测、数字协议或模块认证",
+        "覆盖固件角度路径的全量程包络，不覆盖任意SetChannelTicks直接计数API、掉电恢复或实际机械行程安全。"
+      ],
+      "parameters" : {
+        "conversionPeriod" : 0.02,
+        "oscillatorHz" : 25000000,
+        "prescale" : 121,
+        "pulseMax" : 0.0025,
+        "pulseMin" : 0.0005,
+        "steps" : 4096
+      },
+      "scenarios" : [
+        "normal",
+        "upper_tolerance",
+        "lower_tolerance"
+      ],
+      "sourceFiles" : {
+        "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/main/servo_controller.cpp" : "7a1aa4b799955aec772c55f7bbef74a699884f40a8d8b99ac029f4e4f5813e59",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/sdkconfig.n16r8" : "8542ef110d3ffc8b3a881dafd9970ea72f812066b65d15c6b0936f551ee8e035",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/evidence/electrical-draft/reports/verification-sources/pca9685.pdf" : "237d47f339cac4c3a0d56a5f0b4d3c93df71e3eb43f36ac57ea4ff38e6b2e585"
+      },
+      "supply" : "U1.2",
+      "title" : "PWM S8连接、计数与接收规格核对",
+      "unverifiedReasons" : [
+        "缺实际MG90S接收门限、脉宽规格与PCA9685时钟校准；25cm线缆及接地噪声须测量。"
+      ]
+    },
+    {
+      "basis" : "servo_controller.cpp：PCA9685 prescale121，25MHz为NXP典型值，4096计数。腿部AngleToTicks双重整数截断，云台SetGimbal为lround；本项用500–2500us、102–512计数的完整0–180°包络覆盖二者，云台实际角度钳位更窄，不代表所有通道都执行向下取整。25MHz下包络为497.76–2498.56us，周期19.98848ms。NXP VOH仅在规定负载条件保证，MG90S原厂页未给接收阈值与脉宽保证，仍未验证。 https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf https://towerpro.com.tw/product/mg90s-3/",
+      "endpoints" : [
+        "U5.22",
+        "S9.3"
+      ],
+      "ground" : "U1.1",
+      "id" : "pwm_channel_9",
+      "kind" : "pwm_timing",
+      "limitations" : [
+        "仅声明范围筛查，不代替实测、数字协议或模块认证",
+        "覆盖固件角度路径的全量程包络，不覆盖任意SetChannelTicks直接计数API、掉电恢复或实际机械行程安全。"
+      ],
+      "parameters" : {
+        "conversionPeriod" : 0.02,
+        "oscillatorHz" : 25000000,
+        "prescale" : 121,
+        "pulseMax" : 0.0025,
+        "pulseMin" : 0.0005,
+        "steps" : 4096
+      },
+      "scenarios" : [
+        "normal",
+        "upper_tolerance",
+        "lower_tolerance"
+      ],
+      "sourceFiles" : {
+        "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/main/servo_controller.cpp" : "7a1aa4b799955aec772c55f7bbef74a699884f40a8d8b99ac029f4e4f5813e59",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/sdkconfig.n16r8" : "8542ef110d3ffc8b3a881dafd9970ea72f812066b65d15c6b0936f551ee8e035",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/evidence/electrical-draft/reports/verification-sources/pca9685.pdf" : "237d47f339cac4c3a0d56a5f0b4d3c93df71e3eb43f36ac57ea4ff38e6b2e585"
+      },
+      "supply" : "U1.2",
+      "title" : "PWM S9连接、计数与接收规格核对",
+      "unverifiedReasons" : [
+        "缺实际MG90S接收门限、脉宽规格与PCA9685时钟校准；25cm线缆及接地噪声须测量。"
+      ]
+    }
+  ],
   "subckts" : [
     ".subckt AVG_BUCK INPUT RET OUTPUT FB params: REF=.8 EFF=.85 DMAX=.9 RDS=.2 RLOW=0 VD=.55",
     "BREG reg RET V=max(0,min(30000*(REF-v(FB,RET)),max(DMAX*v(INPUT,RET)-max(i(VSENSE),0)*(DMAX*RDS+(1-DMAX)*RLOW)-(1-DMAX)*VD,0)))",
@@ -2148,6 +4954,952 @@
     "RDELIVER sensed OUTPUT .02",
     "BINPUT INPUT RET I=max(v(OUTPUT,RET)*i(VSENSE),0)/(EFF*max(v(INPUT,RET),1))+.0004*min(max(v(INPUT,RET)/4.5,0),1)",
     ".ends AVG_BUCK"
+  ],
+  "transientTests" : [
+    {
+      "basis" : "工程已有TI TPS54531兼容移植宏模型；与当前草案反馈/负载对应，VIN8.45V、L3.76µH、Cbulk656µF、Ccer6µF、0.55→1.8→0.2A；输入电容预充，独立相机和逻辑采用功率预算。此前失败记录不视为通过。原模型 https://www.ti.com/lit/zip/slvm872；本轮F1统一采用50mΩ损耗敏感度（非厂家最大热阻保证），保留电气判据与完整12ms窗口；使用KLU求解和600秒资源预算。",
+      "checks" : [
+        {
+          "basis" : "舵机已声明4.8–6V工作窗口；启动完成后加载和卸载",
+          "end" : 0.012,
+          "range" : [
+            4.8,
+            6
+          ],
+          "start" : 0.004,
+          "statistic" : "min",
+          "vector" : "out"
+        },
+        {
+          "basis" : "舵机供电不得超过声明6V上限；包含启动过冲",
+          "end" : 0.012,
+          "range" : [
+            0,
+            6
+          ],
+          "start" : 0,
+          "statistic" : "max",
+          "vector" : "out"
+        },
+        {
+          "basis" : "APH0630T4R7M的供应商饱和边界7.47A，仅当前条件筛查",
+          "end" : 0.012,
+          "range" : [
+            0,
+            7.47
+          ],
+          "start" : 0,
+          "statistic" : "max",
+          "vector" : "lout#branch"
+        }
+      ],
+      "id" : "servo_start_rise_release",
+      "limitations" : [
+        "兼容移植并非TI在ngspice中认证的模型；当前仅单一高公差条件。",
+        "不覆盖逻辑/相机开关电源、输入缓升、热、EMC和全PVT。"
+      ],
+      "modelKind" : "vendor_switching",
+      "netlist" : [
+        "* Electrical draft: servo load rise AND release, independent-camera input power budget",
+        "* V4.1 TPS54531 baseline actual network",
+        "Vbat bat 0 8.45",
+        "Rpack bat bin 1u",
+        "Rfuse bin vb .05",
+        "Rshunt vb vin .01",
+        "Cin vin 0 25u IC=8.45",
+        "XU boot comp en 0 ph ss vin fb TPS54531_TRANS",
+        "Cboot boot ph 100n",
+        "Css ss 0 10n",
+        "Ccomp comp rc 3.3n",
+        "Rcomp rc 0 33k",
+        "Cpole comp 0 47p",
+        "Rtop out fb 57.6576k",
+        "Rbot fb 0 9.9k",
+        "Lout ph ld 3.76u",
+        "Rld ld out .033",
+        "Dcatch 0 ph Dss54",
+        ".model Dss54 D(Is=10u N=1.1 Rs=.04 Cjo=400p Bv=40)",
+        "Rbulk out cb .05",
+        "Cbulk cb 0 656u",
+        "Rcer out cc .005",
+        "Ccer cc 0 6u",
+        "Bload out 0 I=if(time<6m,.55,if(time<6.001m,.55+(time-6m)*1250000,if(time<8m,1.8,if(time<8.001m,1.8-(time-8m)*1600000,.2))))*min(max(v(out)/4.5,0),1)",
+        "Blogic vin 0 I=(3.18*.63042+5*.5)/(.85*max(v(vin),1))*min(max(v(vin)/4.5,0),1)",
+        "Rleak out 0 100k",
+        ".options method=gear reltol=.002 abstol=1n vntol=10u itl4=500 trtol=10 rshunt=1e12 cshunt=1e-15",
+        ".save v(out) v(vin) i(Lout) i(Vbat)",
+        ".tran 200n 12m 0 100n uic",
+        "*$",
+        "*TPS54531",
+        "*****************************************************************************",
+        "* (C) Copyright 2013 Texas Instruments Incorporated. All rights reserved.",
+        "*****************************************************************************",
+        "** This model is designed as an aid for customers of Texas Instruments.",
+        "** TI and its licensors and suppliers make no warranties, either expressed",
+        "** or implied, with respect to this model, including the warranties of ",
+        "** merchantability or fitness for a particular purpose.  The model is",
+        "** provided solely on an \"as is\" basis.  The entire risk as to its quality",
+        "** and performance is with the customer",
+        "*****************************************************************************",
+        "*",
+        "* This model is subject to change without notice. Texas Instruments",
+        "* Incorporated is not responsible for updating this model.",
+        "*",
+        "*****************************************************************************",
+        "*",
+        "** Released by: WEBENCH Design Center, Texas Instruments Inc.",
+        "* Part: TPS54531",
+        "* Date: 10MAY2013",
+        "* Model Type: TRANSIENT",
+        "* Simulator: PSPICE",
+        "* Simulator Version: 16.2.0.p001",
+        "* EVM Order Number: ",
+        "* EVM Users Guide: ",
+        "* Datasheet: SLVSBI5 JULY 2012",
+        "*",
+        "* Model Version: Final 1.0",
+        "*",
+        "*****************************************************************************",
+        "*",
+        "* Updates:",
+        "*",
+        "* Final 1.0",
+        "* Release to Web.",
+        "*",
+        "*****************************************************************************",
+        ".SUBCKT TPS54531_TRANS BOOT COMP EN GND PH SS VIN VSENSE",
+        "R_U40_R1         GND U40_N14704  10k  ",
+        "E_U40_ABM1         U40_N14704 0 VALUE { IF(V(EN)<1.25,0,5)    }",
+        "X_U40_U1         EN VIN d_d PARAMS:",
+        "G_U40_G1         VIN EN U40_N14704 GND 600n",
+        "E_U40_ABM2         SD 0 VALUE { IF(V(EN)<1.25,5,0)    }",
+        "I_U40_I1         VIN EN DC 1u  ",
+        "E_U44_ABM6         ENREGS 0 VALUE { if(V(2P5)<2.48,0,5)    }",
+        "E_U44_ABM7         N31646 0 VALUE { if(V(SD)>2,0,if(V(VIN)<0.828,V(VIN),0.828))   ",
+        "+  }",
+        "E_U44_ABM5         2P5 0 VALUE { if(V(SD)>2,0,if(V(VIN)<2.5,V(VIN),2.5))    }",
+        "X_U48_S6    U48_N19630 GND SS GND SOFT_START_U48_S6 ",
+        "E_U48_ABM10         VREF_GM 0 VALUE { IF (V(N31646) >V(SS) ,V(SS),V(N31646))   ",
+        "+  }",
+        "E_U48_ABM11         U48_N19630 0 VALUE { IF (V(SD) >2 | V(OC) >8.5,5,0)    }",
+        "X_U48_D9         SS 2P5 d_d PARAMS:",
+        "I_U48_I2         2P5 SS DC 2udc  ",
+        "E_OC_BUFFER OC_FILTER GND OC GND 1",
+        "C_U41_C38         OC_FILTER U41_N03360  1u",
+        "E_U41_ABM3         ECO 0 VALUE { if (V(COMP)>0.513, 5,",
+        "+  if(V(U41_N03360)<0.160,0,5))    }",
+        "G_U41_G1         GND U41_N00409 VREF_GM VSENSE 92u",
+        "R_U41_R23         GND U41_N03360  10k  ",
+        "X_U41_U3         U41_N14122 COMP d_d2 PARAMS:",
+        "C_U41_C37         GND COMP  5.4p  ",
+        "R_U41_R22         GND COMP  8.696Meg  ",
+        "G_U41_ABMI1         COMP GND VALUE { if(I(V_U41_V1)>0,",
+        "+  -1*min(I(V_U41_V1),0.000007),-1*max(I(V_U41_V1),-0.000007))    }",
+        "V_U41_V1         U41_N00409 GND DC 0Vdc AC 0Vac ",
+        "X_U41_U2         COMP U41_N02173 d_d PARAMS:",
+        "R_U41_R21         VREF_GM VSENSE  10Meg  ",
+        "V_U41_V3         U41_N14122 GND 0.5Vdc",
+        "V_U41_V2         U41_N02173 GND 1.6Vdc",
+        "G_U45_ABMII1         U45_N00466 GND VALUE {",
+        "+if(V(VSENSE)<0.2,-0.0075,if(V(VSENSE)<0.4,-0.0152,if(V(VSENSE)<0.6,-0.030,-0.060)))}",
+        "C_U45_C69         GND U45_N00466  8.7n  ",
+        "E_U45_ABM8         U45_N00859 0 VALUE { if(V(U45_N00466)<1,0,(V(U45_N00466)-1))}",
+        "V_U45_V13         U45_IN2 GND  ",
+        "+PULSE 0 5 0 20n 20n 13.06u 14.04u",
+        "X_U45_S5    U45_N05307 GND U45_N00466 GND SLOPECOMP_U45_S5 ",
+        "V_U45_V14         U45_IN3 GND  ",
+        "+PULSE 0 5 0 20n 20n 6.52u 7.02u",
+        "E_U45_ABM9         CLK 0 VALUE { if(V(SD)>3,0,if",
+        "+(V(VSENSE)<0.2,V(U45_IN2),if(V(VSENSE)<0.4,V(U45_IN3),if(V(VSENSE)<0.6,V(U45_IN4),V(U45_IN5)))))",
+        "+}",
+        "G_U45_G2         2P5 N31294 U45_N00859 GND 1e-6",
+        "V_U45_V15         U45_IN4 GND  ",
+        "+PULSE 0 5 0 20n 20n 3.26u 3.51u",
+        "X_U45_U_INV1         CLK U45_N05307 INV_BASIC",
+        "V_U45_V16         U45_IN5 GND  ",
+        "+PULSE 0 5 0 20n 20n 1.63u 1.75u",
+        "V_U43_V7         N31318 GND DC 0Vdc AC 0Vac ",
+        "V_U43_V5         U43_N01530 GND DC 0Vdc AC 0Vac ",
+        "V_U43_V9         N31294 GND DC 0Vdc AC 0Vac ",
+        "E_U43_ABM4         U43_N02780 0 VALUE { if((I(V_U43_V7)-I(V_U43_V6))>0,0,5)   ",
+        "+  }",
+        "G_U43_ABMI3         U43_N01763 GND VALUE { (((V(COMP)-0.5)/35e3)-I(V_U43_V9))*",
+        "+  (-12)    }",
+        "V_U43_V8         U43_N01763 GND DC 0Vdc AC 0Vac ",
+        "X_U43_F1    U43_N00392 GND 2P5 U43_N02091 MODULATOR2_U43_F1 ",
+        "V_U43_V6         U43_N02091 GND DC 0Vdc AC 0Vac ",
+        "G_U43_ABMI2         U43_N00392 GND VALUE { min(-I(V_U43_V5),I(V_U43_V8))    }",
+        "I_U43_I1         GND U43_N01530 DC -202.381uAdc  ",
+        "X_U43_U3         U43_N02780 N31330 BUF_DELAY_BASIC PARAMS: DELAY=30N",
+        "E_U47_ABM1         U47_N00154 0 VALUE { if(V(BOOT)-V(PH)>3,0,5)    }",
+        "E_U47_ABM2         N36930 0 VALUE { if(V(BOOT)-V(PH)>2.1,5,0)    }",
+        "X_U47_S1    U47_N00154 GND VIN BOOT BOOT_UVLO_U47_S1 ",
+        "V_V1         N36745 GND 5",
+        "* Restore documented BOOT-PH UVLO in PWM permission; N36930 was otherwise unused.",
+        "X_U46         N31330 ECO N36930 N31368 AND3_BASIC",
+        "E_VIN_SENSE VIN_SENSE GND VIN GND 1",
+        "G_U42_ABMI4         VIN_SENSE N31318 VALUE { IF (V(U42_IN1)>0.120,I(V_U42_V11),0)   ",
+        "+  }",
+        "X_U42_U4         U42_CHK4 U42_N14374249 U42_N01674 OR2_BASIC_GEN",
+        "X_U42_U6         U42_CHK4 U42_CHK3 U42_CHK2 AND2_BASIC",
+        "X_U42_U7         U42_CHK2 U42_CHK1 ideal_diode PARAMS:",
+        "V_U42_V12         U42_N14378229 GND 0.828Vdc",
+        "V_U42_V10         U42_N04959 GND 5Vdc",
+        "X_U42_H1    U42_N00618 U42_N00836 OC GND POWERSTAGE_U42_H1 ",
+        "E_U42_ABM10         U42_N14379753 0 VALUE { IF (V(VREF_GM) >=V(U42_N14378229)",
+        "+  ,5,0)    }",
+        "V_U42_V11         U42_N00718 GND DC 0Vdc AC 0Vac ",
+        "X_U42_S3    U42_HIGH_GATE PH U42_N00836 PH POWERSTAGE_U42_S3 ",
+        "X_U42_U_DFF1         U42_CHK4 U42_QN CLK U42_N04959 N31368 U42_N04959 dff_basic",
+        "+  PARAMS:",
+        "X_U42_S2    U42_N01674 GND BOOT U42_HIGH_GATE POWERSTAGE_U42_S2 ",
+        "X_U42_U5         U42_CHK4 U42_CHK3 INV_DELAY_BASIC PARAMS: DELAY=10N",
+        "X_U42_D1         PH U42_N00836 d_internal PARAMS:",
+        "X_U42_U8         U42_CHK1 U42_N14379753 U42_N14374249 AND2_BASIC",
+        "R_U42_R35         U42_N01674 U42_IN1  10k  ",
+        "R_U42_R34         U42_CHK1 U42_CHK2  137.5  ",
+        "C_U42_C57         GND U42_CHK1  1n  ",
+        "C_U42_C58         GND U42_IN1  20p  ",
+        "X_U42_S4    U42_N01674 GND U42_HIGH_GATE PH POWERSTAGE_U42_S4 ",
+        "X_U42_F2    VIN U42_N00618 VIN_SENSE U42_N00718 POWERSTAGE_U42_F2 ",
+        ".ENDS TPS54531_TRANS",
+        "*$",
+        ".subckt SOFT_START_U48_S6 1 2 3 4  ",
+        "B_U48_S6 3 4 I=v(3,4)/(1000000000.0*(2e-06)^((min(max((v(1,2)-(1.0))/2.0,0),1))^2*(3-2*(min(max((v(1,2)-(1.0))/2.0,0),1)))))",
+        "RS_U48_S6         1 2 1G",
+        "* Port: Cadence continuous cubic log-resistance _U48_S6",
+        ".ends SOFT_START_U48_S6",
+        "*$",
+        ".subckt SLOPECOMP_U45_S5 1 2 3 4  ",
+        "B_U45_S5 3 4 I=v(3,4)/(1000000.0*(1e-06)^((min(max((v(1,2)-(1.0))/2.0,0),1))^2*(3-2*(min(max((v(1,2)-(1.0))/2.0,0),1)))))",
+        "RS_U45_S5         1 2 1G",
+        "* Port: Cadence continuous cubic log-resistance _U45_S5",
+        ".ends SLOPECOMP_U45_S5",
+        "*$",
+        ".subckt MODULATOR2_U43_F1 1 2 3 4  ",
+        "F_U43_F1         3 4 VF_U43_F1 -42e3",
+        "VF_U43_F1         1 2 0V",
+        ".ends MODULATOR2_U43_F1",
+        "*$",
+        ".subckt BOOT_UVLO_U47_S1 1 2 3 4  ",
+        "B_U47_S1 3 4 I=v(3,4)/(1000000000.0*(1e-08)^((min(max((v(1,2)-(0.0))/1.0,0),1))^2*(3-2*(min(max((v(1,2)-(0.0))/1.0,0),1)))))",
+        "RS_U47_S1         1 2 1G",
+        "* Port: Cadence continuous cubic log-resistance _U47_S1",
+        ".ends BOOT_UVLO_U47_S1",
+        "*$",
+        ".subckt POWERSTAGE_U42_H1 1 2 3 4  ",
+        "H_U42_H1         3 4 VH_U42_H1 1",
+        "VH_U42_H1         1 2 0V",
+        ".ends POWERSTAGE_U42_H1",
+        "*$",
+        ".subckt POWERSTAGE_U42_S3 1 2 3 4  ",
+        "B_U42_S3 3 4 I=v(3,4)/(1000000000.0*(8e-11)^((min(max((v(1,2)-(0.5))/1.6,0),1))^2*(3-2*(min(max((v(1,2)-(0.5))/1.6,0),1)))))",
+        "RS_U42_S3         1 2 1G",
+        "* Port: Cadence continuous cubic log-resistance _U42_S3",
+        ".ends POWERSTAGE_U42_S3",
+        "*$",
+        ".subckt POWERSTAGE_U42_S2 1 2 3 4  ",
+        "B_U42_S2 3 4 I=v(3,4)/(1000000000.0*(1e-12)^((min(max((v(1,2)-(1.0))/2.0,0),1))^2*(3-2*(min(max((v(1,2)-(1.0))/2.0,0),1)))))",
+        "RS_U42_S2         1 2 1G",
+        "* Port: Cadence continuous cubic log-resistance _U42_S2",
+        ".ends POWERSTAGE_U42_S2",
+        "*$",
+        ".subckt POWERSTAGE_U42_S4 1 2 3 4  ",
+        "B_U42_S4 3 4 I=v(3,4)/(9.7*(103092783.505155)^((min(max((v(1,2)-(1.0))/2.0,0),1))^2*(3-2*(min(max((v(1,2)-(1.0))/2.0,0),1)))))",
+        "RS_U42_S4         1 2 1G",
+        "* Port: Cadence continuous cubic log-resistance _U42_S4",
+        ".ends POWERSTAGE_U42_S4",
+        "*$",
+        ".subckt POWERSTAGE_U42_F2 1 2 3 4  ",
+        "F_U42_F2         3 4 VF_U42_F2 1",
+        "VF_U42_F2         1 2 0V",
+        ".ends POWERSTAGE_U42_F2",
+        "*$",
+        ".subckt d_d      1    2",
+        "d1 1 2  dd",
+        ".model dd d",
+        "+ is=1e-015",
+        "+ n=0.16",
+        "+ cjo=1e-012",
+        "+ tt=1e-011",
+        ".ends d_d",
+        "*$",
+        ".subckt d_d2      1    2",
+        "d1 1 2  dd",
+        ".model dd d",
+        "+ is=1e-015",
+        "+ n=0.001",
+        "+ cjo=1e-012",
+        "+ tt=1e-011",
+        ".ends d_d2",
+        "*$",
+        ".subckt ideal_diode 1 2",
+        "d1 1 2 dd",
+        ".model dd d",
+        "+ is=1e-015",
+        "+ n=0.01",
+        "+ tt=1e-011",
+        ".ends ideal_diode",
+        "*$",
+        ".subckt dff_basic q qb clk d r s",
+        "x1 clk clkdel inv_delay_basic params: delay = 15n",
+        "x2 clk clkdel clkint and2_basic ",
+        "gq 0 qint value = {if(v(s) < 2.5,5,if(v(r)<2.5,-5, if(v(clkint)>2.5, ",
+        "+ if(v(d)>2.5,5,-5),0)))}",
+        "cqint qint 0 1n",
+        "rqint qint 0 1000meg",
+        "d_d10 qint my5 d_d1",
+        "v1 my5 0 5",
+        "d_d11 0 qint d_d1 ",
+        "eq qqq 0 qint 0 1",
+        "x3 qqq qqqd1 buf_delay_basic params: delay = 15n",
+        "rqq qqqd1 q 1",
+        "eqb qbr 0 value = {if( v(q) > 2.5, 0,5)}",
+        "rqb qbr qb 1 ",
+        "cdummy1 q 0 1nf ",
+        "cdummy2 qb 0 1nf ",
+        ".ic v(qint) = 0",
+        ".model d_d1 d",
+        "+ is=1e-015",
+        "+ tt=1e-011",
+        "+ rs=0.05",
+        "+ n=0.1",
+        ".ends dff_basic",
+        "*$",
+        ".subckt d_internal 1 2",
+        "d1 1 2 dd1",
+        ".model dd1 d",
+        "+ is=8.239e-007",
+        "+ rs=0.01827",
+        "+ ikf=0.5654",
+        "+ n=1",
+        "+ xti=0",
+        "+ eg=1.11",
+        "+ cjo=4.772e-010",
+        "+ m=0.4787",
+        "+ vj=0.75",
+        "+ fc=0.5",
+        "+ isr=8.386e-007",
+        "+ nr=2",
+        ".ends d_internal",
+        "*$",
+        ".SUBCKT INV_BASIC A  Y ",
+        "E_ABMGATE    YINT 0 VALUE {{IF(V(A) > 2.5 , ",
+        "+ 0,5)}}",
+        "RINT YINT Y 1",
+        "CINT Y 0 15n",
+        ".ENDS INV_BASIC",
+        "*$",
+        ".SUBCKT AND2_BASIC A B Y ",
+        "E_ABMGATE    YINT 0 VALUE {{IF(V(A) > 2.5  &  ",
+        "+ V(B) > 2.5,5,0)}}",
+        "RINT YINT Y 1",
+        "CINT Y 0 1n",
+        ".ENDS AND2_BASIC",
+        "*$",
+        ".SUBCKT OR2_BASIC_GEN A B Y ",
+        "E_ABMGATE    YINT 0 VALUE {{IF(V(A) > 2.5  |  ",
+        "+ V(B) > 2.5,5,0)}}",
+        "RINT YINT Y 1",
+        "CINT Y 0 1n",
+        ".ENDS OR2_BASIC_GEN",
+        "*$",
+        ".SUBCKT AND3_BASIC A B C Y ",
+        "E_ABMGATE    YINT 0 VALUE {{IF(V(A) > 2.5  &  ",
+        "+ V(B) > 2.5 &",
+        "+ V(C) > 2.5,5,0)}}",
+        "RINT YINT Y 1",
+        "CINT Y 0 1n",
+        ".ENDS AND3_BASIC",
+        "*$",
+        ".SUBCKT BUF_DELAY_BASIC A  Y PARAMS: DELAY = 30n",
+        "E_ABMGATE1    YINT1 0 VALUE {{IF(V(A) > 2.5 , ",
+        "+ 5,0)}}",
+        "RINT YINT1 YINT2 1",
+        "CINT YINT2 0 {DELAY*1.3}",
+        "E_ABMGATE2    YINT3 0 VALUE {{IF(V(YINT2) > 2.5 , ",
+        "+ 5,0)}}",
+        "RINT2 YINT3 Y 1",
+        "CINT2 Y 0 1n",
+        ".ENDS BUF_DELAY_BASIC",
+        "*$",
+        ".SUBCKT INV_DELAY_BASIC A  Y PARAMS: DELAY = 10n ",
+        "E_ABMGATE1    YINT1 0 VALUE {{IF(V(A) > 2.5 , ",
+        "+ 5,0)}}",
+        "RINT YINT1 YINT2 1",
+        "CINT YINT2 0 {DELAY*1.3}",
+        "E_ABMGATE2    YINT3 0 VALUE {{IF(V(YINT2) > 2.5 , ",
+        "+ 0,5)}}",
+        "RINT2 YINT3 Y 1",
+        "CINT2 Y 0 1n",
+        ".ENDS INV_DELAY_BASIC",
+        "*$",
+        ".SUBCKT CESR IN OUT",
+        "+ PARAMs:  C=100u ESR=0.01 X=2 IC=0",
+        "C\tIN 1  {C*X} IC={IC}",
+        "RESR\t1 OUT {ESR/X}",
+        ".ENDS CESR",
+        "*$",
+        ".SUBCKT LDCR IN OUT",
+        "+ PARAMs:  L=1u DCR=0.01 IC=0",
+        "L\tIN 1  {L} IC={IC}",
+        "RDCR\t1 OUT {DCR}",
+        ".ENDS LDCR",
+        "*$",
+        ".SUBCKT D_D1 1 2",
+        "D1 1 2 DD1",
+        ".MODEL DD1 D( IS=1e-15 TT=10p Rs=0.05 N=1 )",
+        ".ENDS D_D1",
+        "*$",
+        ".end"
+      ],
+      "refs" : [
+        "U2",
+        "L1",
+        "D1",
+        "R2",
+        "R12"
+      ],
+      "sourceFiles" : {
+        "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/evidence/electrical-draft/reports/verification-sources/tps54531.pdf" : "e244dd4e08fc202610361a90f7ae429d90115f19d4266ac11c93ffaa59d728e2"
+      },
+      "stop" : 0.012,
+      "timeout" : 600,
+      "title" : "TPS54531高公差启动、加载和卸载"
+    },
+    {
+      "basis" : "TI SLVMD40B原始宏模型；依据Cadence ZX端口与阻抗倍乘定义，将本模型两处1Ω参考ZX等价转为B电流源，R=控制电压×1Ω；保留开关、二极管、延时及其余原模型。1nΩ只防止控制电压为0时除零，1µΩ数值敏感度对照结果见lm-sensitivity-results.json。采用现有相机轨4.5–5.5V工程窗口，6ms全窗口，10uF标称及3uF敏感度，不覆盖AP63205。",
+      "checks" : [
+        {
+          "basis" : "沿用现有相机轨4.5–5.5V工程筛查窗口，非厂家输入容差保证",
+          "end" : 0.003,
+          "range" : [
+            4.5,
+            5.5
+          ],
+          "start" : 0.002,
+          "statistic" : "min",
+          "vector" : "out"
+        },
+        {
+          "basis" : "同一5.5V工程上限，包含完整启动和跌落",
+          "end" : 0.006,
+          "range" : [
+            0,
+            5.5
+          ],
+          "start" : 0,
+          "statistic" : "max",
+          "vector" : "out"
+        },
+        {
+          "basis" : "核对TI宏模型逻辑高为1的内部使能状态，仅兼容移植回归",
+          "end" : 0.003,
+          "range" : [
+            0.9,
+            1.1
+          ],
+          "start" : 0.002,
+          "statistic" : "min",
+          "vector" : "x1.en_drv"
+        },
+        {
+          "basis" : "输入跌落后TI宏模型应关断，内部逻辑低为0；不用于泄漏额定验证",
+          "end" : 0.006,
+          "range" : [
+            -0.1,
+            0.1
+          ],
+          "start" : 0.0042,
+          "statistic" : "max",
+          "vector" : "x1.en_drv"
+        }
+      ],
+      "id" : "lm66100_function_3u",
+      "limitations" : [
+        "该移植未获TI/ngspice认证；两处1Ω参考和Cadence端口解释是复核前提。",
+        "3uF只是敏感度，不是C41有效容量保证；VIN用理想5V源及20mΩ串联，不能证明AP63205闭环动态。",
+        "厂商明确未建模泄漏、静态电流及温度；未以小电流结果验证泄漏。关断检查仅核对宏模型内部EN_DRV，不能代表硬件泄漏或全PVT。",
+        "模型输入跌落时存在短时反向脉冲，峰值额定/实际供电阻抗仍需验证；本测试不放行完整相机支路。"
+      ],
+      "modelKind" : "vendor_switching",
+      "netlist" : [
+        "* LM66100 CE tied OUT vendor test",
+        "V1 source 0 PWL(0 0 1m 0 1.1m 5 4m 5 4.01m 0 6m 0)",
+        "R1 source in .02",
+        "X1 out 0 in nc out st LM66100_TRANS",
+        "Cout out 0 3u",
+        "Rload out 0 10",
+        "Rst st in 100k",
+        ".save v(out) v(in) i(V1) v(x1.en_drv)",
+        ".options method=gear",
+        ".tran 1u 6m 0 1u",
+        "*$",
+        "* LM66100",
+        "*****************************************************************************",
+        "* (C) Copyright 2021 Texas Instruments Incorporated. All rights reserved.                                            ",
+        "*****************************************************************************",
+        "** This model is designed as an aid for customers of Texas Instruments.",
+        "** TI and its licensors and suppliers make no warranties, either expressed",
+        "** or implied, with respect to this model, including the warranties of ",
+        "** merchantability or fitness for a particular purpose.  The model is",
+        "** provided solely on an \"as is\" basis.  The entire risk as to its quality",
+        "** and performance is with the customer",
+        "*****************************************************************************",
+        "*",
+        "* This model is subject to change without notice. Texas Instruments",
+        "* Incorporated is not responsible for updating this model.",
+        "*",
+        "*****************************************************************************",
+        "*",
+        "** Released by: Texas Instruments Inc.",
+        "* Part: LM66100",
+        "* Date: 23FEB2021",
+        "* Model Type: TRANSIENT",
+        "* Simulator: PSPICE",
+        "* Simulator Version: 17.2-2016 S067",
+        "* EVM Order Number: LM66100EVM",
+        "* EVM Users Guide: SLVUBL9–February 2019",
+        "* Datasheet: SLVSEZ8A –MARCH 2019–REVISED JUNE 2019",
+        "*",
+        "* Model Version: Final 1.10",
+        "*",
+        "*****************************************************************************",
+        "*",
+        "* Updates:",
+        "*",
+        "* Final 1.10",
+        "* Following modifications are done wrt ver 1.00",
+        "*   1. VON, VOFF thresholds and TON delay: The VON and VOFF thresholds are ",
+        "*      modified such that MOSFET will turn on when (VCE-Vin)<-150mV and ",
+        "*      turned off when (VCE-Vin) >35mV. TON is modelled as a function of VIN.",
+        "*   2. ST pin: TON and TOFF delays are removed from ST pin and a fixed delay ",
+        "*      of 1us when VON and VOFF thresholds are reached is added. ",
+        "*      ST RON resistance is changes from 200ohm to 100ohm as per the latest DS. ",
+        "*\t3. RCB detection is activated only when CE is connected to VOUT externally. ",
+        "*",
+        "* Final 1.00",
+        "* Release to Web.",
+        "*",
+        "*****************************************************************************",
+        "*",
+        "* Model Usage Notes:",
+        "* A. Features have been modelled",
+        "*\t1. \tComparator Chip Enable (CE)- VON, VOFF thresholds",
+        "*\t2. \tSwitching Characteristics- TON, TOFF and tFALL",
+        "*\t3. \tOn-Resistance (RON)",
+        "*\t4. \tReverse Current Blocking (RCB) and Body Diode Characteristics",
+        "*\t5. \tStatus Indication (ST) functionalities",
+        "*\t6. \tReverse Polarity Protection (RPP)",
+        "*",
+        "* B. Features have not been modelled",
+        "*\t1. Operating Quiescent Current, shutdown current and Leakage current",
+        "*   2. Temperature dependent characteristics",
+        "*",
+        "*****************************************************************************",
+        ".SUBCKT LM66100_TRANS CE GND IN N_C OUT ST  ",
+        "V_V23         N02479 IN -0.5",
+        "X_H2    N01447 OUT LOAD 0 LM66100_H2 ",
+        "X_S15    EN_DRV 0 IN N01759 LM66100_S15 ",
+        "G_ABMII7         IN GND VALUE { if(V(EN_DRV)>0.5,0.5u,0.1u)    }",
+        "V_V26         N01657 0 1.5",
+        "B_ZX_LOAD N01759 N01447 I=V(N01759,N01447)/max(V(DROP),1n)",
+        "E_ABM4         CELOW 0 VALUE { if(V(N02265)>0.5,1,0)    }",
+        "X_U10         N17412887 N02209 D_LM66100",
+        "C_C32         0 N02265  1.443u  ",
+        "E_E1         DROP 0 TABLE { V(VIN_INT, 0) } ",
+        "+ ( (0,0m) (1.5,140m) (1.8,140m) (3.6,90m) (5,78m) )",
+        "V_V25         N01665 0 0.1",
+        "X_U8         N02479 N01759 D_LM66100",
+        "R_R1         0 N01299  1  ",
+        "X_S16    N17414831 0 ST GND LM66100_S16 ",
+        "R_R38         N02265 N17412887  2  ",
+        "X_U9         N02209 N02235 D_LM66100",
+        "X_U864         VIN_INT N01657 N01665 POR COMPHYS_BASIC_GEN PARAMS: VDD=1 VSS=0",
+        "+  VTHRESH=0.5",
+        "E_E5         VIN_INT 0 IN GND 1",
+        "E_ABM6         N02209 0 VALUE { if(V(VON_OFF)>0.5,0,1)    }",
+        "X_U870         VON_OFF N17414276 INV_DELAY_BASIC_GEN PARAMS: VDD=1 VSS=0",
+        "+  VTHRESH=0.5 DELAY=1U",
+        "X_U871         N17414276 POR N17414831 NAND2_BASIC_GEN PARAMS: VDD=1 VSS=0",
+        "+  VTHRESH=500E-3",
+        "R_R41         0 N17413402  1  ",
+        "V_V27         NOT_RVCUR 0 1",
+        "E_E6         TON 0 TABLE { V(VIN_INT, 0) } ",
+        "+ ( (1.8,90) (3.6,40) (5,27) )",
+        "B_ZX_LOAD1 N02235 N02265 I=V(N02235,N02265)/max(V(TON),1n)",
+        "X_U862         CE N17415485 N17415488 VON_OFF COMPHYS_BASIC_GEN PARAMS: VDD=1",
+        "+  VSS=0 VTHRESH=0.5",
+        "V_V21         N17415485 VIN_INT 35m",
+        "X_U69         POR NOT_RVCUR CELOW EN_DRV AND3_BASIC_GEN PARAMS: VDD=1 VSS=0",
+        "+  VTHRESH=500E-3",
+        "V_V22         N17415488 0 185m",
+        ".ENDS LM66100_TRANS",
+        "*$",
+        ".subckt LM66100_H2 1 2 3 4  ",
+        "H_H2         3 4 VH_H2 1",
+        "VH_H2         1 2 0V",
+        ".ends LM66100_H2",
+        "*$",
+        ".subckt LM66100_S15 1 2 3 4  ",
+        "S_S15         3 4 1 2 _S15",
+        "RS_S15         1 2 1G",
+        ".MODEL         _S15 VSWITCH Roff=1e9 Ron=1m Voff=0.2 Von=0.8",
+        ".ends LM66100_S15",
+        "*$",
+        ".subckt LM66100_S16 1 2 3 4  ",
+        "S_S16         3 4 1 2 _S16",
+        "RS_S16         1 2 1G",
+        ".MODEL         _S16 VSWITCH Roff=1G Ron=100 Voff=0.2 Von=0.8",
+        ".ends LM66100_S16",
+        "*$",
+        ".subckt D_LM66100 1 2",
+        "d1 1 2 dd",
+        ".model dd d",
+        "+ is=1e-012",
+        "+ n=0.0001",
+        "+ tt=1e-011",
+        "+ bv=100",
+        ".ends D_LM66100",
+        "*$",
+        ".SUBCKT COMPHYS_BASIC_GEN INP INM HYS OUT PARAMS: VDD=1 VSS=0 VTHRESH=0.5\t",
+        "EIN INP1 INM1 INP INM 1 ",
+        "EHYS INP1 INP2 VALUE { IF( V(1) > {VTHRESH},-V(HYS),0) }",
+        "EOUT OUT 0 VALUE { IF( V(INP2)>V(INM1), {VDD} ,{VSS}) }",
+        "R1 OUT 1 1",
+        "C1 1 0 1n",
+        "RINP1 INP1 0 1K",
+        ".ENDS COMPHYS_BASIC_GEN",
+        "*$",
+        ".SUBCKT INV_DELAY_BASIC_GEN A  Y PARAMS: VDD=1 VSS=0 VTHRESH=0.5 DELAY = 10n ",
+        "E_ABMGATE1    YINT1 0 VALUE {{IF(V(A) > {VTHRESH} , ",
+        "+ {VDD},{VSS})}}",
+        "RINT YINT1 YINT2 1",
+        "CINT YINT2 0 {DELAY*1.3}",
+        "E_ABMGATE2    YINT3 0 VALUE {{IF(V(YINT2) > {VTHRESH} , ",
+        "+ {VSS},{VDD})}}",
+        "RINT2 YINT3 Y 1",
+        "CINT2 Y 0 1n",
+        ".ENDS INV_DELAY_BASIC_GEN",
+        "*$",
+        ".SUBCKT NAND2_BASIC_GEN A B Y PARAMS: VDD=1 VSS=0 VTHRESH=0.5 ",
+        "E_ABMGATE    YINT 0 VALUE {{IF(V(A) > {VTHRESH}  &  ",
+        "+ V(B) > {VTHRESH},{VSS},{VDD})}}",
+        "RINT YINT Y 1",
+        "CINT Y 0 1n",
+        ".ENDS NAND2_BASIC_GEN",
+        "*$",
+        ".SUBCKT AND3_BASIC_GEN A B C Y PARAMS: VDD=1 VSS=0 VTHRESH=0.5 ",
+        "E_ABMGATE    YINT 0 VALUE {{IF(V(A) > {VTHRESH}  &  ",
+        "+ V(B) > {VTHRESH} &",
+        "+ V(C) > {VTHRESH},{VDD},{VSS})}}",
+        "RINT YINT Y 1",
+        "CINT Y 0 1n",
+        ".ENDS AND3_BASIC_GEN",
+        "*$",
+        "",
+        "* ZX: variable impedance = control voltage * reference impedance.",
+        "* Port order per Cadence AN Modeling Voltage-Controlled Resistors and Capacitors.",
+        ".subckt ZX 1 2 3 4 5",
+        "Eout 4 sense VALUE={V(1,2)*V(3)}",
+        "Vsense sense 5 0",
+        "Fcopy 0 3 Vsense 1",
+        "Rinput 1 2 1G",
+        ".ends ZX",
+        ".end"
+      ],
+      "refs" : [
+        "U13",
+        "C41"
+      ],
+      "sourceFiles" : {
+        "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/evidence/electrical-draft/reports/verification-sources/LM66100_TRANS.lib" : "a2ca338fcb9fa2bece97fa55f6f0f1548d28147e0775e6110fceaa62812de7a3",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/evidence/electrical-draft/reports/verification-sources/cadence-zx.pdf" : "05c3f0a2bc56f920403686569aad541a652fac65f662dfea9e51d13d8ed72027",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/evidence/electrical-draft/reports/verification-sources/lm-sensitivity-results.json" : "7db06412a52d25f4a221c8c2844a278006406a7932415ac19d65dfadc6414419"
+      },
+      "stop" : 0.006,
+      "timeout" : 60,
+      "title" : "LM66100独立启动与反向关断兼容模型（3uF）"
+    },
+    {
+      "basis" : "TI SLVMD40B原始宏模型；依据Cadence ZX端口与阻抗倍乘定义，将本模型两处1Ω参考ZX等价转为B电流源，R=控制电压×1Ω；保留开关、二极管、延时及其余原模型。1nΩ只防止控制电压为0时除零，1µΩ数值敏感度对照结果见lm-sensitivity-results.json。采用现有相机轨4.5–5.5V工程窗口，6ms全窗口，10uF标称及3uF敏感度，不覆盖AP63205。",
+      "checks" : [
+        {
+          "basis" : "沿用现有相机轨4.5–5.5V工程筛查窗口，非厂家输入容差保证",
+          "end" : 0.003,
+          "range" : [
+            4.5,
+            5.5
+          ],
+          "start" : 0.002,
+          "statistic" : "min",
+          "vector" : "out"
+        },
+        {
+          "basis" : "同一5.5V工程上限，包含完整启动和跌落",
+          "end" : 0.006,
+          "range" : [
+            0,
+            5.5
+          ],
+          "start" : 0,
+          "statistic" : "max",
+          "vector" : "out"
+        },
+        {
+          "basis" : "核对TI宏模型逻辑高为1的内部使能状态，仅兼容移植回归",
+          "end" : 0.003,
+          "range" : [
+            0.9,
+            1.1
+          ],
+          "start" : 0.002,
+          "statistic" : "min",
+          "vector" : "x1.en_drv"
+        },
+        {
+          "basis" : "输入跌落后TI宏模型应关断，内部逻辑低为0；不用于泄漏额定验证",
+          "end" : 0.006,
+          "range" : [
+            -0.1,
+            0.1
+          ],
+          "start" : 0.0042,
+          "statistic" : "max",
+          "vector" : "x1.en_drv"
+        }
+      ],
+      "id" : "lm66100_function_10u",
+      "limitations" : [
+        "该移植未获TI/ngspice认证；两处1Ω参考和Cadence端口解释是复核前提。",
+        "3uF只是敏感度，不是C41有效容量保证；VIN用理想5V源及20mΩ串联，不能证明AP63205闭环动态。",
+        "厂商明确未建模泄漏、静态电流及温度；未以小电流结果验证泄漏。关断检查仅核对宏模型内部EN_DRV，不能代表硬件泄漏或全PVT。",
+        "模型输入跌落时存在短时反向脉冲，峰值额定/实际供电阻抗仍需验证；本测试不放行完整相机支路。"
+      ],
+      "modelKind" : "vendor_switching",
+      "netlist" : [
+        "* LM66100 CE tied OUT vendor test",
+        "V1 source 0 PWL(0 0 1m 0 1.1m 5 4m 5 4.01m 0 6m 0)",
+        "R1 source in .02",
+        "X1 out 0 in nc out st LM66100_TRANS",
+        "Cout out 0 10u",
+        "Rload out 0 10",
+        "Rst st in 100k",
+        ".save v(out) v(in) i(V1) v(x1.en_drv)",
+        ".options method=gear",
+        ".tran 1u 6m 0 1u",
+        "*$",
+        "* LM66100",
+        "*****************************************************************************",
+        "* (C) Copyright 2021 Texas Instruments Incorporated. All rights reserved.                                            ",
+        "*****************************************************************************",
+        "** This model is designed as an aid for customers of Texas Instruments.",
+        "** TI and its licensors and suppliers make no warranties, either expressed",
+        "** or implied, with respect to this model, including the warranties of ",
+        "** merchantability or fitness for a particular purpose.  The model is",
+        "** provided solely on an \"as is\" basis.  The entire risk as to its quality",
+        "** and performance is with the customer",
+        "*****************************************************************************",
+        "*",
+        "* This model is subject to change without notice. Texas Instruments",
+        "* Incorporated is not responsible for updating this model.",
+        "*",
+        "*****************************************************************************",
+        "*",
+        "** Released by: Texas Instruments Inc.",
+        "* Part: LM66100",
+        "* Date: 23FEB2021",
+        "* Model Type: TRANSIENT",
+        "* Simulator: PSPICE",
+        "* Simulator Version: 17.2-2016 S067",
+        "* EVM Order Number: LM66100EVM",
+        "* EVM Users Guide: SLVUBL9–February 2019",
+        "* Datasheet: SLVSEZ8A –MARCH 2019–REVISED JUNE 2019",
+        "*",
+        "* Model Version: Final 1.10",
+        "*",
+        "*****************************************************************************",
+        "*",
+        "* Updates:",
+        "*",
+        "* Final 1.10",
+        "* Following modifications are done wrt ver 1.00",
+        "*   1. VON, VOFF thresholds and TON delay: The VON and VOFF thresholds are ",
+        "*      modified such that MOSFET will turn on when (VCE-Vin)<-150mV and ",
+        "*      turned off when (VCE-Vin) >35mV. TON is modelled as a function of VIN.",
+        "*   2. ST pin: TON and TOFF delays are removed from ST pin and a fixed delay ",
+        "*      of 1us when VON and VOFF thresholds are reached is added. ",
+        "*      ST RON resistance is changes from 200ohm to 100ohm as per the latest DS. ",
+        "*\t3. RCB detection is activated only when CE is connected to VOUT externally. ",
+        "*",
+        "* Final 1.00",
+        "* Release to Web.",
+        "*",
+        "*****************************************************************************",
+        "*",
+        "* Model Usage Notes:",
+        "* A. Features have been modelled",
+        "*\t1. \tComparator Chip Enable (CE)- VON, VOFF thresholds",
+        "*\t2. \tSwitching Characteristics- TON, TOFF and tFALL",
+        "*\t3. \tOn-Resistance (RON)",
+        "*\t4. \tReverse Current Blocking (RCB) and Body Diode Characteristics",
+        "*\t5. \tStatus Indication (ST) functionalities",
+        "*\t6. \tReverse Polarity Protection (RPP)",
+        "*",
+        "* B. Features have not been modelled",
+        "*\t1. Operating Quiescent Current, shutdown current and Leakage current",
+        "*   2. Temperature dependent characteristics",
+        "*",
+        "*****************************************************************************",
+        ".SUBCKT LM66100_TRANS CE GND IN N_C OUT ST  ",
+        "V_V23         N02479 IN -0.5",
+        "X_H2    N01447 OUT LOAD 0 LM66100_H2 ",
+        "X_S15    EN_DRV 0 IN N01759 LM66100_S15 ",
+        "G_ABMII7         IN GND VALUE { if(V(EN_DRV)>0.5,0.5u,0.1u)    }",
+        "V_V26         N01657 0 1.5",
+        "B_ZX_LOAD N01759 N01447 I=V(N01759,N01447)/max(V(DROP),1n)",
+        "E_ABM4         CELOW 0 VALUE { if(V(N02265)>0.5,1,0)    }",
+        "X_U10         N17412887 N02209 D_LM66100",
+        "C_C32         0 N02265  1.443u  ",
+        "E_E1         DROP 0 TABLE { V(VIN_INT, 0) } ",
+        "+ ( (0,0m) (1.5,140m) (1.8,140m) (3.6,90m) (5,78m) )",
+        "V_V25         N01665 0 0.1",
+        "X_U8         N02479 N01759 D_LM66100",
+        "R_R1         0 N01299  1  ",
+        "X_S16    N17414831 0 ST GND LM66100_S16 ",
+        "R_R38         N02265 N17412887  2  ",
+        "X_U9         N02209 N02235 D_LM66100",
+        "X_U864         VIN_INT N01657 N01665 POR COMPHYS_BASIC_GEN PARAMS: VDD=1 VSS=0",
+        "+  VTHRESH=0.5",
+        "E_E5         VIN_INT 0 IN GND 1",
+        "E_ABM6         N02209 0 VALUE { if(V(VON_OFF)>0.5,0,1)    }",
+        "X_U870         VON_OFF N17414276 INV_DELAY_BASIC_GEN PARAMS: VDD=1 VSS=0",
+        "+  VTHRESH=0.5 DELAY=1U",
+        "X_U871         N17414276 POR N17414831 NAND2_BASIC_GEN PARAMS: VDD=1 VSS=0",
+        "+  VTHRESH=500E-3",
+        "R_R41         0 N17413402  1  ",
+        "V_V27         NOT_RVCUR 0 1",
+        "E_E6         TON 0 TABLE { V(VIN_INT, 0) } ",
+        "+ ( (1.8,90) (3.6,40) (5,27) )",
+        "B_ZX_LOAD1 N02235 N02265 I=V(N02235,N02265)/max(V(TON),1n)",
+        "X_U862         CE N17415485 N17415488 VON_OFF COMPHYS_BASIC_GEN PARAMS: VDD=1",
+        "+  VSS=0 VTHRESH=0.5",
+        "V_V21         N17415485 VIN_INT 35m",
+        "X_U69         POR NOT_RVCUR CELOW EN_DRV AND3_BASIC_GEN PARAMS: VDD=1 VSS=0",
+        "+  VTHRESH=500E-3",
+        "V_V22         N17415488 0 185m",
+        ".ENDS LM66100_TRANS",
+        "*$",
+        ".subckt LM66100_H2 1 2 3 4  ",
+        "H_H2         3 4 VH_H2 1",
+        "VH_H2         1 2 0V",
+        ".ends LM66100_H2",
+        "*$",
+        ".subckt LM66100_S15 1 2 3 4  ",
+        "S_S15         3 4 1 2 _S15",
+        "RS_S15         1 2 1G",
+        ".MODEL         _S15 VSWITCH Roff=1e9 Ron=1m Voff=0.2 Von=0.8",
+        ".ends LM66100_S15",
+        "*$",
+        ".subckt LM66100_S16 1 2 3 4  ",
+        "S_S16         3 4 1 2 _S16",
+        "RS_S16         1 2 1G",
+        ".MODEL         _S16 VSWITCH Roff=1G Ron=100 Voff=0.2 Von=0.8",
+        ".ends LM66100_S16",
+        "*$",
+        ".subckt D_LM66100 1 2",
+        "d1 1 2 dd",
+        ".model dd d",
+        "+ is=1e-012",
+        "+ n=0.0001",
+        "+ tt=1e-011",
+        "+ bv=100",
+        ".ends D_LM66100",
+        "*$",
+        ".SUBCKT COMPHYS_BASIC_GEN INP INM HYS OUT PARAMS: VDD=1 VSS=0 VTHRESH=0.5\t",
+        "EIN INP1 INM1 INP INM 1 ",
+        "EHYS INP1 INP2 VALUE { IF( V(1) > {VTHRESH},-V(HYS),0) }",
+        "EOUT OUT 0 VALUE { IF( V(INP2)>V(INM1), {VDD} ,{VSS}) }",
+        "R1 OUT 1 1",
+        "C1 1 0 1n",
+        "RINP1 INP1 0 1K",
+        ".ENDS COMPHYS_BASIC_GEN",
+        "*$",
+        ".SUBCKT INV_DELAY_BASIC_GEN A  Y PARAMS: VDD=1 VSS=0 VTHRESH=0.5 DELAY = 10n ",
+        "E_ABMGATE1    YINT1 0 VALUE {{IF(V(A) > {VTHRESH} , ",
+        "+ {VDD},{VSS})}}",
+        "RINT YINT1 YINT2 1",
+        "CINT YINT2 0 {DELAY*1.3}",
+        "E_ABMGATE2    YINT3 0 VALUE {{IF(V(YINT2) > {VTHRESH} , ",
+        "+ {VSS},{VDD})}}",
+        "RINT2 YINT3 Y 1",
+        "CINT2 Y 0 1n",
+        ".ENDS INV_DELAY_BASIC_GEN",
+        "*$",
+        ".SUBCKT NAND2_BASIC_GEN A B Y PARAMS: VDD=1 VSS=0 VTHRESH=0.5 ",
+        "E_ABMGATE    YINT 0 VALUE {{IF(V(A) > {VTHRESH}  &  ",
+        "+ V(B) > {VTHRESH},{VSS},{VDD})}}",
+        "RINT YINT Y 1",
+        "CINT Y 0 1n",
+        ".ENDS NAND2_BASIC_GEN",
+        "*$",
+        ".SUBCKT AND3_BASIC_GEN A B C Y PARAMS: VDD=1 VSS=0 VTHRESH=0.5 ",
+        "E_ABMGATE    YINT 0 VALUE {{IF(V(A) > {VTHRESH}  &  ",
+        "+ V(B) > {VTHRESH} &",
+        "+ V(C) > {VTHRESH},{VDD},{VSS})}}",
+        "RINT YINT Y 1",
+        "CINT Y 0 1n",
+        ".ENDS AND3_BASIC_GEN",
+        "*$",
+        "",
+        "* ZX: variable impedance = control voltage * reference impedance.",
+        "* Port order per Cadence AN Modeling Voltage-Controlled Resistors and Capacitors.",
+        ".subckt ZX 1 2 3 4 5",
+        "Eout 4 sense VALUE={V(1,2)*V(3)}",
+        "Vsense sense 5 0",
+        "Fcopy 0 3 Vsense 1",
+        "Rinput 1 2 1G",
+        ".ends ZX",
+        ".end"
+      ],
+      "refs" : [
+        "U13",
+        "C41"
+      ],
+      "sourceFiles" : {
+        "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/evidence/electrical-draft/reports/verification-sources/LM66100_TRANS.lib" : "a2ca338fcb9fa2bece97fa55f6f0f1548d28147e0775e6110fceaa62812de7a3",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/evidence/electrical-draft/reports/verification-sources/cadence-zx.pdf" : "05c3f0a2bc56f920403686569aad541a652fac65f662dfea9e51d13d8ed72027",
+        "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/evidence/electrical-draft/reports/verification-sources/lm-sensitivity-results.json" : "7db06412a52d25f4a221c8c2844a278006406a7932415ac19d65dfadc6414419"
+      },
+      "stop" : 0.006,
+      "timeout" : 60,
+      "title" : "LM66100独立启动与反向关断兼容模型（10uF）"
+    }
+  ],
+  "verificationGaps" : [
+    {
+      "domain" : "transient",
+      "id" : "logic_dynamic_missing",
+      "reason" : "SY8120B1原厂应用手册给500kHz典型Instant-PWM，未取得精确可执行动态模型及GRM21BR60J107ME15L在3.2V/温度/公差下有效容量保证。Silergy官方TryNow重定向登录。局部铜路修改后，以lower_tolerance实际工作点及正/地铜压降计算，到3.0V的静态余量约75.22mV；0.55042A阶跃若无响应50us，理想储能至少365.9uF（未含ESR/纹波）。50us仅敏感度假设，不能据此判定真实控制器失败；200uF标称仍不能证明有效容量或闭环通过。见reports/power-boundary-calculations.json。",
+      "refs" : [
+        "U3",
+        "U4",
+        "C14",
+        "C42"
+      ],
+      "title" : "SY8120B1逻辑电源动态"
+    },
+    {
+      "domain" : "transient",
+      "id" : "camera_dynamic_missing",
+      "reason" : "LM66100已按Cadence ZX一欧参考语义完成两处兼容转换，10uF/3uF及1nΩ/1µΩ数值地板四组均完整运行6ms；已增加独立启动/反向关断宏模型回归，不能替代AP63205。Diodes AP63205公开页仍未取得精确可执行动态模型；原厂SPICE列表访问受站点校验，未推断目录不存在该模型。PFM、4ms软启动及内部补偿缺口保留。LM模型不覆盖泄漏/温度，输入跌落有短时反向峰值，实际AP输出阻抗、峰值额定、C41有效容量及相机真实负载仍需验证。C37-C39共141uF在理想二极管上游，不得作为下游储能。",
+      "refs" : [
+        "U12",
+        "U13",
+        "L2"
+      ],
+      "title" : "AP63205和LM66100相机电源动态"
+    }
   ],
   "version" : 1
 }

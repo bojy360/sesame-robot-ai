@@ -117,65 +117,65 @@
       ],
       "samples" : [
         {
-          "feedbackV" : 0.5999728213619853,
+          "feedbackV" : 0.5999742012263412,
           "inductorLossW" : 0,
           "inputV" : 4.5,
           "loadA" : 0,
-          "outputV" : 3.3178497021317783,
+          "outputV" : 3.1798632664996087,
           "regulated" : true
         },
         {
-          "feedbackV" : 0.5999704721999738,
+          "feedbackV" : 0.5999718520896421,
           "inductorLossW" : 0.105,
           "inputV" : 4.5,
           "loadA" : 1,
-          "outputV" : 3.317836711265855,
+          "outputV" : 3.1798508160751036,
           "regulated" : true
         },
         {
-          "feedbackV" : 0.599968123037968,
+          "feedbackV" : 0.5999695029529487,
           "inductorLossW" : 0.42,
           "inputV" : 4.5,
           "loadA" : 2,
-          "outputV" : 3.317823720399963,
+          "outputV" : 3.1798383656506286,
           "regulated" : true
         },
         {
-          "feedbackV" : 0.5999728213619853,
+          "feedbackV" : 0.5999742012263412,
           "inductorLossW" : 0,
           "inputV" : 18,
           "loadA" : 0,
-          "outputV" : 3.3178497021317783,
+          "outputV" : 3.1798632664996087,
           "regulated" : true
         },
         {
-          "feedbackV" : 0.5999704721999738,
+          "feedbackV" : 0.5999718520896421,
           "inductorLossW" : 0.105,
           "inputV" : 18,
           "loadA" : 1,
-          "outputV" : 3.317836711265855,
+          "outputV" : 3.1798508160751036,
           "regulated" : true
         },
         {
-          "feedbackV" : 0.599968123037968,
+          "feedbackV" : 0.5999695029529487,
           "inductorLossW" : 0.42,
           "inputV" : 18,
           "loadA" : 2,
-          "outputV" : 3.317823720399963,
+          "outputV" : 3.1798383656506286,
           "regulated" : true
         }
       ],
       "setpointRange" : [
-        3.246318041958042,
-        3.3899102702702697
+        3.111348251748252,
+        3.248868468468468
       ],
-      "setpointV" : 3.318,
+      "setpointV" : 3.1799999999999997,
       "source" : "https://datasheet.lcsc.com/lcsc/SY8120B1ABC_C88474.pdf",
       "title" : "U3 SY8120B1"
     }
   ],
-  "designKey" : "5b253c7a232947ff",
-  "evidenceKey" : "76f30cc2a5136694",
+  "designKey" : "-154343921e0c130",
+  "evidenceKey" : "21ae10f6fd3afd69",
   "findings" : [
     {
       "detail" : "USBC1：VBUS → GND；两个 5.1kΩ Rd，未识别到 CC 上的协商器件。",
@@ -203,7 +203,7 @@
       "title" : "U2 TPS54531 → 5V_SERVO"
     },
     {
-      "detail" : "反馈 0.600V × (1 + 4.53e+04Ω / 1e+04Ω) = 3.318V；由 R6、R7 和 U4 的实际网络识别。",
+      "detail" : "反馈 0.600V × (1 + 4.3e+04Ω / 1e+04Ω) = 3.180V；由 R6、R7 和 U4 的实际网络识别。",
       "evidence" : "https://datasheet.lcsc.com/lcsc/SY8120B1ABC_C88474.pdf",
       "id" : "feedback-U3",
       "refs" : [
@@ -249,7 +249,7 @@
     }
   ],
   "unresolved" : [
-    "尚未建立完整行为模型的有源器件：Q3 PDTC143ZE、Q4 PDTC143ZE、Q5 PDTC143ZE、U1 ESP32-S3-WROOM-1-N16R8、U5 PCA9685PW、U10 USBLC6-2P6、U11 INA226AIDGSR",
+    "尚未建立完整行为模型的有源器件：Q3 PDTC143ZE、Q4 PDTC143ZE、Q5 PDTC143ZE、U1 ESP32-S3-WROOM-1-N16R8、U5 PCA9685PW、U10 USBLC6-2P6、U11 INA226AIDGSR、U12 AP63205WU-7、U13 LM66100DCKR",
     "外部负载的实际最大电流、互斥供电模式及固件行为不能仅由 PCB 确定；已用额定能力扫描代替空白表单，不把压力测试当作实际使用条件。"
   ],
   "version" : 1
