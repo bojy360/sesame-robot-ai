@@ -19,83 +19,83 @@
       ],
       "samples" : [
         {
-          "feedbackV" : 0.4374993133691332,
+          "feedbackV" : 0.4659755524373159,
           "inductorLossW" : 0,
           "inputV" : 3.5,
           "loadA" : 0,
-          "outputV" : 3.149995056257759,
+          "outputV" : 3.149994734476256,
           "regulated" : false
         },
         {
-          "feedbackV" : 0.3982769416350079,
+          "feedbackV" : 0.42420024953383617,
           "inductorLossW" : 0.20625000000000002,
           "inputV" : 3.5,
           "loadA" : 2.5,
-          "outputV" : 2.8675939797720567,
+          "outputV" : 2.867593686848733,
           "regulated" : false
         },
         {
-          "feedbackV" : 0.3590575567613469,
+          "feedbackV" : 0.3824281279018564,
           "inductorLossW" : 0.8250000000000001,
           "inputV" : 3.5,
           "loadA" : 5,
-          "outputV" : 2.5852144086816975,
+          "outputV" : 2.5852141446165495,
           "regulated" : false
         },
         {
-          "feedbackV" : 0.7999504034805548,
+          "feedbackV" : 0.7999539230244086,
           "inductorLossW" : 0,
-          "inputV" : 7.68,
+          "inputV" : 7.210666666666667,
           "loadA" : 0,
-          "outputV" : 5.759642905059994,
+          "outputV" : 5.407688519645003,
           "regulated" : true
         },
         {
-          "feedbackV" : 0.7999475791743037,
+          "feedbackV" : 0.7999510987376405,
           "inductorLossW" : 0.20625000000000002,
-          "inputV" : 7.68,
+          "inputV" : 7.210666666666667,
           "loadA" : 2.5,
-          "outputV" : 5.759622570054987,
+          "outputV" : 5.40766942746645,
           "regulated" : true
         },
         {
-          "feedbackV" : 0.7999447548680558,
+          "feedbackV" : 0.7999482744508759,
           "inductorLossW" : 0.8250000000000001,
-          "inputV" : 7.68,
+          "inputV" : 7.210666666666667,
           "loadA" : 5,
-          "outputV" : 5.759602235050002,
+          "outputV" : 5.407650335287922,
           "regulated" : true
         },
         {
-          "feedbackV" : 0.7999504034805548,
+          "feedbackV" : 0.7999539230244086,
           "inductorLossW" : 0,
           "inputV" : 25,
           "loadA" : 0,
-          "outputV" : 5.759642905059994,
+          "outputV" : 5.407688519645003,
           "regulated" : true
         },
         {
-          "feedbackV" : 0.7999475791743037,
+          "feedbackV" : 0.7999510987376405,
           "inductorLossW" : 0.20625000000000002,
           "inputV" : 25,
           "loadA" : 2.5,
-          "outputV" : 5.759622570054987,
+          "outputV" : 5.40766942746645,
           "regulated" : true
         },
         {
-          "feedbackV" : 0.7999447548680558,
+          "feedbackV" : 0.7999482744508759,
           "inductorLossW" : 0.8250000000000001,
           "inputV" : 25,
           "loadA" : 5,
-          "outputV" : 5.759602235050002,
+          "outputV" : 5.407650335287922,
           "regulated" : true
         }
       ],
       "setpointRange" : [
-        5.506270891089109,
-        6.0186399999999995
+        5.170290376237624,
+        5.650271999999998
       ],
-      "setpointV" : 5.760000000000001,
+      "setpointV" : 5.408,
       "source" : "https://www.ti.com/lit/ds/symlink/tps54531.pdf",
       "title" : "U2 TPS54531"
     },
@@ -174,8 +174,8 @@
       "title" : "U3 SY8120B1"
     }
   ],
-  "designKey" : "-6a38aab84e0461",
-  "evidenceKey" : "23b721a3c9ececbf",
+  "designKey" : "1688825132b38ddb",
+  "evidenceKey" : "-381dff16ca973c8f",
   "findings" : [
     {
       "detail" : "USBC1：VBUS → GND；两个 5.1kΩ Rd，未识别到 CC 上的协商器件。",
@@ -190,7 +190,7 @@
       "title" : "识别到 USB-C 默认 5V 输入"
     },
     {
-      "detail" : "反馈 0.800V × (1 + 6.2e+04Ω / 1e+04Ω) = 5.760V；由 R2、R12 和 L1 的实际网络识别。",
+      "detail" : "反馈 0.800V × (1 + 5.76e+04Ω / 1e+04Ω) = 5.408V；由 R2、R12 和 L1 的实际网络识别。",
       "evidence" : "https://www.ti.com/lit/ds/symlink/tps54531.pdf",
       "id" : "feedback-U2",
       "refs" : [

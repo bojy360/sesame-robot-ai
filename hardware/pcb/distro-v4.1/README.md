@@ -74,10 +74,19 @@ ERC/DRC/网表一致性仅验证设计文件的规则与连接。上电启动、
 按用户圈选要求，将 R5/R6/R13 及其下方的 R15/R7/R1 统一下移 0.7 mm，保留行列和方向。上排阻容与 RST 的 courtyard 垂直边界间距由约 0.02 mm 增至 0.72 mm；全板 courtyard 无重叠。局部走线及地铜连接已修整，DRC 0 错误、0 未连接，保留原有 17 条热焊盘警告；原理图一致性及外部接口/安装孔校核通过。本轮未作生产放行。记录见 `reports/button-spacing-changes.json`、`reports/button-spacing-drc.json`、`reports/button-spacing-invariants.json`，预览为 `reports/button-spacing-preview.png`。
 
 
-## 打板前质检修复（最新）
+## 打板前质检修复（电气修改前）
 
 原 17 条热焊盘警告已实际修复，最终 DRC 0 错误、0 警告、0 未连接。补足地铜热连接并清理冗余线段，LED3 已增加 1 脚丝印圆点。ERC、原理图一致性、工艺、铺铜、丝印、极性标记及 70 个实物元件的物料一致性检查通过；元件排列、按钮间距和接口/安装孔保持不变。没有豁免警告或更改 DRC 检查规则。
 
 生产文件已导出至 `production/preflight-20261115-final/`：制造文件（5.2）与贴装文件（5.4）分别反查通过，`readyForBareBoard=true`、`readyForAssembly=true`；整板功能验证未完成，`electricalFunctionVerified=false`、`readyToOrder=false`，未提交订单。自动电源分析为子电路平均直流近似，反馈设定约 5.760V/3.318V，不代表独立需求确认、瞬态、实物温升或固件验证。工厂最终 CAM/贴装预览仍待核对。
 
 详见 [本轮说明](reports/preflight-summary.md)、[综合质检](reports/preflight-qc.json)、[DRC](reports/preflight-drc.json)、[预览](reports/preflight-preview.png)。前文 17 条警告及 LED3 缺标记的记录均为本轮修复之前的历史状态。
+
+
+## 电气仿真与电源修正
+
+R2改为57.6kΩ、0.1%，舵机电源目标5.408V。VSYS和3V3铜路加强，元件位置、外部接口、板框、安装孔及焊盘网络不变。声明负载预算下九个平均直流工况的电压与电池电流判据通过，DRC为0错误、0警告、0未连接；综合电气功能仍未完整验证，瞬态模型兼容性、真实舵机负载、有效容量及数字时序不能由该结果证明。当前负载预算为十路舵机合计1.8A、相机0.5A及约0.63A逻辑负载，电池最大连续3A；不保证十路同时堵转。
+
+详见[电气验证报告](reports/electrical-validation.md)和[结构化结果](reports/electrical-validation.json)。上面的5.760V以及旧生产包属于修改前历史状态。
+
+当前电气修正版本的制造与贴装文件为`production/electrical-revision-20261115/`，两类文件反查均通过；综合电气功能未放行。最终质检见`reports/electrical-qc.json`。
