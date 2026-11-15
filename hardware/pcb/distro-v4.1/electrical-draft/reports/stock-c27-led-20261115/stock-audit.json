@@ -1,0 +1,738 @@
+{
+  "allAvailable": true,
+  "count": 43,
+  "projectBOMUnchanged": true,
+  "items": [
+    {
+      "lcsc": "C1671",
+      "mpn": "CL10C470JB8NNNC",
+      "refs": "C19",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 100,
+      "mallStock": {
+        "checkedAt": 816438629.806367,
+        "minimumOrder": 100,
+        "orderMultiple": 100,
+        "package": "0603",
+        "quantity": 180000,
+        "source": "https://item.szlcsc.com/2023.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C1613",
+      "mpn": "CL10B332KB8NNNC",
+      "refs": "C6",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 20,
+      "mallStock": {
+        "checkedAt": 816438629.789214,
+        "minimumOrder": 20,
+        "orderMultiple": 20,
+        "package": "0603",
+        "quantity": 95560,
+        "source": "https://item.szlcsc.com/1965.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C57112",
+      "mpn": "0603B103K500NT",
+      "refs": "C3",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 100,
+      "mallStock": {
+        "checkedAt": 816438629.971102,
+        "minimumOrder": 100,
+        "orderMultiple": 100,
+        "package": "0603",
+        "quantity": 101300,
+        "source": "https://item.szlcsc.com/58143.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C30926",
+      "mpn": "0603B104K500NT",
+      "refs": "C2,C7,C11,C20,C28,C35,C_MUX2,C_MUX3",
+      "boardQuantity": 8,
+      "minimumPurchaseQuantity": 100,
+      "mallStock": {
+        "checkedAt": 816438629.67531,
+        "minimumOrder": 100,
+        "orderMultiple": 100,
+        "package": "0603",
+        "quantity": 4362000,
+        "source": "https://item.szlcsc.com/31683.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C15849",
+      "mpn": "CL10A105KB8NNNC",
+      "refs": "C5",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 50,
+      "mallStock": {
+        "checkedAt": 816438630.365245,
+        "minimumOrder": 50,
+        "orderMultiple": 50,
+        "package": "0603",
+        "quantity": 270100,
+        "source": "https://item.szlcsc.com/16531.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C69335",
+      "mpn": "CL10A475KA8NQNC",
+      "refs": "C25,C29,C30",
+      "boardQuantity": 3,
+      "minimumPurchaseQuantity": 10,
+      "mallStock": {
+        "checkedAt": 816438630.545867,
+        "minimumOrder": 10,
+        "orderMultiple": 10,
+        "package": "0603",
+        "quantity": 479270,
+        "source": "https://item.szlcsc.com/70449.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C59461",
+      "mpn": "CL10A226MQ8NRNC",
+      "refs": "C17",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 20,
+      "mallStock": {
+        "checkedAt": 816438630.468111,
+        "minimumOrder": 20,
+        "orderMultiple": 20,
+        "package": "0603",
+        "quantity": 3165420,
+        "source": "https://item.szlcsc.com/60514.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C1711",
+      "mpn": "CL21B104KBCNNNC",
+      "refs": "C40",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 20,
+      "mallStock": {
+        "checkedAt": 816438630.724924,
+        "minimumOrder": 20,
+        "orderMultiple": 20,
+        "package": "0805",
+        "quantity": 613260,
+        "source": "https://item.szlcsc.com/2063.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C15850",
+      "mpn": "CL21A106KAYNNNE",
+      "refs": "C12,C13,C26,C27,C36,C41",
+      "boardQuantity": 6,
+      "minimumPurchaseQuantity": 20,
+      "mallStock": {
+        "checkedAt": 816438631.049019,
+        "minimumOrder": 20,
+        "orderMultiple": 20,
+        "package": "0805",
+        "quantity": 1731200,
+        "source": "https://item.szlcsc.com/16532.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C45783",
+      "mpn": "CL21A226MAQNNNE",
+      "refs": "C9",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 20,
+      "mallStock": {
+        "checkedAt": 816438631.024541,
+        "minimumOrder": 20,
+        "orderMultiple": 20,
+        "package": "0805",
+        "quantity": 303060,
+        "source": "https://item.szlcsc.com/46786.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C41796773",
+      "mpn": "CL21A476MPYNNNE",
+      "refs": "C37,C38,C39",
+      "boardQuantity": 3,
+      "minimumPurchaseQuantity": 5,
+      "mallStock": {
+        "checkedAt": 816438631.192296,
+        "minimumOrder": 5,
+        "orderMultiple": 5,
+        "package": "0805",
+        "quantity": 115,
+        "source": "https://item.szlcsc.com/43668835.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C141660",
+      "mpn": "GRM21BR60J107ME15L",
+      "refs": "C14,C42",
+      "boardQuantity": 2,
+      "minimumPurchaseQuantity": 5,
+      "mallStock": {
+        "checkedAt": 816438631.513746,
+        "minimumOrder": 5,
+        "orderMultiple": 5,
+        "package": "0805",
+        "quantity": 69655,
+        "source": "https://item.szlcsc.com/152991.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C2898774",
+      "mpn": "E2821M010D120RL",
+      "refs": "C1",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 5,
+      "mallStock": {
+        "checkedAt": 816438631.687037,
+        "minimumOrder": 5,
+        "orderMultiple": 5,
+        "package": "插件,D8xL12mm",
+        "quantity": 845,
+        "source": "https://item.szlcsc.com/3146455.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C4190",
+      "mpn": "0603WAF2201T5E",
+      "refs": "R25,R26,R27",
+      "boardQuantity": 3,
+      "minimumPurchaseQuantity": 100,
+      "mallStock": {
+        "checkedAt": 816438631.745573,
+        "minimumOrder": 100,
+        "orderMultiple": 100,
+        "package": "0603",
+        "quantity": 1849800,
+        "source": "https://item.szlcsc.com/4597.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C23162",
+      "mpn": "0603WAF4701T5E",
+      "refs": "R1,R13",
+      "boardQuantity": 2,
+      "minimumPurchaseQuantity": 100,
+      "mallStock": {
+        "checkedAt": 816438632.044448,
+        "minimumOrder": 100,
+        "orderMultiple": 100,
+        "package": "0603",
+        "quantity": 2665700,
+        "source": "https://item.szlcsc.com/23889.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C23186",
+      "mpn": "0603WAF5101T5E",
+      "refs": "R22,R23",
+      "boardQuantity": 2,
+      "minimumPurchaseQuantity": 100,
+      "mallStock": {
+        "checkedAt": 816438632.074485,
+        "minimumOrder": 100,
+        "orderMultiple": 100,
+        "package": "0603",
+        "quantity": 13894100,
+        "source": "https://item.szlcsc.com/23913.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C95204",
+      "mpn": "RT0603BRD0710KL",
+      "refs": "R7",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 20,
+      "mallStock": {
+        "checkedAt": 816438632.298171,
+        "minimumOrder": 20,
+        "orderMultiple": 20,
+        "package": "0603",
+        "quantity": 437120,
+        "source": "https://item.szlcsc.com/96405.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C25804",
+      "mpn": "0603WAF1002T5E",
+      "refs": "R5,R12,R15",
+      "boardQuantity": 3,
+      "minimumPurchaseQuantity": 100,
+      "mallStock": {
+        "checkedAt": 816438632.450807,
+        "minimumOrder": 100,
+        "orderMultiple": 100,
+        "package": "0603",
+        "quantity": 1344000,
+        "source": "https://item.szlcsc.com/26547.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C4216",
+      "mpn": "0603WAF3302T5E",
+      "refs": "R14",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 100,
+      "mallStock": {
+        "checkedAt": 816438632.693428,
+        "minimumOrder": 100,
+        "orderMultiple": 100,
+        "package": "0603",
+        "quantity": 2012800,
+        "source": "https://item.szlcsc.com/4623.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C326726",
+      "mpn": "RT0603BRD0743KL",
+      "refs": "R6",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 20,
+      "mallStock": {
+        "checkedAt": 816438632.637593,
+        "minimumOrder": 20,
+        "orderMultiple": 20,
+        "package": "0603",
+        "quantity": 27600,
+        "source": "https://item.szlcsc.com/306820.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C861476",
+      "mpn": "RT0603BRD0757K6L",
+      "refs": "R2",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 20,
+      "mallStock": {
+        "checkedAt": 816438633.088242,
+        "minimumOrder": 20,
+        "orderMultiple": 20,
+        "package": "0603",
+        "quantity": 3260,
+        "source": "https://item.szlcsc.com/921814.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C844901",
+      "mpn": "WSL2512R0100FEA",
+      "refs": "R24",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 5,
+      "mallStock": {
+        "checkedAt": 816438633.154274,
+        "minimumOrder": 5,
+        "orderMultiple": 5,
+        "package": "2512",
+        "quantity": 13000,
+        "source": "https://item.szlcsc.com/904475.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C5349668",
+      "mpn": "APH0420T4R7M",
+      "refs": "L2,U4",
+      "boardQuantity": 2,
+      "minimumPurchaseQuantity": 5,
+      "mallStock": {
+        "checkedAt": 816438633.293227,
+        "minimumOrder": 5,
+        "orderMultiple": 5,
+        "package": "SMD,4.4x4.2mm",
+        "quantity": 137075,
+        "source": "https://item.szlcsc.com/6135083.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C5349705",
+      "mpn": "APH0630T4R7M",
+      "refs": "L1",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 5,
+      "mallStock": {
+        "checkedAt": 816438633.408827,
+        "minimumOrder": 5,
+        "orderMultiple": 5,
+        "package": "SMD,7x6.6mm",
+        "quantity": 56900,
+        "source": "https://item.szlcsc.com/6135120.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C123946",
+      "mpn": "SS54",
+      "refs": "D1",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 10,
+      "mallStock": {
+        "checkedAt": 816438633.73006,
+        "minimumOrder": 10,
+        "orderMultiple": 10,
+        "package": "SMA(DO-214AC)",
+        "quantity": 39940,
+        "source": "https://item.szlcsc.com/125219.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C2990444",
+      "mpn": "SMF20A",
+      "refs": "D3",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 20,
+      "mallStock": {
+        "checkedAt": 816438633.827758,
+        "minimumOrder": 20,
+        "orderMultiple": 20,
+        "package": "SOD-123FL",
+        "quantity": 2500,
+        "source": "https://item.szlcsc.com/3449878.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C2827321",
+      "mpn": "S4-3528RGBTA-A",
+      "refs": "LED3",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 20,
+      "mallStock": {
+        "checkedAt": 816438633.988066,
+        "minimumOrder": 20,
+        "orderMultiple": 20,
+        "package": "SMD3528-4P",
+        "quantity": 1571880,
+        "source": "https://item.szlcsc.com/2972617.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C110683",
+      "mpn": "PDTC143ZE",
+      "refs": "Q3,Q4,Q5",
+      "boardQuantity": 3,
+      "minimumPurchaseQuantity": 20,
+      "mallStock": {
+        "checkedAt": 816438634.145173,
+        "minimumOrder": 20,
+        "orderMultiple": 20,
+        "package": "SOT-523",
+        "quantity": 2600,
+        "source": "https://item.szlcsc.com/111908.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C88474",
+      "mpn": "SY8120B1ABC",
+      "refs": "U3",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 5,
+      "mallStock": {
+        "checkedAt": 816438634.442671,
+        "minimumOrder": 5,
+        "orderMultiple": 5,
+        "package": "SOT-23-6",
+        "quantity": 23980,
+        "source": "https://item.szlcsc.com/89654.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C2869734",
+      "mpn": "LM66100DCKR",
+      "refs": "U13",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 5,
+      "mallStock": {
+        "checkedAt": 816438634.661111,
+        "minimumOrder": 5,
+        "orderMultiple": 5,
+        "package": "SC-70-6",
+        "quantity": 32750,
+        "source": "https://item.szlcsc.com/3074411.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C15999",
+      "mpn": "USBLC6-2P6",
+      "refs": "U10",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 5,
+      "mallStock": {
+        "checkedAt": 816438634.665942,
+        "minimumOrder": 5,
+        "orderMultiple": 5,
+        "package": "SOT-666-6",
+        "quantity": 34680,
+        "source": "https://item.szlcsc.com/16681.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C2071056",
+      "mpn": "AP63205WU-7",
+      "refs": "U12",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 1,
+      "mallStock": {
+        "checkedAt": 816438634.815609,
+        "minimumOrder": 1,
+        "orderMultiple": 1,
+        "package": "TSOT-23-6",
+        "quantity": 29763,
+        "source": "https://item.szlcsc.com/2162639.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C49851",
+      "mpn": "INA226AIDGSR",
+      "refs": "U11",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 1,
+      "mallStock": {
+        "checkedAt": 816438635.016524,
+        "minimumOrder": 1,
+        "orderMultiple": 1,
+        "package": "VSSOP-10",
+        "quantity": 51932,
+        "source": "https://item.szlcsc.com/50860.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C2678753",
+      "mpn": "PCA9685PW,118",
+      "refs": "U5",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 1,
+      "mallStock": {
+        "checkedAt": 816438635.307261,
+        "minimumOrder": 1,
+        "orderMultiple": 1,
+        "package": "TSSOP-28",
+        "quantity": 2637,
+        "source": "https://item.szlcsc.com/2770670.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C2913202",
+      "mpn": "ESP32-S3-WROOM-1-N16R8",
+      "refs": "U1",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 1,
+      "mallStock": {
+        "checkedAt": 816438635.229621,
+        "minimumOrder": 1,
+        "orderMultiple": 1,
+        "package": "SMD,25.5x18mm",
+        "quantity": 15459,
+        "source": "https://item.szlcsc.com/3198300.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C544938",
+      "mpn": "TPS54531DDA",
+      "refs": "U2",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 1,
+      "mallStock": {
+        "checkedAt": 816438635.506121,
+        "minimumOrder": 1,
+        "orderMultiple": 1,
+        "package": "SO-8",
+        "quantity": 526,
+        "source": "https://item.szlcsc.com/565589.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C41367229",
+      "mpn": "BSMD1206C-1500T",
+      "refs": "F1",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 10,
+      "mallStock": {
+        "checkedAt": 816438635.725114,
+        "minimumOrder": 10,
+        "orderMultiple": 10,
+        "package": "1206",
+        "quantity": 55930,
+        "source": "https://item.szlcsc.com/43118982.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C165948",
+      "mpn": "TYPE-C-31-M-12",
+      "refs": "USBC1",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 5,
+      "mallStock": {
+        "checkedAt": 816438635.772098,
+        "minimumOrder": 5,
+        "orderMultiple": 5,
+        "package": "SMD",
+        "quantity": 514025,
+        "source": "https://item.szlcsc.com/177331.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C22391422",
+      "mpn": "XY-XH2.54-2A11-R",
+      "refs": "CN1",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 50,
+      "mallStock": {
+        "checkedAt": 816438636.041075,
+        "minimumOrder": 50,
+        "orderMultiple": 50,
+        "package": "插件,P=2.54mm",
+        "quantity": 16000,
+        "source": "https://item.szlcsc.com/23969685.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C163033",
+      "mpn": "B2B-ZR-3.4(LF)(SN)",
+      "refs": "CN2",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 10,
+      "mallStock": {
+        "checkedAt": 816438636.23287,
+        "minimumOrder": 10,
+        "orderMultiple": 10,
+        "package": "插件,P=1.5mm",
+        "quantity": 12060,
+        "source": "https://item.szlcsc.com/174414.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C157978",
+      "mpn": "B7B-ZR(LF)(SN)",
+      "refs": "JST1",
+      "boardQuantity": 1,
+      "minimumPurchaseQuantity": 5,
+      "mallStock": {
+        "checkedAt": 816438636.407502,
+        "minimumOrder": 5,
+        "orderMultiple": 5,
+        "package": "插件,P=1.5mm",
+        "quantity": 3925,
+        "source": "https://item.szlcsc.com/169326.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C52016391",
+      "mpn": "HX PH254-01-03-Z-L11.5 pcb pin header",
+      "refs": "S0,S1,S2,S3,S4,S5,S6,S7,S8,S9",
+      "boardQuantity": 10,
+      "minimumPurchaseQuantity": 20,
+      "mallStock": {
+        "checkedAt": 816438636.421105,
+        "minimumOrder": 20,
+        "orderMultiple": 20,
+        "package": "插件,P=2.54mm",
+        "quantity": 42480,
+        "source": "https://item.szlcsc.com/54760436.html",
+        "status": "in_stock"
+      },
+      "available": true
+    },
+    {
+      "lcsc": "C49234124",
+      "mpn": "HX 3x4x2-2P-1.6N TACTILE SWITCH",
+      "refs": "SW1,SW2",
+      "boardQuantity": 2,
+      "minimumPurchaseQuantity": 20,
+      "mallStock": {
+        "checkedAt": 816438636.809811,
+        "minimumOrder": 20,
+        "orderMultiple": 20,
+        "package": "SMD,4x3mm",
+        "quantity": 183320,
+        "source": "https://item.szlcsc.com/51650185.html",
+        "status": "in_stock"
+      },
+      "available": true
+    }
+  ]
+}

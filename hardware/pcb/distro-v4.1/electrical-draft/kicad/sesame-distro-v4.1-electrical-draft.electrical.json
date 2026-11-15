@@ -174,8 +174,8 @@
       "title" : "U3 SY8120B1"
     }
   ],
-  "designKey" : "6693ae221410533b",
-  "evidenceKey" : "6241560e896bca41",
+  "designKey" : "-154343921e0c130",
+  "evidenceKey" : "21ae10f6fd3afd69",
   "findings" : [
     {
       "detail" : "USBC1：VBUS → GND；两个 5.1kΩ Rd，未识别到 CC 上的协商器件。",
