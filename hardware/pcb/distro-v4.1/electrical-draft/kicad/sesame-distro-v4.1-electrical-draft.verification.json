@@ -5980,7 +5980,7 @@
     }
   ],
   "evaluationVersion" : 2,
-  "inputKey" : "49f6db56f0b81db4",
+  "inputKey" : "4ba77b08f47f6be5",
   "signals" : [
     {
       "basis" : "实际PCB上拉R1=4.7k；firmware/espidf/main/servo_controller.cpp和power_monitor.cpp均400kHz；TI INA226 VOL<=0.4V@3mA，NXP PCA9685和ESP32输入阈值取更严格0.75/0.25VDD；总Cb=50pF为待实测工程预算，漏电3µA保守预算。 https://www.ti.com/lit/an/slva689/slva689.pdf",
@@ -6332,10 +6332,10 @@
       "evidenceFiles" : {
         "circuit.cir" : "3853156a9f0dbd3c3551e119faae915961831f70608afec53350ba3e25c664c9",
         "process.log" : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "solver.log" : "b8669ff0c63291d60b48fa674a1cecf9f9d3a67091fa130d9c84d9c39cadbd54",
-        "waveform.json" : "ce59c17110c783c3ae38c016f04f6326c26244cf90c3878da236f508ec49f73a"
+        "solver.log" : "222262bf69252b3a55826af05f1d6e02dc0d1d749aa6799f3e106f828457ea38",
+        "waveform.json" : "59826b6cb0168bbabb7b4b3fbcff151f81f9a0ce42b1577bcfe4ffeb43e0095e"
       },
-      "evidencePath" : "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/electrical-draft/kicad/sesame-distro-v4.1-electrical-draft.verification/45B373B5-C5CB-4342-B51E-1D619A19F465/0",
+      "evidencePath" : "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/electrical-draft/kicad/sesame-distro-v4.1-electrical-draft.verification/B4CB0465-151D-4068-8A75-82A70DA38D6A/0",
       "id" : "servo_start_rise_release",
       "limitations" : [
         "兼容移植并非TI在ngspice中认证的模型；当前仅单一高公差条件。",
@@ -6366,9 +6366,9 @@
         "circuit.cir" : "41aa3a2b832aaca130be8b5cc9e42723ca2ea9f49aa8dea861d5c9f5ba1294da",
         "process.log" : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "solver.log" : "8d21af9a7d3be082072fe56faf70651c1e88c51407231db38eb960aa339d8e54",
-        "waveform.json" : "a3c9a1fb0486b2d9aaa8c17e0895e15849539aed6052548f3e62f6709de00044"
+        "waveform.json" : "928ef2108982cfd72bc048a8518e3ce0c21c57c1e7de857d83762f8eacbf6a17"
       },
-      "evidencePath" : "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/electrical-draft/kicad/sesame-distro-v4.1-electrical-draft.verification/45B373B5-C5CB-4342-B51E-1D619A19F465/1",
+      "evidencePath" : "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/electrical-draft/kicad/sesame-distro-v4.1-electrical-draft.verification/B4CB0465-151D-4068-8A75-82A70DA38D6A/1",
       "id" : "lm66100_function_3u",
       "limitations" : [
         "该移植未获TI/ngspice认证；两处1Ω参考和Cadence端口解释是复核前提。",
@@ -6404,9 +6404,9 @@
         "circuit.cir" : "a421eecf778a7cb52222b83c78d40e5046c232fd10c813df67898e569512be48",
         "process.log" : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "solver.log" : "47e14ef43f3da09750ec6079153f54a0cd203a44eae1e1961271175a66369e9a",
-        "waveform.json" : "218a497ab6b3fec8401eb6f6123f00919861a4f7fa87045aaa276762e0a76e52"
+        "waveform.json" : "01f19c258d8150a47a17c9c0388f3dfff9926640b5c850c6d2856bbf4a3f9a91"
       },
-      "evidencePath" : "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/electrical-draft/kicad/sesame-distro-v4.1-electrical-draft.verification/45B373B5-C5CB-4342-B51E-1D619A19F465/2",
+      "evidencePath" : "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/electrical-draft/kicad/sesame-distro-v4.1-electrical-draft.verification/B4CB0465-151D-4068-8A75-82A70DA38D6A/2",
       "id" : "lm66100_function_10u",
       "limitations" : [
         "该移植未获TI/ngspice认证；两处1Ω参考和Cadence端口解释是复核前提。",
