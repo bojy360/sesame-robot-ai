@@ -636,45 +636,25 @@
       "type": "track_dangling"
     }
   ],
-  "procurementPendingRefs": [
-    "C11",
-    "C14",
-    "C19",
-    "C2",
-    "C20",
-    "C25",
-    "C28",
-    "C29",
-    "C3",
-    "C30",
-    "C35",
-    "C5",
-    "C7",
-    "C_MUX2",
-    "C_MUX3",
-    "R1",
-    "R12",
-    "R13",
-    "R14",
-    "R15",
-    "R22",
-    "R23",
-    "R25",
-    "R26",
-    "R27",
-    "R5",
-    "R7"
-  ],
+  "procurementPendingRefs": [],
   "manufacturingReleased": false,
   "electricalFunctionVerified": false,
   "limitations": [
     "剩余热焊盘/悬空支线警告未确认放行",
-    "新0603采购型号、有效容量及额定值尚未逐项核验",
-    "改版后的载流、瞬态、温升及实物功能未验证；不得沿用旧版放行结果"
+    "改版后的载流、瞬态、温升及实物功能未验证；不得沿用旧版放行结果",
+    "新料号已完成名义参数与供应商记录一致性核对；有效容量、载流、瞬态和整机功能仍未验证",
+    "C1591的商城起购量返回异常，库存数量不等于可直接采购，需在商城确认起购量及步进"
   ],
   "backup": "archive/before-hand-solder-20261114-195742",
   "sourceSHA256": {
     "sesame-distro-v4.1.kicad_pcb": "b67b1b119f33de3d428ffb6bf07b2f894ebd600482c29a37f3d3dd76a2ab709b",
     "sesame-distro-v4.1.kicad_sch": "2bcf234f29064f91b436e4be3b518c0e6d41de8d0d2cd7b497495f17d5a98a74"
+  },
+  "materialTraceabilityVerification": {
+    "status": "pass",
+    "checkedPhysicalComponents": 70,
+    "problems": 0,
+    "report": "qc46-materials-verified.json",
+    "repairDetails": "qc46-material-repairs.json"
   }
 }
