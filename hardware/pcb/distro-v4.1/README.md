@@ -1,3 +1,5 @@
+> 最新进展：[独立电气修改草案](electrical-draft/README.md)已完成ERC、DRC及19个直流工况复检，但完整电气功能仍未通过，尚未应用到原板。新增背面电源区域及C11/C14换面须确认；旧生产包不适用于草案。原板供电核对见[相机与仅3.3V屏幕兼容性](reports/camera-screen-compatibility.md)。
+
 # Sesame Distro V4.1
 
 V4.0 当前 KiCad 工程的独立派生版。设计目标：2S 电池独立供电，USB-C 仅用于 ESP32-S3 的烧录与数据，不为主板供电，不给电池充电。V4.0 保留不改。
@@ -90,3 +92,10 @@ R2改为57.6kΩ、0.1%，舵机电源目标5.408V。VSYS和3V3铜路加强，元
 详见[电气验证报告](reports/electrical-validation.md)和[结构化结果](reports/electrical-validation.json)。上面的5.760V以及旧生产包属于修改前历史状态。
 
 当前电气修正版本的制造与贴装文件为`production/electrical-revision-20261115/`，两类文件反查均通过；综合电气功能未放行。最终质检见`reports/electrical-qc.json`。
+
+
+## 仿真兼容修复与分时负载复核
+
+质检未连接引脚误报已修复，当前完成19/19个平均直流工况；工程移植TPS54531模型完成7组开关瞬态。舵机分时使用，按持续输入3A和声明的负载包络验证。PCB与本轮开始时相同，没有改元件位置或电路值。额定裕量黄色提示、3V3动态及相机最坏压降边界仍保留，整板电气功能未全部放行。
+
+最新结果见[兼容修复与电气复核报告](reports/electrical-compatibility-validation.md)、[结构化摘要](reports/electrical-compatibility-summary.json)和[瞬态曲线](reports/transient-compatibility.png)。此前模型与报告为阶段记录；当前应用模型以同名`.sim.json`为准，开关模型采用`simulation/vendor/TPS54531_NGSPICE_COMPAT.LIB`。

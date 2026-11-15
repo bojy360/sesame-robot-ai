@@ -166,16 +166,16 @@
         }
       ],
       "setpointRange" : [
-        3.1988946534653464,
-        3.4403672727272725
+        3.246318041958042,
+        3.3899102702702697
       ],
       "setpointV" : 3.318,
       "source" : "https://datasheet.lcsc.com/lcsc/SY8120B1ABC_C88474.pdf",
       "title" : "U3 SY8120B1"
     }
   ],
-  "designKey" : "1688825132b38ddb",
-  "evidenceKey" : "-381dff16ca973c8f",
+  "designKey" : "5b253c7a232947ff",
+  "evidenceKey" : "76f30cc2a5136694",
   "findings" : [
     {
       "detail" : "USBC1：VBUS → GND；两个 5.1kΩ Rd，未识别到 CC 上的协商器件。",

@@ -1,0 +1,3 @@
+Manufacturer,MPN,LCSC,Package,KiCad Footprint,STEP,Datasheet
+Prisemi（芯导）,PDTC143ZE,C110683,SOT-523,Package_TO_SOT_SMD:SOT-523,sesame_distro.3dshapes/PDTC143ZE.step,https://datasheet.lcsc.com/datasheet/pdf/02236b61c0ed4b4984f9bbe8e2f5cca0.pdf
+Texas Instruments,BQ25798RQMR,C2876593,VQFN-HR RQM0029A / 29P,Package_DFN_QFN:Texas_RQM0029A_VQFN-29_4x4mm_P0.4mm,sesame_distro.3dshapes/BQ25798RQMR.step,https://www.ti.com/lit/ds/symlink/bq25798.pdf

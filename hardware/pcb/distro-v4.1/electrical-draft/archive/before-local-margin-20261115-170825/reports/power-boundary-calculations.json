@@ -1,0 +1,157 @@
+{
+  "scope": "条件式储能与电感筛查，不模拟未知控制器闭环；预算/典型值不等于保证边界",
+  "rails": [
+    {
+      "rail": "3V3",
+      "initialStaticMarginV": 0.07087677097703438,
+      "minimumVoltageCriterionV": 3.0,
+      "criterionBasis": "ESP32推荐3.0V",
+      "loadStepA": 0.55042,
+      "nominalLocalCapacitanceF": 0.0002,
+      "effectiveCapacitanceGuarantee": null,
+      "idealHoldUpAtNominalCapacitanceS": 2.5753704798893346e-05,
+      "requiredIdealCapacitanceAt50usF": 0.0003882936485483715,
+      "capacitorSensitivity": [
+        {
+          "assumedEffectiveCapacitanceF": 1e-05,
+          "maximumNoResponseTimeS": 1.2876852399446674e-06,
+          "assumedESROhm": 0.02,
+          "maximumNoResponseTimeWith20mOhmESRS": 1.0876852399446674e-06
+        },
+        {
+          "assumedEffectiveCapacitanceF": 2e-05,
+          "maximumNoResponseTimeS": 2.5753704798893347e-06,
+          "assumedESROhm": 0.02,
+          "maximumNoResponseTimeWith20mOhmESRS": 2.1753704798893347e-06
+        },
+        {
+          "assumedEffectiveCapacitanceF": 4e-05,
+          "maximumNoResponseTimeS": 5.1507409597786695e-06,
+          "assumedESROhm": 0.02,
+          "maximumNoResponseTimeWith20mOhmESRS": 4.3507409597786695e-06
+        },
+        {
+          "assumedEffectiveCapacitanceF": 8e-05,
+          "maximumNoResponseTimeS": 1.0301481919557339e-05,
+          "assumedESROhm": 0.02,
+          "maximumNoResponseTimeWith20mOhmESRS": 8.701481919557339e-06
+        },
+        {
+          "assumedEffectiveCapacitanceF": 0.00016,
+          "maximumNoResponseTimeS": 2.0602963839114678e-05,
+          "assumedESROhm": 0.02,
+          "maximumNoResponseTimeWith20mOhmESRS": 1.7402963839114678e-05
+        },
+        {
+          "assumedEffectiveCapacitanceF": 0.0002,
+          "maximumNoResponseTimeS": 2.5753704798893346e-05,
+          "assumedESROhm": 0.02,
+          "maximumNoResponseTimeWith20mOhmESRS": 2.1753704798893343e-05
+        }
+      ],
+      "inductorSensitivity": [
+        {
+          "assumedFrequencyHz": 400000.0,
+          "minimumInductanceH": 3.76e-06,
+          "ripplePeakToPeakA": 1.31866108523228,
+          "peakA": 1.28975054261614,
+          "assumption": "频率±20%敏感度不是厂家保证；仅连续导通条件公式，不覆盖PFM/启动/限流"
+        },
+        {
+          "assumedFrequencyHz": 500000.0,
+          "minimumInductanceH": 3.76e-06,
+          "ripplePeakToPeakA": 1.0549288681858242,
+          "peakA": 1.157884434092912,
+          "assumption": "频率±20%敏感度不是厂家保证；仅连续导通条件公式，不覆盖PFM/启动/限流"
+        },
+        {
+          "assumedFrequencyHz": 600000.0,
+          "minimumInductanceH": 3.76e-06,
+          "ripplePeakToPeakA": 0.8791073901548535,
+          "peakA": 1.0699736950774268,
+          "assumption": "频率±20%敏感度不是厂家保证；仅连续导通条件公式，不覆盖PFM/启动/限流"
+        }
+      ],
+      "limitations": [
+        "未含控制环恢复、芯片保证频率/时延、线缆、电容偏压温度容差、PCB/相机内部负载耦合、纹波与热。",
+        "相机LM66100上游141uF不能当作阻断后下游本地10uF；标称容量不是有效容量下限。"
+      ]
+    },
+    {
+      "rail": "/CAM_5V",
+      "initialStaticMarginV": 0.3642579999999995,
+      "minimumVoltageCriterionV": 4.5,
+      "criterionBasis": "4.5V工程筛查，并非相机整机保证值",
+      "loadStepA": 0.42,
+      "nominalLocalCapacitanceF": 1e-05,
+      "effectiveCapacitanceGuarantee": null,
+      "idealHoldUpAtNominalCapacitanceS": 8.672809523809514e-06,
+      "requiredIdealCapacitanceAt50usF": 5.7651444855020416e-05,
+      "capacitorSensitivity": [
+        {
+          "assumedEffectiveCapacitanceF": 1e-05,
+          "maximumNoResponseTimeS": 8.672809523809514e-06,
+          "assumedESROhm": 0.02,
+          "maximumNoResponseTimeWith20mOhmESRS": 8.472809523809512e-06
+        },
+        {
+          "assumedEffectiveCapacitanceF": 2e-05,
+          "maximumNoResponseTimeS": 1.7345619047619028e-05,
+          "assumedESROhm": 0.02,
+          "maximumNoResponseTimeWith20mOhmESRS": 1.6945619047619025e-05
+        },
+        {
+          "assumedEffectiveCapacitanceF": 4e-05,
+          "maximumNoResponseTimeS": 3.4691238095238055e-05,
+          "assumedESROhm": 0.02,
+          "maximumNoResponseTimeWith20mOhmESRS": 3.389123809523805e-05
+        },
+        {
+          "assumedEffectiveCapacitanceF": 8e-05,
+          "maximumNoResponseTimeS": 6.938247619047611e-05,
+          "assumedESROhm": 0.02,
+          "maximumNoResponseTimeWith20mOhmESRS": 6.77824761904761e-05
+        },
+        {
+          "assumedEffectiveCapacitanceF": 0.00016,
+          "maximumNoResponseTimeS": 0.00013876495238095222,
+          "assumedESROhm": 0.02,
+          "maximumNoResponseTimeWith20mOhmESRS": 0.0001355649523809522
+        },
+        {
+          "assumedEffectiveCapacitanceF": 0.0002,
+          "maximumNoResponseTimeS": 0.00017345619047619024,
+          "assumedESROhm": 0.02,
+          "maximumNoResponseTimeWith20mOhmESRS": 0.00016945619047619025
+        }
+      ],
+      "inductorSensitivity": [
+        {
+          "assumedFrequencyHz": 880000.0,
+          "minimumInductanceH": 3.76e-06,
+          "ripplePeakToPeakA": 0.6169669119750952,
+          "peakA": 0.8084834559875476,
+          "assumption": "频率±20%敏感度不是厂家保证；仅连续导通条件公式，不覆盖PFM/启动/限流"
+        },
+        {
+          "assumedFrequencyHz": 1100000.0,
+          "minimumInductanceH": 3.76e-06,
+          "ripplePeakToPeakA": 0.4935735295800762,
+          "peakA": 0.7467867647900381,
+          "assumption": "频率±20%敏感度不是厂家保证；仅连续导通条件公式，不覆盖PFM/启动/限流"
+        },
+        {
+          "assumedFrequencyHz": 1320000.0,
+          "minimumInductanceH": 3.76e-06,
+          "ripplePeakToPeakA": 0.41131127465006356,
+          "peakA": 0.7056556373250318,
+          "assumption": "频率±20%敏感度不是厂家保证；仅连续导通条件公式，不覆盖PFM/启动/限流"
+        }
+      ],
+      "limitations": [
+        "未含控制环恢复、芯片保证频率/时延、线缆、电容偏压温度容差、PCB/相机内部负载耦合、纹波与热。",
+        "相机LM66100上游141uF不能当作阻断后下游本地10uF；标称容量不是有效容量下限。"
+      ]
+    }
+  ]
+}

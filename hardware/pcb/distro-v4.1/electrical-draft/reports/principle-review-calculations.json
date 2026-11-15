@@ -1,0 +1,206 @@
+{
+  "scope": "条件式原理预算；不代表闭环、真实舵机或保护动作实测；原判据未变",
+  "existingLogic": {
+    "regulatorMinV": 3.110785770977034,
+    "regulatorMaxV": 3.2482911119975206,
+    "conservativeCopperAndGroundDropV": 0.035563197000000005,
+    "lowerHeadroomV": 0.07522257397703402,
+    "upperHeadroomV": 0.05170888800247919
+  },
+  "feedbackOnlySweep": [
+    {
+      "topOhm": 43000,
+      "setpointV": 3.1799999999999997,
+      "regulatorMinV": 3.111348251748252,
+      "regulatorMaxV": 3.248868468468468,
+      "conservativeLoadMinV": 3.075785054748252,
+      "lowerHeadroomV": 0.07578505474825192,
+      "upperHeadroomV": 0.05113153153153194
+    },
+    {
+      "topOhm": 43200,
+      "setpointV": 3.192,
+      "regulatorMinV": 3.123084755244756,
+      "regulatorMaxV": 3.2611329729729723,
+      "conservativeLoadMinV": 3.087521558244756,
+      "lowerHeadroomV": 0.08752155824475594,
+      "upperHeadroomV": 0.03886702702702749
+    },
+    {
+      "topOhm": 44200,
+      "setpointV": 3.252,
+      "regulatorMinV": 3.1817672727272734,
+      "regulatorMaxV": 3.322455495495495,
+      "conservativeLoadMinV": 3.1462040757272733,
+      "lowerHeadroomV": 0.14620407572727334,
+      "upperHeadroomV": -0.022455495495495192
+    },
+    {
+      "topOhm": 45300,
+      "setpointV": 3.318,
+      "regulatorMinV": 3.246318041958042,
+      "regulatorMaxV": 3.3899102702702697,
+      "conservativeLoadMinV": 3.210754844958042,
+      "lowerHeadroomV": 0.21075484495804186,
+      "upperHeadroomV": -0.08991027027026988
+    }
+  ],
+  "proposedLogic": {
+    "setpointV": 3.168,
+    "regulatorMinV": 3.1299972522086352,
+    "regulatorMaxV": 3.20619599038317,
+    "conservativeLoadMinV": 3.094434055208635,
+    "lowerHeadroomV": 0.09443405520863513,
+    "upperHeadroomV": 0.09380400961683,
+    "resistorTolerance": 0.0005,
+    "resistorTCRppmPerC": 10,
+    "temperatureDeltaC": 125,
+    "dynamicBudgetV": 0.05,
+    "loadMinAfter50mVUndershootV": 3.0444340552086353,
+    "maxAfter50mVOvershootV": 3.2561959903831696
+  },
+  "inputAssumptions": {
+    "sourceAt": "CN1负载端，不是空载电芯",
+    "pathResistanceOhm": 0.07616,
+    "fuseOhm": 0.05,
+    "shuntOhm": 0.01,
+    "copperEstimateOhm": 0.01616,
+    "fixedOutputPowerW": 4.5047356,
+    "servoOutputVoltageV": 5.408,
+    "unknowns": [
+      "电池线缆内阻",
+      "效率真实边界",
+      "低压差降额",
+      "舵机启动/保持/堵转",
+      "相机真实最大负载"
+    ]
+  },
+  "inputSensitivity": [
+    {
+      "sourceV": 6.4,
+      "efficiency": 0.8,
+      "inputAtServo1p8A": 2.879768676686576,
+      "servoContinuousBudgetAt3A": 1.9058639792899412
+    },
+    {
+      "sourceV": 6.4,
+      "efficiency": 0.85,
+      "inputAtServo1p8A": 2.704530538420356,
+      "servoContinuousBudgetAt3A": 2.0770414940828408
+    },
+    {
+      "sourceV": 6.4,
+      "efficiency": 0.9,
+      "inputAtServo1p8A": 2.549416493840674,
+      "servoContinuousBudgetAt3A": 2.2482190088757403
+    },
+    {
+      "sourceV": 7.4,
+      "efficiency": 0.8,
+      "inputAtServo1p8A": 2.46794474546905,
+      "servoContinuousBudgetAt3A": 2.349650961538462
+    },
+    {
+      "sourceV": 7.4,
+      "efficiency": 0.85,
+      "inputAtServo1p8A": 2.3191269396179344,
+      "servoContinuousBudgetAt3A": 2.5485651627218937
+    },
+    {
+      "sourceV": 7.4,
+      "efficiency": 0.9,
+      "inputAtServo1p8A": 2.1872451863251925,
+      "servoContinuousBudgetAt3A": 2.747479363905326
+    },
+    {
+      "sourceV": 8.45,
+      "efficiency": 0.8,
+      "inputAtServo1p8A": 2.1479648433199308,
+      "servoContinuousBudgetAt3A": 2.815627292899408
+    },
+    {
+      "sourceV": 8.45,
+      "efficiency": 0.85,
+      "inputAtServo1p8A": 2.019224734486902,
+      "servoContinuousBudgetAt3A": 3.0436650147928987
+    },
+    {
+      "sourceV": 8.45,
+      "efficiency": 0.9,
+      "inputAtServo1p8A": 1.9050488149801772,
+      "servoContinuousBudgetAt3A": 3.27170273668639
+    }
+  ],
+  "servoSensitivityNotProductRatings": [
+    {
+      "assumedSingleServoPeakA": 0.5,
+      "tenServoTotalA": 5.0,
+      "inputForTenA": 6.694375696939039,
+      "inputForOnePeakAndNineAt180mA": 3.2443372930833676
+    },
+    {
+      "assumedSingleServoPeakA": 0.8,
+      "tenServoTotalA": 8.0,
+      "inputForTenA": 10.68962011163466,
+      "inputForOnePeakAndNineAt180mA": 3.589261466594392
+    },
+    {
+      "assumedSingleServoPeakA": 1,
+      "tenServoTotalA": 10,
+      "inputForTenA": 13.664176993500542,
+      "inputForOnePeakAndNineAt180mA": 3.8209413238154832
+    },
+    {
+      "assumedSingleServoPeakA": 1.5,
+      "tenServoTotalA": 15.0,
+      "inputForTenA": 23.04132012676585,
+      "inputForOnePeakAndNineAt180mA": 4.406384211528308
+    }
+  ],
+  "capacitorSensitivity": {
+    "capEffectiveF": 0.000656,
+    "extraLoadA": 1.2,
+    "allowedSagV": 0.3,
+    "idealHoldS": 0.000164,
+    "requiredFFor10ms": 0.04,
+    "excludes": "ESR、布线、闭环；656µF仅为820µF的80%条件假设"
+  },
+  "ina226Proposal": {
+    "configHex": "0x4007",
+    "maskHex": "0x8001",
+    "limitRegisterHex": "0x2d50",
+    "nominalTripA": 2.9,
+    "shuntToleranceAndTemperature": 0.0175,
+    "gainAndTemperature": 0.006,
+    "offsetBudgetV": 3.125e-05,
+    "estimatedTripMinA": 2.8300711700314083,
+    "estimatedTripMaxA": 2.9726706293742096,
+    "servoBudgetAtEarliestTripA": 1.7561460776424498,
+    "conversionCycleMaxS": 0.000308,
+    "actualCutoffLatencyS": null,
+    "caveat": "非瞬时3A钳位，未含EN关断及电感电容能量释放；高于3A的短峰仍可能发生"
+  },
+  "copperSizingOnly": {
+    "warningRatio": 0.7,
+    "inputA": 3,
+    "copperThicknessMM": 0.035,
+    "temperatureRiseC": 10,
+    "externalEquivalentRequiredWidthMM": 2.2358187762135437,
+    "initialCandidateWidthMM": 2.3,
+    "caveat": "IPC公式初筛，不是并联分流、过孔、回流或DRC通过证明"
+  },
+  "engineeringJumperSensitivity": {
+    "lengthM": 0.03,
+    "areaMM2": 0.5,
+    "resistanceAt20COhm": 0.0010344000000000002,
+    "currentA": 3
+  },
+  "designFileHashes": {
+    "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/electrical-draft/kicad/sesame-distro-v4.1-electrical-draft.kicad_pcb": "0020ac71561987c22bd12c799d62134959c68a974ac579baf1f4fd4f6a822adc",
+    "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/electrical-draft/kicad/sesame-distro-v4.1-electrical-draft.kicad_sch": "a528cc05c5756e6b4982405a5cccdb6dea3cecd7f4ed314683143b63a38948d2",
+    "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/electrical-draft/kicad/sesame-distro-v4.1-electrical-draft.kicad_pro": "e5c952ff0dd1adfcf636234ebc889bc6d9a5f39f6cd9351048badc58e8712bc6",
+    "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/electrical-draft/kicad/sesame-distro-v4.1-electrical-draft.sim.json": "3ff22e0324c8e57e5c004d86702f4784a1b6a45f1682df9076be675ae550685e",
+    "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/electrical-draft/kicad/sesame-distro-v4.1-electrical-draft.bom.json": "b5b2df05c7235863076517aef2b40af0eb3487626c8689b3ce40ca4ea8db57dc"
+  },
+  "calculationChecks": "passed: corner bounds, power-balance inverse, monotonic endpoints, protection estimate, IPC sizing sanity"
+}

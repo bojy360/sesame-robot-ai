@@ -1,0 +1,100 @@
+Building for production...
+[Computing dependencies]
+[1 / 12]
+[2 / 12] AIMechCore
+/Users/boyu/Desktop/code/AIMech/Sources/AIMechCore/Engine.swift:1350:57: warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+1347 |         defer { isBusy = false; busyLabel = "" }
+1348 |         stopPlayback()
+1349 |         let task = Task.detached(priority: .userInitiated) { () throws -> T in
+     |                                                            |- note: 'self' implicitly strongly captured here
+     |                                                            `- note: add 'self' as a capture list item to silence
+1350 |             try work({ value in Task { @MainActor [weak self] in self?.progress = value } },
+     |                                                         |- warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+     |                                                         `- note: explicitly assign the capture list item to silence
+1351 |                      { Task.isCancelled })
+1352 |         }
+
+/Users/boyu/Desktop/code/AIMech/Sources/AIMechCore/GearGeometry.swift:68:13: warning: immutable value 'rp' was never used; consider replacing with '_' or removing it [#NoUsage]
+ 66 |         let pitchAngle = 2 * .pi / Double(n)
+ 67 |         let alpha = spec.pressureAngle * .pi / 180
+ 68 |         let rp = spec.pitchRadius, rb = spec.baseRadius
+    |             `- warning: immutable value 'rp' was never used; consider replacing with '_' or removing it [#NoUsage]
+ 69 |         let invP = involuteFunction(alpha)
+ 70 |         func halfAngle(_ r: Double) -> Double {
+
+[#ImplicitStrongCapture]: <https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture>
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+[4 / 14] AIMechCore
+[13 / 22] AIMechRender
+/Users/boyu/Desktop/code/AIMech/Sources/AIMechRender/SceneFactory.swift:858:16: warning: value 'plane' was defined but never used; consider replacing with boolean test [#NoUsage]
+ 856 |         material.isDoubleSided = meshSelectionNode.parent?.geometry?.firstMaterial?.isDoubleSided == true || sectionPlane != nil
+ 857 |         var modifiers: [SCNShaderModifierEntryPoint: String] = [.geometry: Self.meshSelectionDepthBias]
+ 858 |         if let plane = sectionPlane { modifiers[.surface] = Self.clipShader }
+     |                `- warning: value 'plane' was defined but never used; consider replacing with boolean test [#NoUsage]
+ 859 |         material.shaderModifiers = modifiers
+ 860 |         if let line = meshSelectionNode.childNodes.first?.geometry?.firstMaterial {
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+[16 / 25] AIMechRender
+[24 / 30] AIMechMCP
+[25 / 31] AIMechCoreTests-product
+[28 / 35] AIMechCoreTests-product
+[30 / 35] AIMechCoreTests-product
+[31 / 35] AIMechMCP
+[40 / 46] aimech-mcp-product
+[43 / 49] aimech-mcp-product
+[45 / 49] aimech-mcp-product
+[46 / 49] aimech-mcp-product
+[49 / 53] AIMechMCPTests-product
+[52 / 57] AIMechMCPTests-product
+[54 / 57] AIMechMCPTests-product
+[54 / 55] AIMechDev-product
+[57 / 59] AIMechDev-product
+[58 / 59] AIMechDev-product
+Build complete! (131.90秒)
+Test Suite 'Selected tests' started at 2026-11-15 10:48:29.789.
+Test Suite 'AIMechMCPTests.xctest' started at 2026-11-15 10:48:29.790.
+Test Suite 'AIMechMCPTests.xctest' passed at 2026-11-15 10:48:29.790.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-11-15 10:48:29.790.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'Selected tests' started at 2026-11-15 10:48:29.865.
+Test Suite 'AIMechCoreTests.xctest' started at 2026-11-15 10:48:29.866.
+Test Suite 'PCBElectricalQCTests' started at 2026-11-15 10:48:29.866.
+Test Case '-[AIMechCoreTests.PCBElectricalQCTests testAllConfiguredScenariosRunAndOvervoltageFails]' started.
+Test Case '-[AIMechCoreTests.PCBElectricalQCTests testAllConfiguredScenariosRunAndOvervoltageFails]' passed (0.116 seconds).
+Test Case '-[AIMechCoreTests.PCBElectricalQCTests testFunctionalVerdictNeedsExplicitCriteriaAndFailsWrongOutput]' started.
+Test Case '-[AIMechCoreTests.PCBElectricalQCTests testFunctionalVerdictNeedsExplicitCriteriaAndFailsWrongOutput]' passed (0.073 seconds).
+Test Case '-[AIMechCoreTests.PCBElectricalQCTests testInvalidRangesUnknownNetsAndDuplicateScenariosAreRejected]' started.
+Test Case '-[AIMechCoreTests.PCBElectricalQCTests testInvalidRangesUnknownNetsAndDuplicateScenariosAreRejected]' passed (0.000 seconds).
+Test Case '-[AIMechCoreTests.PCBElectricalQCTests testMissingModelIsExplicitlyUnverifiedAndNotConfirmable]' started.
+Test Case '-[AIMechCoreTests.PCBElectricalQCTests testMissingModelIsExplicitlyUnverifiedAndNotConfirmable]' passed (0.000 seconds).
+Test Case '-[AIMechCoreTests.PCBElectricalQCTests testUnconnectedPadDoesNotInvalidateSolvedScenariosButMissingRealNetDoes]' started.
+Test Case '-[AIMechCoreTests.PCBElectricalQCTests testUnconnectedPadDoesNotInvalidateSolvedScenariosButMissingRealNetDoes]' passed (0.073 seconds).
+Test Case '-[AIMechCoreTests.PCBElectricalQCTests testUnknownRatingsAndUnmodeledPartsNeverTurnGreen]' started.
+Test Case '-[AIMechCoreTests.PCBElectricalQCTests testUnknownRatingsAndUnmodeledPartsNeverTurnGreen]' passed (0.037 seconds).
+Test Suite 'PCBElectricalQCTests' passed at 2026-11-15 10:48:30.168.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.301 (0.301) seconds
+Test Suite 'PCBSimUnitTests' started at 2026-11-15 10:48:30.168.
+Test Case '-[AIMechCoreTests.PCBSimUnitTests testCopperDropMatchesResistance]' started.
+Test Case '-[AIMechCoreTests.PCBSimUnitTests testCopperDropMatchesResistance]' passed (0.000 seconds).
+Test Case '-[AIMechCoreTests.PCBSimUnitTests testDisconnectedCopperIsReported]' started.
+Test Case '-[AIMechCoreTests.PCBSimUnitTests testDisconnectedCopperIsReported]' passed (0.000 seconds).
+Test Case '-[AIMechCoreTests.PCBSimUnitTests testDividerSimulatesAndFlowsThroughCopper]' started.
+Test Case '-[AIMechCoreTests.PCBSimUnitTests testDividerSimulatesAndFlowsThroughCopper]' passed (0.036 seconds).
+Test Case '-[AIMechCoreTests.PCBSimUnitTests testIPCAllowedMatchesChart]' started.
+Test Case '-[AIMechCoreTests.PCBSimUnitTests testIPCAllowedMatchesChart]' passed (0.000 seconds).
+Test Case '-[AIMechCoreTests.PCBSimUnitTests testNetlistProbesEveryPinAndUsesGroundNode]' started.
+Test Case '-[AIMechCoreTests.PCBSimUnitTests testNetlistProbesEveryPinAndUsesGroundNode]' passed (0.000 seconds).
+Test Case '-[AIMechCoreTests.PCBSimUnitTests testParseValue]' started.
+Test Case '-[AIMechCoreTests.PCBSimUnitTests testParseValue]' passed (0.000 seconds).
+Test Case '-[AIMechCoreTests.PCBSimUnitTests testPourCarriesCurrentBetweenPads]' started.
+Test Case '-[AIMechCoreTests.PCBSimUnitTests testPourCarriesCurrentBetweenPads]' passed (0.006 seconds).
+Test Case '-[AIMechCoreTests.PCBSimUnitTests testViaBarrelCarriesCurrentDownward]' started.
+Test Case '-[AIMechCoreTests.PCBSimUnitTests testViaBarrelCarriesCurrentDownward]' passed (0.000 seconds).
+Test Suite 'PCBSimUnitTests' passed at 2026-11-15 10:48:30.212.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.043 (0.044) seconds
+Test Suite 'AIMechCoreTests.xctest' passed at 2026-11-15 10:48:30.212.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.344 (0.345) seconds
+Test Suite 'Selected tests' passed at 2026-11-15 10:48:30.212.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.344 (0.346) seconds

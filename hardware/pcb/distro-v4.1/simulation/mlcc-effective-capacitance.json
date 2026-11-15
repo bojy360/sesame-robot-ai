@@ -1,0 +1,26 @@
+[
+  {
+    "ref": "C17",
+    "biasV": 3.318,
+    "nominalUF": 22,
+    "typicalCapacitanceUF": 9.715500180900088,
+    "temperatureC": 25,
+    "test": "120Hz, 0.5Vrms; manufacturer typical curve, not guaranteed minimum"
+  },
+  {
+    "ref": "C14",
+    "biasV": 3.318,
+    "nominalUF": 10,
+    "typicalCapacitanceUF": 4.403527121920393,
+    "temperatureC": 25,
+    "test": "120Hz, 0.5Vrms; manufacturer typical curve, not guaranteed minimum"
+  },
+  {
+    "ref": "C9",
+    "biasV": 5.408,
+    "nominalUF": 22,
+    "typicalCapacitanceUF": 9.95443332895658,
+    "temperatureC": 25,
+    "test": "120Hz, 0.5Vrms; manufacturer typical curve, not guaranteed minimum"
+  }
+]

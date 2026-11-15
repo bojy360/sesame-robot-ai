@@ -1,0 +1,18 @@
+{
+  "scope": "分时舵机与持续3A预算下的工程模型验证",
+  "dcScenariosCompleted": 19,
+  "switchingCasesCompleted": 7,
+  "softwareRegressionTests": 14,
+  "dcSeriousProblems": 0,
+  "servoLoadStepMinimumV": 5.0235981089596295,
+  "servoStartupMaximumV": 5.715705404116027,
+  "electricalFunctionVerified": false,
+  "readyToOrder": false,
+  "limitations": [
+    "3V3开关动态未完整建模",
+    "相机最坏二极管压降边界未全部满足工程电压判据",
+    "芯片及部分元件额定资料仍缺项",
+    "固件、数字协议、温升与热插拔未完整验证"
+  ],
+  "newProductionPackageGenerated": false
+}

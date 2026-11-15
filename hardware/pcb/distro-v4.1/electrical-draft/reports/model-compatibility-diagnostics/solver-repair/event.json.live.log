@@ -1,0 +1,18 @@
+stderr Warning: can't find the initialization file spinit.
+stdout ******
+stdout ** ngspice-45.2 shared library
+stdout ******
+stderr Simulation parameter "klu" can't be set until
+stderr a circuit has been loaded.
+stdout Note: Compatibility modes selected: ps a
+stdout Circuit: * electrical draft: servo load rise and release, independent-camera input power budget
+stdout Option cshunt: 105 capacitors added with 1e-15 F each
+stdout Reducing trtol to 1 for xspice 'A' devices
+stdout Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+stdout Using SPARSE 1.3 as Direct Linear Solver
+stdout Operating point simulation skipped by 'uic',
+stdout now using transient initial conditions.
+ Reference value :  7.15071e-07
+stdout No. of Data Rows : 152
+stderr doAnalyses: TRAN:  Timestep too small; time = 7.15071e-07, timestep = 1.25e-19: trouble with node "xu.oc"
+stderr run simulation(s) aborted

@@ -1,0 +1,17 @@
+[
+  {
+    "cap": ".1p",
+    "complete": false,
+    "error": "timeout90s"
+  },
+  {
+    "cap": "1p",
+    "complete": false,
+    "error": "timeout90s"
+  },
+  {
+    "cap": "10p",
+    "complete": false,
+    "error": "timeout90s"
+  }
+]

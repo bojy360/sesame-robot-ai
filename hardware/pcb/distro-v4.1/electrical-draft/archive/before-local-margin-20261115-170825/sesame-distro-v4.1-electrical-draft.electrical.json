@@ -1,0 +1,256 @@
+{
+  "blocks" : [
+    {
+      "id" : "U2",
+      "inputNet" : "VSYS",
+      "limitations" : [
+        "反馈设定值由实际电阻推导，属于电路特性；不能用它自己证明独立的功能需求正确。",
+        "扫描假定 EN 已使能；真实控制状态与供电时序仍未验证。",
+        "负载扫描使用芯片额定能力作压力测试，不表示已知道外部设备的真实耗电。",
+        "这是闭环平均直流近似，不是厂商开关 SPICE 模型；不验证启动、补偿稳定性、纹波、限流动态和温升。"
+      ],
+      "maximumICCurrentA" : 5,
+      "outputNet" : "5V_SERVO",
+      "refs" : [
+        "U2",
+        "R2",
+        "R12",
+        "L1"
+      ],
+      "samples" : [
+        {
+          "feedbackV" : 0.4659755524373159,
+          "inductorLossW" : 0,
+          "inputV" : 3.5,
+          "loadA" : 0,
+          "outputV" : 3.149994734476256,
+          "regulated" : false
+        },
+        {
+          "feedbackV" : 0.42420024953383617,
+          "inductorLossW" : 0.20625000000000002,
+          "inputV" : 3.5,
+          "loadA" : 2.5,
+          "outputV" : 2.867593686848733,
+          "regulated" : false
+        },
+        {
+          "feedbackV" : 0.3824281279018564,
+          "inductorLossW" : 0.8250000000000001,
+          "inputV" : 3.5,
+          "loadA" : 5,
+          "outputV" : 2.5852141446165495,
+          "regulated" : false
+        },
+        {
+          "feedbackV" : 0.7999539230244086,
+          "inductorLossW" : 0,
+          "inputV" : 7.210666666666667,
+          "loadA" : 0,
+          "outputV" : 5.407688519645003,
+          "regulated" : true
+        },
+        {
+          "feedbackV" : 0.7999510987376405,
+          "inductorLossW" : 0.20625000000000002,
+          "inputV" : 7.210666666666667,
+          "loadA" : 2.5,
+          "outputV" : 5.40766942746645,
+          "regulated" : true
+        },
+        {
+          "feedbackV" : 0.7999482744508759,
+          "inductorLossW" : 0.8250000000000001,
+          "inputV" : 7.210666666666667,
+          "loadA" : 5,
+          "outputV" : 5.407650335287922,
+          "regulated" : true
+        },
+        {
+          "feedbackV" : 0.7999539230244086,
+          "inductorLossW" : 0,
+          "inputV" : 25,
+          "loadA" : 0,
+          "outputV" : 5.407688519645003,
+          "regulated" : true
+        },
+        {
+          "feedbackV" : 0.7999510987376405,
+          "inductorLossW" : 0.20625000000000002,
+          "inputV" : 25,
+          "loadA" : 2.5,
+          "outputV" : 5.40766942746645,
+          "regulated" : true
+        },
+        {
+          "feedbackV" : 0.7999482744508759,
+          "inductorLossW" : 0.8250000000000001,
+          "inputV" : 25,
+          "loadA" : 5,
+          "outputV" : 5.407650335287922,
+          "regulated" : true
+        }
+      ],
+      "setpointRange" : [
+        5.170290376237624,
+        5.650271999999998
+      ],
+      "setpointV" : 5.408,
+      "source" : "https://www.ti.com/lit/ds/symlink/tps54531.pdf",
+      "title" : "U2 TPS54531"
+    },
+    {
+      "id" : "U3",
+      "inputNet" : "VSYS",
+      "limitations" : [
+        "反馈设定值由实际电阻推导，属于电路特性；不能用它自己证明独立的功能需求正确。",
+        "负载扫描使用芯片额定能力作压力测试，不表示已知道外部设备的真实耗电。",
+        "这是闭环平均直流近似，不是厂商开关 SPICE 模型；不验证启动、补偿稳定性、纹波、限流动态和温升。"
+      ],
+      "maximumICCurrentA" : 2,
+      "outputNet" : "3V3",
+      "refs" : [
+        "U3",
+        "R6",
+        "R7",
+        "U4"
+      ],
+      "samples" : [
+        {
+          "feedbackV" : 0.5999742012263412,
+          "inductorLossW" : 0,
+          "inputV" : 4.5,
+          "loadA" : 0,
+          "outputV" : 3.1798632664996087,
+          "regulated" : true
+        },
+        {
+          "feedbackV" : 0.5999718520896421,
+          "inductorLossW" : 0.105,
+          "inputV" : 4.5,
+          "loadA" : 1,
+          "outputV" : 3.1798508160751036,
+          "regulated" : true
+        },
+        {
+          "feedbackV" : 0.5999695029529487,
+          "inductorLossW" : 0.42,
+          "inputV" : 4.5,
+          "loadA" : 2,
+          "outputV" : 3.1798383656506286,
+          "regulated" : true
+        },
+        {
+          "feedbackV" : 0.5999742012263412,
+          "inductorLossW" : 0,
+          "inputV" : 18,
+          "loadA" : 0,
+          "outputV" : 3.1798632664996087,
+          "regulated" : true
+        },
+        {
+          "feedbackV" : 0.5999718520896421,
+          "inductorLossW" : 0.105,
+          "inputV" : 18,
+          "loadA" : 1,
+          "outputV" : 3.1798508160751036,
+          "regulated" : true
+        },
+        {
+          "feedbackV" : 0.5999695029529487,
+          "inductorLossW" : 0.42,
+          "inputV" : 18,
+          "loadA" : 2,
+          "outputV" : 3.1798383656506286,
+          "regulated" : true
+        }
+      ],
+      "setpointRange" : [
+        3.111348251748252,
+        3.248868468468468
+      ],
+      "setpointV" : 3.1799999999999997,
+      "source" : "https://datasheet.lcsc.com/lcsc/SY8120B1ABC_C88474.pdf",
+      "title" : "U3 SY8120B1"
+    }
+  ],
+  "designKey" : "6693ae221410533b",
+  "evidenceKey" : "6241560e896bca41",
+  "findings" : [
+    {
+      "detail" : "USBC1：VBUS → GND；两个 5.1kΩ Rd，未识别到 CC 上的协商器件。",
+      "evidence" : "USB-C 标准端点 + 实际 CC 下拉拓扑；可供电流取决于外部电源，未擅自指定",
+      "id" : "usb-USBC1",
+      "refs" : [
+        "USBC1",
+        "R22",
+        "R23"
+      ],
+      "severity" : "info",
+      "title" : "识别到 USB-C 默认 5V 输入"
+    },
+    {
+      "detail" : "反馈 0.800V × (1 + 5.76e+04Ω / 1e+04Ω) = 5.408V；由 R2、R12 和 L1 的实际网络识别。",
+      "evidence" : "https://www.ti.com/lit/ds/symlink/tps54531.pdf",
+      "id" : "feedback-U2",
+      "refs" : [
+        "U2",
+        "R2",
+        "R12",
+        "L1"
+      ],
+      "severity" : "info",
+      "title" : "U2 TPS54531 → 5V_SERVO"
+    },
+    {
+      "detail" : "反馈 0.600V × (1 + 4.3e+04Ω / 1e+04Ω) = 3.180V；由 R6、R7 和 U4 的实际网络识别。",
+      "evidence" : "https://datasheet.lcsc.com/lcsc/SY8120B1ABC_C88474.pdf",
+      "id" : "feedback-U3",
+      "refs" : [
+        "U3",
+        "R6",
+        "R7",
+        "U4"
+      ],
+      "severity" : "info",
+      "title" : "U3 SY8120B1 → 3V3"
+    },
+    {
+      "detail" : "U11：SDA=IO8，SCL=IO9；相关电阻：R1、R13。仅验证连接结构，尚未验证地址冲突、时序或固件。",
+      "evidence" : "原理图符号引脚名称 + PCB 实际连接",
+      "id" : "i2c-U11",
+      "refs" : [
+        "U11",
+        "R1",
+        "R13"
+      ],
+      "severity" : "info",
+      "title" : "识别到 I²C 连接"
+    },
+    {
+      "detail" : "U5：SDA=IO8，SCL=IO9；相关电阻：R1、R13。仅验证连接结构，尚未验证地址冲突、时序或固件。",
+      "evidence" : "原理图符号引脚名称 + PCB 实际连接",
+      "id" : "i2c-U5",
+      "refs" : [
+        "U5",
+        "R1",
+        "R13"
+      ],
+      "severity" : "info",
+      "title" : "识别到 I²C 连接"
+    }
+  ],
+  "schematicUsed" : true,
+  "supplies" : [
+    {
+      "negative" : "USBC1.A1",
+      "positive" : "USBC1.A4",
+      "voltage" : 5
+    }
+  ],
+  "unresolved" : [
+    "尚未建立完整行为模型的有源器件：Q3 PDTC143ZE、Q4 PDTC143ZE、Q5 PDTC143ZE、U1 ESP32-S3-WROOM-1-N16R8、U5 PCA9685PW、U10 USBLC6-2P6、U11 INA226AIDGSR、U12 AP63205WU-7、U13 LM66100DCKR",
+    "外部负载的实际最大电流、互斥供电模式及固件行为不能仅由 PCB 确定；已用额定能力扫描代替空白表单，不把压力测试当作实际使用条件。"
+  ],
+  "version" : 1
+}

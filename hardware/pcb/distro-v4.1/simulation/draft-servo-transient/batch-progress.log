@@ -1,0 +1,2 @@
+{"case": "upper", "completed": false, "end_s": 0.0030362699999866944, "points": 217808, "minV": null, "maxV": null, "after_release_minV": null, "after_release_maxV": null, "within_4.8_6V": false}
+{"case": "lowesr", "completed": false, "end_s": 0.005337519999995567, "points": 530274, "minV": 5.351857486333802, "maxV": 5.498851201269239, "after_release_minV": null, "after_release_maxV": null, "within_4.8_6V": false}

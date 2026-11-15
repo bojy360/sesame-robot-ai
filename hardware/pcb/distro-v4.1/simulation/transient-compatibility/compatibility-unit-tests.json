@@ -1,0 +1,86 @@
+{
+  "switches": {
+    "pass": true,
+    "reference": "Cadence cubic log-resistance equation; original ngspice VSWITCH is not a reliable gold standard for inverse Ron/Roff.",
+    "tests": [
+      {
+        "name": "_U48_S6",
+        "points": 201,
+        "portVsCadenceEquationMaxRelativeError": 8.383793390005784e-15,
+        "ngspiceNativeCompatVsCadenceMaxRelativeError": 1.6262382065979075e-11
+      },
+      {
+        "name": "_U45_S5",
+        "points": 201,
+        "portVsCadenceEquationMaxRelativeError": 9.849604899284879e-15,
+        "ngspiceNativeCompatVsCadenceMaxRelativeError": 8.241506140217959e-15
+      },
+      {
+        "name": "_U47_S1",
+        "points": 201,
+        "portVsCadenceEquationMaxRelativeError": 1.2552030984800701e-14,
+        "ngspiceNativeCompatVsCadenceMaxRelativeError": 9.530245747719051e-15
+      },
+      {
+        "name": "_U42_S3",
+        "points": 201,
+        "portVsCadenceEquationMaxRelativeError": 1.0937478704772908e-14,
+        "ngspiceNativeCompatVsCadenceMaxRelativeError": 1.04112267753034e-14
+      },
+      {
+        "name": "_U42_S2",
+        "points": 201,
+        "portVsCadenceEquationMaxRelativeError": 1.863396136851453e-14,
+        "ngspiceNativeCompatVsCadenceMaxRelativeError": 5.684341886080803e-12
+      },
+      {
+        "name": "_U42_S4",
+        "points": 201,
+        "portVsCadenceEquationMaxRelativeError": 4.700536548893832e-11,
+        "ngspiceNativeCompatVsCadenceMaxRelativeError": 0.9999999903
+      }
+    ]
+  },
+  "currentAccounting": {
+    "original": {
+      "out": [
+        7.920792079207921
+      ],
+      "vbat#branch": [
+        -2.970297029702973
+      ],
+      "vprimary#branch": [
+        0.990099009900991
+      ],
+      "vsense#branch": [
+        0.990099009900991
+      ]
+    },
+    "accounted": {
+      "out": [
+        7.920792079207921
+      ],
+      "vbat#branch": [
+        -0.990099009900991
+      ],
+      "vprimary#branch": [
+        0.990099009900991
+      ],
+      "vsense#branch": [
+        0.990099009900991
+      ]
+    },
+    "sameOutputVoltage": true,
+    "note": "8V source, 8Ω load and 80mΩ switch: duplicate control-current branches must not contribute additional terminal power."
+  },
+  "idealIsolation": {
+    "complete": true,
+    "maxFilterVoltageDifferenceV": 0.0,
+    "points": 4040
+  },
+  "appRegressionTests": {
+    "count": 14,
+    "failures": 0,
+    "log": "electrical-compatibility-tests.txt"
+  }
+}

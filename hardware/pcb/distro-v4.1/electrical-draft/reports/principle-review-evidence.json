@@ -1,0 +1,1063 @@
+{
+  "date": "2026-11-15",
+  "method": "只读AIMech MCP、现有结果、固件源码、厂家规格和用户提供图片；未重新运行QC",
+  "components": {
+    "U1": {
+      "ref": "U1",
+      "value": "ESP32-S3-WROOM-1-N16R8",
+      "kicadPositionMM": [
+        117.145,
+        109.906
+      ],
+      "side": "顶面",
+      "pads": [
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "1"
+        },
+        {
+          "connectsTo": [],
+          "net": "3V3",
+          "pin": "2"
+        },
+        {
+          "connectsTo": [
+            "C5",
+            "R15",
+            "SW2"
+          ],
+          "net": "EN",
+          "pin": "3"
+        },
+        {
+          "connectsTo": [
+            "U6"
+          ],
+          "net": "IO4",
+          "pin": "4"
+        },
+        {
+          "connectsTo": [
+            "U6"
+          ],
+          "net": "IO5",
+          "pin": "5"
+        },
+        {
+          "connectsTo": [
+            "U6"
+          ],
+          "net": "IO6",
+          "pin": "6"
+        },
+        {
+          "connectsTo": [
+            "U6"
+          ],
+          "net": "IO7",
+          "pin": "7"
+        },
+        {
+          "connectsTo": [
+            "JST1"
+          ],
+          "net": "IO15",
+          "pin": "8"
+        },
+        {
+          "connectsTo": [
+            "Q3"
+          ],
+          "net": "IO16",
+          "pin": "9"
+        },
+        {
+          "connectsTo": [
+            "Q4"
+          ],
+          "net": "IO17",
+          "pin": "10"
+        },
+        {
+          "connectsTo": [
+            "Q5"
+          ],
+          "net": "IO18",
+          "pin": "11"
+        },
+        {
+          "connectsTo": [
+            "R1",
+            "U5",
+            "U11"
+          ],
+          "net": "IO8",
+          "pin": "12"
+        },
+        {
+          "connectsTo": [
+            "U10",
+            "USBC1"
+          ],
+          "net": "USB_DN",
+          "pin": "13"
+        },
+        {
+          "connectsTo": [
+            "U10",
+            "USBC1"
+          ],
+          "net": "USB_DP",
+          "pin": "14"
+        },
+        {
+          "connectsTo": [],
+          "net": "unconnected-(U1-IO3-Pad15)",
+          "pin": "15"
+        },
+        {
+          "connectsTo": [],
+          "net": "unconnected-(U1-IO46-Pad16)",
+          "pin": "16"
+        },
+        {
+          "connectsTo": [
+            "R13",
+            "U5",
+            "U11"
+          ],
+          "net": "IO9",
+          "pin": "17"
+        },
+        {
+          "connectsTo": [
+            "U6"
+          ],
+          "net": "IO10",
+          "pin": "18"
+        },
+        {
+          "connectsTo": [
+            "JST1"
+          ],
+          "net": "IO11",
+          "pin": "19"
+        },
+        {
+          "connectsTo": [
+            "JST1"
+          ],
+          "net": "IO12",
+          "pin": "20"
+        },
+        {
+          "connectsTo": [
+            "JST1"
+          ],
+          "net": "IO13",
+          "pin": "21"
+        },
+        {
+          "connectsTo": [
+            "JST1"
+          ],
+          "net": "IO14",
+          "pin": "22"
+        },
+        {
+          "connectsTo": [],
+          "net": "unconnected-(U1-IO21-Pad23)",
+          "pin": "23"
+        },
+        {
+          "connectsTo": [],
+          "net": "unconnected-(U1-IO47-Pad24)",
+          "pin": "24"
+        },
+        {
+          "connectsTo": [],
+          "net": "unconnected-(U1-IO48-Pad25)",
+          "pin": "25"
+        },
+        {
+          "connectsTo": [],
+          "net": "unconnected-(U1-IO45-Pad26)",
+          "pin": "26"
+        },
+        {
+          "connectsTo": [
+            "R5",
+            "SW1"
+          ],
+          "net": "IO0",
+          "pin": "27"
+        },
+        {
+          "connectsTo": [],
+          "net": "unconnected-(U1-IO35-Pad28)",
+          "pin": "28"
+        },
+        {
+          "connectsTo": [],
+          "net": "unconnected-(U1-IO36-Pad29)",
+          "pin": "29"
+        },
+        {
+          "connectsTo": [],
+          "net": "unconnected-(U1-IO37-Pad30)",
+          "pin": "30"
+        },
+        {
+          "connectsTo": [],
+          "net": "unconnected-(U1-IO38-Pad31)",
+          "pin": "31"
+        },
+        {
+          "connectsTo": [],
+          "net": "unconnected-(U1-IO39-Pad32)",
+          "pin": "32"
+        },
+        {
+          "connectsTo": [],
+          "net": "unconnected-(U1-IO40-Pad33)",
+          "pin": "33"
+        },
+        {
+          "connectsTo": [],
+          "net": "unconnected-(U1-IO41-Pad34)",
+          "pin": "34"
+        },
+        {
+          "connectsTo": [],
+          "net": "unconnected-(U1-IO42-Pad35)",
+          "pin": "35"
+        },
+        {
+          "connectsTo": [],
+          "net": "unconnected-(U1-RXD0-Pad36)",
+          "pin": "36"
+        },
+        {
+          "connectsTo": [],
+          "net": "unconnected-(U1-TXD0-Pad37)",
+          "pin": "37"
+        },
+        {
+          "connectsTo": [
+            "U6"
+          ],
+          "net": "IO2",
+          "pin": "38"
+        },
+        {
+          "connectsTo": [
+            "U6"
+          ],
+          "net": "IO1",
+          "pin": "39"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "40"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "41"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "41"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "41"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "41"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "41"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "41"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "41"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "41"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "41"
+        }
+      ],
+      "fields": {
+        "LCSC": "C2913202",
+        "LCSC Part": "C2913202",
+        "Note": "位置与 V3.1 相同，天线朝板子左侧",
+        "Value": "ESP32-S3-WROOM-1-N16R8"
+      }
+    },
+    "U2": {
+      "ref": "U2",
+      "value": "TPS54531DDA",
+      "kicadPositionMM": [
+        132.5,
+        114.3
+      ],
+      "side": "顶面",
+      "pads": [
+        {
+          "connectsTo": [],
+          "net": "",
+          "pin": ""
+        },
+        {
+          "connectsTo": [],
+          "net": "",
+          "pin": ""
+        },
+        {
+          "connectsTo": [],
+          "net": "",
+          "pin": ""
+        },
+        {
+          "connectsTo": [],
+          "net": "",
+          "pin": ""
+        },
+        {
+          "connectsTo": [
+            "C2"
+          ],
+          "net": "U2_BOOT",
+          "pin": "1"
+        },
+        {
+          "connectsTo": [],
+          "net": "VSYS",
+          "pin": "2"
+        },
+        {
+          "connectsTo": [],
+          "net": "unconnected-(U2-EN-Pad3)",
+          "pin": "3"
+        },
+        {
+          "connectsTo": [
+            "C3"
+          ],
+          "net": "U2_SS",
+          "pin": "4"
+        },
+        {
+          "connectsTo": [
+            "R2",
+            "R12"
+          ],
+          "net": "VSENSE",
+          "pin": "5"
+        },
+        {
+          "connectsTo": [
+            "C6",
+            "C19"
+          ],
+          "net": "U2_COMP",
+          "pin": "6"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "7"
+        },
+        {
+          "connectsTo": [
+            "C2",
+            "D1",
+            "L1"
+          ],
+          "net": "PH",
+          "pin": "8"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "9"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "9"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "9"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "9"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "9"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "9"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "9"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "9"
+        }
+      ],
+      "fields": {
+        "KiLib_Generator": "package/gullwing",
+        "LCSC": "C544938",
+        "Note": "EN 悬空 = 常开",
+        "Value": "TPS54531DDA"
+      }
+    },
+    "U3": {
+      "ref": "U3",
+      "value": "SY8120B1ABC",
+      "kicadPositionMM": [
+        152.65,
+        109.95
+      ],
+      "side": "顶面",
+      "pads": [
+        {
+          "connectsTo": [
+            "C7"
+          ],
+          "net": "U3_BS",
+          "pin": "1"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "2"
+        },
+        {
+          "connectsTo": [
+            "R6",
+            "R7"
+          ],
+          "net": "U3_FB",
+          "pin": "3"
+        },
+        {
+          "connectsTo": [],
+          "net": "VSYS",
+          "pin": "4"
+        },
+        {
+          "connectsTo": [],
+          "net": "VSYS",
+          "pin": "5"
+        },
+        {
+          "connectsTo": [
+            "C7",
+            "U4"
+          ],
+          "net": "U3_LX",
+          "pin": "6"
+        }
+      ],
+      "fields": {
+        "KiLib_Generator": "package/gullwing",
+        "LCSC": "C88474",
+        "Value": "SY8120B1ABC"
+      }
+    },
+    "U5": {
+      "ref": "U5",
+      "value": "PCA9685PW",
+      "kicadPositionMM": [
+        132.15,
+        104.4
+      ],
+      "side": "顶面",
+      "pads": [
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "1"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "2"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "3"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "4"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "5"
+        },
+        {
+          "connectsTo": [
+            "S0"
+          ],
+          "net": "PWM0",
+          "pin": "6"
+        },
+        {
+          "connectsTo": [],
+          "net": "unconnected-(U5-LED1-Pad7)",
+          "pin": "7"
+        },
+        {
+          "connectsTo": [
+            "S1"
+          ],
+          "net": "PWM2",
+          "pin": "8"
+        },
+        {
+          "connectsTo": [],
+          "net": "unconnected-(U5-LED3-Pad9)",
+          "pin": "9"
+        },
+        {
+          "connectsTo": [
+            "S2"
+          ],
+          "net": "PWM4",
+          "pin": "10"
+        },
+        {
+          "connectsTo": [],
+          "net": "unconnected-(U5-LED5-Pad11)",
+          "pin": "11"
+        },
+        {
+          "connectsTo": [
+            "S3"
+          ],
+          "net": "PWM6",
+          "pin": "12"
+        },
+        {
+          "connectsTo": [],
+          "net": "unconnected-(U5-LED7-Pad13)",
+          "pin": "13"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "14"
+        },
+        {
+          "connectsTo": [
+            "S4"
+          ],
+          "net": "PWM8",
+          "pin": "15"
+        },
+        {
+          "connectsTo": [],
+          "net": "unconnected-(U5-LED9-Pad16)",
+          "pin": "16"
+        },
+        {
+          "connectsTo": [
+            "S5"
+          ],
+          "net": "PWM10",
+          "pin": "17"
+        },
+        {
+          "connectsTo": [
+            "S8"
+          ],
+          "net": "PWM11",
+          "pin": "18"
+        },
+        {
+          "connectsTo": [
+            "S6"
+          ],
+          "net": "PWM12",
+          "pin": "19"
+        },
+        {
+          "connectsTo": [],
+          "net": "unconnected-(U5-LED13-Pad20)",
+          "pin": "20"
+        },
+        {
+          "connectsTo": [
+            "S7"
+          ],
+          "net": "PWM14",
+          "pin": "21"
+        },
+        {
+          "connectsTo": [
+            "S9"
+          ],
+          "net": "PWM15",
+          "pin": "22"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "23"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "24"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "25"
+        },
+        {
+          "connectsTo": [
+            "R13",
+            "U1",
+            "U11"
+          ],
+          "net": "IO9",
+          "pin": "26"
+        },
+        {
+          "connectsTo": [
+            "R1",
+            "U1",
+            "U11"
+          ],
+          "net": "IO8",
+          "pin": "27"
+        },
+        {
+          "connectsTo": [],
+          "net": "3V3",
+          "pin": "28"
+        }
+      ],
+      "fields": {
+        "KiLib_Generator": "package/gullwing",
+        "LCSC": "C2678753",
+        "Note": "I2C 地址 0x40",
+        "Value": "PCA9685PW"
+      }
+    },
+    "U11": {
+      "ref": "U11",
+      "value": "INA226AIDGSR",
+      "kicadPositionMM": [
+        154.9,
+        123.6
+      ],
+      "side": "顶面",
+      "pads": [
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "1"
+        },
+        {
+          "connectsTo": [],
+          "net": "3V3",
+          "pin": "2"
+        },
+        {
+          "connectsTo": [],
+          "net": "unconnected-(U11-~{Alert}-Pad3)",
+          "pin": "3"
+        },
+        {
+          "connectsTo": [
+            "R1",
+            "U1",
+            "U5"
+          ],
+          "net": "IO8",
+          "pin": "4"
+        },
+        {
+          "connectsTo": [
+            "R13",
+            "U1",
+            "U5"
+          ],
+          "net": "IO9",
+          "pin": "5"
+        },
+        {
+          "connectsTo": [],
+          "net": "3V3",
+          "pin": "6"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "7"
+        },
+        {
+          "connectsTo": [
+            "C29",
+            "C30",
+            "F1",
+            "R24"
+          ],
+          "net": "VBAT",
+          "pin": "8"
+        },
+        {
+          "connectsTo": [],
+          "net": "VSYS",
+          "pin": "9"
+        },
+        {
+          "connectsTo": [
+            "C29",
+            "C30",
+            "F1",
+            "R24"
+          ],
+          "net": "VBAT",
+          "pin": "10"
+        }
+      ],
+      "fields": {
+        "KiLib_Generator": "package/gullwing",
+        "Note": "电池电压/电流，A1=GND A0=3V3 地址0x41；与PCA9685 0x40不冲突；须适配固件",
+        "Value": "INA226AIDGSR"
+      }
+    },
+    "R24": {
+      "ref": "R24",
+      "value": "10m",
+      "kicadPositionMM": [
+        151,
+        122.9
+      ],
+      "side": "顶面",
+      "pads": [
+        {
+          "connectsTo": [
+            "C29",
+            "C30",
+            "F1",
+            "U11"
+          ],
+          "net": "VBAT",
+          "pin": "1"
+        },
+        {
+          "connectsTo": [],
+          "net": "VSYS",
+          "pin": "2"
+        }
+      ],
+      "fields": {
+        "KiLib_Generator": "SMD_2terminal_chip_molded",
+        "Note": "高侧四线取样，10mOhm，至少1W；3A时30mV/90mW，5A时50mV/250mW",
+        "Value": "10m"
+      }
+    },
+    "F1": {
+      "ref": "F1",
+      "value": "5A",
+      "kicadPositionMM": [
+        145.85,
+        124.8
+      ],
+      "side": "顶面",
+      "pads": [
+        {
+          "connectsTo": [
+            "CN1"
+          ],
+          "net": "BAT_IN",
+          "pin": "1"
+        },
+        {
+          "connectsTo": [
+            "C29",
+            "C30",
+            "R24",
+            "U11"
+          ],
+          "net": "VBAT",
+          "pin": "2"
+        }
+      ],
+      "fields": {
+        "KiLib_Generator": "SMD_2terminal_chip_molded",
+        "LCSC": "C41367229",
+        "Note": "电池保险丝 5A 快断",
+        "Value": "5A"
+      }
+    },
+    "CN1": {
+      "ref": "CN1",
+      "value": "XH2.54-2P BAT",
+      "kicadPositionMM": [
+        160.96,
+        123.007
+      ],
+      "side": "顶面",
+      "pads": [
+        {
+          "connectsTo": [
+            "F1"
+          ],
+          "net": "BAT_IN",
+          "pin": "1"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "2"
+        }
+      ],
+      "fields": {
+        "KiLib_Generator": "connector/JST",
+        "LCSC": "C22391422",
+        "Note": "电池座：1 脚（靠 USB 一侧）是电池正极。位置和极性与 V3.1 相同，接电池前用万用表确认插头极性",
+        "Value": "XH2.54-2P BAT"
+      }
+    },
+    "R6": {
+      "ref": "R6",
+      "value": "43k 0.1%",
+      "kicadPositionMM": [
+        159.25,
+        105.65
+      ],
+      "side": "顶面",
+      "pads": [
+        {
+          "connectsTo": [
+            "R7",
+            "U3"
+          ],
+          "net": "U3_FB",
+          "pin": "1"
+        },
+        {
+          "connectsTo": [],
+          "net": "3V3",
+          "pin": "2"
+        }
+      ],
+      "fields": {
+        "KiLib_Generator": "SMD_2terminal_chip_molded",
+        "LCSC": "C326726",
+        "Note": "0.6V x (1 + 43k/10k) = 3.18V; screen-only-3.3V conservative upper-bound candidate",
+        "Value": "43k 0.1%"
+      }
+    },
+    "R7": {
+      "ref": "R7",
+      "value": "10k 0.1%",
+      "kicadPositionMM": [
+        157.75,
+        107.25
+      ],
+      "side": "顶面",
+      "pads": [
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "1"
+        },
+        {
+          "connectsTo": [
+            "R6",
+            "U3"
+          ],
+          "net": "U3_FB",
+          "pin": "2"
+        }
+      ],
+      "fields": {
+        "KiLib_Generator": "SMD_2terminal_chip_molded",
+        "LCSC": "C95204",
+        "Value": "10k 0.1%"
+      }
+    },
+    "U4": {
+      "ref": "U4",
+      "value": "4.7uH APH0420",
+      "kicadPositionMM": [
+        152.65,
+        115.05
+      ],
+      "side": "顶面",
+      "pads": [
+        {
+          "connectsTo": [
+            "C7",
+            "U3"
+          ],
+          "net": "U3_LX",
+          "pin": "1"
+        },
+        {
+          "connectsTo": [],
+          "net": "3V3",
+          "pin": "2"
+        }
+      ],
+      "fields": {
+        "KiLib_Generator": "inductor/SMD",
+        "LCSC": "C5349668",
+        "Note": "3.3V 电感（沿用 V3.1 的位号）",
+        "Value": "4.7uH APH0420"
+      }
+    },
+    "C14": {
+      "ref": "C14",
+      "value": "100uF 6.3V",
+      "kicadPositionMM": [
+        112.9,
+        117.2
+      ],
+      "side": "底面",
+      "pads": [
+        {
+          "connectsTo": [],
+          "net": "3V3",
+          "pin": "1"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "2"
+        }
+      ],
+      "fields": {
+        "Datasheet": "https://ds.murata.com/simsurfing/mlcc.html?partnumbers=GRM21BR60J107ME15",
+        "KiLib_Generator": "SMD_2terminal_chip_molded",
+        "LCSC": "C141660",
+        "Value": "100uF 6.3V"
+      }
+    },
+    "C42": {
+      "ref": "C42",
+      "value": "100uF 6.3V",
+      "kicadPositionMM": [
+        152,
+        117.3
+      ],
+      "side": "底面",
+      "pads": [
+        {
+          "connectsTo": [],
+          "net": "3V3",
+          "pin": "1"
+        },
+        {
+          "connectsTo": [],
+          "net": "GND",
+          "pin": "2"
+        }
+      ],
+      "fields": {
+        "KiLib_Generator": "SMD_2terminal_chip_molded",
+        "LCSC": "C141660",
+        "Value": "100uF 6.3V"
+      }
+    }
+  },
+  "firmware": {
+    "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/main/power_monitor.cpp": {
+      "sha256": "47391f28dd3b63eb61b3401820fd6eb32c627b9efd7d5f48c7161231a2ec1aa6"
+    },
+    "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/main/power_monitor.hpp": {
+      "sha256": "638a1bc4bf525cdfa6f4e56a1d099ba6e8278e57db4c7a721f6f59cf589714f8"
+    },
+    "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/main/motion_controller.cpp": {
+      "sha256": "ef8ce341431d8c57ca598983dbec77e1f4395f2a62891f57fa6e3ab897b6dfde"
+    },
+    "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/main/gimbal_controller.cpp": {
+      "sha256": "d7ae2771ffd92c47de9e78a7d27f00f94af1c0abc764c87e57847615acc310e7"
+    },
+    "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/main/ina226_sample.hpp": {
+      "sha256": "892a0f364dae219ca0d0ad693c58ebbdd7c2165049d221b84d48521cec5fde1a"
+    }
+  },
+  "primarySources": [
+    {
+      "title": "TPS62902",
+      "url": "https://www.ti.com/lit/ds/symlink/tps62902.pdf",
+      "sections": "6.5、8.2.2、8.3.2"
+    },
+    {
+      "title": "TPS54531",
+      "url": "https://www.ti.com/lit/ds/symlink/tps54531.pdf",
+      "sections": "6.5、7.3.4、7.4.3"
+    },
+    {
+      "title": "INA226",
+      "url": "https://www.ti.com/lit/ds/symlink/ina226.pdf",
+      "sections": "电气特性、ADC设置、Mask/Enable与ALERT锁存"
+    },
+    {
+      "title": "WSLT2512",
+      "url": "https://www.vishay.com/docs/30121/wslt2512.pdf",
+      "sections": "第1页料号/精度，第2页总器件温漂"
+    },
+    {
+      "title": "TPS25947",
+      "url": "https://www.ti.com/lit/ds/symlink/tps25947.pdf",
+      "sections": "电流限制误差及过流定时；仅用于说明标称3A不可视为保证最大3A"
+    }
+  ],
+  "userProvidedProductImages": [
+    "/Users/boyu/Desktop/硬件/拓竹7.4v电池/产品规格.png",
+    "/Users/boyu/Desktop/硬件/MG90S舵机/e258ef3ff8422a21d6c87c55415a5ab5.jpg",
+    "/Users/boyu/Desktop/硬件/MG90S舵机/IMG_20261107_080407.jpg"
+  ],
+  "downloadedSourceHashes": {
+    "tps25947.pdf": "8f96de389903091650d4f462dcfad3210071c3ae7093623a7978f34baf8a65b4",
+    "ina226.pdf": "c9b67f886d4a5241a5e070723f7b61867409eeb27eed768b9cdd9cb17e03ca2d",
+    "tps62902.pdf": "bdec8bf302759542b46ff0a3bf13078a6d60fe07164075318b0f8beedd09c477"
+  }
+}

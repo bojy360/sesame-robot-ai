@@ -1,0 +1,130 @@
+{
+  "busiestTracks": [],
+  "busiestVias": [],
+  "copperIssues": [],
+  "description": "CN1端带载供电边界；十路舵机每路电流为工程预算。高低公差按实际R2/R12精度及芯片反馈基准范围组合。 R6/R7精度0.1%；U3基准0.588–0.612V。 草案逻辑轨判据3.0–3.3V取ESP32推荐下限与屏幕保守上限交集，不代表屏幕模块厂家容差；相机独立5V。",
+  "hottestParts": [],
+  "issues": [],
+  "measures": [
+    {
+      "name": "battery_current",
+      "note": "用户电池持续额定3A；正值为电池向板子供电。",
+      "ok": true,
+      "range": [
+        -1e-05,
+        1e-05
+      ],
+      "unit": "A",
+      "value": 0
+    },
+    {
+      "name": "shunt_voltage",
+      "note": "INA226采样两端实际设计电位差。",
+      "ok": true,
+      "unit": "V",
+      "value": 0
+    }
+  ],
+  "nets": [],
+  "rails": [
+    {
+      "net": "3V3",
+      "ok": true,
+      "range": [
+        -0.001,
+        0.1
+      ],
+      "voltage": 0
+    },
+    {
+      "net": "5V_SERVO",
+      "ok": true,
+      "range": [
+        -0.001,
+        0.1
+      ],
+      "voltage": -9.241383946548808e-26
+    },
+    {
+      "net": "VBUS",
+      "ok": true,
+      "range": [
+        4.9,
+        5.1
+      ],
+      "voltage": 4.9999999989965
+    },
+    {
+      "net": "/CAM_5V",
+      "ok": true,
+      "range": [
+        -0.001,
+        0.1
+      ],
+      "voltage": 0
+    }
+  ],
+  "scenario": "usb_only",
+  "unmodeled": [],
+  "voltages": {
+    "/CAM_5V": 0,
+    "/CAM_BOOT": 0,
+    "/CAM_REG_5V": 0,
+    "/CAM_SW": 0,
+    "3V3": 0,
+    "5V_SERVO": 0,
+    "BAT_IN": 0,
+    "CC1": 0,
+    "CC2": 0,
+    "EN": 0,
+    "GND": 0,
+    "IO0": 0,
+    "IO1": 0,
+    "IO10": 0,
+    "IO11": 0,
+    "IO12": 0,
+    "IO13": 0,
+    "IO14": 0,
+    "IO15": 0,
+    "IO16": 0,
+    "IO17": 0,
+    "IO18": 0,
+    "IO2": 0,
+    "IO4": 0,
+    "IO5": 0,
+    "IO6": 0,
+    "IO7": 0,
+    "IO8": 0,
+    "IO9": 0,
+    "PH": 0,
+    "PWM0": 0,
+    "PWM10": 0,
+    "PWM11": 0,
+    "PWM12": 0,
+    "PWM14": 0,
+    "PWM15": 0,
+    "PWM2": 0,
+    "PWM4": 0,
+    "PWM6": 0,
+    "PWM8": 0,
+    "RGB_B_K": 0,
+    "RGB_B_SINK": 0,
+    "RGB_G_K": 0,
+    "RGB_G_SINK": 0,
+    "RGB_R_K": 0,
+    "RGB_R_SINK": 0,
+    "U2_BOOT": 0,
+    "U2_COMP": 0,
+    "U2_COMP_RC": 0,
+    "U2_SS": 0,
+    "U3_BS": 0,
+    "U3_FB": 0,
+    "U3_LX": 0,
+    "USB_DN": 0,
+    "USB_DP": 0,
+    "VBAT": 0,
+    "VBUS": 5,
+    "VSENSE": 0,
+    "VSYS": 0
+  }
+}

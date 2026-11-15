@@ -1,0 +1,65 @@
+* all six original PSpice switches vs exact polynomial port
+Vctrl ctrl 0 0
+Vo0 o0 0 1
+Vp0 p0 0 1
+So0 o0 0 ctrl 0 ORIG0
+.model ORIG0 VSWITCH Roff=1e9 Ron=2e3 Voff=1.0V Von=3.0V
+Xp0 ctrl 0 p0 0 SOFT_START_U48_S6
+Vo1 o1 0 1
+Vp1 p1 0 1
+So1 o1 0 ctrl 0 ORIG1
+.model ORIG1 VSWITCH Roff=1e6 Ron=1.0 Voff=1.0V Von=3.0V
+Xp1 ctrl 0 p1 0 SLOPECOMP_U45_S5
+Vo2 o2 0 1
+Vp2 p2 0 1
+So2 o2 0 ctrl 0 ORIG2
+.model ORIG2 VSWITCH Roff=1e9 Ron=10 Voff=0.0V Von=1.0V
+Xp2 ctrl 0 p2 0 BOOT_UVLO_U47_S1
+Vo3 o3 0 1
+Vp3 p3 0 1
+So3 o3 0 ctrl 0 ORIG3
+.model ORIG3 VSWITCH Roff=1e9 Ron=80m Voff=0.5V Von=2.1
+Xp3 ctrl 0 p3 0 POWERSTAGE_U42_S3
+Vo4 o4 0 1
+Vp4 p4 0 1
+So4 o4 0 ctrl 0 ORIG4
+.model ORIG4 VSWITCH Roff=1e9 Ron=1m Voff=1.0V Von=3V
+Xp4 ctrl 0 p4 0 POWERSTAGE_U42_S2
+Vo5 o5 0 1
+Vp5 p5 0 1
+So5 o5 0 ctrl 0 ORIG5
+.model ORIG5 VSWITCH Roff=9.7 Ron=1e9 Voff=1.0V Von=3V
+Xp5 ctrl 0 p5 0 POWERSTAGE_U42_S4
+.options reltol=1e-8 abstol=1e-14
+.dc Vctrl 0 5 .025
+.subckt SOFT_START_U48_S6 1 2 3 4  
+B_U48_S6 3 4 I=v(3,4)/(1000000000.0*(2e-06)^((min(max((v(1,2)-(1.0))/2.0,0),1))^2*(3-2*(min(max((v(1,2)-(1.0))/2.0,0),1)))))
+RS_U48_S6         1 2 1G
+* Port: Cadence continuous cubic log-resistance _U48_S6
+.ends SOFT_START_U48_S6
+.subckt SLOPECOMP_U45_S5 1 2 3 4  
+B_U45_S5 3 4 I=v(3,4)/(1000000.0*(1e-06)^((min(max((v(1,2)-(1.0))/2.0,0),1))^2*(3-2*(min(max((v(1,2)-(1.0))/2.0,0),1)))))
+RS_U45_S5         1 2 1G
+* Port: Cadence continuous cubic log-resistance _U45_S5
+.ends SLOPECOMP_U45_S5
+.subckt BOOT_UVLO_U47_S1 1 2 3 4  
+B_U47_S1 3 4 I=v(3,4)/(1000000000.0*(1e-08)^((min(max((v(1,2)-(0.0))/1.0,0),1))^2*(3-2*(min(max((v(1,2)-(0.0))/1.0,0),1)))))
+RS_U47_S1         1 2 1G
+* Port: Cadence continuous cubic log-resistance _U47_S1
+.ends BOOT_UVLO_U47_S1
+.subckt POWERSTAGE_U42_S3 1 2 3 4  
+B_U42_S3 3 4 I=v(3,4)/(1000000000.0*(8e-11)^((min(max((v(1,2)-(0.5))/1.6,0),1))^2*(3-2*(min(max((v(1,2)-(0.5))/1.6,0),1)))))
+RS_U42_S3         1 2 1G
+* Port: Cadence continuous cubic log-resistance _U42_S3
+.ends POWERSTAGE_U42_S3
+.subckt POWERSTAGE_U42_S2 1 2 3 4  
+B_U42_S2 3 4 I=v(3,4)/(1000000000.0*(1e-12)^((min(max((v(1,2)-(1.0))/2.0,0),1))^2*(3-2*(min(max((v(1,2)-(1.0))/2.0,0),1)))))
+RS_U42_S2         1 2 1G
+* Port: Cadence continuous cubic log-resistance _U42_S2
+.ends POWERSTAGE_U42_S2
+.subckt POWERSTAGE_U42_S4 1 2 3 4  
+B_U42_S4 3 4 I=v(3,4)/(9.7*(103092783.505155)^((min(max((v(1,2)-(1.0))/2.0,0),1))^2*(3-2*(min(max((v(1,2)-(1.0))/2.0,0),1)))))
+RS_U42_S4         1 2 1G
+* Port: Cadence continuous cubic log-resistance _U42_S4
+.ends POWERSTAGE_U42_S4
+.end
