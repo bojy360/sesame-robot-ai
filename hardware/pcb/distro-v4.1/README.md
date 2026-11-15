@@ -72,3 +72,12 @@ ERC/DRC/网表一致性仅验证设计文件的规则与连接。上电启动、
 ## RST 按钮下方间距调整
 
 按用户圈选要求，将 R5/R6/R13 及其下方的 R15/R7/R1 统一下移 0.7 mm，保留行列和方向。上排阻容与 RST 的 courtyard 垂直边界间距由约 0.02 mm 增至 0.72 mm；全板 courtyard 无重叠。局部走线及地铜连接已修整，DRC 0 错误、0 未连接，保留原有 17 条热焊盘警告；原理图一致性及外部接口/安装孔校核通过。本轮未作生产放行。记录见 `reports/button-spacing-changes.json`、`reports/button-spacing-drc.json`、`reports/button-spacing-invariants.json`，预览为 `reports/button-spacing-preview.png`。
+
+
+## 打板前质检修复（最新）
+
+原 17 条热焊盘警告已实际修复，最终 DRC 0 错误、0 警告、0 未连接。补足地铜热连接并清理冗余线段，LED3 已增加 1 脚丝印圆点。ERC、原理图一致性、工艺、铺铜、丝印、极性标记及 70 个实物元件的物料一致性检查通过；元件排列、按钮间距和接口/安装孔保持不变。没有豁免警告或更改 DRC 检查规则。
+
+生产文件已导出至 `production/preflight-20261115-final/`：制造文件（5.2）与贴装文件（5.4）分别反查通过，`readyForBareBoard=true`、`readyForAssembly=true`；整板功能验证未完成，`electricalFunctionVerified=false`、`readyToOrder=false`，未提交订单。自动电源分析为子电路平均直流近似，反馈设定约 5.760V/3.318V，不代表独立需求确认、瞬态、实物温升或固件验证。工厂最终 CAM/贴装预览仍待核对。
+
+详见 [本轮说明](reports/preflight-summary.md)、[综合质检](reports/preflight-qc.json)、[DRC](reports/preflight-drc.json)、[预览](reports/preflight-preview.png)。前文 17 条警告及 LED3 缺标记的记录均为本轮修复之前的历史状态。
