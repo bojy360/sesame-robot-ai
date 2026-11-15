@@ -62,8 +62,8 @@
 (wire (pts (xy 50.8 255.27) (xy 50.8 257.81)) (stroke (width 0) (type default)) (uuid "2353f0d1-2fd2-514a-a5c6-fe051127d89e"))
 (global_label "VBUS" (shape passive) (at 50.8 257.81 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "e504766f-67f5-54c3-9d85-8d978c450025") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 50.8 257.81 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (rectangle (start 20 138.54) (end 170 272.322) (stroke (width 0.3) (type dash)) (fill (type none)) (uuid "26b80091-d903-5a8b-aa1f-c05b89e6999d"))
-(text "舵机电源 TPS54531：5.76V 5A" (exclude_from_sim no) (at 184 36 0) (effects (font (size 3 3) (bold yes)) (justify left bottom)) (uuid "fd13194e-4552-5c72-8e5f-f1bbf9010635"))
-(text "VOUT = 0.8V x (1 + R2/R12) = 5.76V" (exclude_from_sim no) (at 184 41 0) (effects (font (size 2 2)) (justify left bottom)) (uuid "98cc7aba-6729-550b-8283-96c763362b3e"))
+(text "舵机和相机共用电源 TPS54531：标称5V" (exclude_from_sim no) (at 184 36 0) (effects (font (size 3 3) (bold yes)) (justify left bottom)) (uuid "fd13194e-4552-5c72-8e5f-f1bbf9010635"))
+(text "VOUT = 0.8V x (1 + 52.3k/10k) = 4.984V" (exclude_from_sim no) (at 184 41 0) (effects (font (size 2 2)) (justify left bottom)) (uuid "98cc7aba-6729-550b-8283-96c763362b3e"))
 (symbol (lib_id "sesame_distro:TPS54531DDA") (at 213.36 58.42 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "9494b3cf-5678-50e0-bdd4-44a476886258") (property "Reference" "U2" (at 213.36 49.3 0) (effects (font (size 1.27 1.27)))) (property "Value" "TPS54531DDA" (at 213.36 68.24 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "sesame_distro:HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm_ThermalVias_Ring020" (at 213.36 70.54 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 213.36 70.54 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "" (at 213.36 70.54 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "LCSC" "C544938" (at 213.36 70.54 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Note" "EN 悬空 = 常开" (at 213.36 70.54 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "2" (uuid "0ea4b3e8-6390-5688-9a9a-b0bb7248c707")) (pin "3" (uuid "b9083c11-8434-5973-be09-09bcf0e275e9")) (pin "4" (uuid "d06e20d1-be7c-5d47-895f-00b2066e21a3")) (pin "6" (uuid "f82055c0-482d-5805-ac6b-076ec78ec23e")) (pin "5" (uuid "07295c7a-e974-5b75-a6c9-e937ee3d96a9")) (pin "1" (uuid "2d873fd3-f403-5b3f-bf69-1dd312206a86")) (pin "8" (uuid "21d51d44-e05a-5212-be32-66ecbe78d2fa")) (pin "7" (uuid "7af056d3-974f-55b5-9fed-b72cf6eb0d5a")) (pin "9" (uuid "40e585ba-6960-53cb-86e5-fd8ba4f9bae6")) (instances (project "sesame-distro-v4.1" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "U2") (unit 1)))))
 (wire (pts (xy 200.66 53.34) (xy 198.12 53.34)) (stroke (width 0) (type default)) (uuid "159e8360-48a3-5674-9cb8-8a87683ba3e8"))
 (global_label "VSYS" (shape passive) (at 198.12 53.34 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "002af255-667b-50db-8f82-6b7e3009e849") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 198.12 53.34 0) (effects (font (size 1.27 1.27)) (hide yes))))
@@ -107,7 +107,7 @@
 (global_label "PH" (shape passive) (at 193.04 97.79 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "83365228-1050-58ac-9abd-79e2a7a80346") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 193.04 97.79 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (wire (pts (xy 193.04 107.95) (xy 193.04 110.49)) (stroke (width 0) (type default)) (uuid "79d819b1-5fb5-5ae7-b874-6f0a2eaab361"))
 (global_label "5V_SERVO" (shape passive) (at 193.04 110.49 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "ab689af2-0d87-5467-a11a-f938fab79848") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 193.04 110.49 0) (effects (font (size 1.27 1.27)) (hide yes))))
-(symbol (lib_id "Device:R") (at 208.28 104.14 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "efaab19e-3fbb-578c-b004-692e15d481b4") (property "Reference" "R2" (at 208.28 98.83 0) (effects (font (size 1.27 1.27)))) (property "Value" "57.6k 0.1%" (at 208.28 110.15 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 208.28 112.45 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 208.28 112.45 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "" (at 208.28 112.45 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "LCSC" "C861476" (at 208.28 112.45 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Note" "0.8V x (1 + 57.6k/10k) = 5.408V" (at 208.28 112.45 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "7cf4a4cc-1a8c-5099-861f-44d00a534703")) (pin "2" (uuid "6a294d3b-1f4c-5275-844c-7ac20955a742")) (instances (project "sesame-distro-v4.1" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "R2") (unit 1)))))
+(symbol (lib_id "Device:R") (at 208.28 104.14 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "efaab19e-3fbb-578c-b004-692e15d481b4") (property "Reference" "R2" (at 208.28 98.83 0) (effects (font (size 1.27 1.27)))) (property "Value" "52.3k 0.1%" (at 208.28 110.15 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 208.28 112.45 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 208.28 112.45 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "" (at 208.28 112.45 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "LCSC" "C861462" (at 208.28 112.45 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Note" "0.8V x (1 + 52.3k/10k) = 4.984V; shared nominal 5V servo/camera rail" (at 208.28 112.45 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "7cf4a4cc-1a8c-5099-861f-44d00a534703")) (pin "2" (uuid "6a294d3b-1f4c-5275-844c-7ac20955a742")) (instances (project "sesame-distro-v4.1" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "R2") (unit 1)))))
 (wire (pts (xy 208.28 100.33) (xy 208.28 97.79)) (stroke (width 0) (type default)) (uuid "9dc79c78-bd34-59ce-b54a-3573a4e40b67"))
 (global_label "5V_SERVO" (shape passive) (at 208.28 97.79 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "09a62b35-0e84-5cf2-8556-90925bada7e1") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 208.28 97.79 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (wire (pts (xy 208.28 107.95) (xy 208.28 110.49)) (stroke (width 0) (type default)) (uuid "9ceb34cd-9768-5241-954e-3fdf57b49613"))
@@ -178,7 +178,7 @@
 (global_label "GND" (shape passive) (at 294.64 171.45 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "827e8a50-7841-5ced-aaec-343a7865940b") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 294.64 171.45 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (wire (pts (xy 294.64 181.61) (xy 294.64 184.15)) (stroke (width 0) (type default)) (uuid "86a14802-44c3-54e2-ad01-752e6a1fcf44"))
 (global_label "3V3" (shape passive) (at 294.64 184.15 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "a5a5c6b5-dfdf-5d5c-8c5e-ebf4282b6e24") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 294.64 184.15 0) (effects (font (size 1.27 1.27)) (hide yes))))
-(symbol (lib_id "Device:R") (at 312.42 177.8 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "5c7a435f-4946-594b-952c-366615774d04") (property "Reference" "R6" (at 312.42 172.49 0) (effects (font (size 1.27 1.27)))) (property "Value" "43k 0.1%" (at 312.42 183.81 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 312.42 186.11 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 312.42 186.11 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "" (at 312.42 186.11 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "LCSC" "C326726" (at 312.42 186.11 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Note" "0.6V x (1 + 43k/10k) = 3.18V; screen-only-3.3V conservative upper-bound candidate" (at 312.42 186.11 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "f01988d5-48bf-5bd3-9743-15a35d267433")) (pin "2" (uuid "a862af9d-61c5-5816-9c00-d0b81ea63fc9")) (instances (project "sesame-distro-v4.1" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "R6") (unit 1)))))
+(symbol (lib_id "Device:R") (at 312.42 177.8 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "5c7a435f-4946-594b-952c-366615774d04") (property "Reference" "R6" (at 312.42 172.49 0) (effects (font (size 1.27 1.27)))) (property "Value" "45.3k 0.1%" (at 312.42 183.81 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 312.42 186.11 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 312.42 186.11 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "" (at 312.42 186.11 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "LCSC" "C861415" (at 312.42 186.11 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Note" "0.6V x (1 + 45.3k/10k) = 3.318V; nominal 3.3V logic/screen rail" (at 312.42 186.11 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "f01988d5-48bf-5bd3-9743-15a35d267433")) (pin "2" (uuid "a862af9d-61c5-5816-9c00-d0b81ea63fc9")) (instances (project "sesame-distro-v4.1" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "R6") (unit 1)))))
 (wire (pts (xy 312.42 173.99) (xy 312.42 171.45)) (stroke (width 0) (type default)) (uuid "816e019c-e03f-592e-b113-1d3172c14d26"))
 (global_label "U3_FB" (shape passive) (at 312.42 171.45 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "7faeb3a1-caf0-57ac-a1fb-3010d0747cf7") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 312.42 171.45 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (wire (pts (xy 312.42 181.61) (xy 312.42 184.15)) (stroke (width 0) (type default)) (uuid "da187e59-c24f-539b-8795-f5080644c230"))
@@ -252,7 +252,7 @@
 (global_label "GND" (shape passive) (at 405.13 85.09 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "23c01bf2-c0e5-5be5-b1fc-b167088bf038") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 405.13 85.09 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (wire (pts (xy 402.59 81.28) (xy 405.13 81.28)) (stroke (width 0) (type default)) (uuid "6a57d461-6b5c-55aa-af0c-71f52545fb33"))
 (global_label "GND" (shape passive) (at 405.13 81.28 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "d792036e-29b8-52a3-b5ee-cac8b7c5141a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 405.13 81.28 0) (effects (font (size 1.27 1.27)) (hide yes))))
-(symbol (lib_id "Device:C") (at 426.72 63.5 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "87988959-db5e-541a-932a-1119224a7ab6") (property "Reference" "C11" (at 426.72 58.19 0) (effects (font (size 1.27 1.27)))) (property "Value" "100nF" (at 426.72 69.51 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 426.72 71.81 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 426.72 71.81 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "" (at 426.72 71.81 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "LCSC" "" (at 426.72 71.81 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Note" "紧贴模组 1、2 脚" (at 426.72 71.81 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "d3a7d211-bf6b-5d01-98d1-c4beee8e0812")) (pin "2" (uuid "bf8ad9e4-0c55-5396-8333-5fd8d90159ef")) (instances (project "sesame-distro-v4.1" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "C11") (unit 1)))))
+(symbol (lib_id "Device:C") (at 426.72 63.5 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "87988959-db5e-541a-932a-1119224a7ab6") (property "Reference" "C11" (at 426.72 58.19 0) (effects (font (size 1.27 1.27)))) (property "Value" "100nF" (at 426.72 69.51 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 426.72 71.81 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 426.72 71.81 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "" (at 426.72 71.81 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "LCSC" "" (at 426.72 71.81 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Note" "按用户指定放在屏幕接口下方，接3V3/GND，作为支路去耦；非紧贴主控引脚" (at 426.72 71.81 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "d3a7d211-bf6b-5d01-98d1-c4beee8e0812")) (pin "2" (uuid "bf8ad9e4-0c55-5396-8333-5fd8d90159ef")) (instances (project "sesame-distro-v4.1" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "C11") (unit 1)))))
 (wire (pts (xy 426.72 59.69) (xy 426.72 57.15)) (stroke (width 0) (type default)) (uuid "c8023ef6-82f9-51a7-b9ed-25ccf82fbb30"))
 (global_label "GND" (shape passive) (at 426.72 57.15 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "5b98ecb9-e286-5599-9d3c-66ad8a67b6ee") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 426.72 57.15 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (wire (pts (xy 426.72 67.31) (xy 426.72 69.85)) (stroke (width 0) (type default)) (uuid "5c0063b6-cadc-51f8-8be5-e0e0eac04261"))
@@ -492,15 +492,15 @@
 (symbol (lib_id "power:PWR_FLAG") (at 198.12 307.34 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board no) (dnp no) (fields_autoplaced yes) (uuid "8b81d9f6-a352-5859-a6ba-ede55ec83879") (property "Reference" "#FLG07" (at 198.12 303.3 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Value" "PWR_FLAG" (at 198.12 309.54 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 198.12 311.84 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 198.12 311.84 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "" (at 198.12 311.84 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "80dc026a-6e04-51e0-a656-c732b219ca9f")) (instances (project "sesame-distro-v4.1" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "#FLG07") (unit 1)))))
 (wire (pts (xy 198.12 307.34) (xy 198.12 309.88)) (stroke (width 0) (type default)) (uuid "84624eab-7984-55a7-a671-21d14f8d9201"))
 (global_label "3V3" (shape passive) (at 198.12 309.88 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "faa8a00d-0196-5497-920b-e023ba57292b") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 198.12 309.88 0) (effects (font (size 1.27 1.27)) (hide yes))))
-(symbol (lib_id "Device:D_Schottky") (at 393.7 256.54 180) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp yes) (fields_autoplaced yes) (uuid "a3bca520-2167-4898-b987-6220e5a30d3e") (property "Reference" "D2" (at 393.7 253.77 0) (effects (font (size 1.27 1.27)))) (property "Value" "1N5819WS" (at 393.7 260.01000000000005 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Diode_SMD:D_SOD-323" (at 393.7 262.31 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 393.7 262.31 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "" (at 393.7 262.31 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "LCSC" "C191023" (at 393.7 262.31 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Note" "摄像头供电二极管：挡住摄像头板 USB 的 5V 倒灌进舵机电源，并把 5V_SERVO（约 5.76V）降到约 5.3V，给摄像头板的 ME6211 留余量" (at 393.7 262.31 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "fba75e83-f3f2-46b5-b56a-b247cc78d63e")) (pin "2" (uuid "5aabe691-1856-4383-851f-7291234763e4")) (instances (project "sesame-distro-v4.1" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "D2") (unit 1)))))
-(symbol (lib_id "Connector_Generic:Conn_01x02") (at 406.4 256.54 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "47e45327-cfa6-4053-84fd-65c6ebf8ff59") (property "Reference" "CN2" (at 406.4 251.23000000000002 0) (effects (font (size 1.27 1.27)))) (property "Value" "ZH1.5-2P CAM" (at 406.4 262.39000000000004 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "sesame_distro:JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical_Ring020_Silk015" (at 406.4 264.69 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 406.4 264.69 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "" (at 406.4 264.69 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "LCSC" "C163033" (at 406.4 264.69 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Note" "ESP32S3-CAM 供电座，JST B2B-ZR-3.4（1.6 mm 板用长焊脚）：1 脚 CAM_5V（5V_SERVO 经 D2，约 5.3V）、2 脚 GND；和 XH2.54 的电池座 CN1 尺寸不同，插不错" (at 406.4 264.69 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "da189b16-f159-40c1-804d-a1085d50a73e")) (pin "2" (uuid "0310658c-caff-4a06-984b-f7d1a08b65c5")) (instances (project "sesame-distro-v4.1" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "CN2") (unit 1)))))
-(wire (pts (xy 389.89 256.54) (xy 387.35 256.54)) (stroke (width 0) (type default)) (uuid "87807b26-edfd-442a-9f18-b5a412234446"))
-(global_label "5V_SERVO" (shape passive) (at 387.35 256.54 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "d910e18c-f8b1-4c5c-982d-e2da709c6980") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 387.35 256.54 0) (effects (font (size 1.27 1.27)) (hide yes))))
-(wire (pts (xy 397.51 256.54) (xy 401.32 256.54)) (stroke (width 0) (type default)) (uuid "d11005d9-55cd-479b-9927-dd54f0d28fb4"))
-(label "CAM_5V" (at 398.78 256.54 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "c5f26bfa-5f7c-4e0f-8033-57217c009e5b"))
+
+(symbol (lib_id "Connector_Generic:Conn_01x02") (at 406.4 256.54 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "47e45327-cfa6-4053-84fd-65c6ebf8ff59") (property "Reference" "CN2" (at 406.4 251.23000000000002 0) (effects (font (size 1.27 1.27)))) (property "Value" "ZH1.5-2P CAM" (at 406.4 262.39000000000004 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "sesame_distro:JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical_Ring020_Silk015" (at 406.4 264.69 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 406.4 264.69 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "" (at 406.4 264.69 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "LCSC" "C163033" (at 406.4 264.69 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Note" "相机独立插口：1脚共用5V，2脚GND；与舵机共用稳压源，烧录相机前断开CN2" (at 406.4 264.69 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "da189b16-f159-40c1-804d-a1085d50a73e")) (pin "2" (uuid "0310658c-caff-4a06-984b-f7d1a08b65c5")) (instances (project "sesame-distro-v4.1" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "CN2") (unit 1)))))
+
+
+
+
 (wire (pts (xy 401.32 259.08) (xy 401.32 262.89)) (stroke (width 0) (type default)) (uuid "4917ba5b-f8c2-41b2-b9c4-43bb22ae6df9"))
 (global_label "GND" (shape passive) (at 401.32 262.89 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "f5034773-1a60-468a-b3e2-c3d25a05039c") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 401.32 262.89 0) (effects (font (size 1.27 1.27)) (hide yes))))
-(text "摄像头板 ESP32S3-CAM 供电：CN2（ZH1.5-2P）1 脚 5V、2 脚 GND，经 D2 从舵机电源取电" (exclude_from_sim no) (at 346 251.5 0) (effects (font (size 2 2)) (justify left bottom)) (uuid "02e9596a-9f58-4b93-b752-a7710581605e"))
+(text "ESP32S3-CAM：CN2独立插口，1脚共用5V、2脚GND；烧录前断开CN2" (exclude_from_sim no) (at 346 251.5 0) (effects (font (size 2 2)) (justify left bottom)) (uuid "02e9596a-9f58-4b93-b752-a7710581605e"))
 (sheet_instances (path "/" (page "1")))
 (embedded_fonts no)
 (symbol (lib_id "Device:C") (at 243.84 370.84 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "c8581de0-cfe9-433c-b9b2-5dc0b1a37175") (property "Reference" "C25" (at 246.84 364.84 0) (effects (font (size 1.27 1.27)))) (property "Value" "4.7uF 25V" (at 246.84 367.38 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 246.84 370.84 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 246.84 370.84 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "" (at 246.84 370.84 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "LCSC" "" (at 246.84 370.84 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Note" "SYS 输出；0402 25V 料号 GRM155R61E106MA12D 或 CL05A106MA5NUNC" (at 246.84 370.84 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "44356dbd-597e-412c-94f5-9e59f5d98c7a")) (pin "2" (uuid "1ac65188-2d66-4639-9323-f39b57787c90")) (instances (project "sesame-distro-v4.1" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "C25") (unit 1)))))
@@ -649,71 +649,73 @@
 (wire (pts (xy 111.76 433.07) (xy 111.76 435.61)) (stroke (width 0) (type default)) (uuid "eaaf7b99-55a9-59d0-a59d-3042e99c262e"))
 (global_label "GND" (shape passive) (at 111.76 435.61 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "8f88b883-53a0-5dc8-b097-4aab11ecbae8") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 111.76 435.61 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (text "独立电池监测：INA226，地址 0x41，R24=10mΩ；不具备充电或硬件限流功能" (exclude_from_sim no) (at 22 378 0) (effects (font (size 2 2) (bold yes)) (justify left bottom)) (uuid "57e2d64f-1844-5479-86d6-a2fd4ebe668a"))
-(symbol (lib_id "Regulator_Switching:AP63205WU") (at 699.77 340.36 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "aa4ee574-e78c-4842-9eb1-8f837014422e") (property "Reference" "U12" (at 699.77 332.36 0) (effects (font (size 1.27 1.27)))) (property "Value" "AP63205WU-7" (at 699.77 348.36 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Package_TO_SOT_SMD:TSOT-23-6" (at 699.77 348.36 0) (effects (font (size 1.27 1.27)) hide)) (property "LCSC" "C2071056" (at 699.77 348.36 0) (effects (font (size 1.27 1.27)) hide)) (pin "1" (uuid "b021c1e8-d961-4e8a-b4ab-3c6bd8bffefd")) (pin "2" (uuid "e9754587-1f84-4e03-859f-d0d1a66a51a0")) (pin "3" (uuid "3acc082a-9c77-40b5-9579-a5c32d6b45f7")) (pin "4" (uuid "65ddcec6-45b4-4502-8f69-651d3ed47a0c")) (pin "5" (uuid "a1be0b79-c44c-4a7e-9d1c-69dacb68566f")) (pin "6" (uuid "0e3eece0-56b6-4fc8-bc13-854a348399c2")) (instances (project "sesame-distro-v4.1" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "U12") (unit 1)))))
-(symbol (lib_id "Draft:LM66100") (at 759.46 340.36 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "109ad8f2-0f43-491a-8d46-c8badb20b66c") (property "Reference" "U13" (at 759.46 332.36 0) (effects (font (size 1.27 1.27)))) (property "Value" "LM66100DCKR" (at 759.46 348.36 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6" (at 759.46 348.36 0) (effects (font (size 1.27 1.27)) hide)) (property "LCSC" "C2869734" (at 759.46 348.36 0) (effects (font (size 1.27 1.27)) hide)) (pin "1" (uuid "faf8c4dc-de10-497e-8ec1-10f4dcde2c9e")) (pin "2" (uuid "44197e85-444f-4f48-89f9-d9648d668e90")) (pin "3" (uuid "10adb16c-d25e-4c4e-ae40-2d0f4a86811c")) (pin "4" (uuid "85d4af74-5b7c-4ede-a9b1-3aefa0d1ac57")) (pin "5" (uuid "b1ca1ca6-c92d-4ca0-ab69-c42e7426547c")) (pin "6" (uuid "4af2daa3-51af-438f-84d5-23e751ba79dd")) (instances (project "sesame-distro-v4.1" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "U13") (unit 1)))))
-(symbol (lib_id "Device:L") (at 699.77 389.89 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "7a321291-06c2-4889-8396-eb3d0c689d20") (property "Reference" "L2" (at 699.77 381.89 0) (effects (font (size 1.27 1.27)))) (property "Value" "4.7uH APH0420" (at 699.77 397.89 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Inductor_SMD:L_APV_APH0420" (at 699.77 397.89 0) (effects (font (size 1.27 1.27)) hide)) (property "LCSC" "C5349668" (at 699.77 397.89 0) (effects (font (size 1.27 1.27)) hide)) (pin "1" (uuid "3a1c4491-f07b-42af-8376-faf214677bed")) (pin "2" (uuid "1472c0c0-10b0-44e7-8117-a05a349dcdb1")) (instances (project "sesame-distro-v4.1" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "L2") (unit 1)))))
-(symbol (lib_id "Device:C") (at 650.24 340.36 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "8b6963f1-a546-4614-b355-0eb8d72ac70e") (property "Reference" "C36" (at 650.24 332.36 0) (effects (font (size 1.27 1.27)))) (property "Value" "10uF 25V" (at 650.24 348.36 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 650.24 348.36 0) (effects (font (size 1.27 1.27)) hide)) (property "LCSC" "C15850" (at 650.24 348.36 0) (effects (font (size 1.27 1.27)) hide)) (pin "1" (uuid "0136a1ed-b359-4703-82b7-f71e015f59d6")) (pin "2" (uuid "cfe1e2fa-59ac-4cd3-82f1-713cdb65970e")) (instances (project "sesame-distro-v4.1" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "C36") (unit 1)))))
-(symbol (lib_id "Device:C") (at 650.24 379.73 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "1d1de287-5775-49b5-9c2d-a71b1d0b85ef") (property "Reference" "C37" (at 650.24 371.73 0) (effects (font (size 1.27 1.27)))) (property "Value" "47uF 10V" (at 650.24 387.73 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 650.24 387.73 0) (effects (font (size 1.27 1.27)) hide)) (property "LCSC" "C41796773" (at 650.24 387.73 0) (effects (font (size 1.27 1.27)) hide)) (pin "1" (uuid "94ee23e3-8a4a-47d1-b14f-194a69a190cd")) (pin "2" (uuid "ae1cd977-55df-417e-a97d-192b91acc7f8")) (instances (project "sesame-distro-v4.1" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "C37") (unit 1)))))
-(symbol (lib_id "Device:C") (at 650.24 420.37 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "6237a1b4-f129-43bb-9d61-446a21424a68") (property "Reference" "C38" (at 650.24 412.37 0) (effects (font (size 1.27 1.27)))) (property "Value" "47uF 10V" (at 650.24 428.37 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 650.24 428.37 0) (effects (font (size 1.27 1.27)) hide)) (property "LCSC" "C41796773" (at 650.24 428.37 0) (effects (font (size 1.27 1.27)) hide)) (pin "1" (uuid "fa8c14e2-52c5-40ba-85f0-589388124977")) (pin "2" (uuid "96980baf-766c-4400-97bc-7010babecf0b")) (instances (project "sesame-distro-v4.1" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "C38") (unit 1)))))
-(symbol (lib_id "Device:C") (at 650.24 459.74 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "a79c9f8c-1c19-4611-a1f2-16f46b9390ad") (property "Reference" "C39" (at 650.24 451.74 0) (effects (font (size 1.27 1.27)))) (property "Value" "47uF 10V" (at 650.24 467.74 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 650.24 467.74 0) (effects (font (size 1.27 1.27)) hide)) (property "LCSC" "C41796773" (at 650.24 467.74 0) (effects (font (size 1.27 1.27)) hide)) (pin "1" (uuid "13ede963-c651-4f19-b11d-9fdaa84d58aa")) (pin "2" (uuid "3ba4abb1-aa6d-4588-8277-3e6f2a12cf5a")) (instances (project "sesame-distro-v4.1" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "C39") (unit 1)))))
-(symbol (lib_id "Device:C") (at 699.77 430.53 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "70a1b56a-06b8-4c0c-a01c-2239fea41767") (property "Reference" "C40" (at 699.77 422.53 0) (effects (font (size 1.27 1.27)))) (property "Value" "100nF 50V" (at 699.77 438.53 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 699.77 438.53 0) (effects (font (size 1.27 1.27)) hide)) (property "LCSC" "" (at 699.77 438.53 0) (effects (font (size 1.27 1.27)) hide)) (pin "1" (uuid "7ee74bdf-d5a0-4238-a6ad-e6c239ecbb3f")) (pin "2" (uuid "1cc62db6-dcf7-4c29-a2f4-71e15aa797b0")) (instances (project "sesame-distro-v4.1" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "C40") (unit 1)))))
-(symbol (lib_id "Device:C") (at 759.46 389.89 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "483676f0-3872-49a2-84a8-12982a4be081") (property "Reference" "C41" (at 759.46 381.89 0) (effects (font (size 1.27 1.27)))) (property "Value" "10uF 25V" (at 759.46 397.89 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 759.46 397.89 0) (effects (font (size 1.27 1.27)) hide)) (property "LCSC" "C15850" (at 759.46 397.89 0) (effects (font (size 1.27 1.27)) hide)) (pin "1" (uuid "3819fb84-b11b-46be-920a-41cb2ae69bea")) (pin "2" (uuid "c52ecf05-367e-4902-9552-d82b3cf0dbaf")) (instances (project "sesame-distro-v4.1" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "C41") (unit 1)))))
-(symbol (lib_id "Device:C") (at 699.77 480.06 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "1d7475d4-8700-431d-a857-886e94107bf5") (property "Reference" "C42" (at 699.77 472.06 0) (effects (font (size 1.27 1.27)))) (property "Value" "100uF 6.3V" (at 699.77 488.06 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 699.77 488.06 0) (effects (font (size 1.27 1.27)) hide)) (property "LCSC" "C141660" (at 699.77 488.06 0) (effects (font (size 1.27 1.27)) hide)) (pin "1" (uuid "17550add-169c-4a0c-be6d-eb45c2c93219")) (pin "2" (uuid "12d08950-2703-462d-ac25-c5044b0bf3ae")) (instances (project "sesame-distro-v4.1" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "C42") (unit 1)))))
-(wire (pts (xy 709.93 342.9) (xy 715.01 342.9)) (stroke (width 0) (type default)) (uuid "188d23ef-5d39-4ffd-8c94-d154c68d3fb4"))
-(label "CAM_REG_5V" (at 715.01 342.9 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "7fa523d2-ce69-4f62-aebf-c6b777dc18d5"))
-(wire (pts (xy 689.61 342.9) (xy 684.53 342.9)) (stroke (width 0) (type default)) (uuid "cbb96d41-1920-4405-8556-4e5adb54c649"))
-(global_label "VSYS" (shape passive) (at 684.53 342.9 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "b5a7716e-5458-49fc-bed1-8e6100813eea"))
-(wire (pts (xy 689.61 337.82) (xy 684.53 337.82)) (stroke (width 0) (type default)) (uuid "843fa4ed-5163-42b6-b4d0-d34c333b5105"))
-(global_label "VSYS" (shape passive) (at 684.53 337.82 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "2135f58a-ee9e-4c64-84a6-8875c4d8d96a"))
-(wire (pts (xy 699.77 347.98) (xy 699.77 353.06)) (stroke (width 0) (type default)) (uuid "1531362d-44bb-4cbe-a5eb-caa55fda52fa"))
-(global_label "GND" (shape passive) (at 699.77 353.06 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "227f52f6-dd83-461e-8014-f2e76773867b"))
-(wire (pts (xy 709.93 337.82) (xy 715.01 337.82)) (stroke (width 0) (type default)) (uuid "8691fb3b-316c-4d36-ab1d-47f2d07e25ac"))
-(label "CAM_SW" (at 715.01 337.82 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "8a867a49-5626-466c-9ee0-143834d393f9"))
-(wire (pts (xy 709.93 340.36) (xy 715.01 340.36)) (stroke (width 0) (type default)) (uuid "b1c34b33-467a-4cca-91c9-5213d31047aa"))
-(label "CAM_BOOT" (at 715.01 340.36 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "6facfa32-ecd3-4af2-89a4-d2dc23709859"))
-(wire (pts (xy 751.84 337.82) (xy 746.76 337.82)) (stroke (width 0) (type default)) (uuid "ffe7fc8b-e024-41b0-b56f-f66126790407"))
-(label "CAM_REG_5V" (at 746.76 337.82 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "e957bd55-3463-42a2-89bd-3fc2555a7fe8"))
-(wire (pts (xy 759.46 347.98) (xy 759.46 353.06)) (stroke (width 0) (type default)) (uuid "d0e22199-a06b-4da0-a880-a91463056122"))
-(global_label "GND" (shape passive) (at 759.46 353.06 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "086823f4-29b4-40d4-9712-b631e87b249a"))
-(wire (pts (xy 751.84 340.36) (xy 746.76 340.36)) (stroke (width 0) (type default)) (uuid "7811c752-4859-4c68-b977-8c1a7c5b8faf"))
-(label "CAM_5V" (at 746.76 340.36 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "59dec12d-c920-4ff0-997e-5b71b8470e4b"))
-(wire (pts (xy 751.84 342.9) (xy 746.76 342.9)) (stroke (width 0) (type default)) (uuid "739110e3-aafc-4b71-ae36-93f86eb0731d"))
-(global_label "GND" (shape passive) (at 746.76 342.9 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "26816e1a-d9de-4970-b024-71d42935306c"))
-(no_connect (at 767.08 342.9) (uuid "8f314251-f6b1-4656-9d58-151415db1253"))
-(wire (pts (xy 767.08 337.82) (xy 772.16 337.82)) (stroke (width 0) (type default)) (uuid "e6e0fc3f-461f-40ed-8b44-8a576b659acd"))
-(label "CAM_5V" (at 772.16 337.82 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "f98f43d3-89a2-4bbc-8caf-2c1a8cce8d45"))
-(wire (pts (xy 699.77 386.08) (xy 699.77 381.0)) (stroke (width 0) (type default)) (uuid "19e6c3b3-3fab-46ff-8211-66b4fb8dfa61"))
-(label "CAM_SW" (at 699.77 381.0 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "63cd0220-f3f8-447f-a7e9-7eee1c34f5d0"))
-(wire (pts (xy 699.77 393.7) (xy 699.77 398.78)) (stroke (width 0) (type default)) (uuid "6ff221e2-6dfe-4db4-93f9-4b8a9a86c41a"))
-(label "CAM_REG_5V" (at 699.77 398.78 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "371d3140-e696-4486-9a1f-b61c9a5472f7"))
-(wire (pts (xy 650.24 336.55) (xy 650.24 331.47)) (stroke (width 0) (type default)) (uuid "76e638cd-f5f8-44f7-9b3d-11261838832e"))
-(global_label "VSYS" (shape passive) (at 650.24 331.47 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "355ae32c-f602-443d-b328-5f47fdb1e69c"))
-(wire (pts (xy 650.24 344.17) (xy 650.24 349.25)) (stroke (width 0) (type default)) (uuid "bde7d4bc-5804-4d9e-a1e0-d43857acb41c"))
-(global_label "GND" (shape passive) (at 650.24 349.25 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "168d8fc7-23e5-4aa9-a886-e26509f0daaa"))
-(wire (pts (xy 650.24 375.92) (xy 650.24 370.84)) (stroke (width 0) (type default)) (uuid "48d1b4bc-a3d7-49bb-bc9a-a92f33722d07"))
-(label "CAM_REG_5V" (at 650.24 370.84 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "7c7d2411-13dd-4ed9-a075-37952615f851"))
-(wire (pts (xy 650.24 383.54) (xy 650.24 388.62)) (stroke (width 0) (type default)) (uuid "870acb78-be04-4cfd-90fc-98452059434c"))
-(global_label "GND" (shape passive) (at 650.24 388.62 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "412f337a-237f-45df-a025-d0d1c5639708"))
-(wire (pts (xy 650.24 416.56) (xy 650.24 411.48)) (stroke (width 0) (type default)) (uuid "6b2d60b0-e5f5-4900-bacb-64b14aab7f99"))
-(label "CAM_REG_5V" (at 650.24 411.48 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "89e71def-5ea4-4064-9c39-91062b5d771d"))
-(wire (pts (xy 650.24 424.18) (xy 650.24 429.26)) (stroke (width 0) (type default)) (uuid "fbd8266d-4af3-4952-86fa-21995d57ad81"))
-(global_label "GND" (shape passive) (at 650.24 429.26 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "838a59f8-e02c-49bc-82ec-4bbb291f36dc"))
-(wire (pts (xy 650.24 455.93) (xy 650.24 450.85)) (stroke (width 0) (type default)) (uuid "c28240b4-6fb5-4063-9515-93e42502a818"))
-(label "CAM_REG_5V" (at 650.24 450.85 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "3754a116-3380-4ddf-aad7-60361db800be"))
-(wire (pts (xy 650.24 463.55) (xy 650.24 468.63)) (stroke (width 0) (type default)) (uuid "207e41ac-3386-4f4a-9602-46a0ed83b4e2"))
-(global_label "GND" (shape passive) (at 650.24 468.63 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "39a67c4a-a16d-4fff-8829-ad5e4f31f7a1"))
-(wire (pts (xy 699.77 426.72) (xy 699.77 421.64)) (stroke (width 0) (type default)) (uuid "06f1c9e5-1488-4a0d-b4f3-a0e1de1f429e"))
-(label "CAM_BOOT" (at 699.77 421.64 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "65a6057c-df74-4c4e-ab6e-90b34275de0a"))
-(wire (pts (xy 699.77 434.34) (xy 699.77 439.42)) (stroke (width 0) (type default)) (uuid "572fcc43-ce3f-422c-9888-795c89162cad"))
-(label "CAM_SW" (at 699.77 439.42 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "80efd69f-2c96-403c-875a-13d4d2d7f65d"))
-(wire (pts (xy 759.46 386.08) (xy 759.46 381.0)) (stroke (width 0) (type default)) (uuid "08b7b047-2dbe-4738-807c-aaf3064fa09f"))
-(label "CAM_5V" (at 759.46 381.0 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "26c73b99-33d7-4185-b2a6-cec15ff86cf9"))
-(wire (pts (xy 759.46 393.7) (xy 759.46 398.78)) (stroke (width 0) (type default)) (uuid "6856f945-8cc4-4e87-836c-8bceabe5665d"))
-(global_label "GND" (shape passive) (at 759.46 398.78 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "1f075910-80ab-4d21-9f3a-05f350cee719"))
-(wire (pts (xy 699.77 476.25) (xy 699.77 471.17)) (stroke (width 0) (type default)) (uuid "1b1a6217-fa10-42ca-8e4b-3cabb407afdf"))
-(global_label "3V3" (shape passive) (at 699.77 471.17 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "0566f9e5-b6d4-4fed-952a-f37776c57e6c"))
-(wire (pts (xy 699.77 483.87) (xy 699.77 488.95)) (stroke (width 0) (type default)) (uuid "7803976d-b165-4317-b331-3f8c05f8008e"))
-(global_label "GND" (shape passive) (at 699.77 488.95 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "ea30cca4-15ad-4de3-ab3f-dab3a81ba2ad"))
-(symbol (lib_id "power:PWR_FLAG") (at 800.1 490.22 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board no) (dnp no) (fields_autoplaced yes) (uuid "0857e22d-0eff-48b6-9cae-9f440c8f7d16") (property "Reference" "#FLG100" (at 800.1 486.18 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Value" "PWR_FLAG" (at 800.1 492.42 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 800.1 494.72 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 800.1 494.72 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "" (at 800.1 494.72 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "32b3c0be-e5a5-436a-9d83-bf5477a48305")) (instances (project "sesame-distro-v4.1" (path "/e363f088-3e3c-5965-b0c8-314708d1cdcc" (reference "#FLG100") (unit 1)))))
-(label "CAM_REG_5V" (at 800.1 490.22 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "14ccb7f8-377d-4483-aefb-ac789e8944ad"))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(global_label "5V_SERVO" (shape passive) (at 401.32 256.54 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "4f926841-d80a-4933-a85c-19776ae0b3c8"))
 )

@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "componentCount": 75,
+  "componentCount": 74,
   "removed": [
     "C21",
     "C22",
@@ -9,6 +9,14 @@
     "C32",
     "C33",
     "C34",
+    "C36",
+    "C37",
+    "C38",
+    "C39",
+    "C40",
+    "C41",
+    "C42",
+    "D2",
     "D4",
     "H3",
     "H4",
@@ -19,6 +27,8 @@
     "R19",
     "R20",
     "R21",
+    "U12",
+    "U13",
     "U9"
   ],
   "added": [
@@ -26,7 +36,11 @@
     "R24",
     "C35"
   ],
-  "netReduction": 15,
+  "powerTopology": "电池输入，两路降压：舵机/相机共用5V，主控/屏幕共用3V3；全正面装配",
+  "feedbackNominalV": {
+    "servoCamera": 4.984,
+    "logicScreen": 3.3179999999999996
+  },
   "verifiedPowerEndpoints": {
     "F1.1": "BAT_IN",
     "F1.2": "VBAT",
@@ -45,7 +59,15 @@
     "U11.10": "VBAT",
     "U2.2": "VSYS",
     "U3.4": "VSYS",
-    "U3.5": "VSYS"
+    "U3.5": "VSYS",
+    "CN2.1": "5V_SERVO",
+    "CN2.2": "GND",
+    "S0.2": "5V_SERVO",
+    "U1.2": "3V3",
+    "C11.1": "GND",
+    "C11.2": "3V3",
+    "C14.1": "3V3",
+    "C14.2": "GND"
   },
   "usbVBUSMembers": [
     [

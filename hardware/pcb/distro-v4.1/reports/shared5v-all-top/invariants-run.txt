@@ -1,0 +1,130 @@
+{
+  "status": "passed",
+  "componentCount": 74,
+  "removed": [
+    "C21",
+    "C22",
+    "C24",
+    "C31",
+    "C32",
+    "C33",
+    "C34",
+    "C36",
+    "C37",
+    "C38",
+    "C39",
+    "C40",
+    "C41",
+    "C42",
+    "D2",
+    "D4",
+    "H3",
+    "H4",
+    "L2",
+    "R16",
+    "R17",
+    "R18",
+    "R19",
+    "R20",
+    "R21",
+    "U12",
+    "U13",
+    "U9"
+  ],
+  "added": [
+    "U11",
+    "R24",
+    "C35"
+  ],
+  "powerTopology": "电池输入，两路降压：舵机/相机共用5V，主控/屏幕共用3V3；全正面装配",
+  "feedbackNominalV": {
+    "servoCamera": 4.984,
+    "logicScreen": 3.3179999999999996
+  },
+  "verifiedPowerEndpoints": {
+    "F1.1": "BAT_IN",
+    "F1.2": "VBAT",
+    "CN1.1": "BAT_IN",
+    "CN1.2": "GND",
+    "R24.1": "VBAT",
+    "R24.2": "VSYS",
+    "U11.1": "GND",
+    "U11.2": "3V3",
+    "U11.4": "IO8",
+    "U11.5": "IO9",
+    "U11.6": "3V3",
+    "U11.7": "GND",
+    "U11.8": "VBAT",
+    "U11.9": "VSYS",
+    "U11.10": "VBAT",
+    "U2.2": "VSYS",
+    "U3.4": "VSYS",
+    "U3.5": "VSYS",
+    "CN2.1": "5V_SERVO",
+    "CN2.2": "GND",
+    "S0.2": "5V_SERVO",
+    "U1.2": "3V3",
+    "C11.1": "GND",
+    "C11.2": "3V3",
+    "C14.1": "3V3",
+    "C14.2": "GND"
+  },
+  "usbVBUSMembers": [
+    [
+      "C_MUX3",
+      "2"
+    ],
+    [
+      "D3",
+      "1"
+    ],
+    [
+      "U10",
+      "5"
+    ],
+    [
+      "USBC1",
+      "A4"
+    ],
+    [
+      "USBC1",
+      "A9"
+    ],
+    [
+      "USBC1",
+      "B4"
+    ],
+    [
+      "USBC1",
+      "B9"
+    ]
+  ],
+  "protectedLayoutRefs": [
+    "USBC1",
+    "CN1",
+    "CN2",
+    "JST1",
+    "U6",
+    "SW1",
+    "SW2",
+    "S0",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S7",
+    "S8",
+    "S9",
+    "MH1",
+    "MH2",
+    "MH3",
+    "MH4"
+  ],
+  "v40SchematicAndPCBUnchanged": true,
+  "limitations": [
+    "只验证网表设计意图、接口位置和旧版未改；ERC/DRC 使用独立 KiCad 报告",
+    "瞬态、实际温升和固件/USB枚举未在实物验证"
+  ]
+}
