@@ -67,3 +67,8 @@ ERC/DRC/网表一致性仅验证设计文件的规则与连接。上电启动、
 17 条热焊盘警告没有被确认或豁免；LED3 的丝印 1 脚标记仍待补齐。电气模型仍为草稿，未完成整机功能、瞬态、温升或 USB 枚举验证，本轮没有制造放行或生成新的生产包。
 
 备份：`archive/before-alignment-20261115-075456/`。本轮记录：[布局变更与对齐坐标](reports/alignment-changes.json)、[DRC](reports/alignment-drc.json)、[ERC](reports/alignment-erc.json)、[接口与电路校核](reports/alignment-invariants.json)、[综合质检](reports/alignment-qc.json)、[整板预览](reports/aligned-layout-top.png)。
+
+
+## RST 按钮下方间距调整
+
+按用户圈选要求，将 R5/R6/R13 及其下方的 R15/R7/R1 统一下移 0.7 mm，保留行列和方向。上排阻容与 RST 的 courtyard 垂直边界间距由约 0.02 mm 增至 0.72 mm；全板 courtyard 无重叠。局部走线及地铜连接已修整，DRC 0 错误、0 未连接，保留原有 17 条热焊盘警告；原理图一致性及外部接口/安装孔校核通过。本轮未作生产放行。记录见 `reports/button-spacing-changes.json`、`reports/button-spacing-drc.json`、`reports/button-spacing-invariants.json`，预览为 `reports/button-spacing-preview.png`。

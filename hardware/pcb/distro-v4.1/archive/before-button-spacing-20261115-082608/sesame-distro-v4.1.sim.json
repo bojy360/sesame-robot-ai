@@ -1,0 +1,564 @@
+{
+  "description" : "自动建立的通用直流验证配置；供电、负载和预期结果来自明确配置，器件模型与额定值须有依据",
+  "designKey" : "19aca71daff79052",
+  "draft" : true,
+  "functions" : [
+
+  ],
+  "ground" : "GND",
+  "parts" : {
+    "C1" : {
+      "rating" : {
+        "note" : "https://datasheet.lcsc.com/datasheet/pdf/682d4e56648546d29e703416b188a602.pdf?productCode=C2898774",
+        "voltage" : 10
+      }
+    },
+    "C11" : {
+      "rating" : {
+        "note" : "Reuse verified PCB material C307331: 0402/100nF/50V/X7R/±10%; exceeds 16V minimum",
+        "voltage" : 50
+      }
+    },
+    "C12" : {
+      "rating" : {
+        "note" : "https://www.lcsc.com/product-detail/C15850.html",
+        "voltage" : 25
+      }
+    },
+    "C13" : {
+      "rating" : {
+        "note" : "https://www.lcsc.com/product-detail/C15850.html",
+        "voltage" : 25
+      }
+    },
+    "C14" : {
+      "rating" : {
+        "note" : "https://www.lcsc.com/product-detail/C15525.html",
+        "voltage" : 6.3
+      }
+    },
+    "C17" : {
+      "rating" : {
+        "note" : "https://www.lcsc.com/product-detail/C59461.html",
+        "voltage" : 6.3
+      }
+    },
+    "C19" : {
+      "rating" : {
+        "note" : "https://www.lcsc.com/product-detail/C1567.html",
+        "voltage" : 50
+      }
+    },
+    "C2" : {
+      "rating" : {
+        "note" : "https://www.lcsc.com/product-detail/C3891429.html",
+        "voltage" : 16
+      }
+    },
+    "C20" : {
+      "rating" : {
+        "note" : "Reuse verified PCB material C307331: 0402/100nF/50V/X7R/±10%; exceeds 16V minimum",
+        "voltage" : 50
+      }
+    },
+    "C25" : {
+      "rating" : {
+        "note" : "https://www.lcsc.com/product-detail/C2858031.html",
+        "voltage" : 25
+      }
+    },
+    "C26" : {
+      "rating" : {
+        "note" : "https://product.samsungsem.com/mlcc/CL10A106KA8NRN.do",
+        "voltage" : 25
+      }
+    },
+    "C27" : {
+      "rating" : {
+        "note" : "https://product.samsungsem.com/mlcc/CL10A106KA8NRN.do",
+        "voltage" : 25
+      }
+    },
+    "C28" : {
+      "rating" : {
+        "note" : "Reuse verified PCB material C307331: 0402/100nF/50V/X7R/±10%; exceeds 16V minimum",
+        "voltage" : 50
+      }
+    },
+    "C29" : {
+      "rating" : {
+        "note" : "https://www.lcsc.com/product-detail/C2858031.html",
+        "voltage" : 25
+      }
+    },
+    "C3" : {
+      "rating" : {
+        "note" : "https://www.lcsc.com/product-detail/C15195.html",
+        "voltage" : 50
+      }
+    },
+    "C30" : {
+      "rating" : {
+        "note" : "https://www.lcsc.com/product-detail/C2858031.html",
+        "voltage" : 25
+      }
+    },
+    "C35" : {
+      "rating" : {
+        "note" : "Design requirement: 0402, 100nF, ≥16V X7R; exact purchasable MPN pending",
+        "voltage" : 16
+      }
+    },
+    "C5" : {
+      "rating" : {
+        "note" : "https://www.lcsc.com/product-detail/C52923.html",
+        "voltage" : 25
+      }
+    },
+    "C6" : {
+      "rating" : {
+        "note" : "https://www.lcsc.com/product-detail/C1613.html",
+        "voltage" : 50
+      }
+    },
+    "C7" : {
+      "rating" : {
+        "note" : "https://www.lcsc.com/product-detail/C3891429.html",
+        "voltage" : 16
+      }
+    },
+    "C9" : {
+      "rating" : {
+        "note" : "https://www.lcsc.com/product-detail/C45783.html",
+        "voltage" : 25
+      }
+    },
+    "CN1" : {
+      "rating" : {
+        "current" : 3,
+        "note" : "https://datasheet.lcsc.com/datasheet/pdf/875288c1a398d453b556f4881bd9feac.pdf?productCode=C22391422",
+        "voltage" : 250
+      }
+    },
+    "CN2" : {
+      "rating" : {
+        "current" : 1,
+        "note" : "https://www.jst.com/wp-content/uploads/2021/01/eZH-new.pdf",
+        "voltage" : 50
+      }
+    },
+    "C_MUX2" : {
+      "rating" : {
+        "note" : "Reuse verified PCB material C307331: 0402/100nF/50V/X7R/±10%; exceeds 16V minimum",
+        "voltage" : 50
+      }
+    },
+    "C_MUX3" : {
+      "rating" : {
+        "note" : "Reuse verified PCB material C307331: 0402/100nF/50V/X7R/±10%; exceeds 16V minimum",
+        "voltage" : 50
+      }
+    },
+    "D1" : {
+      "rating" : {
+        "current" : 5,
+        "note" : "https://datasheet.lcsc.com/datasheet/pdf/8e5367e0102255fd797aee5f39887b29.pdf?productCode=C123946"
+      }
+    },
+    "D2" : {
+      "rating" : {
+        "current" : 1,
+        "note" : "https://datasheet.lcsc.com/datasheet/pdf/c7a6590686b7be2f86b8eed4480e569c.pdf?productCode=C191023"
+      }
+    },
+    "D3" : {
+      "rating" : {
+        "note" : "https://www.lcsc.com/product-detail/C2990444.html"
+      }
+    },
+    "F1" : {
+      "approx" : "未取得有依据的直流电阻/损耗模型；默认 10mΩ 仅是占位，不可用于电路放行",
+      "rating" : {
+        "current" : 5,
+        "note" : "https://datasheet.lcsc.com/datasheet/pdf/86a95d06fffe79299a74f0d60816952e.pdf?productCode=C41367229",
+        "voltage" : 32
+      }
+    },
+    "H3" : {
+      "rating" : {
+
+      }
+    },
+    "H4" : {
+      "rating" : {
+
+      }
+    },
+    "JST1" : {
+      "rating" : {
+        "current" : 1,
+        "note" : "https://www.jst.com/wp-content/uploads/2021/01/eZH-new.pdf",
+        "voltage" : 50
+      }
+    },
+    "L1" : {
+      "approx" : "仅直流电阻模型；不验证纹波、磁芯饱和动态或熔断时间。依据：https://www.apvind.com/public/upload/20261005/3438d10fc273e41084e6f29cfdc5182e.pdf",
+      "rating" : {
+        "note" : "https://www.apvind.com/public/upload/20261005/3438d10fc273e41084e6f29cfdc5182e.pdf"
+      },
+      "spice" : [
+        "R {1} {2} 0.033"
+      ]
+    },
+    "LED3" : {
+      "rating" : {
+        "note" : "https://www.we-online.com/components/products/datasheet/150141M173100.pdf"
+      }
+    },
+    "MH1" : {
+      "rating" : {
+
+      }
+    },
+    "MH2" : {
+      "rating" : {
+
+      }
+    },
+    "MH3" : {
+      "rating" : {
+
+      }
+    },
+    "MH4" : {
+      "rating" : {
+
+      }
+    },
+    "Q3" : {
+      "rating" : {
+        "note" : "https://www.lcsc.com/product-detail/C110683.html"
+      }
+    },
+    "Q4" : {
+      "rating" : {
+        "note" : "https://www.lcsc.com/product-detail/C110683.html"
+      }
+    },
+    "Q5" : {
+      "rating" : {
+        "note" : "https://www.lcsc.com/product-detail/C110683.html"
+      }
+    },
+    "R1" : {
+      "rating" : {
+        "current" : 0.003646624787447364,
+        "note" : "https://www.lcsc.com/product-detail/C25900.html",
+        "power" : 0.0625,
+        "voltage" : 17.13913650100261
+      }
+    },
+    "R12" : {
+      "rating" : {
+        "current" : 0.0025,
+        "note" : "https://www.lcsc.com/product-detail/C25744.html",
+        "power" : 0.0625,
+        "voltage" : 25
+      }
+    },
+    "R13" : {
+      "rating" : {
+        "current" : 0.003646624787447364,
+        "note" : "https://www.lcsc.com/product-detail/C25900.html",
+        "power" : 0.0625,
+        "voltage" : 17.13913650100261
+      }
+    },
+    "R14" : {
+      "rating" : {
+        "current" : 0.0013762047064079508,
+        "note" : "https://www.lcsc.com/product-detail/C25779.html",
+        "power" : 0.0625,
+        "voltage" : 45.41475531146237
+      }
+    },
+    "R15" : {
+      "rating" : {
+        "current" : 0.0025,
+        "note" : "https://www.lcsc.com/product-detail/C25744.html",
+        "power" : 0.0625,
+        "voltage" : 25
+      }
+    },
+    "R2" : {
+      "rating" : {
+        "current" : 0.0012700012700019052,
+        "note" : "https://www.lcsc.com/product-detail/C136961.html",
+        "power" : 0.1,
+        "voltage" : 75
+      }
+    },
+    "R22" : {
+      "rating" : {
+        "current" : 0.0035007002100700246,
+        "note" : "https://www.lcsc.com/product-detail/C25905.html",
+        "power" : 0.0625,
+        "voltage" : 17.853571071357123
+      }
+    },
+    "R23" : {
+      "rating" : {
+        "current" : 0.0035007002100700246,
+        "note" : "https://www.lcsc.com/product-detail/C25905.html",
+        "power" : 0.0625,
+        "voltage" : 17.853571071357123
+      }
+    },
+    "R24" : {
+      "rating" : {
+        "note" : "Vishay WSLT2512 datasheet 30121, 20-Mar-2024; 10mΩ, 2512, 1W, ±1%; PCB uses standard 2512 land pattern, nominal terminal coverage checked"
+      }
+    },
+    "R25" : {
+      "rating" : {
+        "current" : 0.005330017908890261,
+        "note" : "https://www.lcsc.com/product-detail/C25879.html",
+        "power" : 0.0625,
+        "voltage" : 11.726039399558575
+      }
+    },
+    "R26" : {
+      "rating" : {
+        "current" : 0.005330017908890261,
+        "note" : "https://www.lcsc.com/product-detail/C25879.html",
+        "power" : 0.0625,
+        "voltage" : 11.726039399558575
+      }
+    },
+    "R27" : {
+      "rating" : {
+        "current" : 0.005330017908890261,
+        "note" : "https://www.lcsc.com/product-detail/C25879.html",
+        "power" : 0.0625,
+        "voltage" : 11.726039399558575
+      }
+    },
+    "R5" : {
+      "rating" : {
+        "current" : 0.0025,
+        "note" : "https://www.lcsc.com/product-detail/C25744.html",
+        "power" : 0.0625,
+        "voltage" : 25
+      }
+    },
+    "R6" : {
+      "rating" : {
+        "current" : 0.0014857676530210897,
+        "note" : "https://www.lcsc.com/product-detail/C325695.html",
+        "power" : 0.1,
+        "voltage" : 50
+      }
+    },
+    "R7" : {
+      "rating" : {
+        "current" : 0.0025,
+        "note" : "https://www.lcsc.com/product-detail/C25744.html",
+        "power" : 0.0625,
+        "voltage" : 25
+      }
+    },
+    "S0" : {
+      "rating" : {
+        "current" : 3,
+        "note" : "https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391"
+      }
+    },
+    "S1" : {
+      "rating" : {
+        "current" : 3,
+        "note" : "https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391"
+      }
+    },
+    "S2" : {
+      "rating" : {
+        "current" : 3,
+        "note" : "https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391"
+      }
+    },
+    "S3" : {
+      "rating" : {
+        "current" : 3,
+        "note" : "https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391"
+      }
+    },
+    "S4" : {
+      "rating" : {
+        "current" : 3,
+        "note" : "https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391"
+      }
+    },
+    "S5" : {
+      "rating" : {
+        "current" : 3,
+        "note" : "https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391"
+      }
+    },
+    "S6" : {
+      "rating" : {
+        "current" : 3,
+        "note" : "https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391"
+      }
+    },
+    "S7" : {
+      "rating" : {
+        "current" : 3,
+        "note" : "https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391"
+      }
+    },
+    "S8" : {
+      "rating" : {
+        "current" : 3,
+        "note" : "https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391"
+      }
+    },
+    "S9" : {
+      "rating" : {
+        "current" : 3,
+        "note" : "https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391"
+      }
+    },
+    "SW1" : {
+      "rating" : {
+        "note" : "https://datasheet.lcsc.com/datasheet/pdf/8419980f86ad7fa6d6b25b919ce24a4a.pdf?productCode=C49234124"
+      }
+    },
+    "SW2" : {
+      "rating" : {
+        "note" : "https://datasheet.lcsc.com/datasheet/pdf/8419980f86ad7fa6d6b25b919ce24a4a.pdf?productCode=C49234124"
+      }
+    },
+    "U1" : {
+      "rating" : {
+        "note" : "https://www.lcsc.com/product-detail/C2913202.html"
+      }
+    },
+    "U10" : {
+      "rating" : {
+        "note" : "https://www.lcsc.com/product-detail/C15999.html"
+      }
+    },
+    "U11" : {
+      "rating" : {
+        "note" : "TI INA226 datasheet SBOS547C; DGS0010A VSSOP10"
+      }
+    },
+    "U2" : {
+      "rating" : {
+        "note" : "https://www.lcsc.com/product-detail/C544938.html"
+      }
+    },
+    "U3" : {
+      "rating" : {
+        "note" : "https://www.lcsc.com/product-detail/C88474.html"
+      }
+    },
+    "U4" : {
+      "approx" : "仅直流电阻模型；不验证纹波、磁芯饱和动态或熔断时间。依据：https://www.apvind.com/public/upload/20261005/3438d10fc273e41084e6f29cfdc5182e.pdf",
+      "rating" : {
+        "note" : "https://www.apvind.com/public/upload/20261005/3438d10fc273e41084e6f29cfdc5182e.pdf"
+      },
+      "spice" : [
+        "R {1} {2} 0.105"
+      ]
+    },
+    "U5" : {
+      "rating" : {
+        "note" : "https://www.lcsc.com/product-detail/C2678753.html"
+      }
+    },
+    "USBC1" : {
+      "rating" : {
+        "note" : "https://datasheet.lcsc.com/datasheet/pdf/9e56b777c022540fcce7c7f67825f55e.pdf?productCode=C165948"
+      }
+    }
+  },
+  "preparationIssues" : [
+    "F1（5A）：缺少直流电阻/损耗模型及依据",
+    "尚未声明电气功能判据：需要预期输出、适用工况、设计依据，必要时加关键连接要求",
+    "CN1（XH2.54-2P BAT）：缺少芯片、接口、开关或外部器件的行为模型/状态",
+    "CN2（ZH1.5-2P CAM）：缺少芯片、接口、开关或外部器件的行为模型/状态",
+    "D1（SS54）：缺少芯片、接口、开关或外部器件的行为模型/状态",
+    "D2（1N5819WS）：缺少芯片、接口、开关或外部器件的行为模型/状态",
+    "D3（SMF20A）：缺少芯片、接口、开关或外部器件的行为模型/状态",
+    "JST1（ZH1.5-7P TFT）：缺少芯片、接口、开关或外部器件的行为模型/状态",
+    "LED3（150141M173100）：缺少芯片、接口、开关或外部器件的行为模型/状态",
+    "Q3（PDTC143ZE）：缺少芯片、接口、开关或外部器件的行为模型/状态",
+    "Q4（PDTC143ZE）：缺少芯片、接口、开关或外部器件的行为模型/状态",
+    "Q5（PDTC143ZE）：缺少芯片、接口、开关或外部器件的行为模型/状态",
+    "S0（R1 CH0）：缺少芯片、接口、开关或外部器件的行为模型/状态",
+    "S1（R2 CH2）：缺少芯片、接口、开关或外部器件的行为模型/状态",
+    "S2（L1 CH4）：缺少芯片、接口、开关或外部器件的行为模型/状态",
+    "S3（L2 CH6）：缺少芯片、接口、开关或外部器件的行为模型/状态",
+    "S4（R4 CH8）：缺少芯片、接口、开关或外部器件的行为模型/状态",
+    "S5（R3 CH10）：缺少芯片、接口、开关或外部器件的行为模型/状态",
+    "S6（L3 CH12）：缺少芯片、接口、开关或外部器件的行为模型/状态",
+    "S7（L4 CH14）：缺少芯片、接口、开关或外部器件的行为模型/状态",
+    "S8（PAN CH11）：缺少芯片、接口、开关或外部器件的行为模型/状态",
+    "S9（TILT CH15）：缺少芯片、接口、开关或外部器件的行为模型/状态",
+    "SW1（BOOT）：缺少芯片、接口、开关或外部器件的行为模型/状态",
+    "SW2（RST）：缺少芯片、接口、开关或外部器件的行为模型/状态",
+    "U1（ESP32-S3-WROOM-1-N16R8）：缺少芯片、接口、开关或外部器件的行为模型/状态",
+    "U2（TPS54531DDA）：缺少芯片、接口、开关或外部器件的行为模型/状态",
+    "U3（SY8120B1ABC）：缺少芯片、接口、开关或外部器件的行为模型/状态",
+    "U5（PCA9685PW）：缺少芯片、接口、开关或外部器件的行为模型/状态",
+    "U10（USBLC6-2P6）：缺少芯片、接口、开关或外部器件的行为模型/状态",
+    "U11（INA226AIDGSR）：缺少芯片、接口、开关或外部器件的行为模型/状态",
+    "D3：额定值或规格依据尚未补齐，元件裕量检查不能视为通过",
+    "L1：额定值或规格依据尚未补齐，元件裕量检查不能视为通过",
+    "LED3：额定值或规格依据尚未补齐，元件裕量检查不能视为通过",
+    "Q3：额定值或规格依据尚未补齐，元件裕量检查不能视为通过",
+    "Q4：额定值或规格依据尚未补齐，元件裕量检查不能视为通过",
+    "Q5：额定值或规格依据尚未补齐，元件裕量检查不能视为通过",
+    "R24：额定值或规格依据尚未补齐，元件裕量检查不能视为通过",
+    "SW1：额定值或规格依据尚未补齐，元件裕量检查不能视为通过",
+    "SW2：额定值或规格依据尚未补齐，元件裕量检查不能视为通过",
+    "U1：额定值或规格依据尚未补齐，元件裕量检查不能视为通过",
+    "U2：额定值或规格依据尚未补齐，元件裕量检查不能视为通过",
+    "U3：额定值或规格依据尚未补齐，元件裕量检查不能视为通过",
+    "U4：额定值或规格依据尚未补齐，元件裕量检查不能视为通过",
+    "U5：额定值或规格依据尚未补齐，元件裕量检查不能视为通过",
+    "U10：额定值或规格依据尚未补齐，元件裕量检查不能视为通过",
+    "U11：额定值或规格依据尚未补齐，元件裕量检查不能视为通过",
+    "USBC1：额定值或规格依据尚未补齐，元件裕量检查不能视为通过"
+  ],
+  "requiredScenarios" : [
+    "nominal"
+  ],
+  "scenarios" : [
+    {
+      "description" : "按配置的外部电源和负载进行直流检查，不模拟上电瞬态",
+      "expect" : {
+
+      },
+      "id" : "nominal",
+      "params" : {
+        "s0_v" : 5
+      },
+      "spice" : [
+        "V {pad:USBC1.A4} {pad:USBC1.A1} {p:s0_v}"
+      ],
+      "title" : "额定供电与负载"
+    }
+  ],
+  "setup" : {
+    "basis" : "自动识别的连接器端点、原理图与 PCB 拓扑；详见自动分析的证据来源",
+    "supplies" : [
+      {
+        "negative" : "USBC1.A1",
+        "positive" : "USBC1.A4",
+        "voltage" : 5
+      }
+    ]
+  },
+  "version" : 1
+}
