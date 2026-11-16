@@ -41,3 +41,6 @@ hardware/pcb/distro-v4.1/simulation/vendor/tps54302/TPS54302_PSPICE_TRANS/
 
 # 归档证据中的原始仿真波形仅留本地。
 hardware/pcb/distro-v4.1/evidence/**/*.verification/**/waveform.json
+
+# 所有 PCB 仿真目录的原始波形仅留本地。
+hardware/pcb/**/*.verification/**/waveform.json
