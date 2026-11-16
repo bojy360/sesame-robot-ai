@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""导出真实 KiCad 网表，校核 V4.1 电路意图及 V4.0 接口位置保护。只读，不修改 CAD。"""
+"""导出真实 KiCad 网表，校核 V4.1 电路意图及 既有受保护接口及已批准相机内移位置。只读，不修改 CAD。"""
 from pathlib import Path
 import xml.etree.ElementTree as ET
 import json,re,subprocess,hashlib
@@ -32,11 +32,16 @@ def footprints(path):
   ref=next(p[2] for p in children(f,'property') if p[1]=='Reference');at=children(f,'at')[0][1:];side=children(f,'layer')[0][1];d[ref]=(at,side)
  return d
 a,b=footprints(baseline/'sesame-distro-v4.kicad_pcb'),footprints(pcb)
-protected=['USBC1','CN1','CN2','JST1','U6','SW1','SW2']+[f'S{i}' for i in range(10)]+[f'MH{i}' for i in range(1,5)]
+# CN2/JST1已按用户批准内移；其他接口、安装孔及舵机排针仍按V4.0保护。
+protected=['USBC1','CN1','U6','SW1','SW2']+[f'S{i}' for i in range(10)]+[f'MH{i}' for i in range(1,5)]
 for ref in protected:assert a[ref]==b[ref],(ref,a[ref],b[ref])
+approved_layout={'CN2':(137.7,124.2,0.0),'JST1':(147.0,119.917,180.0)}
+for ref,expected_pose in approved_layout.items():
+ at,side=b[ref];actual=tuple(map(float,at[:2]))+(float(at[2]) if len(at)>2 else 0.0,)
+ assert all(abs(x-y)<1e-4 for x,y in zip(actual,expected_pose)),(ref,actual,expected_pose)
 assert all(side=='F.Cu' for at,side in b.values()), '所有元件必须放正面'
 hashes=json.loads((root/'baseline-v4.0-sha256.json').read_text())
 for name,digest in hashes.items():
  if name.endswith(('.kicad_sch','.kicad_pcb')):assert hashlib.sha256((baseline/name).read_bytes()).hexdigest()==digest,name
-result={'status':'passed','componentCount':len(components),'removed':sorted(removed),'added':['U11','R24','C35'],'powerTopology':'电池输入，两路降压：舵机/相机共用5V，主控/屏幕共用3V3；全正面装配','feedbackNominalV':{'servoCamera':0.8*(1+52.3/10),'logicScreen':0.6*(1+45.3/10)},'verifiedPowerEndpoints':expected,'usbVBUSMembers':sorted([list(v) for v in usb]),'protectedLayoutRefs':protected,'v40SchematicAndPCBUnchanged':True,'limitations':['只验证网表设计意图、接口位置和旧版未改；ERC/DRC 使用独立 KiCad 报告','瞬态、实际温升和固件/USB枚举未在实物验证']}
+result={'status':'passed','componentCount':len(components),'removed':sorted(removed),'added':['U11','R24','C35'],'powerTopology':'电池输入，两路降压：舵机/相机共用5V，主控/屏幕共用3V3；全正面装配','feedbackNominalV':{'servoCamera':0.8*(1+52.3/10),'logicScreen':0.6*(1+45.3/10)},'verifiedPowerEndpoints':expected,'usbVBUSMembers':sorted([list(v) for v in usb]),'protectedLayoutRefs':protected,'approvedMovedConnectorPoses':approved_layout,'v40SchematicAndPCBUnchanged':True,'limitations':['只验证网表设计意图、接口位置和旧版未改；ERC/DRC 使用独立 KiCad 报告','瞬态、实际温升和固件/USB枚举未在实物验证']}
 (reports/'design-invariants.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n');print(json.dumps(result,ensure_ascii=False,indent=2))

@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/kicad/sesame-distro-v4.1.kicad_sch</source>
-    <date>2026-11-15T22:17:55</date>
+    <date>2026-11-15T23:25:16</date>
     <tool>Eeschema 10.0.6</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -219,14 +219,14 @@
       <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
       <fields>
         <field name="LCSC"/>
-        <field name="Note">紧贴模组 1、2 脚</field>
+        <field name="Note">3V3/GND支路去耦，随相机插口内移布局放在板左下原相机接口区域；非紧贴主控引脚</field>
         <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
       <property name="LCSC" value=""/>
-      <property name="Note" value="紧贴模组 1、2 脚"/>
+      <property name="Note" value="3V3/GND支路去耦，随相机插口内移布局放在板左下原相机接口区域；非紧贴主控引脚"/>
       <property name="Sheetname" value="sesame-distro-v4.1"/>
       <property name="Sheetfile" value="sesame-distro-v4.1.kicad_sch"/>
       <property name="ki_keywords" value="cap capacitor"/>
