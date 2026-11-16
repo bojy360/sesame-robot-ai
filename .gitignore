@@ -38,3 +38,6 @@ hardware/pcb/distro-v4.1/simulation/vendor/tps54302/TPS54302_PSPICE_TRANS/
 # 不整目录忽略 electrical-draft、archive、simulation 或 reports：
 # 草案包含独立设计；备份中有与 Git 基准不同的 BOM/仿真配置；
 # 小型候选模型、失败记录、日志、脚本和厂商依据用于追溯验证边界。
+
+# 归档证据中的原始仿真波形仅留本地。
+hardware/pcb/distro-v4.1/evidence/**/*.verification/**/waveform.json
