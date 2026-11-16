@@ -44,3 +44,6 @@ hardware/pcb/distro-v4.1/evidence/**/*.verification/**/waveform.json
 
 # 所有 PCB 仿真目录的原始波形仅留本地。
 hardware/pcb/**/*.verification/**/waveform.json
+
+# PCB 生产导出文件仅留本地，下单生产包不提交。
+hardware/pcb/**/production/
