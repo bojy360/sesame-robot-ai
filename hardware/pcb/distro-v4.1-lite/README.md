@@ -44,6 +44,8 @@
 
 SuperMini 的 USB VBUS 和侧边 5 V 脚相连。D1 采用正面平装的通孔 1N5817，阳极接舵机 5 V 母线，带色环的阴极接 SuperMini。烧录时先关闭电池开关，再插 USB。烧录完成后拔掉 USB，再打开电池开关。首板需验证电池模式下 D1 压降对主控稳压的影响，以及 USB 单供电时外设是否经信号脚反灌。[1N5817 数据手册](https://www.vishay.com/docs/88525/1n5817.pdf)
 
+C1 为 1000 µF / 10 V 低阻抗电解电容。本体固定在机壳内，用短线连接到 D1 上方的 C1 焊线孔。左侧带「+」标记的 1 脚接舵机 5 V 母线，右侧「−」标记的 2 脚接地。电容和线束需要独立固定，避免拉扯 PCB 焊点。首板验证上电启动和多路舵机同时动作时的 5 V 压降。[参考电容规格](https://na.industrial.panasonic.com/products/capacitors/aluminum-electrolytic-capacitors/lineup/aluminum-electrolytic-capacitors-radial-lead-type/series/83367/model/83608)
+
 ## 十路舵机信号
 
 按正面俯视图从左到右排列，名称和顺序沿用原版。

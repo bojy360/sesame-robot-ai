@@ -10,6 +10,182 @@
 		(comment 1 "Unrouted. Module solder geometry and power budget require sample verification.")
 	)
 	(lib_symbols
+		(symbol "Device:C_Polarized"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "C"
+				(at 0.635 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "C_Polarized"
+				(at 0.635 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0.9652 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Polarized capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "cap capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "CP_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "C_Polarized_0_1"
+				(rectangle
+					(start -2.286 0.508)
+					(end 2.286 1.016)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.778 2.286) (xy -0.762 2.286)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 2.794) (xy -1.27 1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 2.286 -0.508)
+					(end -2.286 -1.016)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+			)
+			(symbol "C_Polarized_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+		)
 		(symbol "Device:D_Schottky"
 			(pin_numbers
 				(hide yes)
@@ -4938,5 +5114,29 @@
 				)
 			)
 		)
+	)
+	(wire (pts (xy 241.3 78.74) (xy 241.3 73.66)) (stroke (width 0) (type default)) (uuid "be428835-92a7-44fd-be61-5ac1b7939832"))
+	(label "SERVO_5V" (at 241.3 73.66 0) (effects (font (size 1.05 1.05)) (justify left bottom)) (uuid "64abfa43-c470-4008-bc5a-d8418b49d60c"))
+	(wire (pts (xy 241.3 86.36) (xy 241.3 91.44)) (stroke (width 0) (type default)) (uuid "bc19f132-ab6e-4492-b87f-dce18c0e8c21"))
+	(label "GND" (at 241.3 91.44 0) (effects (font (size 1.05 1.05)) (justify left bottom)) (uuid "56fa3758-eb1c-4e4b-99bf-bab23952ab84"))
+	(symbol
+		(lib_id "Device:C_Polarized")
+		(at 241.3 82.55 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "130b25a4-3175-4ae3-9705-947e56e033e2")
+		(property "Reference" "C1" (at 244.475 81.28 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "1000uF 10V" (at 244.475 83.82 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "sesame_lite:ServoBulkCap_WirePads_P3.50mm" (at 241.3 82.55 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "https://na.industrial.panasonic.com/products/capacitors/aluminum-electrolytic-capacitors/lineup/aluminum-electrolytic-capacitors-radial-lead-type/series/83367/model/83608" (at 241.3 82.55 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "Low impedance radial electrolytic, 1000 uF, 10 V, chassis-mounted via short wires" (at 241.3 82.55 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "66eb66ed-6009-4cd6-8d5b-cd0d50f9aa05"))
+		(pin "2" (uuid "5ddfa651-379c-4606-9cb7-0249da45d410"))
+		(instances (project "sesame-distro-v4.1-lite" (path "/9cf116b4-8e2f-526f-8017-3b398e0f1037" (reference "C1") (unit 1))))
 	)
 )
