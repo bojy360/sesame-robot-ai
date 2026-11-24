@@ -698,6 +698,17 @@
 			(uuid "9caf0323-bfe8-4960-addf-4176bdc96fd9")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/sesame_distro.3dshapes/esp32s3-supermini.step"
+			(offset
+				(xyz 0 0 0.05)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 -90)
+			)
+		)
 	)
 	(footprint "sesame_lite:ServoHeader_1x03_Dense"
 		(layer "F.Cu")
@@ -1431,6 +1442,17 @@
 			(uuid "effe186e-96be-47fa-884f-e9ba6471edf4")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/sesame_distro.3dshapes/C1-EEUFR1A102L-wired-preview.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "sesame_lite:ServoHeader_1x03_Dense"
 		(layer "F.Cu")
@@ -3236,7 +3258,7 @@
 		(layer "F.Cu")
 		(uuid "f7a4ff5b-5bfe-53a9-b818-e4c967b17515")
 		(at 111.6 109.7)
-		(descr "Fixed 5 V reference photo, 22 x 17 mm; hole centers calibrated from the actual module photo; verify using the 1:1 template")
+		(descr "Fixed 5 V D-SUN module, 22.098 x 16.764 mm. Hole row spacing 18.542 mm and inner / outer spans 8.128 / 13.208 mm.")
 		(property "Reference" "U2"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -3289,8 +3311,8 @@
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
-			(start -11.2 -8.7)
-			(end 11.2 8.7)
+			(start -11.249 -8.582)
+			(end 11.249 8.582)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -3300,8 +3322,8 @@
 			(uuid "ed55584a-3081-45c7-a6f3-f26760adf326")
 		)
 		(fp_rect
-			(start -11 -8.5)
-			(end 11 8.5)
+			(start -11.049 -8.382)
+			(end 11.049 8.382)
 			(stroke
 				(width 0.1)
 				(type solid)
@@ -3344,7 +3366,7 @@
 			)
 		)
 		(pad "1" thru_hole circle
-			(at 9.61 4.18)
+			(at 9.271 4.064)
 			(size 1.85 1.85)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
@@ -3353,7 +3375,7 @@
 			(uuid "b575cc48-b288-4894-9b51-59b3fc0ef37d")
 		)
 		(pad "1" thru_hole circle
-			(at 9.61 6.85)
+			(at 9.271 6.604)
 			(size 1.85 1.85)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
@@ -3362,7 +3384,7 @@
 			(uuid "793097a0-1d34-4306-8c9c-52856f586ae8")
 		)
 		(pad "2" thru_hole rect
-			(at 9.61 -6.83)
+			(at 9.271 -6.604)
 			(size 1.85 1.85)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
@@ -3371,7 +3393,7 @@
 			(uuid "b3e86ad9-b017-4600-97d3-e13c09c016ef")
 		)
 		(pad "2" thru_hole rect
-			(at 9.61 -4.23)
+			(at 9.271 -4.064)
 			(size 1.85 1.85)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
@@ -3380,7 +3402,7 @@
 			(uuid "48681890-3d38-4950-8ce1-fb980db0d882")
 		)
 		(pad "3" thru_hole circle
-			(at -9.15 4.13)
+			(at -9.271 4.064)
 			(size 1.85 1.85)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
@@ -3389,7 +3411,7 @@
 			(uuid "e08e3be3-5f21-43df-9a0b-13d4ae4d0c29")
 		)
 		(pad "3" thru_hole circle
-			(at -9.15 6.76)
+			(at -9.271 6.604)
 			(size 1.85 1.85)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
@@ -3398,7 +3420,7 @@
 			(uuid "24fb3004-cf2c-4ae5-a5c2-a9726a5da786")
 		)
 		(pad "4" thru_hole rect
-			(at -9.15 -6.83)
+			(at -9.271 -6.604)
 			(size 1.85 1.85)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
@@ -3407,7 +3429,7 @@
 			(uuid "334b9905-022c-4828-9046-135628347c49")
 		)
 		(pad "4" thru_hole rect
-			(at -9.15 -4.22)
+			(at -9.271 -4.064)
 			(size 1.85 1.85)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
@@ -3416,6 +3438,17 @@
 			(uuid "566b6032-66a5-4bae-8486-9a20aab2bd56")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/sesame_distro.3dshapes/mp1584en-5v.step"
+			(offset
+				(xyz 0 0 0.05)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 -90)
+			)
+		)
 	)
 	(footprint "sesame_lite:JST_XH_2P_TailEdge"
 		(layer "F.Cu")

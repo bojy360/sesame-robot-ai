@@ -281,7 +281,7 @@
 			(layer "F.Fab")
 			(uuid "ff69277a-60e0-43de-b999-5b1df1649d24")
 		)
-(model "${KIPRJMOD}/lib/sesame_distro.3dshapes/JST_ZH_B2B-ZR-3.4_1x02_P1.50mm_Vertical.step"
+(model "${KIPRJMOD}/../../kicad/lib/sesame_distro.3dshapes/JST_ZH_B2B-ZR-3.4_1x02_P1.50mm_Vertical.step"
 			(offset
 				(xyz 0 0 0)
 			)

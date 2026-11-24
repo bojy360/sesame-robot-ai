@@ -16,4 +16,5 @@
 		(layers "*.Cu" "*.Mask") (roundrect_rratio 0.2))
 	(pad "2" thru_hole circle (at 3.5 0) (size 2.1 2.1) (drill 0.9)
 		(layers "*.Cu" "*.Mask"))
+	(model "${KIPRJMOD}/lib/sesame_distro.3dshapes/C1-EEUFR1A102L-wired-preview.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 )

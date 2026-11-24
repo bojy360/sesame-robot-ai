@@ -37,4 +37,5 @@
 (fp_text user "15" (at -6.39 3.9) (layer "F.Fab") (effects (font (size 0.75 0.75) (thickness 0.12))))
 (pad "14" smd circle (at -8.15 5.45) (size 1.34 1.34) (layers "F.Cu" "F.Paste" "F.Mask") (solder_paste_margin -0.12))
 (fp_text user "14" (at -8.15 3.9) (layer "F.Fab") (effects (font (size 0.75 0.75) (thickness 0.12))))
+(model "${KIPRJMOD}/lib/sesame_distro.3dshapes/esp32s3-supermini.step" (offset (xyz 0 0 0.05)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 -90)))
 )
