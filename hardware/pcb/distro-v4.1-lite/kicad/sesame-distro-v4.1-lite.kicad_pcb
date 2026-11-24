@@ -426,7 +426,7 @@
 			(uuid "c78523a4-91fc-4f81-9848-97adf91b25e0")
 		)
 		(fp_text user "14"
-			(at -8.281 3.9 0)
+			(at -8.15 3.9 0)
 			(layer "F.Fab")
 			(uuid "922ecee7-cca0-453d-96b5-05ce3fe8a0a5")
 			(effects
@@ -437,7 +437,7 @@
 			)
 		)
 		(fp_text user "15"
-			(at -6.503 3.9 0)
+			(at -6.39 3.9 0)
 			(layer "F.Fab")
 			(uuid "25a4c9aa-4a8a-4f46-9d12-4c7c1f12196f")
 			(effects
@@ -448,7 +448,7 @@
 			)
 		)
 		(fp_text user "16"
-			(at -4.725 3.9 0)
+			(at -4.63 3.9 0)
 			(layer "F.Fab")
 			(uuid "c7f946a2-8e3c-4a7e-bed4-b70cee75a6c6")
 			(effects
@@ -459,7 +459,7 @@
 			)
 		)
 		(fp_text user "17"
-			(at -2.947 3.9 0)
+			(at -2.87 3.9 0)
 			(layer "F.Fab")
 			(uuid "f208cf86-bf41-4db9-871f-3f59a03bfd8f")
 			(effects
@@ -481,7 +481,7 @@
 			)
 		)
 		(fp_text user "18"
-			(at -1.169 3.9 0)
+			(at -1.11 3.9 0)
 			(layer "F.Fab")
 			(uuid "3277eece-ae0e-427a-9ef1-f2f1d97f067c")
 			(effects
@@ -514,7 +514,7 @@
 			)
 		)
 		(pad "1" smd rect
-			(at 5.08 -9.35)
+			(at 5.08 -9)
 			(size 1.4 2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/PWM_R1")
@@ -522,7 +522,7 @@
 			(uuid "ae0c6aea-4129-48a4-9aee-3e368dc0251e")
 		)
 		(pad "2" smd rect
-			(at 2.54 -9.35)
+			(at 2.54 -9)
 			(size 1.4 2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/PWM_R2")
@@ -530,7 +530,7 @@
 			(uuid "02588e2b-0e99-45cc-8eeb-74191b1e67c8")
 		)
 		(pad "3" smd rect
-			(at 0 -9.35)
+			(at 0 -9)
 			(size 1.4 2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "unconnected-(U1-GPIO3-Pad3)")
@@ -538,7 +538,7 @@
 			(uuid "40459610-7101-48c4-ad2d-3075eab07eb3")
 		)
 		(pad "3V3" smd rect
-			(at 5.08 9.35)
+			(at 5.08 9)
 			(size 1.4 2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/LCD_3V3")
@@ -546,7 +546,7 @@
 			(uuid "32dbe97d-489f-4c44-99cf-1c4ca556337a")
 		)
 		(pad "4" smd rect
-			(at -2.54 -9.35)
+			(at -2.54 -9)
 			(size 1.4 2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/PWM_L1")
@@ -554,7 +554,7 @@
 			(uuid "c99fb14f-0f49-4a6a-bcee-53146f053200")
 		)
 		(pad "5" smd rect
-			(at -5.08 -9.35)
+			(at -5.08 -9)
 			(size 1.4 2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/PWM_L2")
@@ -562,7 +562,7 @@
 			(uuid "631858df-b06b-4136-ab9d-422aaa154268")
 		)
 		(pad "6" smd rect
-			(at -7.62 -9.35)
+			(at -7.62 -9)
 			(size 1.4 2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/PWM_R4")
@@ -570,7 +570,7 @@
 			(uuid "5731ae55-9902-4521-8be0-b88cebbfdc27")
 		)
 		(pad "7" smd rect
-			(at -10.16 -9.35)
+			(at -10.16 -9)
 			(size 1.4 2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/LCD_CS_BLK")
@@ -578,7 +578,7 @@
 			(uuid "6ce1817d-f797-4dd6-93fe-bfa07a7110c5")
 		)
 		(pad "8" smd rect
-			(at -10.16 9.35)
+			(at -10.16 9)
 			(size 1.4 2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "unconnected-(U1-GPIO8-Pad8)")
@@ -586,7 +586,7 @@
 			(uuid "22f6c17c-b9fe-4d34-9039-2a4e9f1db766")
 		)
 		(pad "9" smd rect
-			(at -7.62 9.35)
+			(at -7.62 9)
 			(size 1.4 2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "unconnected-(U1-GPIO9-Pad9)")
@@ -594,7 +594,7 @@
 			(uuid "80564418-2869-4a51-b03a-d5d762c90007")
 		)
 		(pad "10" smd rect
-			(at -5.08 9.35)
+			(at -5.08 9)
 			(size 1.4 2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/LCD_RES")
@@ -602,7 +602,7 @@
 			(uuid "d3f61eec-8ca4-4de3-a779-5d286c0d3b71")
 		)
 		(pad "11" smd rect
-			(at -2.54 9.35)
+			(at -2.54 9)
 			(size 1.4 2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/LCD_SCLK")
@@ -610,7 +610,7 @@
 			(uuid "55813da1-6cd8-47a7-a6db-0d8eb908152d")
 		)
 		(pad "12" smd rect
-			(at 0 9.35)
+			(at 0 9)
 			(size 1.4 2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/LCD_MOSI")
@@ -618,7 +618,7 @@
 			(uuid "abc52379-5fc3-4a41-a883-cc3f4d6a7162")
 		)
 		(pad "13" smd rect
-			(at 2.54 9.35)
+			(at 2.54 9)
 			(size 1.4 2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/LCD_DC")
@@ -626,7 +626,7 @@
 			(uuid "24ba4eed-c8f6-4bde-b540-d5f6c195ecf6")
 		)
 		(pad "14" smd circle
-			(at -8.281 5.46)
+			(at -8.15 5.45)
 			(size 1.34 1.34)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/PWM_R3")
@@ -634,7 +634,7 @@
 			(uuid "f14ba21b-ea2b-45d1-b4c4-73d22e785ca9")
 		)
 		(pad "15" smd circle
-			(at -6.503 5.46)
+			(at -6.39 5.45)
 			(size 1.34 1.34)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/PWM_L3")
@@ -642,7 +642,7 @@
 			(uuid "2834ce44-866a-4028-a89c-4b7620960926")
 		)
 		(pad "16" smd circle
-			(at -4.725 5.46)
+			(at -4.63 5.45)
 			(size 1.34 1.34)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/PWM_L4")
@@ -650,7 +650,7 @@
 			(uuid "603f7821-dc19-48d9-9649-2047d5189345")
 		)
 		(pad "17" smd circle
-			(at -2.947 5.46)
+			(at -2.87 5.45)
 			(size 1.34 1.34)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/PWM_PAN")
@@ -658,7 +658,7 @@
 			(uuid "33d68fde-42cc-469b-9199-2b2edf698023")
 		)
 		(pad "18" smd circle
-			(at -1.169 5.46)
+			(at -1.11 5.45)
 			(size 1.34 1.34)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/PWM_TILT")
@@ -666,7 +666,7 @@
 			(uuid "83de352a-9697-4a8e-93b0-fe310e63b465")
 		)
 		(pad "GND" smd rect
-			(at 7.62 9.35)
+			(at 7.62 9)
 			(size 1.4 2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/GND")
@@ -674,7 +674,7 @@
 			(uuid "72833295-8af0-4af1-b531-e97909ed5190")
 		)
 		(pad "RX" smd rect
-			(at 7.62 -9.35)
+			(at 7.62 -9)
 			(size 1.4 2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "unconnected-(U1-PadRX)")
@@ -682,7 +682,7 @@
 			(uuid "741585d5-90f4-49c7-ae26-46f0f8dfff1d")
 		)
 		(pad "TX" smd rect
-			(at 10.16 -9.35)
+			(at 10.16 -9)
 			(size 1.4 2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "unconnected-(U1-PadTX)")
@@ -690,7 +690,7 @@
 			(uuid "841597cf-1ce0-44bd-a9cc-6fa604f4669c")
 		)
 		(pad "VBUS" smd rect
-			(at 10.16 9.35)
+			(at 10.16 9)
 			(size 1.4 2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/MCU_5V")
@@ -3236,7 +3236,7 @@
 		(layer "F.Cu")
 		(uuid "f7a4ff5b-5bfe-53a9-b818-e4c967b17515")
 		(at 111.6 109.7)
-		(descr "Fixed 5 V reference photo, 23.6 x 18.2 mm; measure pin positions and verify continuity")
+		(descr "Fixed 5 V reference photo, 22 x 17 mm; hole centers calibrated from the actual module photo; verify using the 1:1 template")
 		(property "Reference" "U2"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -3289,8 +3289,8 @@
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
-			(start -12 -9.3)
-			(end 12 9.3)
+			(start -11.2 -8.7)
+			(end 11.2 8.7)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -3300,8 +3300,8 @@
 			(uuid "ed55584a-3081-45c7-a6f3-f26760adf326")
 		)
 		(fp_rect
-			(start -11.8 -9.1)
-			(end 11.8 9.1)
+			(start -11 -8.5)
+			(end 11 8.5)
 			(stroke
 				(width 0.1)
 				(type solid)
@@ -3311,7 +3311,7 @@
 			(uuid "9a6a98ea-dab5-498a-a135-dd1b0de37ef7")
 		)
 		(fp_text user "OUT"
-			(at -9.8 -8.2 0)
+			(at -9.1 -7.6 0)
 			(layer "F.Fab")
 			(uuid "343e495e-f4f5-46c3-9741-80692dc14e74")
 			(effects
@@ -3333,7 +3333,7 @@
 			)
 		)
 		(fp_text user "IN"
-			(at 10 -8.2 0)
+			(at 9.3 -7.6 0)
 			(layer "F.Fab")
 			(uuid "95dcb59a-e7fb-4d52-b02a-f012cced7cc6")
 			(effects
@@ -3344,7 +3344,7 @@
 			)
 		)
 		(pad "1" thru_hole circle
-			(at 10.16 4.7065)
+			(at 9.61 4.18)
 			(size 1.85 1.85)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
@@ -3353,7 +3353,7 @@
 			(uuid "b575cc48-b288-4894-9b51-59b3fc0ef37d")
 		)
 		(pad "1" thru_hole circle
-			(at 10.16 7.5453)
+			(at 9.61 6.85)
 			(size 1.85 1.85)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
@@ -3362,7 +3362,7 @@
 			(uuid "793097a0-1d34-4306-8c9c-52856f586ae8")
 		)
 		(pad "2" thru_hole rect
-			(at 10.16 -6.9476)
+			(at 9.61 -6.83)
 			(size 1.85 1.85)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
@@ -3371,7 +3371,7 @@
 			(uuid "b3e86ad9-b017-4600-97d3-e13c09c016ef")
 		)
 		(pad "2" thru_hole rect
-			(at 10.16 -4.1835)
+			(at 9.61 -4.23)
 			(size 1.85 1.85)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
@@ -3380,7 +3380,7 @@
 			(uuid "48681890-3d38-4950-8ce1-fb980db0d882")
 		)
 		(pad "3" thru_hole circle
-			(at -10.0853 4.7065)
+			(at -9.15 4.13)
 			(size 1.85 1.85)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
@@ -3389,7 +3389,7 @@
 			(uuid "e08e3be3-5f21-43df-9a0b-13d4ae4d0c29")
 		)
 		(pad "3" thru_hole circle
-			(at -10.0853 7.5453)
+			(at -9.15 6.76)
 			(size 1.85 1.85)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
@@ -3398,7 +3398,7 @@
 			(uuid "24fb3004-cf2c-4ae5-a5c2-a9726a5da786")
 		)
 		(pad "4" thru_hole rect
-			(at -10.0853 -6.9476)
+			(at -9.15 -6.83)
 			(size 1.85 1.85)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
@@ -3407,7 +3407,7 @@
 			(uuid "334b9905-022c-4828-9046-135628347c49")
 		)
 		(pad "4" thru_hole rect
-			(at -10.0853 -4.1835)
+			(at -9.15 -4.22)
 			(size 1.85 1.85)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
