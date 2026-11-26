@@ -82,6 +82,8 @@ ESP-IDF 的 Lite 硬件配置使用 MCPWM 生成十路独立 PWM，沿用 50 Hz�
 
 PCB 已建立天线禁铜区，范围待整机射频与结构验证后定案。PCB 采用四层作为布线起点。SuperMini 的 GPIO14–18 表贴焊盘位置由背面引脚图镜像换算；降压板焊孔来自参考商品图。两处封装均为定位稿，定板前需用同批实物复核并做 SuperMini 加热台焊接试片，同时试插尾部 USB、检查右侧螺丝头和电池插头净空。物理尺寸与插拔需以此 PCB 初版及实际部件为准，上面的彩色图用于说明功能分区。
 
-KiCad 10 ERC 0 条违规，PCB 布局 DRC 0 条违规、原理图一致性 0 条问题。当前尚未布线，KiCad 报告 49 个未连接；MCPWM 固件及实物电气验证待完成。
+PCB 已按现有布局布通。舵机 5 V 在 In2.Cu、GND 回流在 In1.Cu，主干均为 2.0 mm，In1.Cu 同时铺地。十路 PWM 主要走外层，在天线禁布区南侧通过。电池输入走 B.Cu，常规段 1.6 mm，经过天线禁布区北侧的窄段为 0.8 mm。
+
+KiCad 10 ERC、DRC 和原理图一致性检查均通过，0 个未连接。MCPWM 固件及实物压降、温升和并发负载验证待完成。
 
 工程依据见[原版 V4.1](../distro-v4.1/README.md)、[屏幕固件](../../../firmware/espidf/main/oled_display.hpp)、[舵机固件](../../../firmware/espidf/main/servo_controller.cpp)及[Espressif 射频布局指南](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/pcb-layout-design.html)。
