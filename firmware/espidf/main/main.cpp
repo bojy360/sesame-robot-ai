@@ -70,7 +70,7 @@ void PrintHelp() {
         "  gimbal off                Disable the gimbal servos\n"
         "  status                     Show controller state and calibration\n"
         "  battery                    Show the BQ25798 battery and charger readings\n"
-        "  selftest                   Check PCA9685 link and channel registers\n"
+        "  selftest                   Check servo PWM driver and leg channels\n"
         "  camera                     Capture one JPEG frame (or show the ESP32-CAM link)\n"
         "  flash <0|1>                Switch the camera fill light\n"
         "  help");
@@ -107,8 +107,9 @@ void PrintBattery() {
 }
 
 void PrintStatus() {
-    std::printf("motion=%s face=%s pca9685=%s oled=%s camera=%s\n",
+    std::printf("motion=%s face=%s %s=%s oled=%s camera=%s\n",
                 motion_controller.CurrentCommandName(), face_controller.CurrentFaceName(),
+                servo_controller.DriverName(),
                 servo_controller.ready() ? "ready" : "not-ready",
                 face_controller.ready() ? "ready" : "not-ready",
                 kRemoteCamera ? "esp32-cam"
@@ -160,7 +161,7 @@ void HandleConsoleLine(char* line) {
     }
     if (strcasecmp(line, "selftest") == 0) {
         const sesame::ServoSelfTestResult result = servo_controller.SelfTest();
-        std::printf("pca9685=%s\n", result.driver_ok ? "ok" : "FAIL");
+        std::printf("%s=%s\n", servo_controller.DriverName(), result.driver_ok ? "ok" : "FAIL");
         for (size_t i = 0; i < sesame::kJointCount; ++i) {
             std::printf("%u %-2s %s\n", static_cast<unsigned>(i),
                         sesame::JointName(static_cast<sesame::Joint>(i)),
@@ -302,12 +303,11 @@ extern "C" void app_main(void) {
 #ifdef SESAME_BOARD_NAME
     ESP_LOGI(kLogTag, "board %s", SESAME_BOARD_NAME);
 #endif
-    // Without a PCA9685 the robot cannot move, but BLE, Wi-Fi and the face
-    // still start so the board can be provisioned and diagnosed.
+    // Keep provisioning and diagnostics available after servo driver errors.
     const esp_err_t servo_error = servo_controller.Initialize();
     if (servo_error != ESP_OK) {
-        ESP_LOGW(kLogTag, "PCA9685 unavailable; motion commands will fail: %s",
-                 esp_err_to_name(servo_error));
+        ESP_LOGW(kLogTag, "%s unavailable; motion commands will fail: %s",
+                 servo_controller.DriverName(), esp_err_to_name(servo_error));
     }
     if (servo_error == ESP_OK) {
         ESP_ERROR_CHECK_WITHOUT_ABORT(gimbal_controller.Start());
@@ -334,11 +334,11 @@ extern "C" void app_main(void) {
                  esp_err_to_name(camera_error));
     }
     ESP_ERROR_CHECK(motion_controller.Start());
-    // Boards without a BQ25798 (SuperMini wiring, V3) simply have no battery
-    // readings or low-battery lock.
-    const esp_err_t power_error = power_monitor.Start(servo_controller.bus());
-    if (power_error != ESP_OK && power_error != ESP_ERR_NOT_FOUND) {
-        ESP_LOGW(kLogTag, "battery monitor unavailable: %s", esp_err_to_name(power_error));
+    if (const auto bus = servo_controller.bus(); bus != nullptr) {
+        const esp_err_t power_error = power_monitor.Start(bus);
+        if (power_error != ESP_OK && power_error != ESP_ERR_NOT_FOUND) {
+            ESP_LOGW(kLogTag, "battery monitor unavailable: %s", esp_err_to_name(power_error));
+        }
     }
     // Wi-Fi is station-only and provisioned over BLE; the robot stays
     // controllable over BLE and serial if it is unavailable.

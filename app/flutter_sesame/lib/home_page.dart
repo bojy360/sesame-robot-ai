@@ -284,7 +284,7 @@ class _HomePageState extends State<HomePage> {
   static String _describe(Object error) =>
       error is StateError ? error.message : '$error';
 
-  /// Electrical check of the PCA9685 and its channels; failures turn red
+  /// Checks the servo driver and its leg channels. Failures turn red
   /// and are reported. Passing channels stay untouched until tapped.
   Future<void> _checkDrivers() async {
     try {
@@ -301,7 +301,7 @@ class _HomePageState extends State<HomePage> {
         }
       }
       if (!report.driverOk) {
-        _toast('舵机驱动板无响应，请检查接线和供电');
+        _toast('舵机驱动未就绪');
       } else if (failed.isNotEmpty) {
         _toast('舵机通道异常：${failed.join('、')}');
       }

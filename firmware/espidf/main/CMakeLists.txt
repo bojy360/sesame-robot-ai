@@ -5,4 +5,5 @@ idf_component_register(SRCS "color_face.cpp" "gimbal_controller.cpp" "main.cpp" 
                        REQUIRES esp_driver_i2c esp_driver_spi esp_driver_gpio esp_driver_usb_serial_jtag
                                 esp_wifi esp_netif esp_event
                                 esp_http_server nvs_flash bt esp_app_format esp_timer
-                                sesame_camlink)
+                                sesame_camlink
+                       PRIV_REQUIRES esp_driver_mcpwm)

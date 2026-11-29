@@ -16,8 +16,7 @@ namespace sesame {
 //   SESAME_DISPLAY_ST7789   1.3-inch 240x240 ST7789 IPS TFT
 // Both modules order their pins GND VCC CLK DATA RES DC CS/BLK: the OLED's CS
 // and the TFT's BLK (backlight) sit in the same place and share one GPIO, so
-// either module plugs into the same wiring. The PCA9685 stays on the separate
-// I2C bus at GPIO 8/9 on both boards.
+// either module plugs into the same wiring.
 #if defined(SESAME_DISPLAY_ST7789) && defined(SESAME_DISPLAY_SSD1306)
 #error "Select exactly one SESAME_DISPLAY"
 #endif

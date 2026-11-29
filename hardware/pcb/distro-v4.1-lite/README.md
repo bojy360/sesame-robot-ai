@@ -63,7 +63,7 @@ C1 为 1000 µF / 10 V 低阻抗电解电容。本体固定在机壳内，用短
 | S8 | PAN | GPIO17 | 背部 |
 | S9 | TILT | GPIO18 | 背部 |
 
-ESP-IDF 的 Lite 硬件配置使用 MCPWM 生成十路独立 PWM，沿用 50 Hz、现有机械限位和校准。首板验证实际舵机能稳定识别 3.3 V 信号，并检查复位时的信号、上电误动作、并发运动压降和接地噪声。[Espressif MCPWM 通道说明](https://docs.espressif.com/projects/esp-faq/en/latest/software-framework/peripherals/mcpwm.html)
+使用 [ESP-IDF 的 SuperMini 直连配置](../../../firmware/espidf/README.md#build-and-flash)烧录。固件通过 MCPWM 生成十路独立 50 Hz PWM，沿用现有机械限位和校准。首板验证实际舵机能稳定识别 3.3 V 信号，并检查复位时的信号、上电误动作、并发运动压降和接地噪声。[Espressif MCPWM 通道说明](https://docs.espressif.com/projects/esp-faq/en/latest/software-framework/peripherals/mcpwm.html)
 
 ## KiCad 初版
 

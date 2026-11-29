@@ -8,16 +8,16 @@
 | 组件 | 数量 | 说明 |
 | --- | ---: | --- |
 | ESP32-S3 N16R8 或 ESP32-S3 SuperMini | 1 | 主控制器，二选一，见下方「开发板与屏幕选择」 |
-| PCA9685 16 路 PWM 舵机驱动板（Servo LLC 接口） | 1 | I²C 地址默认 `0x40` |
+| PCA9685 16 路 PWM 舵机驱动板（Servo LLC 接口） | 可选 | N16R8 默认使用，SuperMini 默认直接输出 PWM |
 | 0.96 英寸 128×64 SSD1306 OLED（7 针、4SPI 模式）或 1.3 英寸 240×240 ST7789 IPS 彩屏（7 针 SPI） | 1 | 表情显示，二选一 |
 | OV2640 并口摄像头模块（BYDZ，18 针排针，板载晶振和补光灯） | 1 | 拍照；无 `XCLK` 引脚 |
 | ESP32S3-CAM 或 AI-Thinker ESP32-CAM + 5V 降压模块（可选） | 1 | 替代上一行：摄像头作为从设备装在云台上，只走 5V/GND 两根线，见 [`firmware/espidf-cam`](firmware/espidf-cam/README.md) |
-| MG90S 舵机 | 1 | 单舵机测试；整机共 8 个 |
-| 稳压 5V 舵机电源 | 1 | 单舵机测试建议至少 1A；8 个舵机整机至少 3A |
+| MG90S 舵机 | 10 | 8 个腿部舵机和 2 个云台舵机 |
+| 稳压 5V 舵机电源 | 1 | 单舵机测试建议至少 1A；十舵机按同时动作的峰值电流和实测压降、温升选型 |
 
 ## 开发板与屏幕选择
 
-ESP-IDF 固件用 [`firmware/espidf/CMakeLists.txt`](firmware/espidf/CMakeLists.txt) 顶部的两个开关选择硬件，也可在命令行覆盖（切换开发板后先执行 `idf.py fullclean`）：
+ESP-IDF 固件在 [`firmware/espidf/CMakeLists.txt`](firmware/espidf/CMakeLists.txt) 中选择硬件，也可在命令行覆盖（切换开发板后先执行 `idf.py fullclean`）。
 
 | 开关 | 取值 | 硬件 |
 | --- | --- | --- |
@@ -25,14 +25,41 @@ ESP-IDF 固件用 [`firmware/espidf/CMakeLists.txt`](firmware/espidf/CMakeLists.
 | | `supermini`（默认） | ESP32-S3 SuperMini（ESP32-S3FH4R2）：4 MB Flash、2 MB 四线 PSRAM，日志和串口命令走板载 USB 口 |
 | `SESAME_DISPLAY` | `ssd1306` | 0.96 英寸 128×64 OLED |
 | | `st7789`（默认） | 1.3 英寸 240×240 彩屏 |
+| `SESAME_SERVO_DRIVER` | `auto`（默认） | SuperMini 用 GPIO，N16R8 用 PCA9685 |
+| | `gpio` / `pca9685` | 明确选择直连（仅 SuperMini）或 PCA9685 |
 
 每块板有自己的 `sdkconfig.<板名>`，Flash 容量、PSRAM 模式、分区表和串口控制台按板自动设置。SuperMini 只支持 ESP32-CAM 从设备摄像头（下文 OV2640 并口接线只适用于 N16R8）。详见 [`firmware/espidf/README.md`](firmware/espidf/README.md#board-and-display-selection)。
 
-## PCA9685、OLED 与摄像头接线
+## 舵机、屏幕与摄像头接线
 
-当前 ESP-IDF 固件使用三组相互独立的接口：PCA9685 使用 I²C，OLED 使用四线 SPI，OV2640 摄像头使用 DVP 并口加独立的 SCCB 总线。接线前必须切断 ESP32 和舵机电源。
+接线前切断 ESP32 和舵机电源。屏幕使用四线 SPI；舵机信号按所选驱动接 SuperMini 的 GPIO 或 PCA9685。
+
+### SuperMini 直连十路舵机
+
+这组引脚与 [Sesame Distro V4.1 Lite](hardware/pcb/distro-v4.1-lite/README.md#十路舵机信号) 一致。裸板接线请核对实物丝印，GPIO 14–18 在背面焊盘。
+
+| 插座 | 舵机 | 信号线接到 |
+| --- | --- | --- |
+| S0 | R1 | GPIO 1 |
+| S1 | R2 | GPIO 2 |
+| S2 | L1 | GPIO 4 |
+| S3 | L2 | GPIO 5 |
+| S4 | R4 | GPIO 6 |
+| S5 | R3 | GPIO 14 |
+| S6 | L3 | GPIO 15 |
+| S7 | L4 | GPIO 16 |
+| S8 | PAN（云台水平） | GPIO 17 |
+| S9 | TILT（云台俯仰） | GPIO 18 |
+
+- **舵机电源**。每个舵机的电源正线接外部稳压 5V，地线回到外部电源负极。用电源母线分配电流，电源负极与 SuperMini 的 GND 共地。严禁把舵机电源接到 Mini 的 3V3、USB 或 GPIO。十路的同时动作峰值需实测，至少检查最重动作时的电压跌落和电源温升。
+- **主控和屏幕**。台架上用 USB 单独给 Mini 供电，屏幕 VCC 接 Mini 的 3V3，接线见下表。脱离 USB 时可用有足够容量的稳压 5V 从独立分支给 Mini 的 5V 脚供电；裸板未确认电源隔离时，先断开这路供电再插 USB。电池电压必须先降压再进 5V 电源线。
+- **信号和首测**。GPIO 输出 3.3V PWM，先接一只卸下舵臂的舵机到 GPIO 1，确认该舵机可识别 3.3V 信号。若舵机要求更高的信号电平，使用单向电平转换，严禁将 5V 加到 GPIO。烧录后在串口运行 `selftest`，再发 `R1 90` 确认舵机回中，逐路测试后再装舵臂。
+
+S3 的 MCPWM 以 50 Hz 驱动十路舵机。直连配置不读取分配板上的电池与充电数据。烧录方法见 [ESP-IDF 固件](firmware/espidf/README.md#build-and-flash)。
 
 ### PCA9685（I²C）
+
+使用 N16R8 默认配置或显式选择 `-DSESAME_SERVO_DRIVER=pca9685` 时，按以下方式接线。
 
 | PCA9685 | ESP32-S3 / 电源 | 说明 |
 | --- | --- | --- |
@@ -86,7 +113,7 @@ ESP-IDF 固件用 [`firmware/espidf/CMakeLists.txt`](firmware/espidf/CMakeLists.
 | `DC` | `DC` | GPIO 14 | GPIO 13 | 数据/命令选择 |
 | `CS` | `BLK` | GPIO 13 | GPIO 7 | OLED 片选 / 彩屏背光 |
 
-SuperMini 的 GPIO 14～18、21 只是背面焊盘，所以屏幕改用两侧排针上的 GPIO 7、10、13；PCA9685 在两块板上都接 GPIO 8/9。彩屏默认显示程序绘制的彩色动画表情（会眨眼、看向四周、切换时平滑过渡），也可在 App「机器人信息」→「屏幕」中切回原来的 128×64 单色表情（平滑放大到 240×120 并垂直居中），选择保存在机器人上；颜色、180° 旋转、反色和 SPI 时钟在 `idf.py menuconfig` → *Sesame robot* → *Display (ST7789 TFT)* 中调整。引脚定义位于 [`firmware/espidf/main/oled_display.hpp`](firmware/espidf/main/oled_display.hpp)。
+SuperMini 的屏幕信号均使用两侧排针。彩屏默认显示程序绘制的彩色动画表情（会眨眼、看向四周、切换时平滑过渡），也可在 App「机器人信息」→「屏幕」中切回原来的 128×64 单色表情（平滑放大到 240×120 并垂直居中），选择保存在机器人上。颜色、180° 旋转、反色和 SPI 时钟在 `idf.py menuconfig` → *Sesame robot* → *Display (ST7789 TFT)* 中调整。引脚定义位于 [`firmware/espidf/main/oled_display.hpp`](firmware/espidf/main/oled_display.hpp)。
 
 ### OV2640 摄像头（DVP 并口）
 

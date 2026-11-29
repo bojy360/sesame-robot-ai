@@ -127,7 +127,7 @@ class SesameBle {
     'display_unavailable' => '显示器不可用',
     'busy' => '机器人忙，请稍后重试',
     'unknown_joint' => '关节名称无效',
-    'driver_unavailable' => '舵机驱动板未就绪',
+    'driver_unavailable' => '舵机驱动未就绪',
     'camera_offline' => '摄像头模块未上线',
     'battery_low' => '电量过低，请先充电',
     'battery_unavailable' => '这块主板没有电量芯片',

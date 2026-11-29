@@ -4,11 +4,11 @@ This is the replacement firmware path for the Arduino sketch. It targets the ESP
 
 ## Current milestone
 
-The project initializes I2C on GPIO 8 (SDA) and GPIO 9 (SCL), configures a PCA9685 at address `0x40` for 50 Hz PWM, and provides the complete eight-servo motion layer. It includes the fixed V3.1 behavior mapping (`R1`, `R2`, `L1`, `L2`, `R4`, `R3`, `L3`, `L4` on the even channels 0, 2, ... 14), per-joint trim/direction/soft limits, staggered output, an interruptible FreeRTOS motion task, safe disabled startup, four-direction locomotion, and all legacy pose sequences. The robot is controlled over BLE by the Sesame App; Wi-Fi is station-only and provisioned from the App over an encrypted BLE service, after which the original H5 controller is served at the robot's LAN address and submits commands through the same motion queue as the serial console. A separate FreeRTOS task drives the legacy 128x64 face assets on a four-wire SPI SSD1306 and synchronizes faces with motion commands.
+The firmware drives eight leg servos and two independent gimbal axes at 50 Hz with either ESP32-S3 hardware PWM or a PCA9685. The motion layer includes per-joint trim, direction and soft limits, staggered output, disabled startup, four-direction locomotion and all legacy pose sequences. BLE, the serial console and the H5 controller share the same motion queue. The App provisions station-only Wi-Fi over encrypted BLE. A separate FreeRTOS task drives the SPI face display.
 
 ## Board and display selection
 
-The board and the face display are chosen at the top of [`CMakeLists.txt`](CMakeLists.txt), or per build on the command line:
+Choose the board, face display and servo driver at the top of [`CMakeLists.txt`](CMakeLists.txt) or on the build command line.
 
 | Switch | Value | Hardware |
 |---|---|---|
@@ -16,6 +16,9 @@ The board and the face display are chosen at the top of [`CMakeLists.txt`](CMake
 | | `supermini` (default) | ESP32-S3 SuperMini (ESP32-S3FH4R2): 4 MB flash, 2 MB quad PSRAM, console on the native USB port |
 | `SESAME_DISPLAY` | `ssd1306` | 0.96-inch 128x64 SSD1306 OLED, seven-pin 4SPI |
 | | `st7789` (default) | 1.3-inch 240x240 ST7789 IPS TFT, seven-pin SPI without CS |
+| `SESAME_SERVO_DRIVER` | `auto` (default) | Direct GPIO on SuperMini, PCA9685 on N16R8 |
+| | `gpio` | Ten hardware MCPWM outputs on SuperMini, wired like Distro V4.1 Lite |
+| | `pca9685` | External I2C PWM board on either main board |
 
 ```sh
 idf.py -DSESAME_BOARD=n16r8 -DSESAME_DISPLAY=ssd1306 build
@@ -25,11 +28,17 @@ Each board keeps its own configuration file, `sdkconfig.<board>`, seeded from `s
 
 The SuperMini only supports the ESP32-CAM camera module (*Camera* → *ESP32-CAM camera module*): its edge pins cannot carry the 15-wire DVP bus, and its display uses GPIO 7 and 10. Selecting the local OV2640 with this board stops the build with an error.
 
-## Wiring: PCA9685, OLED and camera
+## Servo, display and camera wiring
 
-Power the system off before changing any wiring. The PCA9685, OLED and camera use separate buses but must share ground with the ESP32-S3 and external servo supply.
+Power the system off before changing any wiring. All devices must share ground with the ESP32-S3 and external servo supply.
+
+### SuperMini direct GPIO PWM
+
+Follow the [ten-servo wiring table and power instructions](../../README.md#supermini-直连十路舵机). GPIO 14–18 are on the underside of the SuperMini. The angle limits and pulse range apply to both drivers. The PCA9685 channel settings under *Camera gimbal* apply to the external driver only. Direct GPIO mode does not initialize the battery monitor.
 
 ### PCA9685 I2C servo controller
+
+Use this wiring with the N16R8 default or `-DSESAME_SERVO_DRIVER=pca9685`.
 
 | PCA9685 pin | Connect to | Purpose |
 |---|---|---|
@@ -57,7 +66,7 @@ Both supported displays are seven-pin SPI modules whose pins come in the same or
 | `DC` | `DC` | GPIO 14 | GPIO 13 | Data/command select |
 | `CS` | `BLK` | GPIO 13 | GPIO 7 | OLED chip select / TFT backlight (on after the screen is cleared) |
 
-On the SuperMini every display and PCA9685 pin is on the two edge rows; GPIO 14-18 and 21 are only pads on the back. The pins are collected in `main/oled_display.hpp`. Power down the robot before changing display wiring. The PCA9685 remains on GPIO 8/9 on both boards and is electrically independent from this SPI bus.
+On the SuperMini all display signals are on the two edge rows with either servo driver. The pins are collected in `main/oled_display.hpp`. Power down the robot before changing display wiring.
 
 The 128x64 faces are drawn unchanged on the OLED. On the 240x240 TFT they are scaled to 240x120 with 2x2 supersampling (smooth edges) and centred vertically. The TFT also has a second, colour face set, the default: `main/color_face.cpp` draws each face as two glowing eyes with lids, shapes (hearts, stars, crosses, closed arcs) and small decorations (blush, tears, Zzz, sparkles, a talking mouth), and animates them at up to 25 fps with blinks, glances, a heartbeat or bouncing; switching faces blends the eyes and colours. Only the changed rectangle is sent, with two DMA band buffers so one band renders while the previous one is sent. Faces without a colour version (the rock-paper-scissors hands) still show their bitmap. The App's robot info page, the BLE `face.style` operation and the serial `facestyle` command switch between the two sets; the choice is saved in NVS. The log prints `color face: <fps> fps, <ms> ms/frame` every 10 s while colour faces run. The face task runs at priority 3 on the second core, below motion, gimbal and networking. The TFT runs in SPI mode 3, because modules without a CS pin need it. Its options are in `idf.py menuconfig` → *Sesame robot* → *Display (ST7789 TFT)*: face colour (RGB888, default white), 180-degree rotation, colour inversion (on for IPS panels; turn it off if the background shows white) and SPI clock (default 10 MHz, following the current ST7789S timing evidence; verify the exact panel and wiring before selecting a faster clock). The boot log shows `ST7789 SPI ready: CLK=11 DATA=12 RES=10 DC=13 CS/BLK=7` (SuperMini), or `SSD1306 SPI ready: ...` for the OLED.
 
@@ -88,15 +97,14 @@ Test from the serial console with `camera` (prints the frame size and JPEG lengt
 
 ## Build and flash
 
-Install ESP-IDF 6.1 or later, then run from this directory:
+Activate ESP-IDF 6.1 and run from this directory. The example selects a SuperMini with direct servo PWM and the seven-pin ST7789. For the seven-pin SSD1306 in 4SPI mode set `SESAME_DISPLAY=ssd1306` in both commands.
 
 ```sh
-idf.py set-target esp32s3
-idf.py build
-idf.py -p PORT flash monitor
+idf.py -B build-supermini-gpio -DSESAME_BOARD=supermini -DSESAME_SERVO_DRIVER=gpio -DSESAME_DISPLAY=st7789 build
+idf.py -B build-supermini-gpio -DSESAME_BOARD=supermini -DSESAME_SERVO_DRIVER=gpio -DSESAME_DISPLAY=st7789 -p PORT flash monitor
 ```
 
-Replace `PORT` with the serial port of the ESP32-S3. The SuperMini appears as a USB-Serial-JTAG port (`/dev/cu.usbmodem*` on macOS); logs and console commands both use it. If no port appears, hold BOOT while plugging in USB to enter download mode, and press RESET after flashing to start the firmware. The expected log is `PCA9685 ready`; all channels remain disabled until a command is entered. If I2C initialization fails, the log shows `PCA9685 unavailable`; BLE, Wi-Fi and the face still start, but every motion command fails and the App's self-test reports `driver_unavailable`. Disconnect power and verify the four logic wires and the PCA9685 address before retrying.
+Replace `PORT` with the board's USB-Serial-JTAG port (`/dev/cu.usbmodem*` on macOS). If no port appears, hold BOOT while plugging in USB to enter download mode, and press RESET after flashing to start the firmware. The log shows `MCPWM ready` for direct GPIO or `PCA9685 ready` for the external driver. Outputs start disabled. With the horn removed and one servo powered on R1, run `selftest` and send `R1 90` in the serial console. If the PWM driver fails to initialize, BLE, Wi-Fi and face display still start and motion commands report `driver_unavailable`.
 
 With `SESAME_BOARD=n16r8` the project uses a 16 MB flash layout with 4 MB factory and OTA application slots (`partitions.csv`); with `supermini` it uses the 4 MB layout in `partitions_4mb.csv`. Because the partition table differs per board, use the full `flash` command above rather than flashing only the application image.
 
@@ -167,7 +175,7 @@ The Wi-Fi driver stores the credentials in NVS and the robot reconnects at boot,
 
 The ESP32-S3 also advertises a BLE peripheral named `Sesame-XXXX` (the last two bytes of its Bluetooth MAC) with the Sesame Control Service `d9f8b3f0-2c1a-4d4e-9a40-17c3e5310001`. Requests are JSON objects such as `{"id":1,"op":"control","command":"forward"}`, with the same command and face semantics as `POST /api/command`; each request is answered by a JSON notification. The full specification is in [docs/ble-protocol.md](../../docs/ble-protocol.md).
 
-The `selftest` operation reads back the PCA9685 prescale and each channel's PWM registers, and `wiggle` swings one joint ±20° around its current angle so a person can confirm it moves. The same electrical check is available on the serial console as `selftest`. SG90 servos give no feedback, so the firmware alone cannot detect an unplugged or failed servo.
+The `selftest` operation checks the initialized MCPWM channels in direct GPIO mode or reads back the prescale and leg PWM registers in PCA9685 mode. The serial console also accepts `selftest`. Use `wiggle` in the App to swing one joint ±20° and confirm it moves. PWM on the physical pin, servo wiring and servo health require measurement or a movement test.
 
 While a client is subscribed, the firmware also streams a `joints` event with the last commanded logical angle of all eight servos (checked every 50 ms, sent on change) so the App's 3D model can mirror the robot. These are commanded angles, not measured positions.
 
@@ -193,7 +201,7 @@ Only one phone can be connected at a time. A BLE disconnect submits `stop` autom
 
 Logical gimbal angles grow to the robot's left (pan) and upward (tilt); *Reverse tilt direction* is on by default to match the current gimbal. If an App arrow moves the wrong way, toggle *Reverse pan direction* or *Reverse tilt direction* in the *Camera gimbal* menu; an existing `sdkconfig` keeps its previous values.
 
-The console accepts joint names or joint indexes 0--7 (in the order above, not PCA9685 channel numbers: `1 90` drives R2 on CH2). Calibration settings are currently volatile and reset on reboot.
+The console accepts joint names or joint indexes 0–7 in order `R1 R2 L1 L2 R4 R3 L3 L4`. Both `1 90` and `R2 90` center R2. Calibration settings reset on reboot.
 
 ```text
 R1 90                 # set one joint; "0 90" is equivalent

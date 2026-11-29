@@ -275,7 +275,7 @@ class BleRobotController extends ChangeNotifier {
   Future<BatteryStatus> refreshBattery() async =>
       battery.value = BatteryStatus.fromJson((await request('battery')).data);
 
-  /// Electrical self-test: PCA9685 link plus per-channel register readback.
+  /// Checks the firmware's servo driver and leg channels.
   /// Returns `null` for every joint when the driver itself failed.
   Future<ServoSelfTestReport> selfTest() async {
     final data = (await request('selftest')).data;

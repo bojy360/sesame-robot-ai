@@ -1,4 +1,4 @@
-/// Joint names in firmware channel order (PCA9685 CH0-CH7).
+/// Joint names in firmware order.
 const robotJoints = ['R1', 'R2', 'L1', 'L2', 'R4', 'R3', 'L3', 'L4'];
 
 /// Mirrors firmware `MotionController::Stand()`; also the pose of the 3D
