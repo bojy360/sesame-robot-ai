@@ -186,6 +186,146 @@
 				)
 			)
 		)
+		(symbol "Device:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "R res resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "R_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Device:D_Schottky"
 			(pin_numbers
 				(hide yes)
@@ -1956,16 +2096,6 @@
 	)
 	(wire
 		(pts
-			(xy 237.49 48.26) (xy 217.17 48.26)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "3c1a162b-a89a-54d0-a372-2b62b916d87e")
-	)
-	(wire
-		(pts
 			(xy 130.81 137.16) (xy 118.11 137.16)
 		)
 		(stroke
@@ -2106,16 +2236,6 @@
 	)
 	(wire
 		(pts
-			(xy 245.11 48.26) (xy 260.35 48.26)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7dc8238f-34d8-5456-bb88-4acdfc6a370c")
-	)
-	(wire
-		(pts
 			(xy 227.33 137.16) (xy 214.63 137.16)
 		)
 		(stroke
@@ -2233,16 +2353,6 @@
 			(type default)
 		)
 		(uuid "a813ab26-fed6-5079-9c98-0a8d4c70428f")
-	)
-	(wire
-		(pts
-			(xy 193.04 62.23) (xy 193.04 66.04)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "aa622fc7-d527-542c-b598-87585d0565bc")
 	)
 	(wire
 		(pts
@@ -2604,16 +2714,6 @@
 		)
 		(uuid "1c7fd7e2-c04f-5b8d-b2ad-e3dac29ea2d7")
 	)
-	(label "MCU_5V"
-		(at 193.04 66.04 0)
-		(effects
-			(font
-				(size 1.05 1.05)
-			)
-			(justify left bottom)
-		)
-		(uuid "1f32f62d-653e-5903-b0f3-5c8d2e4f0729")
-	)
 	(label "PWM_R2"
 		(at 41.91 55.88 0)
 		(effects
@@ -2874,16 +2974,6 @@
 		)
 		(uuid "88600752-6f8d-5fcd-9260-442f637b959c")
 	)
-	(label "SERVO_5V"
-		(at 217.17 48.26 0)
-		(effects
-			(font
-				(size 1.05 1.05)
-			)
-			(justify left bottom)
-		)
-		(uuid "8e24318e-af6a-5d72-9387-312a34d9d208")
-	)
 	(label "LCD_CS_BLK"
 		(at 95.25 66.04 0)
 		(effects
@@ -2903,16 +2993,6 @@
 			(justify left bottom)
 		)
 		(uuid "949f1c4b-1f1a-5125-96b7-314fabdbcb2c")
-	)
-	(label "MCU_5V"
-		(at 260.35 48.26 0)
-		(effects
-			(font
-				(size 1.05 1.05)
-			)
-			(justify left bottom)
-		)
-		(uuid "9f1751d6-cf0e-5510-86d1-9844d03421f2")
 	)
 	(label "SERVO_5V"
 		(at 166.37 158.75 0)
@@ -3124,7 +3204,7 @@
 		)
 		(uuid "ce70ae1d-81c6-5a2a-bedc-1ed63a4e7bd2")
 	)
-	(label "MCU_5V"
+	(label "SERVO_5V"
 		(at 95.25 58.42 0)
 		(effects
 			(font
@@ -4714,83 +4794,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 193.04 62.23 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "db1ba3d7-547f-5022-9f51-6c9725b300c0")
-		(property "Reference" "#FLG004"
-			(at 193.04 58.43 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "PWR_FLAG"
-			(at 193.04 57.73 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.15 1.15)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 193.04 62.23 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 193.04 62.23 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 193.04 62.23 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "f41aec90-7c52-4a8c-89c6-cc459918c446")
-		)
-		(instances
-			(project "sesame-distro-v4.1-lite"
-				(path "/9cf116b4-8e2f-526f-8017-3b398e0f1037"
-					(reference "#FLG004")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "sesame_lite:Camera")
 		(at 241.3 114.3 0)
 		(unit 1)
@@ -4972,7 +4975,7 @@
 				)
 			)
 		)
-		(property "Value" "MP1584EN 5V 3A"
+		(property "Value" "MINI560 5V 5A"
 			(at 180.34 41.28 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4982,7 +4985,7 @@
 				)
 			)
 		)
-		(property "Footprint" "sesame_lite:MP1584EN_5V_Module_Draft"
+		(property "Footprint" "sesame_lite:MINI560_5V_Module_Draft"
 			(at 180.34 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -5036,76 +5039,95 @@
 			)
 		)
 	)
+	(wire (pts (xy 241.3 78.74) (xy 241.3 73.66)) (stroke (width 0) (type default)) (uuid "be428835-92a7-44fd-be61-5ac1b7939832"))
+	(label "C1_POS" (at 241.3 73.66 0) (effects (font (size 1.05 1.05)) (justify left bottom)) (uuid "64abfa43-c470-4008-bc5a-d8418b49d60c"))
+	(wire (pts (xy 236.22 69.85) (xy 236.22 73.66)) (stroke (width 0) (type default)) (uuid "598b0a45-7551-42c3-9fe1-e41bcb8da37e"))
+	(wire (pts (xy 246.38 69.85) (xy 246.38 73.66)) (stroke (width 0) (type default)) (uuid "0c139b2e-128d-4343-aabc-44e4a3910d45"))
+	(wire (pts (xy 236.22 73.66) (xy 246.38 73.66)) (stroke (width 0) (type default)) (uuid "e52ea9fc-0085-4ca0-9e63-d0d2868d935f"))
+	(junction (at 241.3 73.66) (diameter 0) (color 0 0 0 0) (uuid "feb69fb8-1c45-4fff-9a33-915059c01062"))
+	(wire (pts (xy 236.22 62.23) (xy 236.22 58.42)) (stroke (width 0) (type default)) (uuid "71c69509-087e-4c4e-b5f0-e2e885848611"))
+	(wire (pts (xy 246.38 62.23) (xy 246.38 58.42)) (stroke (width 0) (type default)) (uuid "8ac4345c-99d6-4924-a075-906d299c382d"))
+	(wire (pts (xy 236.22 58.42) (xy 246.38 58.42)) (stroke (width 0) (type default)) (uuid "7b84941b-0e0b-47ac-a399-ed7a401cac24"))
+	(label "SERVO_5V" (at 241.3 58.42 0) (effects (font (size 1.05 1.05)) (justify left bottom)) (uuid "a4668951-1770-4f2d-a072-df9c4ac14efc"))
 	(symbol
-		(lib_id "Device:D_Schottky")
-		(at 241.3 48.26 180)
+		(lib_id "Device:R")
+		(at 236.22 66.04 0)
 		(unit 1)
-		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "fbd226a1-2b42-5810-bb54-0efc2f232e53")
+		(uuid "71d1825c-5a9f-46af-a7d3-0510f02460bb")
+		(property "Reference" "R1"
+			(at 232.41 64.77 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "1.5R"
+			(at 232.41 67.31 0)
+			(effects (font (size 1.15 1.15)))
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical"
+			(at 236.22 66.04 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "~"
+			(at 236.22 66.04 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "1.5 ohm 1/4W THT inrush limiter for C1"
+			(at 236.22 66.04 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1" (uuid "14fee8fb-3f84-41c9-8d25-aed39f7b55a7"))
+		(pin "2" (uuid "1050fe9d-287b-41ba-8410-99e42d97c5e9"))
+		(instances
+			(project "sesame-distro-v4.1-lite"
+				(path "/9cf116b4-8e2f-526f-8017-3b398e0f1037"
+					(reference "R1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:D_Schottky")
+		(at 246.38 66.04 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "abf8deb1-ca51-4b83-b160-45ed1c75180e")
 		(property "Reference" "D1"
-			(at 241.3 43.18 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
+			(at 250.19 64.77 0)
+			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "1N5817"
-			(at 241.3 45.72 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.15 1.15)
-				)
-			)
+		(property "Value" "1N5819"
+			(at 250.19 67.31 0)
+			(effects (font (size 1.15 1.15)))
 		)
-		(property "Footprint" "Diode_THT:D_DO-41_SOD81_P7.62mm_Horizontal"
-			(at 241.3 48.26 0)
+		(property "Footprint" "Diode_THT:D_DO-41_SOD81_P2.54mm_Vertical_CathodeUp"
+			(at 246.38 66.04 0)
 			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
+			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" "https://www.vishay.com/docs/88525/1n5817.pdf"
-			(at 241.3 48.26 0)
+		(property "Datasheet" "~"
+			(at 246.38 66.04 0)
 			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
+			(effects (font (size 1.27 1.27)))
 		)
-		(property "Description" ""
-			(at 241.3 48.26 0)
+		(property "Description" "1A/25A-surge DO-41 THT Schottky discharge diode for C1"
+			(at 246.38 66.04 0)
 			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
+			(effects (font (size 1.27 1.27)))
 		)
-		(pin "2"
-			(uuid "c96375d1-baf6-45ac-ad35-9839064c1771")
-		)
-		(pin "1"
-			(uuid "7f7a8229-c7ad-408a-8624-cac67024556c")
-		)
+		(pin "1" (uuid "a069b3a9-4877-435a-9b49-5f4776e842ee"))
+		(pin "2" (uuid "499c2492-1898-462b-afb9-71eaff055d06"))
 		(instances
 			(project "sesame-distro-v4.1-lite"
 				(path "/9cf116b4-8e2f-526f-8017-3b398e0f1037"
@@ -5115,8 +5137,6 @@
 			)
 		)
 	)
-	(wire (pts (xy 241.3 78.74) (xy 241.3 73.66)) (stroke (width 0) (type default)) (uuid "be428835-92a7-44fd-be61-5ac1b7939832"))
-	(label "SERVO_5V" (at 241.3 73.66 0) (effects (font (size 1.05 1.05)) (justify left bottom)) (uuid "64abfa43-c470-4008-bc5a-d8418b49d60c"))
 	(wire (pts (xy 241.3 86.36) (xy 241.3 91.44)) (stroke (width 0) (type default)) (uuid "bc19f132-ab6e-4492-b87f-dce18c0e8c21"))
 	(label "GND" (at 241.3 91.44 0) (effects (font (size 1.05 1.05)) (justify left bottom)) (uuid "56fa3758-eb1c-4e4b-99bf-bab23952ab84"))
 	(symbol

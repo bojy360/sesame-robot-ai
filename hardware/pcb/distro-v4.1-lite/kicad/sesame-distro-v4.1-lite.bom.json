@@ -1,0 +1,583 @@
+{
+  "bom" : {
+    "excluded" : [
+      {
+        "reason" : "标了不进 BOM",
+        "ref" : "MH1",
+        "value" : "M2"
+      },
+      {
+        "reason" : "标了不进 BOM",
+        "ref" : "MH2",
+        "value" : "M2"
+      },
+      {
+        "reason" : "标了不进 BOM",
+        "ref" : "MH3",
+        "value" : "M2"
+      },
+      {
+        "reason" : "标了不进 BOM",
+        "ref" : "MH4",
+        "value" : "M2"
+      }
+    ],
+    "fromModelsOnly" : false,
+    "lines" : [
+      {
+        "category" : "电阻",
+        "description" : "1.5 ohm 1206 inrush limiter for C1",
+        "footprint" : "Resistor_SMD:R_1206_3216Metric",
+        "id" : "1.5R|Resistor_SMD:R_1206_3216Metric|1.5R · 封装 1206（英制）",
+        "mallRowNumber" : 1,
+        "missingSpecs" : [
+          "精度",
+          "功率",
+          "耐压"
+        ],
+        "modelRef" : "R1",
+        "mount" : "smd",
+        "package" : "R_1206_3216Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "数值" : "1.5"
+        },
+        "purchaseSpec" : "1.5R · 封装 1206（英制）",
+        "purchaseTitle" : "1206-1.5R",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "R1"
+        ],
+        "side" : "top",
+        "value" : "1.5R"
+      },
+      {
+        "category" : "二极管",
+        "description" : "3A 40V Schottky discharge diode for C1",
+        "footprint" : "Diode_SMD:D_SMA",
+        "id" : "SS34|Diode_SMD:D_SMA|SS34 · D_SMA",
+        "mallRowNumber" : 2,
+        "missingSpecs" : [
+          "二极管类型",
+          "反向耐压",
+          "额定电流",
+          "正向压降"
+        ],
+        "modelRef" : "D1",
+        "mount" : "smd",
+        "package" : "D_SMA",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+
+        },
+        "purchaseSpec" : "SS34 · D_SMA",
+        "purchaseTitle" : "SS34",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "D1"
+        ],
+        "side" : "top",
+        "value" : "SS34"
+      },
+      {
+        "category" : "芯片",
+        "description" : "18 x 23.5 mm; USB facing right; reflow land positions from mirrored drawing and nominal pitch; confirm sample",
+        "footprint" : "sesame_lite:SuperMini_Rear_GPIO_Draft",
+        "id" : "ESP32-S3 SuperMini|sesame_lite:SuperMini_Rear_GPIO_Draft|ESP32-S3 SuperMini · SuperMini_Rear_GPIO_Draft",
+        "mallRowNumber" : 3,
+        "missingSpecs" : [
+          "完整订货型号",
+          "供电范围",
+          "型号后缀/版本"
+        ],
+        "modelRef" : "U1",
+        "mount" : "smd",
+        "package" : "SuperMini_Rear_GPIO_Draft",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+
+        },
+        "purchaseSpec" : "ESP32-S3 SuperMini · SuperMini_Rear_GPIO_Draft",
+        "purchaseTitle" : "ESP32-S3 SuperMini",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "U1"
+        ],
+        "side" : "top",
+        "value" : "ESP32-S3 SuperMini"
+      },
+      {
+        "category" : "芯片",
+        "description" : "Fixed 5 V MINI560 5A module (TOUGLESY)",
+        "footprint" : "sesame_lite:MINI560_5V_Module_Draft",
+        "id" : "MINI560 5V 5A|sesame_lite:MINI560_5V_Module_Draft|MINI560 5V 5A · MINI560_5V_Module_Draft",
+        "mallRowNumber" : 4,
+        "missingSpecs" : [
+          "完整订货型号",
+          "供电范围",
+          "型号后缀/版本"
+        ],
+        "modelRef" : "U2",
+        "mount" : "tht",
+        "package" : "MINI560_5V_Module_Draft",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+
+        },
+        "purchaseSpec" : "MINI560 5V 5A · MINI560_5V_Module_Draft",
+        "purchaseTitle" : "MINI560 5V 5A",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "U2"
+        ],
+        "side" : "top",
+        "value" : "MINI560 5V 5A"
+      },
+      {
+        "category" : "连接器",
+        "description" : "JST XH series connector, B2B-XH-A",
+        "footprint" : "sesame_lite:JST_XH_2P_TailEdge",
+        "id" : "BAT 2S|sesame_lite:JST_XH_2P_TailEdge|BAT 2S · JST_XH_2P_TailEdge",
+        "mallRowNumber" : 5,
+        "missingSpecs" : [
+          "针数/排数",
+          "间距",
+          "公母/接口类型",
+          "插接方向",
+          "额定电压",
+          "额定电流",
+          "配套端子/插头"
+        ],
+        "modelRef" : "CN1",
+        "mount" : "tht",
+        "package" : "JST_XH_2P_TailEdge",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+
+        },
+        "purchaseSpec" : "BAT 2S · JST_XH_2P_TailEdge",
+        "purchaseTitle" : "BAT 2S",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "CN1"
+        ],
+        "side" : "top",
+        "value" : "BAT 2S"
+      },
+      {
+        "category" : "连接器",
+        "description" : "JST ZH series connector, B2B-ZR",
+        "footprint" : "sesame_lite:JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical_Ring020_Silk015",
+        "id" : "CAM 5V|sesame_lite:JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical_Ring020_Silk015|CAM 5V · JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical_Ring020_Silk015 · 针数/排数 1x02 · 间距 1.50mm · 插接方向 立式",
+        "mallRowNumber" : 6,
+        "missingSpecs" : [
+          "公母/接口类型",
+          "额定电压",
+          "额定电流",
+          "配套端子/插头"
+        ],
+        "modelRef" : "CN2",
+        "mount" : "tht",
+        "package" : "JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical_Ring020_Silk015",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "插接方向" : "立式",
+          "针数/排数" : "1x02",
+          "间距" : "1.50mm"
+        },
+        "purchaseSpec" : "CAM 5V · JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical_Ring020_Silk015 · 针数/排数 1x02 · 间距 1.50mm · 插接方向 立式",
+        "purchaseTitle" : "CAM 5V · 针数/排数 1x02 · 间距 1.50mm · 插接方向 立式",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "CN2"
+        ],
+        "side" : "top",
+        "value" : "CAM 5V"
+      },
+      {
+        "category" : "连接器",
+        "description" : "JST ZH series connector, B7B-ZR",
+        "footprint" : "sesame_lite:JST_ZH_B7B-ZR_1x07_P1.50mm_Vertical_Ring020_Silk015",
+        "id" : "DISPLAY ZH 7P|sesame_lite:JST_ZH_B7B-ZR_1x07_P1.50mm_Vertical_Ring020_Silk015|DISPLAY ZH 7P · JST_ZH_B7B-ZR_1x07_P1.50mm_Vertical_Ring020_Silk015 · 针数/排数 1x07 · 间距 1.50mm · 插接方向 立式",
+        "mallRowNumber" : 7,
+        "missingSpecs" : [
+          "公母/接口类型",
+          "额定电压",
+          "额定电流",
+          "配套端子/插头"
+        ],
+        "modelRef" : "J1",
+        "mount" : "tht",
+        "package" : "JST_ZH_B7B-ZR_1x07_P1.50mm_Vertical_Ring020_Silk015",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "插接方向" : "立式",
+          "针数/排数" : "1x07",
+          "间距" : "1.50mm"
+        },
+        "purchaseSpec" : "DISPLAY ZH 7P · JST_ZH_B7B-ZR_1x07_P1.50mm_Vertical_Ring020_Silk015 · 针数/排数 1x07 · 间距 1.50mm · 插接方向 立式",
+        "purchaseTitle" : "DISPLAY ZH 7P · 针数/排数 1x07 · 间距 1.50mm · 插接方向 立式",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "J1"
+        ],
+        "side" : "top",
+        "value" : "DISPLAY ZH 7P"
+      },
+      {
+        "category" : "排针",
+        "description" : "3 pin servo header, 2.54mm pitch",
+        "footprint" : "sesame_lite:ServoHeader_1x03_Dense",
+        "id" : "R1|sesame_lite:ServoHeader_1x03_Dense|R1 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "mallRowNumber" : 8,
+        "missingSpecs" : [
+          "间距",
+          "公母/接口类型",
+          "插接方向",
+          "额定电压",
+          "额定电流",
+          "配套端子/插头"
+        ],
+        "modelRef" : "S0",
+        "mount" : "tht",
+        "package" : "ServoHeader_1x03_Dense",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "针数/排数" : "1x03"
+        },
+        "purchaseSpec" : "R1 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "purchaseTitle" : "R1 · 针数/排数 1x03",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "S0"
+        ],
+        "side" : "top",
+        "value" : "R1"
+      },
+      {
+        "category" : "排针",
+        "description" : "3 pin servo header, 2.54mm pitch",
+        "footprint" : "sesame_lite:ServoHeader_1x03_Dense",
+        "id" : "R2|sesame_lite:ServoHeader_1x03_Dense|R2 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "mallRowNumber" : 9,
+        "missingSpecs" : [
+          "间距",
+          "公母/接口类型",
+          "插接方向",
+          "额定电压",
+          "额定电流",
+          "配套端子/插头"
+        ],
+        "modelRef" : "S1",
+        "mount" : "tht",
+        "package" : "ServoHeader_1x03_Dense",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "针数/排数" : "1x03"
+        },
+        "purchaseSpec" : "R2 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "purchaseTitle" : "R2 · 针数/排数 1x03",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "S1"
+        ],
+        "side" : "top",
+        "value" : "R2"
+      },
+      {
+        "category" : "排针",
+        "description" : "3 pin servo header, 2.54mm pitch",
+        "footprint" : "sesame_lite:ServoHeader_1x03_Dense",
+        "id" : "L1|sesame_lite:ServoHeader_1x03_Dense|L1 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "mallRowNumber" : 10,
+        "missingSpecs" : [
+          "间距",
+          "公母/接口类型",
+          "插接方向",
+          "额定电压",
+          "额定电流",
+          "配套端子/插头"
+        ],
+        "modelRef" : "S2",
+        "mount" : "tht",
+        "package" : "ServoHeader_1x03_Dense",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "针数/排数" : "1x03"
+        },
+        "purchaseSpec" : "L1 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "purchaseTitle" : "L1 · 针数/排数 1x03",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "S2"
+        ],
+        "side" : "top",
+        "value" : "L1"
+      },
+      {
+        "category" : "排针",
+        "description" : "3 pin servo header, 2.54mm pitch",
+        "footprint" : "sesame_lite:ServoHeader_1x03_Dense",
+        "id" : "L2|sesame_lite:ServoHeader_1x03_Dense|L2 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "mallRowNumber" : 11,
+        "missingSpecs" : [
+          "间距",
+          "公母/接口类型",
+          "插接方向",
+          "额定电压",
+          "额定电流",
+          "配套端子/插头"
+        ],
+        "modelRef" : "S3",
+        "mount" : "tht",
+        "package" : "ServoHeader_1x03_Dense",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "针数/排数" : "1x03"
+        },
+        "purchaseSpec" : "L2 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "purchaseTitle" : "L2 · 针数/排数 1x03",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "S3"
+        ],
+        "side" : "top",
+        "value" : "L2"
+      },
+      {
+        "category" : "排针",
+        "description" : "3 pin servo header, 2.54mm pitch",
+        "footprint" : "sesame_lite:ServoHeader_1x03_Dense",
+        "id" : "R4|sesame_lite:ServoHeader_1x03_Dense|R4 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "mallRowNumber" : 12,
+        "missingSpecs" : [
+          "间距",
+          "公母/接口类型",
+          "插接方向",
+          "额定电压",
+          "额定电流",
+          "配套端子/插头"
+        ],
+        "modelRef" : "S4",
+        "mount" : "tht",
+        "package" : "ServoHeader_1x03_Dense",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "针数/排数" : "1x03"
+        },
+        "purchaseSpec" : "R4 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "purchaseTitle" : "R4 · 针数/排数 1x03",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "S4"
+        ],
+        "side" : "top",
+        "value" : "R4"
+      },
+      {
+        "category" : "排针",
+        "description" : "3 pin servo header, 2.54mm pitch",
+        "footprint" : "sesame_lite:ServoHeader_1x03_Dense",
+        "id" : "R3|sesame_lite:ServoHeader_1x03_Dense|R3 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "mallRowNumber" : 13,
+        "missingSpecs" : [
+          "间距",
+          "公母/接口类型",
+          "插接方向",
+          "额定电压",
+          "额定电流",
+          "配套端子/插头"
+        ],
+        "modelRef" : "S5",
+        "mount" : "tht",
+        "package" : "ServoHeader_1x03_Dense",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "针数/排数" : "1x03"
+        },
+        "purchaseSpec" : "R3 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "purchaseTitle" : "R3 · 针数/排数 1x03",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "S5"
+        ],
+        "side" : "top",
+        "value" : "R3"
+      },
+      {
+        "category" : "排针",
+        "description" : "3 pin servo header, 2.54mm pitch",
+        "footprint" : "sesame_lite:ServoHeader_1x03_Dense",
+        "id" : "L3|sesame_lite:ServoHeader_1x03_Dense|L3 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "mallRowNumber" : 14,
+        "missingSpecs" : [
+          "间距",
+          "公母/接口类型",
+          "插接方向",
+          "额定电压",
+          "额定电流",
+          "配套端子/插头"
+        ],
+        "modelRef" : "S6",
+        "mount" : "tht",
+        "package" : "ServoHeader_1x03_Dense",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "针数/排数" : "1x03"
+        },
+        "purchaseSpec" : "L3 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "purchaseTitle" : "L3 · 针数/排数 1x03",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "S6"
+        ],
+        "side" : "top",
+        "value" : "L3"
+      },
+      {
+        "category" : "排针",
+        "description" : "3 pin servo header, 2.54mm pitch",
+        "footprint" : "sesame_lite:ServoHeader_1x03_Dense",
+        "id" : "L4|sesame_lite:ServoHeader_1x03_Dense|L4 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "mallRowNumber" : 15,
+        "missingSpecs" : [
+          "间距",
+          "公母/接口类型",
+          "插接方向",
+          "额定电压",
+          "额定电流",
+          "配套端子/插头"
+        ],
+        "modelRef" : "S7",
+        "mount" : "tht",
+        "package" : "ServoHeader_1x03_Dense",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "针数/排数" : "1x03"
+        },
+        "purchaseSpec" : "L4 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "purchaseTitle" : "L4 · 针数/排数 1x03",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "S7"
+        ],
+        "side" : "top",
+        "value" : "L4"
+      },
+      {
+        "category" : "排针",
+        "description" : "3 pin servo header, 2.54mm pitch",
+        "footprint" : "sesame_lite:ServoHeader_1x03_Dense",
+        "id" : "PAN|sesame_lite:ServoHeader_1x03_Dense|PAN · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "mallRowNumber" : 16,
+        "missingSpecs" : [
+          "间距",
+          "公母/接口类型",
+          "插接方向",
+          "额定电压",
+          "额定电流",
+          "配套端子/插头"
+        ],
+        "modelRef" : "S8",
+        "mount" : "tht",
+        "package" : "ServoHeader_1x03_Dense",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "针数/排数" : "1x03"
+        },
+        "purchaseSpec" : "PAN · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "purchaseTitle" : "PAN · 针数/排数 1x03",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "S8"
+        ],
+        "side" : "top",
+        "value" : "PAN"
+      },
+      {
+        "category" : "排针",
+        "description" : "3 pin servo header, 2.54mm pitch",
+        "footprint" : "sesame_lite:ServoHeader_1x03_Dense",
+        "id" : "TILT|sesame_lite:ServoHeader_1x03_Dense|TILT · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "mallRowNumber" : 17,
+        "missingSpecs" : [
+          "间距",
+          "公母/接口类型",
+          "插接方向",
+          "额定电压",
+          "额定电流",
+          "配套端子/插头"
+        ],
+        "modelRef" : "S9",
+        "mount" : "tht",
+        "package" : "ServoHeader_1x03_Dense",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "针数/排数" : "1x03"
+        },
+        "purchaseSpec" : "TILT · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "purchaseTitle" : "TILT · 针数/排数 1x03",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "S9"
+        ],
+        "side" : "top",
+        "value" : "TILT"
+      },
+      {
+        "category" : "焊盘",
+        "datasheet" : "https://na.industrial.panasonic.com/products/capacitors/aluminum-electrolytic-capacitors/lineup/aluminum-electrolytic-capacitors-radial-lead-type/series/83367/model/83608",
+        "description" : "Low impedance radial electrolytic",
+        "footprint" : "sesame_lite:ServoBulkCap_WirePads_P3.50mm",
+        "id" : "1000uF 10V|sesame_lite:ServoBulkCap_WirePads_P3.50mm|1000uF 10V · ServoBulkCap_WirePads_P3.50mm · 板上焊线位置，无独立元件；按连接需求购买导线",
+        "mallRowNumber" : 18,
+        "missingSpecs" : [
+          "线径"
+        ],
+        "modelRef" : "C1",
+        "mount" : "tht",
+        "package" : "ServoBulkCap_WirePads_P3.50mm",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+
+        },
+        "purchaseSpec" : "1000uF 10V · ServoBulkCap_WirePads_P3.50mm · 板上焊线位置，无独立元件；按连接需求购买导线",
+        "purchaseTitle" : "1000uF 10V",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "C1"
+        ],
+        "side" : "top",
+        "value" : "1000uF 10V"
+      }
+    ]
+  },
+  "materials" : {
+
+  },
+  "parts" : {
+
+  },
+  "products" : {
+
+  },
+  "version" : 1
+}
