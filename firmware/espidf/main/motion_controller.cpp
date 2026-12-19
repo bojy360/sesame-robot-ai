@@ -21,6 +21,42 @@ constexpr uint32_t kServoMaxSpeedDps = CONFIG_SESAME_SERVO_MAX_SPEED_DPS;
 // One step per 20 ms servo PWM period; faster updates cannot move the servo.
 constexpr uint32_t kServoStepMs = 20;
 
+// Safe logical hip ranges measured on the widened Sesame top cover & inner frame
+// (Sesame小蛛机器人-PCB无云台.aimech):
+//   R1: top cover hit at 89 deg, inner frame hit at 154 deg -> [96, 150]
+//   R2: top cover hit at 91 deg, inner frame hit at  29 deg -> [34,  84]
+//   L1: top cover hit at 91 deg, inner frame hit at  26 deg -> [30,  84]
+//   L2: top cover hit at 89 deg, inner frame hit at 151 deg -> [96, 146]
+// Leaves >= 4 deg clearance to avoid stalling MG90S servos against the shell.
+constexpr int kR1Min = 96, kR1Max = 150;
+constexpr int kR2Min = 34, kR2Max = 84;
+constexpr int kL1Min = 30, kL1Max = 84;
+constexpr int kL2Min = 96, kL2Max = 146;
+
+constexpr int SafeMinAngle(Joint joint) {
+    switch (joint) {
+        case Joint::R1: return kR1Min;
+        case Joint::R2: return kR2Min;
+        case Joint::L1: return kL1Min;
+        case Joint::L2: return kL2Min;
+        default: return 0;
+    }
+}
+
+constexpr int SafeMaxAngle(Joint joint) {
+    switch (joint) {
+        case Joint::R1: return kR1Max;
+        case Joint::R2: return kR2Max;
+        case Joint::L1: return kL1Max;
+        case Joint::L2: return kL2Max;
+        default: return 180;
+    }
+}
+
+constexpr int ClampJointAngle(Joint joint, int angle) {
+    return std::clamp(angle, SafeMinAngle(joint), SafeMaxAngle(joint));
+}
+
 }  // namespace
 
 const char* MotionCommandName(MotionCommand command) {
@@ -256,7 +292,7 @@ bool MotionController::Set(std::initializer_list<JointTarget> targets, bool ease
     std::array<const JointTarget*, kJointCount> failed{};
     size_t failed_count = 0;
     auto set_angle = [&](const JointTarget& target, int angle, bool final_step) {
-        const esp_err_t error = servos_.SetAngle(target.joint, angle);
+        const esp_err_t error = servos_.SetAngle(target.joint, ClampJointAngle(target.joint, angle));
         if (error != ESP_OK && final_step) {
             ESP_LOGE(kLogTag, "set %s failed: %s", JointName(target.joint),
                      esp_err_to_name(error));
@@ -275,18 +311,19 @@ bool MotionController::Set(std::initializer_list<JointTarget> targets, bool ease
     size_t ramp_count = 0;
     int max_delta = 0;
     for (const JointTarget& target : targets) {
+        const int clamped_target = ClampJointAngle(target.joint, target.angle);
         const int from = servos_.LastLogicalAngle(target.joint);
         if (ease && kServoMaxSpeedDps > 0 && from >= 0 && ramp_count < ramps.size()) {
-            if (from == target.angle) {
+            if (from == clamped_target) {
                 // Nothing to move; rewrite it anyway so the frame stays complete.
-                set_angle(target, target.angle, true);
+                set_angle(target, clamped_target, true);
                 continue;
             }
             ramps[ramp_count++] = {&target, from};
-            max_delta = std::max(max_delta, std::abs(target.angle - from));
+            max_delta = std::max(max_delta, std::abs(clamped_target - from));
             continue;
         }
-        set_angle(target, target.angle, true);
+        set_angle(target, clamped_target, true);
         if (!DelayInterruptible(servo_stagger_ms_)) return false;
     }
 
@@ -301,8 +338,9 @@ bool MotionController::Set(std::initializer_list<JointTarget> targets, bool ease
             const float eased = t * t * (3.0f - 2.0f * t);
             for (size_t i = 0; i < ramp_count; ++i) {
                 const Ramp& ramp = ramps[i];
+                const int target_angle = ClampJointAngle(ramp.target->joint, ramp.target->angle);
                 const int angle = ramp.from + static_cast<int>(std::lround(
-                    (ramp.target->angle - ramp.from) * eased));
+                    (target_angle - ramp.from) * eased));
                 set_angle(*ramp.target, angle, step == steps);
             }
             if (!DelayInterruptible(kServoStepMs)) return false;
@@ -312,7 +350,8 @@ bool MotionController::Set(std::initializer_list<JointTarget> targets, bool ease
     // Retry once the other legs have stopped drawing inrush current.
     bool ok = true;
     for (size_t i = 0; i < failed_count; ++i) {
-        const esp_err_t error = servos_.SetAngle(failed[i]->joint, failed[i]->angle);
+        const esp_err_t error = servos_.SetAngle(
+            failed[i]->joint, ClampJointAngle(failed[i]->joint, failed[i]->angle));
         if (error != ESP_OK) {
             ESP_LOGE(kLogTag, "retry %s failed: %s", JointName(failed[i]->joint),
                      esp_err_to_name(error));
@@ -323,7 +362,7 @@ bool MotionController::Set(std::initializer_list<JointTarget> targets, bool ease
 }
 
 bool MotionController::Rest() {
-    return Set({{Joint::R1, 90}, {Joint::R2, 90}, {Joint::L1, 90}, {Joint::L2, 90},
+    return Set({{Joint::R1, kR1Min}, {Joint::R2, kR2Max}, {Joint::L1, kL1Max}, {Joint::L2, kL2Min},
                 {Joint::R4, 90}, {Joint::R3, 90}, {Joint::L3, 90}, {Joint::L4, 90}},
                true);
 }
@@ -340,9 +379,9 @@ void MotionController::TestJoint(Joint joint) {
     constexpr int kSwingDegrees = 20;
     constexpr uint32_t kStepMs = 250;
     const int last = servos_.LastLogicalAngle(joint);
-    const int center = last >= 0 ? last : 90;
-    const int high = std::min(center + kSwingDegrees, 180);
-    const int low = std::max(center - kSwingDegrees, 0);
+    const int center = ClampJointAngle(joint, last >= 0 ? last : 90);
+    const int high = std::min(center + kSwingDegrees, SafeMaxAngle(joint));
+    const int low = std::max(center - kSwingDegrees, SafeMinAngle(joint));
     for (int cycle = 0; cycle < 2; ++cycle) {
         for (const int angle : {center, high, center, low}) {
             if (!Set({{joint, angle}}, true) || !DelayInterruptible(kStepMs)) return;
@@ -357,7 +396,7 @@ void MotionController::FinishLocomotion() {
 
 void MotionController::Wave() {
     if (!Stand() || !DelayInterruptible(200)) return;
-    if (!Set({{Joint::R4, 80}, {Joint::L3, 180}, {Joint::L2, 90}, {Joint::R1, 100}}) ||
+    if (!Set({{Joint::R4, 80}, {Joint::L3, 180}, {Joint::L2, kL2Min}, {Joint::R1, 100}}) ||
         !DelayInterruptible(200)) return;
     if (!Set({{Joint::L3, 180}}) || !DelayInterruptible(300)) return;
     for (int i = 0; i < 4; ++i) {
@@ -368,7 +407,7 @@ void MotionController::Wave() {
 }
 
 void MotionController::Dance() {
-    if (!Set({{Joint::R1, 90}, {Joint::R2, 90}, {Joint::L1, 90}, {Joint::L2, 90},
+    if (!Set({{Joint::R1, kR1Min}, {Joint::R2, kR2Max}, {Joint::L1, kL1Max}, {Joint::L2, kL2Min},
               {Joint::R4, 160}, {Joint::R3, 160}, {Joint::L3, 10}, {Joint::L4, 10}}) ||
         !DelayInterruptible(300)) return;
     for (int i = 0; i < 5; ++i) {
@@ -385,22 +424,22 @@ void MotionController::Swim() {
     for (int i = 0; i < 4; ++i) {
         if (!Set({{Joint::R1, 135}, {Joint::R2, 45}, {Joint::L1, 45}, {Joint::L2, 135}}) ||
             !DelayInterruptible(400)) return;
-        if (!Set({{Joint::R1, 90}, {Joint::R2, 90}, {Joint::L1, 90}, {Joint::L2, 90}}) ||
+        if (!Set({{Joint::R1, kR1Min}, {Joint::R2, kR2Max}, {Joint::L1, kL1Max}, {Joint::L2, kL2Min}}) ||
             !DelayInterruptible(400)) return;
     }
     Stand();
 }
 
 void MotionController::Point() {
-    if (!Set({{Joint::L2, 90}, {Joint::R1, 135}, {Joint::R2, 100}, {Joint::L4, 180},
-              {Joint::L1, 25}, {Joint::L3, 145}, {Joint::R4, 80}, {Joint::R3, 170}}) ||
+    if (!Set({{Joint::L2, kL2Min}, {Joint::R1, 135}, {Joint::R2, kR2Max}, {Joint::L4, 180},
+              {Joint::L1, kL1Min}, {Joint::L3, 145}, {Joint::R4, 80}, {Joint::R3, 170}}) ||
         !DelayInterruptible(2000)) return;
     Stand();
 }
 
 void MotionController::Pushup() {
     if (!Stand() || !DelayInterruptible(200)) return;
-    if (!Set({{Joint::L1, 0}, {Joint::R1, 180}, {Joint::L3, 90}, {Joint::R3, 90}}) ||
+    if (!Set({{Joint::L1, kL1Min}, {Joint::R1, kR1Max}, {Joint::L3, 90}, {Joint::R3, 90}}) ||
         !DelayInterruptible(500)) return;
     for (int i = 0; i < 4; ++i) {
         if (!Set({{Joint::L3, 0}, {Joint::R3, 180}}) || !DelayInterruptible(600)) return;
@@ -411,8 +450,8 @@ void MotionController::Pushup() {
 
 void MotionController::Bow() {
     if (!Stand() || !DelayInterruptible(200)) return;
-    if (!Set({{Joint::L1, 0}, {Joint::R1, 180}, {Joint::L3, 0}, {Joint::R3, 180},
-              {Joint::L2, 180}, {Joint::R2, 0}, {Joint::R4, 0}, {Joint::L4, 180}}) ||
+    if (!Set({{Joint::L1, kL1Min}, {Joint::R1, kR1Max}, {Joint::L3, 0}, {Joint::R3, 180},
+              {Joint::L2, kL2Max}, {Joint::R2, kR2Min}, {Joint::R4, 0}, {Joint::L4, 180}}) ||
         !DelayInterruptible(600)) return;
     if (!Set({{Joint::L3, 90}, {Joint::R3, 90}}) || !DelayInterruptible(3000)) return;
     Stand();
@@ -420,8 +459,8 @@ void MotionController::Bow() {
 
 void MotionController::Cute() {
     if (!Stand() || !DelayInterruptible(200)) return;
-    if (!Set({{Joint::L2, 160}, {Joint::R2, 20}, {Joint::R4, 180}, {Joint::L4, 0},
-              {Joint::L1, 0}, {Joint::R1, 180}, {Joint::L3, 180}, {Joint::R3, 0}}) ||
+    if (!Set({{Joint::L2, kL2Max}, {Joint::R2, kR2Min}, {Joint::R4, 180}, {Joint::L4, 0},
+              {Joint::L1, kL1Min}, {Joint::R1, kR1Max}, {Joint::L3, 180}, {Joint::R3, 0}}) ||
         !DelayInterruptible(200)) return;
     for (int i = 0; i < 5; ++i) {
         if (!Set({{Joint::R4, 180}, {Joint::L4, 45}}) || !DelayInterruptible(300)) return;
@@ -432,7 +471,7 @@ void MotionController::Cute() {
 
 void MotionController::Freaky() {
     if (!Stand() || !DelayInterruptible(200)) return;
-    if (!Set({{Joint::L1, 0}, {Joint::R1, 180}, {Joint::L2, 180}, {Joint::R2, 0},
+    if (!Set({{Joint::L1, kL1Min}, {Joint::R1, kR1Max}, {Joint::L2, kL2Max}, {Joint::R2, kR2Min},
               {Joint::R4, 90}, {Joint::R3, 0}}) || !DelayInterruptible(200)) return;
     for (int i = 0; i < 3; ++i) {
         if (!Set({{Joint::R3, 25}}) || !DelayInterruptible(400)) return;
@@ -443,7 +482,7 @@ void MotionController::Freaky() {
 
 void MotionController::Worm() {
     if (!Stand() || !DelayInterruptible(200)) return;
-    if (!Set({{Joint::R1, 180}, {Joint::R2, 0}, {Joint::L1, 0}, {Joint::L2, 180},
+    if (!Set({{Joint::R1, kR1Max}, {Joint::R2, kR2Min}, {Joint::L1, kL1Min}, {Joint::L2, kL2Max},
               {Joint::R4, 90}, {Joint::R3, 90}, {Joint::L3, 90}, {Joint::L4, 90}}) ||
         !DelayInterruptible(200)) return;
     for (int i = 0; i < 5; ++i) {
@@ -458,7 +497,7 @@ void MotionController::Worm() {
 void MotionController::Shake() {
     if (!Stand() || !DelayInterruptible(200)) return;
     if (!Set({{Joint::R1, 135}, {Joint::L1, 45}, {Joint::L3, 90}, {Joint::R3, 90},
-              {Joint::L2, 90}, {Joint::R2, 90}}) || !DelayInterruptible(200)) return;
+              {Joint::L2, kL2Min}, {Joint::R2, kR2Max}}) || !DelayInterruptible(200)) return;
     for (int i = 0; i < 5; ++i) {
         if (!Set({{Joint::R4, 45}, {Joint::L4, 135}}) || !DelayInterruptible(300)) return;
         if (!Set({{Joint::R4, 0}, {Joint::L4, 180}}) || !DelayInterruptible(300)) return;
@@ -482,7 +521,7 @@ void MotionController::Dead() {
 
 void MotionController::Crab() {
     if (!Stand() || !DelayInterruptible(200)) return;
-    if (!Set({{Joint::R1, 90}, {Joint::R2, 90}, {Joint::L1, 90}, {Joint::L2, 90},
+    if (!Set({{Joint::R1, kR1Min}, {Joint::R2, kR2Max}, {Joint::L1, kL1Max}, {Joint::L2, kL2Min},
               {Joint::R4, 0}, {Joint::R3, 180}, {Joint::L3, 45}, {Joint::L4, 135}})) return;
     for (int i = 0; i < 5; ++i) {
         if (!Set({{Joint::R4, 45}, {Joint::R3, 135}, {Joint::L3, 0}, {Joint::L4, 180}}) ||
@@ -505,7 +544,7 @@ void MotionController::Trot(uint8_t cycles, bool forward) {
     // quick steps keep the body steadier than long ones and still cover
     // ground; the hips swing about as in the original stride (front hips
     // either side of stand, rear hips from stand to ahead), scaled to kStep.
-    constexpr int kStep = 20;
+    constexpr int kStep = 15;
     const int r1_swing = forward ? 135 + kStep : 135 - kStep;
     const int r1_push = forward ? 135 - kStep : 135 + kStep;
     const int l1_swing = forward ? 45 - kStep : 45 + kStep;
@@ -548,7 +587,7 @@ void MotionController::CreepTurn(uint8_t cycles, bool left) {
         int foot_down;
         int foot_up;
     };
-    constexpr int kTurnStep = 40;
+    constexpr int kTurnStep = 22;
     constexpr std::array<Leg, 4> kCounterclockwise = {{
         {Joint::R2, 45, Joint::R4, 0, 45},     // Rear right.
         {Joint::R1, 135, Joint::R3, 180, 135}, // Front right.
