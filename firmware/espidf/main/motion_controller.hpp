@@ -98,7 +98,7 @@ private:
     bool Stand();
     void WalkForward(uint8_t cycles);
     void WalkBackward(uint8_t cycles);
-    void Trot(uint8_t cycles, bool forward);
+    void CreepWalk(uint8_t cycles, bool forward);
     void TurnLeft(uint8_t cycles);
     void TurnRight(uint8_t cycles);
     void CreepTurn(uint8_t cycles, bool left);

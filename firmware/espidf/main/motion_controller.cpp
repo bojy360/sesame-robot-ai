@@ -532,38 +532,69 @@ void MotionController::Crab() {
     Stand();
 }
 
-void MotionController::WalkForward(uint8_t cycles) { Trot(cycles, true); }
+void MotionController::WalkForward(uint8_t cycles) { CreepWalk(cycles, true); }
 
-void MotionController::WalkBackward(uint8_t cycles) { Trot(cycles, false); }
+void MotionController::WalkBackward(uint8_t cycles) { CreepWalk(cycles, false); }
 
-void MotionController::Trot(uint8_t cycles, bool forward) {
-    // Diagonal pairs take turns: front right with rear left (feet R3, L4) and
-    // rear right with front left (feet R4, L3). A pair lifts and swings while
-    // the other pair pushes, and it sets down before the other pair lifts, so
-    // the body always stands on a whole diagonal, never on one side. Short
-    // quick steps keep the body steadier than long ones and still cover
-    // ground; the hips swing about as in the original stride (front hips
-    // either side of stand, rear hips from stand to ahead), scaled to kStep.
-    constexpr int kStep = 15;
-    const int r1_swing = forward ? 135 + kStep : 135 - kStep;
-    const int r1_push = forward ? 135 - kStep : 135 + kStep;
-    const int l1_swing = forward ? 45 - kStep : 45 + kStep;
-    const int l1_push = forward ? 45 + kStep : 45 - kStep;
-    const int r2_swing = forward ? 45 + kStep : 45;
-    const int r2_push = forward ? 45 : 45 + kStep;
-    const int l2_swing = forward ? 135 - kStep : 135;
-    const int l2_push = forward ? 135 : 135 - kStep;
+void MotionController::CreepWalk(uint8_t cycles, bool forward) {
+    // One leg steps at a time so three feet always carry the body, and all four
+    // feet stay planted while pushing the body forward or backward. This avoids
+    // the tipping and slipping of a two-foot diagonal trot on smooth floors.
+    // Centers sit slightly toward the sides so front and rear legs share the
+    // same full 44-degree stride inside the shell's safe hip limits.
+    struct Leg {
+        Joint hip;
+        int hip_center;
+        int forward_sign;
+        Joint foot;
+        int foot_down;
+        int foot_up;
+    };
+    constexpr int kWalkStep = 44;
+    constexpr int kQuarterStep = kWalkStep / 4;
+    // Quadruped crawl order: rear then front on each side.
+    constexpr std::array<Leg, 4> kForwardOrder = {{
+        {Joint::R2, 59, +1, Joint::R4, 0, 45},     // Rear right.
+        {Joint::R1, 124, +1, Joint::R3, 180, 135}, // Front right.
+        {Joint::L2, 121, -1, Joint::L4, 180, 135}, // Rear left.
+        {Joint::L1, 56, -1, Joint::L3, 0, 45},     // Front left.
+    }};
+    std::array<Leg, 4> legs = kForwardOrder;
+    if (!forward) std::reverse(legs.begin(), legs.end());
+    const int direction = forward ? 1 : -1;
+
+    // Offset along the travel direction: the next leg to step starts furthest
+    // behind and the one that just stepped sits furthest ahead.
+    std::array<int, 4> offset{};
+    for (size_t i = 0; i < legs.size(); ++i) {
+        offset[i] = (static_cast<int>(i) - 2) * kQuarterStep;
+    }
+    auto hip = [&](size_t i) {
+        return JointTarget{
+            legs[i].hip,
+            legs[i].hip_center + legs[i].forward_sign * direction * offset[i],
+        };
+    };
+    auto drift = [&]() {
+        // Ease so all four grounded hips push the body together.
+        return Set({hip(0), hip(1), hip(2), hip(3)}, true) &&
+               DelayInterruptible(frame_delay_ms_);
+    };
+
+    // Settle into the staggered stance with every foot down.
+    if (!Set({hip(0), hip(1), hip(2), hip(3)}, true) ||
+        !DelayInterruptible(frame_delay_ms_)) return;
+
     for (uint8_t i = 0; cycles == MotionRequest::kWalkUntilStopped || i < cycles; ++i) {
-        if (!Set({{Joint::R3, 135}, {Joint::L4, 135}}) || !DelayInterruptible(frame_delay_ms_)) return;
-        if (!Set({{Joint::R1, r1_swing}, {Joint::L2, l2_swing}, {Joint::R2, r2_push},
-                  {Joint::L1, l1_push}}) ||
-            !DelayInterruptible(frame_delay_ms_)) return;
-        if (!Set({{Joint::R3, 180}, {Joint::L4, 180}}) || !DelayInterruptible(frame_delay_ms_)) return;
-        if (!Set({{Joint::R4, 45}, {Joint::L3, 45}}) || !DelayInterruptible(frame_delay_ms_)) return;
-        if (!Set({{Joint::R2, r2_swing}, {Joint::L1, l1_swing}, {Joint::R1, r1_push},
-                  {Joint::L2, l2_push}}) ||
-            !DelayInterruptible(frame_delay_ms_)) return;
-        if (!Set({{Joint::R4, 0}, {Joint::L3, 0}}) || !DelayInterruptible(frame_delay_ms_)) return;
+        for (size_t step = 0; step < legs.size(); ++step) {
+            const Leg& leg = legs[step];
+            if (!Set({{leg.foot, leg.foot_up}}) || !DelayInterruptible(frame_delay_ms_)) return;
+            offset[step] = kWalkStep / 2;
+            if (!Set({hip(step)}) || !DelayInterruptible(frame_delay_ms_)) return;
+            if (!Set({{leg.foot, leg.foot_down}}) || !DelayInterruptible(frame_delay_ms_)) return;
+            for (int& value : offset) value -= kQuarterStep;
+            if (!drift()) return;
+        }
     }
     FinishLocomotion();
 }
