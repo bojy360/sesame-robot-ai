@@ -1,0 +1,679 @@
+{
+  "busiestTracks": [
+    {
+      "allowedA": 0.8256779971357702,
+      "currentA": 0.5365847416595313,
+      "kicadXY": [
+        146.34744758119774,
+        117.55000599561464
+      ],
+      "layer": "In1.Cu",
+      "lengthMM": 8.761306210989025,
+      "load": 0.6498716733652987,
+      "net": "VSYS",
+      "widthMM": 1.2
+    },
+    {
+      "allowedA": 0.8256779971357702,
+      "currentA": 0.536584741630695,
+      "kicadXY": [
+        137.8,
+        113.6
+      ],
+      "layer": "In1.Cu",
+      "lengthMM": 10.084641788382948,
+      "load": 0.6498716733303744,
+      "net": "VSYS",
+      "widthMM": 1.2
+    },
+    {
+      "allowedA": 0.5585993000733093,
+      "currentA": 0.3499999999896185,
+      "kicadXY": [
+        122.791,
+        100.54650000000001
+      ],
+      "layer": "In2.Cu",
+      "lengthMM": 0.935504676631812,
+      "load": 0.6265672011112176,
+      "net": "3V3",
+      "widthMM": 0.7
+    },
+    {
+      "allowedA": 0.5585993000733093,
+      "currentA": 0.3499999999778289,
+      "kicadXY": [
+        137.78,
+        102.4355
+      ],
+      "layer": "In2.Cu",
+      "lengthMM": 6.279815363527817,
+      "load": 0.6265672010901118,
+      "net": "3V3",
+      "widthMM": 0.7
+    },
+    {
+      "allowedA": 0.5585993000733093,
+      "currentA": 0.3499999999741566,
+      "kicadXY": [
+        129.3405,
+        100.215
+      ],
+      "layer": "In2.Cu",
+      "lengthMM": 12.439000000000007,
+      "load": 0.6265672010835377,
+      "net": "3V3",
+      "widthMM": 0.7
+    },
+    {
+      "allowedA": 0.5585993000733093,
+      "currentA": 0.3499999998683897,
+      "kicadXY": [
+        117.939,
+        105.399
+      ],
+      "layer": "In2.Cu",
+      "lengthMM": 12.788733322733725,
+      "load": 0.6265672008941947,
+      "net": "3V3",
+      "widthMM": 0.7
+    },
+    {
+      "allowedA": 0.5585993000733093,
+      "currentA": 0.34999999976018237,
+      "kicadXY": [
+        110.7025,
+        112.634
+      ],
+      "layer": "In2.Cu",
+      "lengthMM": 7.677058355906903,
+      "load": 0.6265672007004828,
+      "net": "3V3",
+      "widthMM": 0.7
+    },
+    {
+      "allowedA": 3.052276525179876,
+      "currentA": 1.8618778257053878,
+      "kicadXY": [
+        144.45,
+        125.6625
+      ],
+      "layer": "F.Cu",
+      "lengthMM": 1.7250000000000085,
+      "load": 0.6099964437513289,
+      "net": "VBAT",
+      "widthMM": 1.4
+    },
+    {
+      "allowedA": 3.052276525179876,
+      "currentA": 1.8618778256896633,
+      "kicadXY": [
+        151,
+        126.19375
+      ],
+      "layer": "F.Cu",
+      "lengthMM": 0.6625000000000085,
+      "load": 0.6099964437461771,
+      "net": "VBAT",
+      "widthMM": 1.4
+    },
+    {
+      "allowedA": 3.052276525179876,
+      "currentA": 1.8618778256598616,
+      "kicadXY": [
+        148.7625,
+        126.525
+      ],
+      "layer": "F.Cu",
+      "lengthMM": 4.474999999999994,
+      "load": 0.6099964437364134,
+      "net": "VBAT",
+      "widthMM": 1.4
+    },
+    {
+      "allowedA": 3.052276525179876,
+      "currentA": 1.8618778256271789,
+      "kicadXY": [
+        145.4875,
+        126.525
+      ],
+      "layer": "F.Cu",
+      "lengthMM": 2.075000000000017,
+      "load": 0.6099964437257057,
+      "net": "VBAT",
+      "widthMM": 1.4
+    },
+    {
+      "allowedA": 3.052276525179876,
+      "currentA": 1.861877825598035,
+      "kicadXY": [
+        147.25,
+        124.185
+      ],
+      "layer": "F.Cu",
+      "lengthMM": 1.1700000000000017,
+      "load": 0.6099964437161575,
+      "net": "BAT_IN",
+      "widthMM": 1.4
+    }
+  ],
+  "busiestVias": [
+    {
+      "allowedA": 2.0858762097378114,
+      "barrels": [
+        "F.Cu↑In1.Cu 1.4127A",
+        "In1.Cu↑In2.Cu 0.8761A",
+        "In2.Cu↑B.Cu 0.8761A"
+      ],
+      "currentA": 1.4127342128951288,
+      "drillMM": 1.2,
+      "kicadXY": [
+        133.135,
+        111.65
+      ],
+      "load": 0.6772857403041695,
+      "net": "VSYS"
+    },
+    {
+      "allowedA": 1.5546132611971248,
+      "barrels": [
+        "F.Cu↓In1.Cu 1.0315A",
+        "In1.Cu↓In2.Cu 0.5555A",
+        "In2.Cu↓B.Cu 0.5555A"
+      ],
+      "currentA": 1.031495816928426,
+      "drillMM": 0.8,
+      "kicadXY": [
+        150.2,
+        119.6375
+      ],
+      "load": 0.6635063798015759,
+      "net": "VSYS"
+    },
+    {
+      "allowedA": 0.9405364285352248,
+      "barrels": [
+        "F.Cu↑In1.Cu 0.0004A",
+        "In1.Cu↓In2.Cu 0.4400A",
+        "In2.Cu↑B.Cu 0.0000A"
+      ],
+      "currentA": 0.4399999998332339,
+      "drillMM": 0.4,
+      "kicadXY": [
+        151.9937,
+        118.281
+      ],
+      "load": 0.4678181370587446,
+      "net": "3V3"
+    },
+    {
+      "allowedA": 0.5690217596115228,
+      "barrels": [
+        "F.Cu↓In1.Cu 0.3686A",
+        "In1.Cu↓In2.Cu 0.0000A",
+        "In2.Cu↓B.Cu 0.0000A"
+      ],
+      "currentA": 0.36858860409183347,
+      "drillMM": 0.2,
+      "kicadXY": [
+        154.15,
+        115.05
+      ],
+      "load": 0.6477583640096168,
+      "net": "3V3"
+    },
+    {
+      "allowedA": 0.7634753805476018,
+      "barrels": [
+        "F.Cu↑In1.Cu 0.3600A",
+        "In1.Cu↑In2.Cu 0.3600A",
+        "In2.Cu↑B.Cu 0.0000A"
+      ],
+      "currentA": 0.3600000000220841,
+      "drillMM": 0.3,
+      "kicadXY": [
+        147.387,
+        112.6
+      ],
+      "load": 0.4715279748298819,
+      "net": "3V3"
+    },
+    {
+      "allowedA": 0.5690217596115228,
+      "barrels": [
+        "F.Cu↓In1.Cu 0.3508A",
+        "In1.Cu↓In2.Cu 0.2782A",
+        "In2.Cu↓B.Cu 0.2782A"
+      ],
+      "currentA": 0.3507954143437689,
+      "drillMM": 0.2,
+      "kicadXY": [
+        108.255,
+        117.956
+      ],
+      "load": 0.6164885760840862,
+      "net": "GND"
+    },
+    {
+      "allowedA": 0.7634753805476018,
+      "barrels": [
+        "F.Cu↓In1.Cu 0.3500A",
+        "In1.Cu↓In2.Cu 0.3500A",
+        "In2.Cu↓B.Cu 0.3500A"
+      ],
+      "currentA": 0.35000000081534005,
+      "drillMM": 0.3,
+      "kicadXY": [
+        141.326,
+        108.661
+      ],
+      "load": 0.458429976568862,
+      "net": "3V3"
+    },
+    {
+      "allowedA": 0.7634753805476018,
+      "barrels": [
+        "F.Cu↓In1.Cu 0.0000A",
+        "In1.Cu↓In2.Cu 0.0000A",
+        "In2.Cu↑B.Cu 0.3500A"
+      ],
+      "currentA": 0.350000000084824,
+      "drillMM": 0.3,
+      "kicadXY": [
+        140,
+        105.163
+      ],
+      "load": 0.4584299756120321,
+      "net": "3V3"
+    },
+    {
+      "allowedA": 0.7634753805476018,
+      "barrels": [
+        "F.Cu↑In1.Cu 0.3500A",
+        "In1.Cu↑In2.Cu 0.3500A",
+        "In2.Cu↑B.Cu 0.0000A"
+      ],
+      "currentA": 0.3499999997870027,
+      "drillMM": 0.3,
+      "kicadXY": [
+        107.988,
+        116.806
+      ],
+      "load": 0.4584299752219458,
+      "net": "3V3"
+    },
+    {
+      "allowedA": 0.9405364285352248,
+      "barrels": [
+        "F.Cu↓In1.Cu 0.3402A",
+        "In1.Cu↓In2.Cu 0.2169A",
+        "In2.Cu↓B.Cu 0.2169A"
+      ],
+      "currentA": 0.3401594303729094,
+      "drillMM": 0.4,
+      "kicadXY": [
+        151,
+        119.9375
+      ],
+      "load": 0.3616653433643903,
+      "net": "VSYS"
+    },
+    {
+      "allowedA": 0.5690217596115228,
+      "barrels": [
+        "F.Cu↓In1.Cu 0.0000A",
+        "In1.Cu↓In2.Cu 0.3029A",
+        "In2.Cu↓B.Cu 0.2004A"
+      ],
+      "currentA": 0.30285806243812646,
+      "drillMM": 0.2,
+      "kicadXY": [
+        139.1176,
+        125.475
+      ],
+      "load": 0.5322433761494304,
+      "net": "GND"
+    },
+    {
+      "allowedA": 0.5690217596115228,
+      "barrels": [
+        "F.Cu↑In1.Cu 0.2340A",
+        "In1.Cu↑In2.Cu 0.0205A",
+        "In2.Cu↑B.Cu 0.0205A"
+      ],
+      "currentA": 0.23397589796920631,
+      "drillMM": 0.2,
+      "kicadXY": [
+        138.9192,
+        110.0848
+      ],
+      "load": 0.4111897199308233,
+      "net": "GND"
+    }
+  ],
+  "copperIssues": [],
+  "description": "CN1端带载供电边界；十路舵机每路电流为工程预算。高低公差按实际R2/R12精度及芯片反馈基准范围组合。",
+  "hottestParts": [
+    {
+      "approx": "带实际反馈、输入功率守恒与90%占空比上限的平均直流模型；芯片与续流二极管合计损耗，不验证实际补偿稳定性。",
+      "maxPinCurrentA": 1.853753553184026,
+      "powerW": 1.7916789583519273,
+      "rating": {
+        "note": "https://www.lcsc.com/product-detail/C544938.html"
+      },
+      "ref": "U2"
+    },
+    {
+      "approx": "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+      "maxPinCurrentA": 0.3500000000100937,
+      "powerW": 1.7663851543984566,
+      "rating": {
+        "current": 1,
+        "note": "https://www.jst.com/wp-content/uploads/2021/01/eZH-new.pdf",
+        "voltage": 50
+      },
+      "ref": "CN2"
+    },
+    {
+      "approx": "ESP32供电预算和RGB GPIO静态状态；不模拟启动固件、RF、USB协议和SPI时序。 已连接但未声明输出状态的GPIO以1TΩ高阻边界处理，不验证其逻辑状态。",
+      "maxPinCurrentA": 0.35000000000331744,
+      "powerW": 1.155490442226679,
+      "rating": {
+        "note": "https://www.lcsc.com/product-detail/C2913202.html"
+      },
+      "ref": "U1"
+    },
+    {
+      "approx": "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+      "maxPinCurrentA": 0.1500000000108135,
+      "powerW": 0.8110139584185456,
+      "rating": {
+        "current": 3,
+        "note": "https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391"
+      },
+      "ref": "S0"
+    },
+    {
+      "approx": "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+      "maxPinCurrentA": 0.1500000000108135,
+      "powerW": 0.8110139584185456,
+      "rating": {
+        "current": 3,
+        "note": "https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391"
+      },
+      "ref": "S1"
+    },
+    {
+      "approx": "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+      "maxPinCurrentA": 0.1500000000108135,
+      "powerW": 0.8110139584185456,
+      "rating": {
+        "current": 3,
+        "note": "https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391"
+      },
+      "ref": "S2"
+    },
+    {
+      "approx": "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+      "maxPinCurrentA": 0.1500000000108135,
+      "powerW": 0.8110139584185456,
+      "rating": {
+        "current": 3,
+        "note": "https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391"
+      },
+      "ref": "S3"
+    },
+    {
+      "approx": "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+      "maxPinCurrentA": 0.1500000000108135,
+      "powerW": 0.8110139584185456,
+      "rating": {
+        "current": 3,
+        "note": "https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391"
+      },
+      "ref": "S4"
+    },
+    {
+      "approx": "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+      "maxPinCurrentA": 0.1500000000108135,
+      "powerW": 0.8110139584185456,
+      "rating": {
+        "current": 3,
+        "note": "https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391"
+      },
+      "ref": "S5"
+    },
+    {
+      "approx": "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+      "maxPinCurrentA": 0.1500000000108135,
+      "powerW": 0.8110139584185456,
+      "rating": {
+        "current": 3,
+        "note": "https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391"
+      },
+      "ref": "S6"
+    },
+    {
+      "approx": "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+      "maxPinCurrentA": 0.1500000000108135,
+      "powerW": 0.8110139584185456,
+      "rating": {
+        "current": 3,
+        "note": "https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391"
+      },
+      "ref": "S7"
+    },
+    {
+      "approx": "连接器作为边界端口，真实负载在工况中定义；不模拟接触老化或插拔瞬态。",
+      "maxPinCurrentA": 0.1500000000108135,
+      "powerW": 0.8110139584185456,
+      "rating": {
+        "current": 3,
+        "note": "https://datasheet.lcsc.com/datasheet/pdf/fadf849f335d8c527033afb258e51f40.pdf?productCode=C52016391"
+      },
+      "ref": "S8"
+    }
+  ],
+  "issues": [],
+  "measures": [
+    {
+      "name": "battery_current",
+      "note": "用户电池持续额定3A；正值为电池向板子供电。",
+      "ok": true,
+      "range": [
+        0,
+        3
+      ],
+      "unit": "A",
+      "value": 1.861877825466422
+    },
+    {
+      "name": "shunt_voltage",
+      "note": "INA226采样两端实际设计电位差。",
+      "ok": true,
+      "unit": "V",
+      "value": 0.018618770875476313
+    }
+  ],
+  "nets": [
+    {
+      "currentA": 2.2942343016226134,
+      "dropMV": 4.962201792859292,
+      "maxLoad": 0.9431397044793178,
+      "net": "GND"
+    },
+    {
+      "currentA": 1.8618778257371134,
+      "dropMV": 9.313766440746218,
+      "maxLoad": 0.6099964437161575,
+      "net": "BAT_IN"
+    },
+    {
+      "currentA": 1.8618778257150177,
+      "dropMV": 5.9102022530488725,
+      "maxLoad": 0.6099964437513289,
+      "net": "VBAT"
+    },
+    {
+      "currentA": 1.8618770893513652,
+      "dropMV": 8.452826919589647,
+      "maxLoad": 0.6498716733652987,
+      "net": "VSYS"
+    },
+    {
+      "currentA": 1.853753553178619,
+      "dropMV": 0.23757373241347757,
+      "maxLoad": 0.129209853732328,
+      "net": "PH"
+    },
+    {
+      "currentA": 1.8537435531478546,
+      "dropMV": 1.4365465562796242,
+      "maxLoad": 0.3304603400382931,
+      "net": "5V_SERVO"
+    },
+    {
+      "currentA": 0.44048000217970257,
+      "dropMV": 0.0667930558335898,
+      "maxLoad": 0.06583557191969744,
+      "net": "U3_LX"
+    },
+    {
+      "currentA": 0.4404800021663389,
+      "dropMV": 33.70154715905575,
+      "maxLoad": 0.6265672011112176,
+      "net": "3V3"
+    },
+    {
+      "currentA": 0.3500000000100937,
+      "dropMV": 1.2905999999842144,
+      "maxLoad": 0.24189881491773602,
+      "net": "/CAM_5V"
+    },
+    {
+      "currentA": 0.0015020483404416805,
+      "dropMV": 0.0186059016145092,
+      "maxLoad": 0.0020172332257353165,
+      "net": "RGB_R_K"
+    },
+    {
+      "currentA": 0.001502048337013341,
+      "dropMV": 0.01396140769774574,
+      "maxLoad": 0.002017233219362907,
+      "net": "RGB_R_SINK"
+    },
+    {
+      "currentA": 0.0010807614804901147,
+      "dropMV": 0.06008404498592271,
+      "maxLoad": 0.0047982050486271655,
+      "net": "RGB_G_K"
+    },
+    {
+      "currentA": 0.0010807614804901145,
+      "dropMV": 0.035802462004882706,
+      "maxLoad": 0.004798205045118698,
+      "net": "RGB_B_K"
+    },
+    {
+      "currentA": 0.00108076147800309,
+      "dropMV": 0.03760346232598041,
+      "maxLoad": 0.001451449935904313,
+      "net": "RGB_B_SINK"
+    },
+    {
+      "currentA": 0.00108076147800309,
+      "dropMV": 0.022862023912334186,
+      "maxLoad": 0.0014514499316951935,
+      "net": "RGB_G_SINK"
+    }
+  ],
+  "rails": [
+    {
+      "net": "3V3",
+      "ok": true,
+      "range": [
+        3.135,
+        3.465
+      ],
+      "voltage": 3.3173784558775465
+    },
+    {
+      "net": "5V_SERVO",
+      "ok": true,
+      "range": [
+        4.8,
+        6
+      ],
+      "voltage": 5.406759722400531
+    },
+    {
+      "net": "/CAM_5V",
+      "ok": true,
+      "range": [
+        4.5,
+        5.5
+      ],
+      "voltage": 5.046814726707187
+    }
+  ],
+  "scenario": "battery_and_usb",
+  "unmodeled": [],
+  "voltages": {
+    "/CAM_5V": 5.047,
+    "3V3": 3.317,
+    "5V_SERVO": 5.407,
+    "BAT_IN": 7.4,
+    "CC1": 0,
+    "CC2": 0,
+    "EN": 3.317,
+    "GND": 0,
+    "IO0": 3.317,
+    "IO1": 0,
+    "IO10": 0,
+    "IO11": 0,
+    "IO12": 0,
+    "IO13": 0,
+    "IO14": 0,
+    "IO15": 0,
+    "IO16": 3.317,
+    "IO17": 3.317,
+    "IO18": 3.317,
+    "IO2": 0,
+    "IO4": 0,
+    "IO5": 0,
+    "IO6": 0,
+    "IO7": 0,
+    "IO8": 3.317,
+    "IO9": 3.317,
+    "PH": 5.468,
+    "PWM0": 3.317,
+    "PWM10": 3.317,
+    "PWM11": 3.317,
+    "PWM12": 3.317,
+    "PWM14": 3.317,
+    "PWM15": 3.317,
+    "PWM2": 3.317,
+    "PWM4": 3.317,
+    "PWM6": 3.317,
+    "PWM8": 3.317,
+    "RGB_B_K": 2.414,
+    "RGB_B_SINK": 0.036,
+    "RGB_G_K": 2.414,
+    "RGB_G_SINK": 0.036,
+    "RGB_R_K": 3.346,
+    "RGB_R_SINK": 0.041,
+    "U2_BOOT": 10.768,
+    "U2_COMP": 0,
+    "U2_COMP_RC": 0,
+    "U2_SS": 0.8,
+    "U3_BS": 6.664,
+    "U3_FB": 0.6,
+    "U3_LX": 3.364,
+    "USB_DN": 0,
+    "USB_DP": 0,
+    "VBAT": 7.363,
+    "VBUS": 5,
+    "VSENSE": 0.8,
+    "VSYS": 7.344
+  }
+}

@@ -1,0 +1,280 @@
+{
+  "date": "2026-11-13",
+  "scope": "仅本地设计资料与公开原厂资料，不含采购实物、嘉立创料库零度方向或工厂预览",
+  "board": "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.0/kicad/sesame-distro-v4.kicad_pcb",
+  "boardSHA256": "b0ace5a2c20d3ba57f2bf0e6b7e5c6273b5d28b5ed5c6e391d16841be362c99b",
+  "productionFolder": "/Users/boyu/Downloads/sesame-distro-v4-20261113-210959-核对资料-待核对",
+  "files": {
+    "sesame-distro-v4-BOM.csv": "8afede47f678ef813350776f7ddabd1cf0d35eb32acc15c891cdc21ab1f9a514",
+    "sesame-distro-v4-CPL.csv": "2575be1e63d5d12e7800beb775cd08a6a88e716f539e415b7705d3fd7988eff9",
+    "sesame-distro-v4-gerber.zip": "b35e6c445f78601e3d7cc57ab0b9a258f793a625d6092fcd4f38da022eea29af"
+  },
+  "checks": [
+    {
+      "ref": "U2",
+      "check": "design_pin_net_mapping",
+      "expected": {
+        "1": "U2_BOOT",
+        "2": "VSYS",
+        "4": "U2_SS",
+        "5": "VSENSE",
+        "6": "U2_COMP",
+        "7": "GND",
+        "8": "PH",
+        "9": "GND"
+      },
+      "result": "match",
+      "differences": {}
+    },
+    {
+      "ref": "U3",
+      "check": "design_pin_net_mapping",
+      "expected": {
+        "1": "U3_BS",
+        "2": "GND",
+        "3": "U3_FB",
+        "4": "VSYS",
+        "5": "VSYS",
+        "6": "U3_LX"
+      },
+      "result": "match",
+      "differences": {}
+    },
+    {
+      "ref": "U5",
+      "check": "design_pin_net_mapping",
+      "expected": {
+        "1": "GND",
+        "2": "GND",
+        "3": "GND",
+        "4": "GND",
+        "5": "GND",
+        "14": "GND",
+        "23": "GND",
+        "24": "GND",
+        "25": "GND",
+        "26": "IO9",
+        "27": "IO8",
+        "28": "3V3"
+      },
+      "result": "match",
+      "differences": {}
+    },
+    {
+      "ref": "U9",
+      "check": "design_pin_net_mapping",
+      "expected": {
+        "1": "CHG_STAT",
+        "2": "VBUS",
+        "3": "VBUS",
+        "4": "BQ_BTST1",
+        "5": "REGN",
+        "6": "BQ_DPDM",
+        "7": "BQ_DPDM",
+        "8": "VBUS",
+        "9": "VBUS",
+        "10": "GND",
+        "11": "GND",
+        "13": "GND",
+        "14": "IO9",
+        "15": "IO8",
+        "16": "BQ_TS",
+        "17": "BQ_ILIM",
+        "18": "BQ_BATP",
+        "19": "BQ_BTST2",
+        "20": "BQ_PROG",
+        "22": "VBAT",
+        "23": "VBAT",
+        "24": "BQ_SDRV",
+        "25": "SYS",
+        "26": "BQ_SW2",
+        "27": "GND",
+        "28": "BQ_SW1",
+        "29": "PMID"
+      },
+      "result": "match",
+      "differences": {}
+    },
+    {
+      "ref": "U10",
+      "check": "design_pin_net_mapping",
+      "expected": {
+        "1": "USB_DP",
+        "2": "GND",
+        "3": "USB_DN",
+        "4": "USB_DN",
+        "5": "VBUS",
+        "6": "USB_DP"
+      },
+      "result": "match",
+      "differences": {}
+    },
+    {
+      "ref": "U1",
+      "check": "design_pin_net_mapping",
+      "expected": {
+        "1": "GND",
+        "2": "3V3",
+        "3": "EN",
+        "12": "IO8",
+        "13": "USB_DN",
+        "14": "USB_DP",
+        "17": "IO9",
+        "27": "IO0",
+        "40": "GND",
+        "41": "GND"
+      },
+      "result": "match",
+      "differences": {}
+    },
+    {
+      "ref": "Q3",
+      "check": "design_pin_net_mapping",
+      "expected": {
+        "1": "IO16",
+        "2": "GND",
+        "3": "RGB_R_SINK"
+      },
+      "result": "match",
+      "differences": {}
+    },
+    {
+      "ref": "Q4",
+      "check": "design_pin_net_mapping",
+      "expected": {
+        "1": "IO17",
+        "2": "GND",
+        "3": "RGB_G_SINK"
+      },
+      "result": "match",
+      "differences": {}
+    },
+    {
+      "ref": "Q5",
+      "check": "design_pin_net_mapping",
+      "expected": {
+        "1": "IO18",
+        "2": "GND",
+        "3": "RGB_B_SINK"
+      },
+      "result": "match",
+      "differences": {}
+    },
+    {
+      "ref": "LED3",
+      "check": "design_pin_net_mapping",
+      "expected": {
+        "1": "5V_SERVO",
+        "2": "RGB_B_K",
+        "3": "RGB_R_K",
+        "4": "RGB_G_K"
+      },
+      "result": "match",
+      "differences": {}
+    },
+    {
+      "ref": "D1",
+      "check": "design_pin_net_mapping",
+      "expected": {
+        "1": "PH",
+        "2": "GND"
+      },
+      "result": "match",
+      "differences": {}
+    },
+    {
+      "ref": "D2",
+      "check": "design_pin_net_mapping",
+      "expected": {
+        "1": "/CAM_5V",
+        "2": "5V_SERVO"
+      },
+      "result": "match",
+      "differences": {}
+    },
+    {
+      "ref": "D3",
+      "check": "design_pin_net_mapping",
+      "expected": {
+        "1": "VBUS",
+        "2": "GND"
+      },
+      "result": "match",
+      "differences": {}
+    },
+    {
+      "ref": "D4",
+      "check": "design_pin_net_mapping",
+      "expected": {
+        "1": "VSYS",
+        "2": "VBUS"
+      },
+      "result": "match",
+      "differences": {}
+    },
+    {
+      "ref": "LED1",
+      "check": "design_pin_net_mapping",
+      "expected": {
+        "1": "GND",
+        "2": "LED_A"
+      },
+      "result": "match",
+      "differences": {}
+    },
+    {
+      "ref": "LED2",
+      "check": "design_pin_net_mapping",
+      "expected": {
+        "1": "CHG_STAT",
+        "2": "CHG_LED_A"
+      },
+      "result": "match",
+      "differences": {}
+    }
+  ],
+  "cpl": {
+    "rows": 77,
+    "result": "全部与KiCad坐标、旋转和面别一致；不是嘉立创料库旋转验证"
+  },
+  "bom": {
+    "parts": 87,
+    "excluded": [
+      "H3",
+      "H4",
+      "U6"
+    ],
+    "exactCapacitorMPN": "CL10A106KA8NRNC",
+    "missingSupplierCodes": [
+      "C21",
+      "C22",
+      "C26",
+      "C27"
+    ]
+  },
+  "polarityNotes": [
+    "LED1/LED2 PCB焊盘1为K，厂商图的数字1为A；贴装必须按阴极标记映射，不可按数字1机械对齐。",
+    "LED3 PCB圆点指示共阳1脚；厂家实物极性标记指示红色阴极3脚。"
+  ],
+  "unverified": [
+    "实际采购批次/实物身份",
+    "嘉立创物料库零度方向和实际贴片预览",
+    "CL10A106KA8NRNC的精确嘉立创物料编号或已确认的客供流程",
+    "电源工况、瞬态及实物功能"
+  ],
+  "productionApproved": false,
+  "sources": {
+    "U1": "https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf",
+    "U2": "https://www.ti.com/lit/ds/symlink/tps54531.pdf",
+    "U3": "https://datasheet.lcsc.com/datasheet/pdf/1a73960ee12443e8876a93b8fb6fffac.pdf",
+    "U5": "https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf",
+    "U9": "https://www.ti.com/lit/ds/symlink/bq25798.pdf",
+    "U9-land": "https://www.ti.com/lit/ml/mpqf573/mpqf573.pdf",
+    "U10": "https://www.st.com/resource/en/datasheet/usblc6-2.pdf",
+    "Q3-Q5": "https://datasheet.lcsc.com/datasheet/pdf/02236b61c0ed4b4984f9bbe8e2f5cca0.pdf",
+    "LED1": "https://datasheet.lcsc.com/datasheet/pdf/011ec3e8cb1e825f6961d29bc4db4c7a.pdf",
+    "LED2": "https://datasheet.lcsc.com/datasheet/pdf/26e5131f4b051119ebc8b24acf5eb4fa.pdf",
+    "LED3": "https://www.we-online.com/components/products/datasheet/150141M173100.pdf",
+    "C21-C27": "https://product.samsungsem.com/mlcc/CL10A106KA8NRN.do"
+  }
+}

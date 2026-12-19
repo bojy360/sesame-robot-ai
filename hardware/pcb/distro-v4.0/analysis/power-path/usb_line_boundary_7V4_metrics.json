@@ -1,0 +1,8 @@
+{
+  "case": "usb_line_boundary_7V4",
+  "solver": "failed",
+  "error": " Reference value :  6.80023e-03\r\n Reference value :  6.81070e-03\r\n Reference value :  6.82120e-03\r\n Reference value :  6.83028e-03\r\n Reference value :  6.84076e-03\r\n Reference value :  6.85097e-03\r\n Reference value :  6.86145e-03\r\n Reference value :  6.87194e-03\r\n Reference value :  6.88103e-03\r\n Reference value :  6.89153e-03\r\n Reference value :  6.90201e-03\r\n Reference value :  6.91240e-03\r\n Reference value :  6.92270e-03\r\n Reference value :  6.93322e-03\r\n Reference value :  6.94370e-03\r\n Reference value :  6.95279e-03\r\n Reference value :  6.96328e-03\r\n Reference value :  6.97376e-03\r\n Reference value :  6.98397e-03\r\n Reference value :  6.99374e-03\r\n Reference value :  7.00492e-03\r\n Reference value :  7.01402e-03\r\nstdout No. of Data Rows : 1759920\nstderr doAnalyses: TRAN:  Timestep too small; time = 0.00701402, timestep = 2.5e-19: trouble with node \"xu2.oc\"\nstderr run simulation(s) aborted",
+  "parameters": {
+    "vin": "PWL(0 0 100u 0 200u 7.4 5m 7.4 5.01m 7.6 9m 7.6 9.01m 7.2 12m 7.2)"
+  }
+}

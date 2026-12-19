@@ -1,0 +1,48 @@
+{
+  "scope": "Light-load/startup/load-rise/load-release tests for electrical draft; input capacitor precharged; 4–12ms operating window required; these numerical failures do not demonstrate a physical overvoltage or undervoltage. NO new transient case accepted.",
+  "results": [
+    {
+      "case": "upper",
+      "accepted": false,
+      "raw_exists": true,
+      "status": "aborted",
+      "last_time_s": 0.0030362699999866944,
+      "reason": "ngspice timestep too small at xu.oc; requested 12ms not reached",
+      "deck_sha256": "d443158cabfbc77034ff6a12eb13f52dbf1e46b055374a7b7bfafff72f53eb4a"
+    },
+    {
+      "case": "lower",
+      "accepted": false,
+      "raw_exists": false,
+      "status": "timeout",
+      "timeout_s": 150,
+      "reason": "subprocess.TimeoutExpired; no complete result",
+      "deck_sha256": "b142026f950d995317b44db04d66f12cb87be6d9188ec4b58bd3a5505ecdd435"
+    },
+    {
+      "case": "lowesr",
+      "accepted": false,
+      "raw_exists": true,
+      "status": "aborted",
+      "last_time_s": 0.005337519999995567,
+      "reason": "ngspice timestep too small; requested 12ms not reached",
+      "deck_sha256": "3c3a30db350bd51172db51287c5562f9fdc68ec7ba9d3b27bd2ffe0bb452f14f"
+    },
+    {
+      "case": "dropout",
+      "accepted": false,
+      "raw_exists": false,
+      "status": "no_accepted_result",
+      "reason": "no output vector produced; batch executor exited after lower case timed out",
+      "deck_sha256": "052216f0de13a9788d52e2b38654357c14caa3c59a27cf2c495c32bcbf015d99"
+    },
+    {
+      "case": "upper-release",
+      "accepted": false,
+      "raw_exists": false,
+      "status": "terminated",
+      "reason": "separate release attempt exceeded 5 minutes with no completed output; own solver process stopped",
+      "deck_sha256": "4f1231c6be214f623e528ea3f1f9dc61f2cbe239ada779c2912623fb4fd4bd1d"
+    }
+  ]
+}

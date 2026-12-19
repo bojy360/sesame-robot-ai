@@ -1,0 +1,9 @@
+# Fits the 4 MB flash of the ESP32-CAM; the rest of an ESP32-S3 board's flash
+# stays unused. One app partition, flashed by cable, and the last crash's core
+# dump (GET /status). nvs keeps its offset so a stored Wi-Fi network survives
+# the change from the earlier two-slot layout.
+# Name,   Type, SubType,  Offset,   Size,     Flags
+nvs,      data, nvs,      0x9000,   0x4000,
+phy_init, data, phy,      0xf000,   0x1000,
+factory,  app,  factory,  0x10000,  0x3E0000,
+coredump, data, coredump, 0x3F0000, 0x10000,

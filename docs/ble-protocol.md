@@ -56,7 +56,13 @@ Wi-Fi 配网是**独立的 GATT 服务**（见下文「Wi-Fi 配网服务」）�
 | `wiggle` | `joint`（`R1`…`L4`） | 让单个舵机在当前角度（未使能时为 90°）附近 ±20° 摆动两次（约 2 秒）后停在原角度，其他舵机不动；立即返回，动作异步执行，可被任何新命令打断 |
 | `notice` | `at`、`data` | 写入提示位图的一段：`data` 为 base64（解码后 1–90 字节），写到字节偏移 `at`（0–1023）处；`at` 为 0 时先清空位图。位图为 128×64 单色，image2cpp 格式（逐行、每字节 8 个水平像素、高位在左，1 为点亮），共 1024 字节，按 90 字节分 12 段发送 |
 | `notice.show` | `ms`、`command`（均可选） | 在 OLED 上显示已写入的位图 `ms` 毫秒（默认 10000，限定在 1000–60000）后回到待机表情；期间任何表情请求都会替换它。给出 `command` 时同时执行该运动命令且不改变屏幕，但机器人正在执行其他动作时跳过运动 |
+| `canvas.clear` | `bg`（可选，默认 0） | 开始一幅 16×16 像素画：画布全部填成背景色 `bg`（RGB 整数 0–16777215，如 `2763306` 即 `#2A2A2A`），屏幕切到画布并一直保持，直到 `canvas.show` 到时或任何表情请求 |
+| `canvas` | `rgb`、`p` | 把 `p` 列出的格子涂成 `rgb`（RGB 整数）。`p` 为十六进制字符串，每格两位、为格子序号 `y*16+x`（如 `"0011ff"` 为 (0,0)、(1,1)、(15,15)），1–56 格；擦除时涂背景色。屏幕被表情替换后，下一次 `canvas` 会重画整幅 |
+| `canvas.show` | `ms`（可选） | 再显示画布 `ms` 毫秒（默认 10000，限定在 1000–60000），然后回到待机表情 |
+| `canvas.close` | — | 屏幕正在（或即将）显示画布时回到待机表情；正在显示其他表情时不改变屏幕 |
 | `gimbal` | `pan`、`tilt`、`dpan`、`dtilt`、`vpan`、`vtilt`、`track`（均可选） | 摄像头云台，见下文 |
+| `face.style` | `style`（可选：`classic` / `color`） | 屏幕表情套装：`classic` 为 128×64 单色位图，`color` 为 240×240 彩屏的程序化彩色动画表情（仅 `faceStyle` 能力）。给出 `style` 时切换并保存到机器人 NVS（重启后保留），立即重画当前表情；提示、画布和配对码不受影响。响应带 `faceStyle`（当前套装）。没有彩色版本的表情（猜拳手势）在 `color` 下仍显示位图 |
+| `battery` | — | 读取电池和充电芯片状态（仅 `battery` 能力），见下文 |
 | `ping` | — | 连通性测试 |
 
 ## 响应（`0003` 通知）
@@ -65,20 +71,23 @@ Wi-Fi 配网是**独立的 GATT 服务**（见下文「Wi-Fi 配网服务」）�
 
 ```json
 {"v":1,"id":12,"ok":true}
-{"v":1,"id":13,"ok":true,"currentCommand":"forward","currentFace":"walk"}
+{"v":1,"id":13,"ok":true,"currentCommand":"forward","currentFace":"walk","faceStyle":"color"}
 {"v":1,"id":14,"ok":false,"error":"unknown_command"}
 ```
 
 | `error` | 含义 |
 |---|---|
-| `bad_request` | JSON 缺少 `op`，或 `control` 缺少 `command`/`face`，或 `notice` 的 `at`/`data` 无效 |
+| `bad_request` | JSON 缺少 `op`，或 `control` 缺少 `command`/`face`，或 `notice` 的 `at`/`data` 无效，或 `canvas` 的 `rgb`/`p` 无效 |
 | `unsupported_op` | 固件不支持该 `op` |
 | `unknown_command` | 运动命令名无效 |
 | `unknown_face` | 表情不存在 |
-| `display_unavailable` | OLED 不可用 |
+| `display_unavailable` | 屏幕不可用 |
+| `unsupported_style` | 屏幕不支持该表情套装（OLED 只有 `classic`） |
 | `busy` | 运动队列不可用 |
 | `unknown_joint` | `joint` 不是 `R1`…`L4` 或 0–7 |
-| `driver_unavailable` | PCA9685 初始化失败，舵机驱动不可用 |
+| `driver_unavailable` | 舵机 PWM 驱动初始化失败 |
+| `battery_low` | 电池电量过低，舵机已关闭，运动命令（`stop`、`off` 除外）、`wiggle` 和 `gimbal` 一律拒绝，充电后自动恢复 |
+| `battery_unavailable` | 主板上没有 BQ25798 充电芯片（`battery` 请求） |
 
 `selftest` 响应：
 
@@ -86,10 +95,10 @@ Wi-Fi 配网是**独立的 GATT 服务**（见下文「Wi-Fi 配网服务」）�
 {"v":1,"id":15,"ok":true,"driver":true,"joints":{"R1":1,"R2":1,"L1":1,"L2":1,"R4":1,"R3":1,"L3":1,"L4":0}}
 ```
 
-- `driver`：PCA9685 能通过 I2C 读取，且预分频仍是 50 Hz 配置。为 `false` 时说明驱动板掉线或因供电跌落复位，此时 `joints` 全为 0。
-- `joints`：每个通道的 PWM 寄存器读回值与固件最后写入值一致为 1。
+- `driver`：SuperMini 直连时表示 MCPWM 初始化成功。PCA9685 模式下表示设备能通过 I2C 读取且预分频仍是 50 Hz 配置，为 `false` 时 `joints` 全为 0。
+- `joints`：SuperMini 直连时，舵机通道的比较器和输出发生器初始化成功为 1。PCA9685 模式下，通道 PWM 寄存器读回值与最后写入值一致为 1。
 
-SG90 舵机没有反馈信号，`selftest` **无法判断舵机是否插好或损坏**。App 的自检流程在电气检查通过后，逐个发送 `wiggle` 并请用户确认舵机确实在动，只有两步都通过才判定为正常。
+SG90 舵机没有反馈信号，`selftest` 无法判断舵机是否插好或损坏。App 在驱动检查通过后，逐个发送 `wiggle` 并请用户确认舵机确实在动。
 
 `gimbal` 请求与响应：
 
@@ -98,16 +107,22 @@ SG90 舵机没有反馈信号，`selftest` **无法判断舵机是否插好或�
 {"v":1,"id":16,"ok":true,"pan":90,"tilt":90}
 ```
 
-- `pan`（底座，PCA9685 CH11）、`tilt`（摄像头，CH15）为绝对角度 0–180，90 为中位；逻辑角度增大时云台向左转、向上仰。
+- `pan`（底座）和 `tilt`（摄像头）为绝对角度 0–180，90 为中位。逻辑角度增大时云台向左转、向上仰。SuperMini 直连接 GPIO17/18，PCA9685 默认接 CH11/15。
 - `dpan`、`dtilt` 为相对当前目标角度的步进，-30～30（可为负）；该轴输出关闭时从 90 开始计算。
 - `vpan`、`vtilt` 为转动速度（度/秒），-180～180，正值向左/向上，`0` 为停止。速度命令在最后一次收到后 500 ms 失效并减速停住，客户端按住方向键时须持续重发（App 每 150 ms 一次），松开时发送 `0`。
 - `track` 为 `1` 时，本次的 `pan`、`tilt` 是连续目标流中的一个采样（App 的 VR 头控约每 40 ms 发送一次）：固件不走下面的移动曲线，而用时间常数 60 ms 的一阶低通紧跟目标（最高 360 度/秒），把 1° 的目标跳变平滑成连续运动。
 - 同一轴上优先级为绝对角度 > 步进 > 速度；什么都不给则只查询角度。
-- 固件以 50 Hz（每个舵机 PWM 周期一次）平滑驱动云台：带加速度限制（800 度/秒²），绝对角度和步进以最高 120 度/秒移动并在目标处减速停下，PWM 使用 PCA9685 的全部分辨率（约 0.44°），因此转动速度不受 BLE 往返时延影响。
-- 角度会被限定在固件配置的范围内（默认水平 0–180、俯仰 45–135），响应中的 `pan`、`tilt` 是此刻已发给舵机的指令角度（运动中仍在变化），`-1` 表示该轴输出关闭（上电后直到第一次云台命令前）。
+- 固件以 50 Hz（每个舵机 PWM 周期一次）平滑驱动云台，加速度限制为 800 度/秒²。绝对角度和步进以最高 120 度/秒移动并在目标处减速停下，因此转动速度不受 BLE 往返时延影响。
+- 角度会被限定在固件配置的范围内（默认水平 0–180、俯仰 70–115，即低头 20°、抬头 25°），响应中的 `pan`、`tilt` 是此刻已发给舵机的指令角度（运动中仍在变化），`-1` 表示该轴输出关闭（上电后直到第一次云台命令前）。
 - 云台独立于腿部动作：`stop`、`off` 不会移动或关闭云台；BLE 断连时云台就地停住。
 - 同样的字段也可通过 Wi-Fi 的 `POST /api/gimbal` 发送（见 `firmware/espidf/README.md`，VR 驾驶舱使用），两者共用固件中的同一段解析代码。
-- 数值越界（绝对值 >180、步进超过 ±30 或速度超过 ±180）返回 `bad_request`；PCA9685 不可用返回 `driver_unavailable`。
+- 数值越界（绝对值 >180、步进超过 ±30 或速度超过 ±180）返回 `bad_request`。舵机驱动不可用返回 `driver_unavailable`。
+
+`battery` 响应字段和 `battery` 事件相同：
+
+```json
+{"v":1,"id":17,"ok":true,"bat":true,"pct":76,"mv":7820,"ma":-850,"usb":false,"charge":"none","level":"ok","fault":0,"stale":false}
+```
 
 ## 事件（`0003` 通知，无 `id`）
 
@@ -119,19 +134,41 @@ SG90 舵机没有反馈信号，`selftest` **无法判断舵机是否插好或�
 {"v":1,"event":"joints","a":[135,45,45,135,0,180,0,180]}
 ```
 
-- `a` 按 PCA9685 通道顺序（CH0–CH7：`R1 R2 L1 L2 R4 R3 L3 L4`）列出固件最后写给每个舵机的逻辑角度（0–180，与串口/H5 的角度含义相同，未含 trim/反向换算）；`-1` 表示该通道输出已关闭。
+- `a` 按关节顺序 `R1 R2 L1 L2 R4 R3 L3 L4` 列出固件最后写给每个舵机的逻辑角度（0–180，与串口/H5 的角度含义相同，未含 trim/反向换算）。`-1` 表示该通道输出已关闭。
 - 固件每 50 ms 检查一次，角度有变化才推送；客户端订阅 `0003` 通知后立即推送一次当前值。
 - App 用它驱动 3D 模型与实物同步。角度是固件发出的指令值，不是舵机的实际位置反馈（SG90 无反馈），舵机卡住或未供电时模型仍会显示指令角度。
 
-直接读取 `0003` 返回当前状态：`{"v":1,"currentCommand":"stand","currentFace":"stand"}`。
+### `battery`：电池（仅 `battery` 能力）
+
+```json
+{"v":1,"event":"battery","bat":true,"pct":76,"mv":7820,"ma":-850,"usb":false,"charge":"none","level":"ok","fault":0,"stale":false}
+```
+
+固件每秒读一次主板上的 BQ25798 充电芯片（I2C 地址 0x6B，和 PCA9685 共用 GPIO8/9）。`pct`、`charge`、`level`、`usb`、`bat`、`fault`、`stale` 有变化时推送，否则每 10 s 推送一次；客户端订阅 `0003` 通知后立即推送一次。没有充电芯片的主板（V3、SuperMini 接线）不声明 `battery` 能力，也不推送。
+
+| 字段 | 含义 |
+|---|---|
+| `bat` | 是否接着电池；为 `false` 时 `pct` 为 0，`level` 恒为 `ok`（只靠 USB 供电） |
+| `pct` | 估算电量 0–100：电池电压减去电流乘以 0.2 Ω（电池内阻和线阻）得到静置电压，约 8 s 平滑后按单节锂电池开路电压曲线换算；电池供电时只降不升（换了更满的电池除外），充满（`charge` 为 `done`）时为 100。走动时会有几个百分点的起伏，只作参考 |
+| `mv` | 电池端电压，mV |
+| `ma` | 电池电流，mA，正为充入、负为放出 |
+| `usb` | USB-C 输入电源正常（PG_STAT） |
+| `charge` | `none` 未充电、`pre` 预充（涓流）、`fast` 恒流快充、`taper` 恒压（含补充充电）、`done` 已充满 |
+| `level` | `ok`；`low`：静置电压低于每节 3.60 V（约 10 %），只提示；`critical`：静置电压低于每节 3.40 V（约 3 %），或电池供电时端电压连续 3 次（3 s）低于每节 3.20 V。进入 `critical` 时固件停止动作、关闭全部舵机（腿和云台）、显示 `sleepy` 表情，之后拒绝运动（`battery_low`），直到静置电压回到每节 3.65 V 以上 |
+| `fault` | 充电芯片故障标志：`FAULT_Status_0`（去掉 IBAT 调节标志）左移 8 位或上 `FAULT_Status_1`，0 为正常，非 0 时对照 BQ25798 规格书 |
+| `stale` | 连续 5 次读不到芯片，其他字段是最后一次的读数；此时保持原来的 `level`，不会因为读不到而锁定或解锁 |
+
+固件不改充电参数（电流、电压仍由主板上的 PROG 电阻决定），只喂充电芯片的看门狗、打开电池放电电流检测（EN_IBAT）和单次 ADC 转换；ESP32 停止运行 40 s 后芯片自动回到默认设置。电量估算和阈值未经实物验证。
+
+直接读取 `0003` 返回当前状态：`{"v":1,"currentCommand":"stand","currentFace":"stand","faceStyle":"classic"}`。
 
 ## 设备信息（读取 `0004`）
 
 ```json
-{"v":1,"name":"Sesame-A1B2","model":"sesame","fw":"589da6a","caps":["control","status","selftest","joints","wifi","notice","gimbal"]}
+{"v":1,"name":"Sesame-A1B2","model":"sesame","fw":"589da6a","caps":["control","status","selftest","joints","wifi","notice","gimbal","canvas","faceStyle"]}
 ```
 
-`caps` 列出固件支持的能力，App 据此决定显示哪些功能（`notice`：支持 `notice` / `notice.show` 提示屏；`gimbal`：支持摄像头云台）。
+`caps` 列出固件支持的能力，App 据此决定显示哪些功能（`notice`：支持 `notice` / `notice.show` 提示屏；`gimbal`：支持摄像头云台；`canvas`：屏幕可同步显示 16×16 像素画，240×240 彩屏铺满整屏显示原色，128×64 OLED 居中显示 64×64 单色版；`faceStyle`：屏幕为 240×240 彩屏，可用 `face.style` 切换彩色表情，OLED 固件不声明；`battery`：主板有 BQ25798 充电芯片，支持 `battery` 请求和事件）。
 
 ## Wi-Fi 配网服务
 
@@ -151,6 +188,7 @@ SG90 舵机没有反馈信号，`selftest` **无法判断舵机是否插好或�
 | `wifi.scan` | — | 立即响应；随后逐个推送 `wifi.ap` 事件，最后推送 `wifi.scan` |
 | `wifi.connect` | `ssid`（1–32 字节）、`password`（开放网络省略或留空，否则 8–64 字节） | 保存并连接；立即响应，结果通过 `wifi.status` 事件推送 |
 | `wifi.forget` | — | 删除保存的网络并断开 |
+| `cam.ota` | — | 仅 ESP32-CAM 摄像头模块配置（有 `camIp`）。机器人生成一次性 32 位十六进制令牌，经加密的 ESP-NOW 链路授权模块接受一次固件上传（2 分钟内有效），并在响应中返回：`{"v":1,"id":7,"ok":true,"token":"9f…"}`。App 随后把固件 `POST` 到 `http://<camIp>/ota`，请求头 `X-Ota-Token` 带上令牌，见 [`firmware/espidf-cam/README.md`](../firmware/espidf-cam/README.md)。令牌只经过这条要求配对码认证的链路 |
 
 状态字段（响应与 `wifi.status` 事件相同）：
 
@@ -178,6 +216,7 @@ SG90 舵机没有反馈信号，`selftest` **无法判断舵机是否插好或�
 | 新增 `error` | 含义 |
 |---|---|
 | `invalid_credentials` | `ssid` 或 `password` 长度不合法 |
+| `camera_offline` | `cam.ota`：摄像头模块未和机器人建立链路 |
 
 ## 安全
 

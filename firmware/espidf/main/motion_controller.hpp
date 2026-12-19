@@ -67,7 +67,12 @@ public:
         : servos_(servos), faces_(faces) {}
 
     esp_err_t Start();
+    // ESP_ERR_NOT_ALLOWED while the power lock holds (only Stop and Disable
+    // pass).
     esp_err_t Submit(const MotionRequest& request);
+    // Set by PowerMonitor when the battery is too low to move.
+    void SetPowerLock(bool locked) { power_locked_.store(locked); }
+    bool power_locked() const { return power_locked_.load(); }
     const char* CurrentCommandName() const;
     void SetTiming(uint32_t frame_delay_ms, uint8_t walk_cycles,
                    uint32_t servo_stagger_ms);
@@ -122,6 +127,7 @@ private:
     std::atomic<uint32_t> frame_delay_ms_{100};
     std::atomic<uint32_t> servo_stagger_ms_{20};
     std::atomic<uint8_t> walk_cycles_{10};
+    std::atomic<bool> power_locked_{false};
 };
 
 const char* MotionCommandName(MotionCommand command);

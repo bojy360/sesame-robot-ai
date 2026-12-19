@@ -77,12 +77,46 @@ void CameraLink::OnReceive(const esp_now_recv_info_t* info, const uint8_t* data,
     xQueueSend(g_link->frames_, &frame, 0);
 }
 
+esp_err_t CameraLink::GrantOta(const uint8_t token[camlink::kOtaTokenLength]) {
+    if (frames_ == nullptr) return ESP_ERR_INVALID_STATE;
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (!status_.online) return ESP_ERR_INVALID_STATE;
+        memcpy(ota_token_, token, sizeof(ota_token_));
+        ota_pending_ = true;
+    }
+    // An empty frame only wakes the link task.
+    Frame wake = {};
+    xQueueSend(frames_, &wake, 0);
+    return ESP_OK;
+}
+
+void CameraLink::SendOtaGrant() {
+    camlink::OtaGrant grant = {};
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (!ota_pending_) return;
+        ota_pending_ = false;
+        memcpy(grant.token, ota_token_, sizeof(grant.token));
+        memset(ota_token_, 0, sizeof(ota_token_));
+    }
+    if (!have_camera_) return;
+    memcpy(grant.challenge, challenge_, camlink::kChallengeLength);
+    camlink::Seal(&grant, sizeof(grant), camlink::MessageType::OtaGrant, key_, own_mac_);
+    // Encrypted: the camera is registered with the pairing key as its LMK.
+    const esp_err_t error =
+        esp_now_send(camera_mac_, reinterpret_cast<const uint8_t*>(&grant), sizeof(grant));
+    memset(&grant, 0, sizeof(grant));
+    ESP_LOGI(kLogTag, "allowed one camera firmware update: %s", esp_err_to_name(error));
+}
+
 void CameraLink::Task(void* context) { static_cast<CameraLink*>(context)->Run(); }
 
 void CameraLink::Run() {
     while (true) {
         Frame frame;
         if (xQueueReceive(frames_, &frame, pdMS_TO_TICKS(500)) == pdTRUE) Handle(frame);
+        SendOtaGrant();
         bool went_offline = false;
         {
             std::lock_guard<std::mutex> lock(mutex_);

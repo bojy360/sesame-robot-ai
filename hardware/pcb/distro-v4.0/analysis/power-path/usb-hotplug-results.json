@@ -1,0 +1,285 @@
+{
+  "scope": "USB插入线缆RLC包络与输出电容保持需求；非BQ25798接管瞬态验证",
+  "rows": [
+    {
+      "wireR": 0.1,
+      "wireL": 3e-07,
+      "effectiveInputC": 2e-06,
+      "peakVBUS": 8.708076451342507,
+      "peakCableA": 11.243675507525138,
+      "minVBUS": 0.0,
+      "scope": "只验证给定线缆RLC及源边沿条件；浪涌峰值不能按持续额定判断，也未验证真实USB端口过流响应"
+    },
+    {
+      "wireR": 0.1,
+      "wireL": 3e-07,
+      "effectiveInputC": 4.72e-06,
+      "peakVBUS": 8.01154926497257,
+      "peakCableA": 15.784978840906387,
+      "minVBUS": 0.0,
+      "scope": "只验证给定线缆RLC及源边沿条件；浪涌峰值不能按持续额定判断，也未验证真实USB端口过流响应"
+    },
+    {
+      "wireR": 0.1,
+      "wireL": 3e-07,
+      "effectiveInputC": 1e-05,
+      "peakVBUS": 7.273537581330633,
+      "peakCableA": 20.623212669922655,
+      "minVBUS": 0.0,
+      "scope": "只验证给定线缆RLC及源边沿条件；浪涌峰值不能按持续额定判断，也未验证真实USB端口过流响应"
+    },
+    {
+      "wireR": 0.1,
+      "wireL": 1e-06,
+      "effectiveInputC": 2e-06,
+      "peakVBUS": 9.396191048375712,
+      "peakCableA": 6.684501574086671,
+      "minVBUS": 0.0,
+      "scope": "只验证给定线缆RLC及源边沿条件；浪涌峰值不能按持续额定判断，也未验证真实USB端口过流响应"
+    },
+    {
+      "wireR": 0.1,
+      "wireL": 1e-06,
+      "effectiveInputC": 4.72e-06,
+      "peakVBUS": 8.938907997234013,
+      "peakCableA": 9.729679279208908,
+      "minVBUS": 0.0,
+      "scope": "只验证给定线缆RLC及源边沿条件；浪涌峰值不能按持续额定判断，也未验证真实USB端口过流响应"
+    },
+    {
+      "wireR": 0.1,
+      "wireL": 1e-06,
+      "effectiveInputC": 1e-05,
+      "peakVBUS": 8.400649718957604,
+      "peakCableA": 13.249015063367942,
+      "minVBUS": 0.0,
+      "scope": "只验证给定线缆RLC及源边沿条件；浪涌峰值不能按持续额定判断，也未验证真实USB端口过流响应"
+    },
+    {
+      "wireR": 0.5,
+      "wireL": 3e-07,
+      "effectiveInputC": 2e-06,
+      "peakVBUS": 5.590327592729536,
+      "peakCableA": 6.5052681219757265,
+      "minVBUS": 0.0,
+      "scope": "只验证给定线缆RLC及源边沿条件；浪涌峰值不能按持续额定判断，也未验证真实USB端口过流响应"
+    },
+    {
+      "wireR": 0.5,
+      "wireL": 3e-07,
+      "effectiveInputC": 4.72e-06,
+      "peakVBUS": 5.223880597871854,
+      "peakCableA": 7.705125581378327,
+      "minVBUS": 0.0,
+      "scope": "只验证给定线缆RLC及源边沿条件；浪涌峰值不能按持续额定判断，也未验证真实USB端口过流响应"
+    },
+    {
+      "wireR": 0.5,
+      "wireL": 3e-07,
+      "effectiveInputC": 1e-05,
+      "peakVBUS": 5.223880597013857,
+      "peakCableA": 8.582390283223502,
+      "minVBUS": 0.0,
+      "scope": "只验证给定线缆RLC及源边沿条件；浪涌峰值不能按持续额定判断，也未验证真实USB端口过流响应"
+    },
+    {
+      "wireR": 0.5,
+      "wireL": 1e-06,
+      "effectiveInputC": 2e-06,
+      "peakVBUS": 6.8011488930958475,
+      "peakCableA": 4.704476886992957,
+      "minVBUS": 0.0,
+      "scope": "只验证给定线缆RLC及源边沿条件；浪涌峰值不能按持续额定判断，也未验证真实USB端口过流响应"
+    },
+    {
+      "wireR": 0.5,
+      "wireL": 1e-06,
+      "effectiveInputC": 4.72e-06,
+      "peakVBUS": 5.905052373141589,
+      "peakCableA": 5.988628376901469,
+      "minVBUS": 0.0,
+      "scope": "只验证给定线缆RLC及源边沿条件；浪涌峰值不能按持续额定判断，也未验证真实USB端口过流响应"
+    },
+    {
+      "wireR": 0.5,
+      "wireL": 1e-06,
+      "effectiveInputC": 1e-05,
+      "peakVBUS": 5.314856688953237,
+      "peakCableA": 7.091461438057902,
+      "minVBUS": 0.0,
+      "scope": "只验证给定线缆RLC及源边沿条件；浪涌峰值不能按持续额定判断，也未验证真实USB端口过流响应"
+    }
+  ],
+  "holdUpSensitivity": [
+    {
+      "stepA": 2,
+      "unsupportedIntervalUs": 10,
+      "effectiveC_uF": 656,
+      "requiredVoltageDropV": 0.03048780487804878,
+      "scope": "ΔV=ΔI×Δt/C，假定该段完全无上游增量供电；延时不是厂家保证值，不是预测实际输出跌落"
+    },
+    {
+      "stepA": 2,
+      "unsupportedIntervalUs": 10,
+      "effectiveC_uF": 820,
+      "requiredVoltageDropV": 0.024390243902439025,
+      "scope": "ΔV=ΔI×Δt/C，假定该段完全无上游增量供电；延时不是厂家保证值，不是预测实际输出跌落"
+    },
+    {
+      "stepA": 2,
+      "unsupportedIntervalUs": 10,
+      "effectiveC_uF": 984,
+      "requiredVoltageDropV": 0.02032520325203252,
+      "scope": "ΔV=ΔI×Δt/C，假定该段完全无上游增量供电；延时不是厂家保证值，不是预测实际输出跌落"
+    },
+    {
+      "stepA": 2,
+      "unsupportedIntervalUs": 50,
+      "effectiveC_uF": 656,
+      "requiredVoltageDropV": 0.1524390243902439,
+      "scope": "ΔV=ΔI×Δt/C，假定该段完全无上游增量供电；延时不是厂家保证值，不是预测实际输出跌落"
+    },
+    {
+      "stepA": 2,
+      "unsupportedIntervalUs": 50,
+      "effectiveC_uF": 820,
+      "requiredVoltageDropV": 0.12195121951219512,
+      "scope": "ΔV=ΔI×Δt/C，假定该段完全无上游增量供电；延时不是厂家保证值，不是预测实际输出跌落"
+    },
+    {
+      "stepA": 2,
+      "unsupportedIntervalUs": 50,
+      "effectiveC_uF": 984,
+      "requiredVoltageDropV": 0.1016260162601626,
+      "scope": "ΔV=ΔI×Δt/C，假定该段完全无上游增量供电；延时不是厂家保证值，不是预测实际输出跌落"
+    },
+    {
+      "stepA": 2,
+      "unsupportedIntervalUs": 100,
+      "effectiveC_uF": 656,
+      "requiredVoltageDropV": 0.3048780487804878,
+      "scope": "ΔV=ΔI×Δt/C，假定该段完全无上游增量供电；延时不是厂家保证值，不是预测实际输出跌落"
+    },
+    {
+      "stepA": 2,
+      "unsupportedIntervalUs": 100,
+      "effectiveC_uF": 820,
+      "requiredVoltageDropV": 0.24390243902439024,
+      "scope": "ΔV=ΔI×Δt/C，假定该段完全无上游增量供电；延时不是厂家保证值，不是预测实际输出跌落"
+    },
+    {
+      "stepA": 2,
+      "unsupportedIntervalUs": 100,
+      "effectiveC_uF": 984,
+      "requiredVoltageDropV": 0.2032520325203252,
+      "scope": "ΔV=ΔI×Δt/C，假定该段完全无上游增量供电；延时不是厂家保证值，不是预测实际输出跌落"
+    },
+    {
+      "stepA": 2,
+      "unsupportedIntervalUs": 500,
+      "effectiveC_uF": 656,
+      "requiredVoltageDropV": 1.524390243902439,
+      "scope": "ΔV=ΔI×Δt/C，假定该段完全无上游增量供电；延时不是厂家保证值，不是预测实际输出跌落"
+    },
+    {
+      "stepA": 2,
+      "unsupportedIntervalUs": 500,
+      "effectiveC_uF": 820,
+      "requiredVoltageDropV": 1.2195121951219512,
+      "scope": "ΔV=ΔI×Δt/C，假定该段完全无上游增量供电；延时不是厂家保证值，不是预测实际输出跌落"
+    },
+    {
+      "stepA": 2,
+      "unsupportedIntervalUs": 500,
+      "effectiveC_uF": 984,
+      "requiredVoltageDropV": 1.016260162601626,
+      "scope": "ΔV=ΔI×Δt/C，假定该段完全无上游增量供电；延时不是厂家保证值，不是预测实际输出跌落"
+    },
+    {
+      "stepA": 4,
+      "unsupportedIntervalUs": 10,
+      "effectiveC_uF": 656,
+      "requiredVoltageDropV": 0.06097560975609756,
+      "scope": "ΔV=ΔI×Δt/C，假定该段完全无上游增量供电；延时不是厂家保证值，不是预测实际输出跌落"
+    },
+    {
+      "stepA": 4,
+      "unsupportedIntervalUs": 10,
+      "effectiveC_uF": 820,
+      "requiredVoltageDropV": 0.04878048780487805,
+      "scope": "ΔV=ΔI×Δt/C，假定该段完全无上游增量供电；延时不是厂家保证值，不是预测实际输出跌落"
+    },
+    {
+      "stepA": 4,
+      "unsupportedIntervalUs": 10,
+      "effectiveC_uF": 984,
+      "requiredVoltageDropV": 0.04065040650406504,
+      "scope": "ΔV=ΔI×Δt/C，假定该段完全无上游增量供电；延时不是厂家保证值，不是预测实际输出跌落"
+    },
+    {
+      "stepA": 4,
+      "unsupportedIntervalUs": 50,
+      "effectiveC_uF": 656,
+      "requiredVoltageDropV": 0.3048780487804878,
+      "scope": "ΔV=ΔI×Δt/C，假定该段完全无上游增量供电；延时不是厂家保证值，不是预测实际输出跌落"
+    },
+    {
+      "stepA": 4,
+      "unsupportedIntervalUs": 50,
+      "effectiveC_uF": 820,
+      "requiredVoltageDropV": 0.24390243902439024,
+      "scope": "ΔV=ΔI×Δt/C，假定该段完全无上游增量供电；延时不是厂家保证值，不是预测实际输出跌落"
+    },
+    {
+      "stepA": 4,
+      "unsupportedIntervalUs": 50,
+      "effectiveC_uF": 984,
+      "requiredVoltageDropV": 0.2032520325203252,
+      "scope": "ΔV=ΔI×Δt/C，假定该段完全无上游增量供电；延时不是厂家保证值，不是预测实际输出跌落"
+    },
+    {
+      "stepA": 4,
+      "unsupportedIntervalUs": 100,
+      "effectiveC_uF": 656,
+      "requiredVoltageDropV": 0.6097560975609756,
+      "scope": "ΔV=ΔI×Δt/C，假定该段完全无上游增量供电；延时不是厂家保证值，不是预测实际输出跌落"
+    },
+    {
+      "stepA": 4,
+      "unsupportedIntervalUs": 100,
+      "effectiveC_uF": 820,
+      "requiredVoltageDropV": 0.4878048780487805,
+      "scope": "ΔV=ΔI×Δt/C，假定该段完全无上游增量供电；延时不是厂家保证值，不是预测实际输出跌落"
+    },
+    {
+      "stepA": 4,
+      "unsupportedIntervalUs": 100,
+      "effectiveC_uF": 984,
+      "requiredVoltageDropV": 0.4065040650406504,
+      "scope": "ΔV=ΔI×Δt/C，假定该段完全无上游增量供电；延时不是厂家保证值，不是预测实际输出跌落"
+    },
+    {
+      "stepA": 4,
+      "unsupportedIntervalUs": 500,
+      "effectiveC_uF": 656,
+      "requiredVoltageDropV": 3.048780487804878,
+      "scope": "ΔV=ΔI×Δt/C，假定该段完全无上游增量供电；延时不是厂家保证值，不是预测实际输出跌落"
+    },
+    {
+      "stepA": 4,
+      "unsupportedIntervalUs": 500,
+      "effectiveC_uF": 820,
+      "requiredVoltageDropV": 2.4390243902439024,
+      "scope": "ΔV=ΔI×Δt/C，假定该段完全无上游增量供电；延时不是厂家保证值，不是预测实际输出跌落"
+    },
+    {
+      "stepA": 4,
+      "unsupportedIntervalUs": 500,
+      "effectiveC_uF": 984,
+      "requiredVoltageDropV": 2.032520325203252,
+      "scope": "ΔV=ΔI×Δt/C，假定该段完全无上游增量供电；延时不是厂家保证值，不是预测实际输出跌落"
+    }
+  ],
+  "assumptions": "线缆R/L与USB上升沿为显式压力参数，实际板线未提取；输入电容采用2/4.72/10µF；电容ESR未加入，不能当完备最坏上界",
+  "fireSafetyVerified": false
+}

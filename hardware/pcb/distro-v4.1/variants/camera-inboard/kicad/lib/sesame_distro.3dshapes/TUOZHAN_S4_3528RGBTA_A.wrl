@@ -1,0 +1,8 @@
+#VRML V2.0 utf8
+# Dimension-based visual envelope; 3.5 x 2.8 x 1.9 mm. Not a supplier production model.
+Transform { translation 0.0 0.0 0.37401574803149606 children [ Shape { appearance Appearance { material Material { diffuseColor 0.92 0.92 0.88 } } geometry Box { size 1.3779527559055118 1.1023622047244093 0.7480314960629921 } } ] }
+Transform { translation -0.610236220472441 -0.2755905511811023 0.03937007874015748 children [ Shape { appearance Appearance { material Material { diffuseColor 0.7 0.7 0.72 } } geometry Box { size 0.15748031496062992 0.24803149606299213 0.07874015748031496 } } ] }
+Transform { translation -0.610236220472441 0.2755905511811023 0.03937007874015748 children [ Shape { appearance Appearance { material Material { diffuseColor 0.7 0.7 0.72 } } geometry Box { size 0.15748031496062992 0.24803149606299213 0.07874015748031496 } } ] }
+Transform { translation 0.610236220472441 -0.2755905511811023 0.03937007874015748 children [ Shape { appearance Appearance { material Material { diffuseColor 0.7 0.7 0.72 } } geometry Box { size 0.15748031496062992 0.24803149606299213 0.07874015748031496 } } ] }
+Transform { translation 0.610236220472441 0.2755905511811023 0.03937007874015748 children [ Shape { appearance Appearance { material Material { diffuseColor 0.7 0.7 0.72 } } geometry Box { size 0.15748031496062992 0.24803149606299213 0.07874015748031496 } } ] }
+Transform { translation -0.610236220472441 0.37401574803149606 0.75 children [ Shape { appearance Appearance { material Material { diffuseColor 0.17 0.17 0.17 } } geometry Box { size 0.11811023622047244 0.15748031496062992 0.003937007874015748 } } ] }

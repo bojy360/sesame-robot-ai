@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 
 import '../ble/ble_robot_controller.dart';
+import '../ble/sesame_ble_protocol.dart';
 import '../data/app_database.dart';
 import '../motion_library.dart';
 import '../robot_pose.dart';
@@ -47,6 +48,8 @@ String? motionForMood(
 /// - no motion from anyone else (buttons, gestures, games, notices, servo
 ///   tests) was sent for [ownerQuiet];
 /// - its own previous motion has ended, plus [gap];
+/// - the robot's screen is not showing a picture (until the home page's
+///   picture bubble is closed);
 /// - the robot reports no motion running (`status`), which also covers
 ///   the H5 page.
 /// A wish that waited longer than [expiry] is dropped. Which motion to do,
@@ -168,6 +171,9 @@ class BrainMotion extends ChangeNotifier {
   String? _localBusy(DateTime now) {
     final owner = ble.lastMotionAt;
     if (owner != null && now.difference(owner) < ownerQuiet) return '主人在操作';
+    if (ble.battery.value?.level == BatteryLevel.critical) return '电量过低';
+    // A motion's face would cover the picture on the robot's screen.
+    if (brain.showsDoodle && ble.supportsCanvas) return '屏幕在显示画';
     final until = _runningUntil;
     if (until != null && now.isBefore(until.add(gap))) return '刚动过';
     return null;

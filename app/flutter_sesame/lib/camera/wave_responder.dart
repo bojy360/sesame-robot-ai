@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../ble/ble_robot_controller.dart';
 import '../motion_library.dart';
 import '../rps/gesture_recognizer.dart';
+import 'camera_rotation.dart';
 import 'wave_detector.dart';
 
 enum WaveStatus {
@@ -86,7 +87,10 @@ class WaveResponder {
     if (now < _pausedUntilMs) return;
     _busy = true;
     try {
-      final result = await _recognizer.recognizeJpeg(jpeg);
+      final result = await _recognizer.recognizeJpeg(
+        jpeg,
+        rotation: CameraRotation.shared.degrees,
+      );
       if (_closed || _clock.elapsedMilliseconds < _pausedUntilMs) return;
       final x = result?.x;
       final hand = result == null || x == null

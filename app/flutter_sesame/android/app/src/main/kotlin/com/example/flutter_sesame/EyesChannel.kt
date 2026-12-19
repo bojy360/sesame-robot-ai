@@ -3,6 +3,7 @@ package com.example.flutter_sesame
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
 import android.os.Handler
 import android.os.Looper
 import com.google.mediapipe.framework.image.BitmapImageBuilder
@@ -13,6 +14,7 @@ import com.google.mediapipe.tasks.vision.objectdetector.ObjectDetector
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.Executors
@@ -60,7 +62,8 @@ class EyesChannel(private val context: Context, messenger: BinaryMessenger) :
                     result.error("bad_args", "frame missing", null)
                     return
                 }
-                run(result) { analyze(bytes) }
+                val rotation = call.argument<Int>("rotation") ?: 0
+                run(result) { analyze(bytes, rotation) }
             }
             "close" -> run(result) { close(); null }
             else -> result.notImplemented()
@@ -116,10 +119,23 @@ class EyesChannel(private val context: Context, messenger: BinaryMessenger) :
         previous = null
     }
 
-    private fun analyze(jpeg: ByteArray): Map<String, Any?> {
+    /**
+     * Analyses [jpeg] after turning it [rotation] degrees clockwise upright;
+     * a turned frame also comes back as `jpeg`, the upright picture.
+     */
+    private fun analyze(jpeg: ByteArray, rotation: Int): Map<String, Any?> {
         val detector = detector ?: throw IllegalStateException("eyes not initialized")
-        val bitmap = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size)
+        val decoded = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size)
             ?: throw IllegalArgumentException("invalid JPEG")
+        val degrees = (rotation % 360 + 360) % 360
+        val bitmap = if (degrees == 0) decoded else Bitmap.createBitmap(
+            decoded, 0, 0, decoded.width, decoded.height,
+            Matrix().apply { postRotate(degrees.toFloat()) }, true,
+        )
+        val upright = if (degrees == 0) null else ByteArrayOutputStream().use {
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it)
+            it.toByteArray()
+        }
         val image = BitmapImageBuilder(bitmap).build()
         val width = bitmap.width.toFloat()
         val height = bitmap.height.toFloat()
@@ -153,6 +169,7 @@ class EyesChannel(private val context: Context, messenger: BinaryMessenger) :
             "gesture" to gesture,
             "brightness" to brightness,
             "motion" to motion,
+            "jpeg" to upright,
         )
     }
 

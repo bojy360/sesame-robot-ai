@@ -157,6 +157,11 @@ class ShallowBrain extends ChangeNotifier with WidgetsBindingObserver {
   bool get isThinking => _thinking;
   bool get isDrawing => artist.busy;
 
+  /// The home page's picture bubble is up: a picture is being drawn, or the
+  /// latest one has not been closed. The robot's screen mirrors it
+  /// (`DoodleMirror`), so faces and motions leave the screen alone.
+  bool get showsDoodle => isDrawing || (doodle != null && !store.doodleHidden);
+
   /// Draws pictures for the owner with DeepSeek, pixel by pixel; the home
   /// page's bubble watches it directly.
   final artist = DoodleArtist();

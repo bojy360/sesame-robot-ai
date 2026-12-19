@@ -1,0 +1,11 @@
+{
+  "files": {
+    "kicad/sesame-distro-v4.1.kicad_pcb": "88de4014d84eeef2dfc8aa65b4db56569b2391b71df498b0eb9f331c5477b1ab",
+    "kicad/sesame-distro-v4.1.sim.json": "ba0aedbd5ab7a3935a7bf3bbbfc77cf5c19353d9e1d19c234e97cd2308b2805b",
+    "kicad/sesame-distro-v4.1.electrical.json": "b26fadb5f384ec07bb00703600fd6f23bdc08808d567c278bc8ee13ac74e3aea",
+    "kicad/sesame-distro-v4.1.bom.json": "f599486712eae82c11316a3ee810f4fff30bf27ccc767899fd0b2064a9879f63",
+    "kicad/sesame-distro-v4.1.kicad_pro": "c5468e7e647bd6ecfe63f2e1235ede6777bacc017b11df09a97af2b604beeb43",
+    "kicad/sesame-distro-v4.1.kicad_sch": "87c504f302afa0406ea572de5ab3dd09c2dc58c7e252e4f519987f1e57dd5fef"
+  },
+  "scope": "计算证据，非整板电气功能放行"
+}

@@ -1,10 +1,14 @@
 #include "camera_wifi.hpp"
 
+#include "diagnostics.hpp"
+
 #include <cstring>
 
 extern "C" {
 #include "esp_check.h"
 #include "esp_log.h"
+#include "esp_mac.h"
+#include "esp_timer.h"
 #include "esp_netif.h"
 #include "esp_wifi.h"
 #include "nvs_flash.h"
@@ -20,6 +24,21 @@ constexpr char kLogTag[] = "sesame_cam_wifi";
 // network that worked before is retried forever.
 constexpr uint8_t kMaxNewNetworkAttempts = 3;
 constexpr uint64_t kRetryDelayUs = 5 * 1000 * 1000;
+// Mesh and multi-radio routers give several access points one SSID, often
+// on the same channel. The driver's default joins the first one it hears,
+// which here was a -60 dBm node in 5 of 6 boots instead of the -49 dBm one
+// next to it: a few fps, stalls and drops. Scan everything, take the
+// strongest, and when the signal later falls below kRoamRssi (the robot
+// moved), look for an access point at least kRoamMarginDb stronger.
+constexpr int8_t kRoamRssi = -67;
+constexpr int kRoamMarginDb = 8;
+constexpr int64_t kRoamScanIntervalUs = 30 * 1000 * 1000;
+
+void PreferStrongestAp(wifi_config_t& config) {
+    config.sta.scan_method = WIFI_ALL_CHANNEL_SCAN;
+    config.sta.sort_method = WIFI_CONNECT_AP_BY_SIGNAL;
+    config.sta.bssid_set = false;
+}
 
 }  // namespace
 
@@ -56,6 +75,11 @@ esp_err_t CameraWifi::Start() {
 
     wifi_config_t stored = {};
     esp_wifi_get_config(WIFI_IF_STA, &stored);
+    if (stored.sta.ssid[0] != '\0') {
+        // Networks saved by older firmware joined the first access point.
+        PreferStrongestAp(stored);
+        esp_wifi_set_config(WIFI_IF_STA, &stored);
+    }
     {
         std::lock_guard<std::mutex> lock(mutex_);
         strlcpy(status_.ssid, reinterpret_cast<const char*>(stored.sta.ssid),
@@ -83,6 +107,7 @@ esp_err_t CameraWifi::Connect(const char* ssid, const char* password) {
     memcpy(config.sta.password, password, password_length);
     config.sta.threshold.authmode = password_length ? WIFI_AUTH_WPA_PSK : WIFI_AUTH_OPEN;
     config.sta.pmf_cfg.capable = true;
+    PreferStrongestAp(config);
 
     esp_timer_stop(retry_timer_);
     {
@@ -90,6 +115,7 @@ esp_err_t CameraWifi::Connect(const char* ssid, const char* password) {
         strlcpy(status_.ssid, ssid, sizeof(status_.ssid));
         status_.state = CameraWifiState::Connecting;
         status_.ip[0] = '\0';
+        status_.channel = 0;
         status_.rssi = 0;
         attempts_ = 0;
         ever_connected_ = false;
@@ -126,15 +152,78 @@ esp_err_t CameraWifi::Suspend() {
         suspended_ = true;
         status_.state = CameraWifiState::Failed;
         status_.ip[0] = '\0';
+        status_.channel = 0;
         status_.rssi = 0;
-        ESP_LOGW(kLogTag, "robot not reachable; leaving '%s' to look for it", status_.ssid);
+        ++g_diagnostics.wifi_suspends;
+        ESP_LOGW(kLogTag, "robot not heard at boot; leaving '%s' to look for it", status_.ssid);
     }
     return esp_wifi_disconnect();
 }
 
+esp_err_t CameraWifi::Resume() {
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (!suspended_) return ESP_OK;
+        suspended_ = false;
+        status_.state = CameraWifiState::Connecting;
+        ESP_LOGI(kLogTag, "robot not found; rejoining '%s'", status_.ssid);
+    }
+    return esp_wifi_connect();
+}
+
 CameraWifiStatus CameraWifi::status() const {
-    std::lock_guard<std::mutex> lock(mutex_);
-    return status_;
+    CameraWifiStatus status;
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        status = status_;
+    }
+    // Live signal, not the value at connection time.
+    wifi_ap_record_t ap = {};
+    if (status.state == CameraWifiState::Connected && esp_wifi_sta_get_ap_info(&ap) == ESP_OK) {
+        status.rssi = ap.rssi;
+    }
+    return status;
+}
+
+void CameraWifi::OnSignalLow() {
+    const int64_t now = esp_timer_get_time();
+    if (roam_scanning_ || roaming_ || now - last_roam_scan_us_ < kRoamScanIntervalUs) {
+        esp_wifi_set_rssi_threshold(kRoamRssi);  // re-arm; the event fires once
+        return;
+    }
+    wifi_scan_config_t scan = {};
+    CameraWifiStatus current = status();
+    scan.ssid = reinterpret_cast<uint8_t*>(current.ssid);
+    if (esp_wifi_scan_start(&scan, false) == ESP_OK) {
+        roam_scanning_ = true;
+        last_roam_scan_us_ = now;
+        ESP_LOGI(kLogTag, "signal %d dBm; looking for a stronger access point", current.rssi);
+    }
+}
+
+void CameraWifi::OnScanDone() {
+    if (!roam_scanning_) return;  // someone else's scan
+    roam_scanning_ = false;
+    wifi_ap_record_t ap = {};
+    const bool connected = esp_wifi_sta_get_ap_info(&ap) == ESP_OK;
+    uint16_t count = 8;
+    wifi_ap_record_t records[8];
+    if (esp_wifi_scan_get_ap_records(&count, records) != ESP_OK) count = 0;
+    const wifi_ap_record_t* best = nullptr;
+    for (uint16_t i = 0; i < count; ++i) {
+        if (connected && memcmp(records[i].bssid, ap.bssid, sizeof(ap.bssid)) == 0) continue;
+        if (best == nullptr || records[i].rssi > best->rssi) best = &records[i];
+    }
+    if (connected && best != nullptr && best->rssi >= ap.rssi + kRoamMarginDb) {
+        ESP_LOGI(kLogTag, "roaming from %d dBm to " MACSTR " at %d dBm", ap.rssi,
+                 MAC2STR(best->bssid), best->rssi);
+        ++g_diagnostics.roams;
+        roaming_ = true;
+        // Reconnecting scans again and joins the strongest (PreferStrongestAp).
+        esp_wifi_disconnect();
+        return;
+    }
+    esp_wifi_set_rssi_threshold(kRoamRssi);
 }
 
 void CameraWifi::OnEvent(void* context, esp_event_base_t base, int32_t id, void* data) {
@@ -154,14 +243,29 @@ void CameraWifi::Retry() {
 void CameraWifi::HandleEvent(esp_event_base_t base, int32_t id, void* data) {
     if (base == WIFI_EVENT && id == WIFI_EVENT_STA_START) {
         if (status().ssid[0] != '\0') esp_wifi_connect();
+    } else if (base == WIFI_EVENT && id == WIFI_EVENT_STA_BSS_RSSI_LOW) {
+        OnSignalLow();
+    } else if (base == WIFI_EVENT && id == WIFI_EVENT_SCAN_DONE) {
+        OnScanDone();
     } else if (base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) {
         const auto* event = static_cast<const wifi_event_sta_disconnected_t*>(data);
         std::lock_guard<std::mutex> lock(mutex_);
         // Forget() or Suspend() disconnected on purpose.
         if (status_.ssid[0] == '\0' || suspended_) return;
         status_.ip[0] = '\0';
+        status_.channel = 0;
         status_.rssi = 0;
+        status_.bssid[0] = '\0';
+        if (roaming_) {
+            // Left on purpose for a stronger access point: rejoin at once.
+            roaming_ = false;
+            status_.state = CameraWifiState::Connecting;
+            esp_wifi_connect();
+            return;
+        }
         ++attempts_;
+        ++g_diagnostics.wifi_drops;
+        g_diagnostics.last_drop_reason = event->reason;
         ESP_LOGW(kLogTag, "disconnected (reason %u, attempt %u)", event->reason, attempts_);
         if (ever_connected_) {
             status_.state = CameraWifiState::Connecting;
@@ -181,10 +285,14 @@ void CameraWifi::HandleEvent(esp_event_base_t base, int32_t id, void* data) {
         if (suspended_) return;  // joined just before Suspend() disconnected
         snprintf(status_.ip, sizeof(status_.ip), IPSTR, IP2STR(&event->ip_info.ip));
         status_.rssi = have_ap ? ap.rssi : 0;
+        status_.channel = have_ap ? ap.primary : 0;
+        if (have_ap) snprintf(status_.bssid, sizeof(status_.bssid), MACSTR, MAC2STR(ap.bssid));
         status_.state = CameraWifiState::Connected;
         attempts_ = 0;
         ever_connected_ = true;
-        ESP_LOGI(kLogTag, "connected, IP %s", status_.ip);
+        ESP_LOGI(kLogTag, "connected to %s (%d dBm, channel %u), IP %s", status_.bssid,
+                 status_.rssi, status_.channel, status_.ip);
+        esp_wifi_set_rssi_threshold(kRoamRssi);
     }
 }
 

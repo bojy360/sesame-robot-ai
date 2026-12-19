@@ -1,0 +1,5162 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "9cf116b4-8e2f-526f-8017-3b398e0f1037")
+	(paper "A4")
+	(title_block
+		(title "Sesame Distro V4.1 Lite")
+		(rev "A0 / PLACEMENT")
+		(comment 1 "Unrouted. Module solder geometry and power budget require sample verification.")
+	)
+	(lib_symbols
+		(symbol "Device:C_Polarized"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "C"
+				(at 0.635 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "C_Polarized"
+				(at 0.635 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0.9652 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Polarized capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "cap capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "CP_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "C_Polarized_0_1"
+				(rectangle
+					(start -2.286 0.508)
+					(end 2.286 1.016)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.778 2.286) (xy -0.762 2.286)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 2.794) (xy -1.27 1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 2.286 -0.508)
+					(end -2.286 -1.016)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+			)
+			(symbol "C_Polarized_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Device:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "R res resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "R_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Device:D_Schottky"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "D_Schottky"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Schottky diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "diode Schottky"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "TO-???* *_Diode_* *SingleDiode* D_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "D_Schottky_0_1"
+				(polyline
+					(pts
+						(xy -1.905 0.635) (xy -1.905 1.27) (xy -1.27 1.27) (xy -1.27 -1.27) (xy -0.635 -1.27) (xy -0.635 -0.635)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 1.27) (xy 1.27 -1.27) (xy -1.27 0) (xy 1.27 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 0) (xy -1.27 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "D_Schottky_1_1"
+				(pin passive line
+					(at -3.81 0 0)
+					(length 2.54)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 3.81 0 180)
+					(length 2.54)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "power:PWR_FLAG"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#FLG"
+				(at 0 1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "PWR_FLAG"
+				(at 0 3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Special symbol for telling ERC where power comes from"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "flag power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "PWR_FLAG_0_0"
+				(pin power_out line
+					(at 0 0 90)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "PWR_FLAG_0_1"
+				(polyline
+					(pts
+						(xy 0 0) (xy 0 1.27) (xy -1.016 1.905) (xy 0 2.54) (xy 1.016 1.905) (xy 0 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "sesame_lite:Battery"
+			(pin_names
+				(offset 0.65)
+			)
+			(exclude_from_sim yes)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "CN"
+				(at 0 6.73 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Battery"
+				(at 0 8.28 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "sesame_lite:JST_XH_2P_TailEdge"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Battery"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Battery_0_1"
+				(rectangle
+					(start -6.35 5.08)
+					(end 6.35 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "Battery_1_1"
+				(pin passive line
+					(at -8.89 2.54 0)
+					(length 2.54)
+					(name "BAT+"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -8.89 0 0)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "sesame_lite:Buck_5V"
+			(pin_names
+				(offset 0.65)
+			)
+			(exclude_from_sim yes)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "U"
+				(at 0 6.73 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Buck_5V"
+				(at 0 8.28 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "sesame_lite:MP1584EN_5V_Module_Draft"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Buck 5V"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Buck_5V_0_1"
+				(rectangle
+					(start -10.16 5.08)
+					(end 10.16 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "Buck_5V_1_1"
+				(pin power_in line
+					(at -12.7 0 0)
+					(length 2.54)
+					(name "VIN-"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -12.7 2.54 0)
+					(length 2.54)
+					(name "VIN+"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 12.7 0 180)
+					(length 2.54)
+					(name "OUT-"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin power_out line
+					(at 12.7 2.54 180)
+					(length 2.54)
+					(name "OUT+"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "sesame_lite:Camera"
+			(pin_names
+				(offset 0.65)
+			)
+			(exclude_from_sim yes)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "CN"
+				(at 0 6.73 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Camera"
+				(at 0 8.28 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "sesame_lite:JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical_Ring020_Silk015"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Camera"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Camera_0_1"
+				(rectangle
+					(start -6.35 5.08)
+					(end 6.35 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "Camera_1_1"
+				(pin passive line
+					(at -8.89 2.54 0)
+					(length 2.54)
+					(name "5V"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -8.89 0 0)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "sesame_lite:Display"
+			(pin_names
+				(offset 0.65)
+			)
+			(exclude_from_sim yes)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 11.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Display"
+				(at 0 13.36 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "sesame_lite:JST_ZH_B7B-ZR_1x07_P1.50mm_Vertical_Ring020_Silk015"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Display"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Display_0_1"
+				(rectangle
+					(start -10.16 10.16)
+					(end 10.16 -10.16)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "Display_1_1"
+				(pin passive line
+					(at -12.7 7.62 0)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -12.7 5.08 0)
+					(length 2.54)
+					(name "VCC"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -12.7 2.54 0)
+					(length 2.54)
+					(name "CLK"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -12.7 0 0)
+					(length 2.54)
+					(name "DATA"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -12.7 -2.54 0)
+					(length 2.54)
+					(name "RES"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -12.7 -5.08 0)
+					(length 2.54)
+					(name "DC"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -12.7 -7.62 0)
+					(length 2.54)
+					(name "CS_/_BLK"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "sesame_lite:Mount"
+			(pin_names
+				(offset 0.65)
+			)
+			(exclude_from_sim yes)
+			(in_bom no)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "MH"
+				(at 0 5.46 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Mount"
+				(at 0 7.01 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "sesame_lite:MountHole_M2_NPTH"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Mount"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Mount_0_1"
+				(rectangle
+					(start -2.54 3.81)
+					(end 2.54 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "sesame_lite:Servo"
+			(pin_names
+				(offset 0.65)
+			)
+			(exclude_from_sim yes)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "S"
+				(at 0 6.73 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Servo"
+				(at 0 8.28 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "sesame_lite:ServoHeader_1x03_Dense"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Servo"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Servo_0_1"
+				(rectangle
+					(start -6.35 5.08)
+					(end 6.35 -5.08)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "Servo_1_1"
+				(pin passive line
+					(at -8.89 2.54 0)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -8.89 0 0)
+					(length 2.54)
+					(name "5V"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -8.89 -2.54 0)
+					(length 2.54)
+					(name "SIG"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "sesame_lite:SuperMini"
+			(pin_names
+				(offset 0.65)
+			)
+			(exclude_from_sim yes)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "U"
+				(at 0 21.97 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "SuperMini"
+				(at 0 23.52 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "sesame_lite:SuperMini_Header_Flywire"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "SuperMini"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "SuperMini_0_1"
+				(rectangle
+					(start -13.97 20.32)
+					(end 13.97 -17.78)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "SuperMini_1_1"
+				(pin bidirectional line
+					(at -16.51 17.78 0)
+					(length 2.54)
+					(name "GPIO1"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -16.51 15.24 0)
+					(length 2.54)
+					(name "GPIO2"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -16.51 -15.24 0)
+					(length 2.54)
+					(name "GPIO3"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin power_out line
+					(at 16.51 7.62 180)
+					(length 2.54)
+					(name "3V3_LOCAL"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "3V3"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -16.51 12.7 0)
+					(length 2.54)
+					(name "GPIO4"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -16.51 10.16 0)
+					(length 2.54)
+					(name "GPIO5"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -16.51 7.62 0)
+					(length 2.54)
+					(name "GPIO6"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 16.51 5.08 180)
+					(length 2.54)
+					(name "GPIO7"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 16.51 2.54 180)
+					(length 2.54)
+					(name "GPIO8"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 16.51 0 180)
+					(length 2.54)
+					(name "GPIO9"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 16.51 -2.54 180)
+					(length 2.54)
+					(name "GPIO10"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 16.51 -5.08 180)
+					(length 2.54)
+					(name "GPIO11"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "11"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 16.51 -7.62 180)
+					(length 2.54)
+					(name "GPIO12"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "12"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 16.51 -10.16 180)
+					(length 2.54)
+					(name "GPIO13"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "13"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -16.51 5.08 0)
+					(length 2.54)
+					(name "GPIO14_rear"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "14"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -16.51 2.54 0)
+					(length 2.54)
+					(name "GPIO15_rear"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "15"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -16.51 0 0)
+					(length 2.54)
+					(name "GPIO16_rear"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "16"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -16.51 -2.54 0)
+					(length 2.54)
+					(name "GPIO17_rear"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "17"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -16.51 -5.08 0)
+					(length 2.54)
+					(name "GPIO18_rear"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "18"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 16.51 10.16 180)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "GND"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -16.51 -12.7 0)
+					(length 2.54)
+					(name "RX"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "RX"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -16.51 -10.16 0)
+					(length 2.54)
+					(name "TX"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "TX"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 16.51 12.7 180)
+					(length 2.54)
+					(name "5V_/_USB_VBUS"
+						(effects
+							(font
+								(size 1.05 1.05)
+							)
+						)
+					)
+					(number "VBUS"
+						(effects
+							(font
+								(size 0.85 0.85)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+	)
+	(text "03  PERIPHERALS"
+		(exclude_from_sim no)
+		(at 167.64 74.93 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left)
+		)
+		(uuid "36f926be-4b33-5cdc-bd14-5e24bb94eefd")
+	)
+	(text "Switch battery OFF before connecting USB."
+		(exclude_from_sim no)
+		(at 218.44 63.5 0)
+		(effects
+			(font
+				(size 1.1 1.1)
+			)
+			(justify left)
+		)
+		(uuid "3b1fd684-1039-5d93-bda6-2ab448f18a4e")
+	)
+	(text "Module rear pads and buck hole map are provisional until measured."
+		(exclude_from_sim no)
+		(at 25.4 186.69 0)
+		(effects
+			(font
+				(size 1.15 1.15)
+			)
+			(justify left)
+		)
+		(uuid "50a5f4ef-c3bd-51dd-a8f4-9a1dc1c40959")
+	)
+	(text "01  SUPERMini / GPIO"
+		(exclude_from_sim no)
+		(at 25.4 22.86 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left)
+		)
+		(uuid "5992d40a-c506-5d0e-9545-220883a673f4")
+	)
+	(text "02  2S BATTERY / MODULE POWER"
+		(exclude_from_sim no)
+		(at 124.46 22.86 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left)
+		)
+		(uuid "67f4350e-5d94-5d04-a7d9-1e7eb0e01c51")
+	)
+	(text "04  SERVO CONNECTORS  /  3 x 10"
+		(exclude_from_sim no)
+		(at 25.4 124.46 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left)
+		)
+		(uuid "6f28f3fd-492f-5282-851b-109d41adc1f5")
+	)
+	(text "Protected 2S pack and inline fuse upstream of CN1. LCD uses SuperMini 3.3 V."
+		(exclude_from_sim no)
+		(at 25.4 182.88 0)
+		(effects
+			(font
+				(size 1.15 1.15)
+			)
+			(justify left)
+		)
+		(uuid "87d64d05-a533-5093-981d-b344eb7f3d3e")
+	)
+	(no_connect
+		(at 54.61 86.36)
+		(uuid "355bb441-50c3-546e-86f1-881ff21ea509")
+	)
+	(no_connect
+		(at 87.63 71.12)
+		(uuid "578883a1-de3b-5ccc-952b-bb50da63da28")
+	)
+	(no_connect
+		(at 54.61 81.28)
+		(uuid "93ceb83f-8f33-5521-a57e-7eeca4d99d71")
+	)
+	(no_connect
+		(at 54.61 83.82)
+		(uuid "a389a156-50cc-5dd5-9a44-7b301a3919f7")
+	)
+	(no_connect
+		(at 87.63 68.58)
+		(uuid "bc62e6dc-9983-5de8-b2a7-ddfd3981a27a")
+	)
+	(wire
+		(pts
+			(xy 130.81 142.24) (xy 118.11 142.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "07de9a39-ea71-515a-b8b6-db59fd5d83f2")
+	)
+	(wire
+		(pts
+			(xy 82.55 158.75) (xy 69.85 158.75)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "08425e46-f5e9-5b47-935e-e10ffb6f828c")
+	)
+	(wire
+		(pts
+			(xy 87.63 63.5) (xy 95.25 63.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "13053f32-ee66-5138-ab09-a5331169af32")
+	)
+	(wire
+		(pts
+			(xy 54.61 58.42) (xy 41.91 58.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1c061e05-33ff-5400-a089-0816992bc29f")
+	)
+	(wire
+		(pts
+			(xy 87.63 58.42) (xy 95.25 58.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "21444c89-09ec-56ae-9fdc-70a6b7167e82")
+	)
+	(wire
+		(pts
+			(xy 130.81 158.75) (xy 118.11 158.75)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "225667a8-8215-5951-b575-446376407139")
+	)
+	(wire
+		(pts
+			(xy 34.29 142.24) (xy 21.59 142.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2d1531c4-898a-53cc-ae35-eb4c7539c69b")
+	)
+	(wire
+		(pts
+			(xy 193.04 45.72) (xy 200.66 45.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2f3746c5-b32a-565b-972e-05d06eb04f47")
+	)
+	(wire
+		(pts
+			(xy 82.55 139.7) (xy 69.85 139.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2f887dd5-b63f-58ae-8c20-5ffe6cf8d436")
+	)
+	(wire
+		(pts
+			(xy 167.64 121.92) (xy 154.94 121.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "36d45b4c-08c3-53d5-8215-34ab91bc7ca5")
+	)
+	(wire
+		(pts
+			(xy 130.81 137.16) (xy 118.11 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3d89bb41-e71e-5544-9951-32dd7e0492ea")
+	)
+	(wire
+		(pts
+			(xy 34.29 156.21) (xy 21.59 156.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3da7a0da-c630-512e-a3ee-0e5932ef75ba")
+	)
+	(wire
+		(pts
+			(xy 167.64 48.26) (xy 154.94 48.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3e5d2703-be63-5790-8167-476de7b68b93")
+	)
+	(wire
+		(pts
+			(xy 179.07 139.7) (xy 166.37 139.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "451cbb6d-05ba-5957-af14-b3f47560bcb5")
+	)
+	(wire
+		(pts
+			(xy 82.55 142.24) (xy 69.85 142.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "461a6010-c71d-5bcc-a93c-0fb1e4dc4c1f")
+	)
+	(wire
+		(pts
+			(xy 167.64 119.38) (xy 154.94 119.38)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4d707c6d-2e84-5526-b786-ce44eff845ca")
+	)
+	(wire
+		(pts
+			(xy 179.07 158.75) (xy 166.37 158.75)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "55c382b0-958a-50e4-ac15-401178c55968")
+	)
+	(wire
+		(pts
+			(xy 54.61 66.04) (xy 41.91 66.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6650eccb-ea10-5813-8f5c-bccb16b35188")
+	)
+	(wire
+		(pts
+			(xy 179.07 137.16) (xy 166.37 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "67a5bf92-af96-5227-89d8-89c2f0b43e56")
+	)
+	(wire
+		(pts
+			(xy 167.64 116.84) (xy 154.94 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6c0f20c9-1a86-5de2-8be7-d1145a2f1b1c")
+	)
+	(wire
+		(pts
+			(xy 167.64 111.76) (xy 154.94 111.76)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6f3db645-3932-5c07-9286-125fcd1add86")
+	)
+	(wire
+		(pts
+			(xy 34.29 139.7) (xy 21.59 139.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "73961efb-2d4b-5eba-909f-416ac7210997")
+	)
+	(wire
+		(pts
+			(xy 130.81 139.7) (xy 118.11 139.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7ca7e392-a7f0-5af5-9402-2f9f0b21a738")
+	)
+	(wire
+		(pts
+			(xy 167.64 106.68) (xy 154.94 106.68)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7d6b46af-49dc-539f-a3d4-2f5f4d188a76")
+	)
+	(wire
+		(pts
+			(xy 227.33 137.16) (xy 214.63 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8a64d471-ccc5-529e-ae4a-98ca0fa40386")
+	)
+	(wire
+		(pts
+			(xy 54.61 60.96) (xy 41.91 60.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8c49ce6e-865a-5ccc-8e9c-69000606626f")
+	)
+	(wire
+		(pts
+			(xy 227.33 156.21) (xy 214.63 156.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "933650d8-4afa-5d99-9cf6-cc3c7b00f012")
+	)
+	(wire
+		(pts
+			(xy 54.61 71.12) (xy 41.91 71.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "999b54ea-7134-5076-80a4-5c6c1e976a38")
+	)
+	(wire
+		(pts
+			(xy 54.61 68.58) (xy 41.91 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9c58f0aa-6d44-575d-acee-3e2a9090763e")
+	)
+	(wire
+		(pts
+			(xy 54.61 76.2) (xy 41.91 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9f67207d-ccfb-5763-8835-d92db4ac55d1")
+	)
+	(wire
+		(pts
+			(xy 167.64 114.3) (xy 154.94 114.3)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a2b42714-81a9-5f91-a477-475cb54a4bd7")
+	)
+	(wire
+		(pts
+			(xy 167.64 109.22) (xy 154.94 109.22)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a345e788-01b8-54c8-aff9-ef8507960cb1")
+	)
+	(wire
+		(pts
+			(xy 87.63 73.66) (xy 95.25 73.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a54f7709-4421-5531-bef8-86c1f2ab1a03")
+	)
+	(wire
+		(pts
+			(xy 179.07 142.24) (xy 166.37 142.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a6db018b-7565-5ae0-a6de-35c8bcf99e28")
+	)
+	(wire
+		(pts
+			(xy 147.32 62.23) (xy 147.32 66.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a7314af8-efc6-5800-8c00-07fbccdca24c")
+	)
+	(wire
+		(pts
+			(xy 87.63 81.28) (xy 95.25 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a813ab26-fed6-5079-9c98-0a8d4c70428f")
+	)
+	(wire
+		(pts
+			(xy 82.55 161.29) (xy 69.85 161.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "aba33c93-7a54-5b42-83b9-d8aa46f879b4")
+	)
+	(wire
+		(pts
+			(xy 179.07 161.29) (xy 166.37 161.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "afb14931-d741-5355-abef-b08ce5ed3a6a")
+	)
+	(wire
+		(pts
+			(xy 54.61 55.88) (xy 41.91 55.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b2c8a9be-9c00-5cd8-ad6e-03cef5b23eba")
+	)
+	(wire
+		(pts
+			(xy 87.63 66.04) (xy 95.25 66.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b8af1035-59c1-5c1d-91c2-864eb6bc3095")
+	)
+	(wire
+		(pts
+			(xy 227.33 139.7) (xy 214.63 139.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b8d44371-54ab-50cf-a380-d8e6cbead14f")
+	)
+	(wire
+		(pts
+			(xy 130.81 48.26) (xy 118.11 48.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c3927ba2-31ec-55b0-bb61-0e3d00c58693")
+	)
+	(wire
+		(pts
+			(xy 87.63 76.2) (xy 95.25 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c5d27d54-9f20-5131-b63c-35a262414d4a")
+	)
+	(wire
+		(pts
+			(xy 227.33 142.24) (xy 214.63 142.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c807ade2-b1ce-5bcc-866f-e5882e3b202a")
+	)
+	(wire
+		(pts
+			(xy 34.29 161.29) (xy 21.59 161.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ce6e2e02-b70d-50bc-ae36-a3a7756dba87")
+	)
+	(wire
+		(pts
+			(xy 130.81 161.29) (xy 118.11 161.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cf08129f-685d-5ace-a946-815581d1912f")
+	)
+	(wire
+		(pts
+			(xy 179.07 156.21) (xy 166.37 156.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d1ad4fa8-b344-5c25-a0b0-e066b6ee5ee7")
+	)
+	(wire
+		(pts
+			(xy 87.63 60.96) (xy 95.25 60.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d1f2d1ee-ae14-5ba1-aa97-2eaca078fe07")
+	)
+	(wire
+		(pts
+			(xy 130.81 156.21) (xy 118.11 156.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d260ba15-a490-5e26-a2ac-8cfcaaa7a2f6")
+	)
+	(wire
+		(pts
+			(xy 82.55 156.21) (xy 69.85 156.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d504b166-e7f5-5168-925a-5329477623b7")
+	)
+	(wire
+		(pts
+			(xy 232.41 111.76) (xy 219.71 111.76)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d871ba25-e236-5349-8eed-49ce81a6a2d8")
+	)
+	(wire
+		(pts
+			(xy 124.46 62.23) (xy 124.46 66.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "de0e4b76-f58f-50d8-b4de-e3c56fd68da4")
+	)
+	(wire
+		(pts
+			(xy 87.63 78.74) (xy 95.25 78.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dea96b5b-6452-5d1a-8f9e-9c8a47f8d2b3")
+	)
+	(wire
+		(pts
+			(xy 227.33 158.75) (xy 214.63 158.75)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "df671c1d-b8a2-5e52-92d3-61ab37f7f7a2")
+	)
+	(wire
+		(pts
+			(xy 34.29 137.16) (xy 21.59 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e222d770-c44d-5c87-a907-489ef7896e97")
+	)
+	(wire
+		(pts
+			(xy 54.61 53.34) (xy 41.91 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ea243ceb-de15-5dac-9e90-442c596c44f1")
+	)
+	(wire
+		(pts
+			(xy 130.81 45.72) (xy 118.11 45.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ed863d7d-3652-512a-9977-596d85ddc235")
+	)
+	(wire
+		(pts
+			(xy 227.33 161.29) (xy 214.63 161.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "efddaee0-9aa7-5311-92bc-733e6644cf97")
+	)
+	(wire
+		(pts
+			(xy 34.29 158.75) (xy 21.59 158.75)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f39d8b3a-5927-5182-a610-7881f883e69b")
+	)
+	(wire
+		(pts
+			(xy 167.64 45.72) (xy 154.94 45.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f3f6788f-52be-56ad-ad5c-61fe789b3a97")
+	)
+	(wire
+		(pts
+			(xy 82.55 137.16) (xy 69.85 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f8ef3b5c-635e-547a-9fac-94b392917bc2")
+	)
+	(wire
+		(pts
+			(xy 54.61 73.66) (xy 41.91 73.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "faef0c0e-7704-50ab-823e-5122531a6d8e")
+	)
+	(wire
+		(pts
+			(xy 232.41 114.3) (xy 219.71 114.3)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fcff9070-5a74-5d7d-b062-f161d20b72a0")
+	)
+	(wire
+		(pts
+			(xy 193.04 48.26) (xy 200.66 48.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fd41014f-a2ad-5896-82ce-3f3525a66b74")
+	)
+	(wire
+		(pts
+			(xy 54.61 63.5) (xy 41.91 63.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ff9bfe38-7621-5f1e-a80f-64d9b092bfbd")
+	)
+	(label "SERVO_5V"
+		(at 214.63 158.75 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "003d0025-109f-57eb-86e7-32628e301afa")
+	)
+	(label "BAT_2S"
+		(at 118.11 45.72 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "0092e60f-a820-5d06-89b3-2a3e9d88a154")
+	)
+	(label "LCD_SCLK"
+		(at 154.94 111.76 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "00cefd35-0cbe-5feb-8a37-d521afd2e036")
+	)
+	(label "BAT_2S"
+		(at 124.46 66.04 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "0913fdb4-a6a6-55fb-ac1f-fc5ff54d4cac")
+	)
+	(label "GND"
+		(at 154.94 48.26 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "0adc6819-bdbe-52fa-aa4d-b52dc78ead50")
+	)
+	(label "PWM_L1"
+		(at 118.11 142.24 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "1b15052f-99b7-570b-97ab-8aa6a6eb7e7c")
+	)
+	(label "SERVO_5V"
+		(at 69.85 158.75 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "1c7fd7e2-c04f-5b8d-b2ad-e3dac29ea2d7")
+	)
+	(label "PWM_R2"
+		(at 41.91 55.88 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "274df9c2-db91-56f9-82c5-db017b7cc6b4")
+	)
+	(label "GND"
+		(at 118.11 48.26 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "29e84e2e-890d-5892-ae95-11e520cefcf7")
+	)
+	(label "PWM_R4"
+		(at 214.63 142.24 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "2d08e043-4a01-5272-8f9a-0a2ad55ffd56")
+	)
+	(label "GND"
+		(at 214.63 156.21 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "2f81b059-8218-536c-b915-b98ee24fd184")
+	)
+	(label "GND"
+		(at 95.25 60.96 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "36cf9c17-dccf-598a-abb9-dcfeed393d27")
+	)
+	(label "LCD_3V3"
+		(at 95.25 63.5 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "375b50dd-7341-5a56-8f92-dc0eae84e752")
+	)
+	(label "LCD_RES"
+		(at 95.25 73.66 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "37ea2a3e-4d47-5c54-8932-32258e5aa2de")
+	)
+	(label "GND"
+		(at 69.85 137.16 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "38776684-8388-5d47-b94e-9b2c46ad1496")
+	)
+	(label "LCD_DC"
+		(at 154.94 119.38 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "3ae82a9c-819a-5944-a5df-b40b072a6492")
+	)
+	(label "SERVO_5V"
+		(at 21.59 158.75 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "3b09046c-095c-5cd0-a35c-fc3c889d4831")
+	)
+	(label "LCD_DC"
+		(at 95.25 81.28 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "3def6ae8-3b02-54b2-a30d-e39271554487")
+	)
+	(label "PWM_L3"
+		(at 69.85 161.29 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "3df7f3b2-6e4d-5c4a-b496-8f1b32b3d371")
+	)
+	(label "LCD_MOSI"
+		(at 95.25 78.74 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "3e6f0525-5565-5d47-9dbf-863773d4684d")
+	)
+	(label "GND"
+		(at 166.37 137.16 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "448462e4-f815-5f92-a57a-10b88a947235")
+	)
+	(label "PWM_L2"
+		(at 166.37 142.24 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "4ec814c5-50f1-50d4-8383-20f82ca1a8e8")
+	)
+	(label "GND"
+		(at 118.11 137.16 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "4f5506e0-eb6d-565f-a452-e280b6fbbcb1")
+	)
+	(label "GND"
+		(at 118.11 156.21 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "4fb7ec39-78be-531b-8482-5f25a5d79bad")
+	)
+	(label "GND"
+		(at 69.85 156.21 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "50f8ccff-a8bd-5900-86ae-8cdc88de1b1d")
+	)
+	(label "SERVO_5V"
+		(at 166.37 139.7 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "5642e79e-75e2-59f2-9570-c2ec996ed8f9")
+	)
+	(label "SERVO_5V"
+		(at 21.59 139.7 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "5aa74aac-24da-5de8-86f8-0d3f07290361")
+	)
+	(label "LCD_CS_BLK"
+		(at 154.94 121.92 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "61feac45-dacc-55ba-8baf-b6c107a2e7aa")
+	)
+	(label "PWM_L3"
+		(at 41.91 68.58 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "69306308-51eb-54be-9ec4-5cba88a9b4d0")
+	)
+	(label "PWM_R3"
+		(at 21.59 161.29 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "6b2ea3a9-9c68-5001-9b5c-1c52525b4636")
+	)
+	(label "PWM_PAN"
+		(at 166.37 161.29 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "6f936163-83e8-58e7-bef0-0a636711d6d0")
+	)
+	(label "PWM_L1"
+		(at 41.91 58.42 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "82b872f3-f173-5b5d-ab1b-8e49e0351232")
+	)
+	(label "PWM_R4"
+		(at 41.91 63.5 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "88600752-6f8d-5fcd-9260-442f637b959c")
+	)
+	(label "LCD_CS_BLK"
+		(at 95.25 66.04 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "929af270-9528-5867-b2fc-ca359b0993df")
+	)
+	(label "BAT_2S"
+		(at 154.94 45.72 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "949f1c4b-1f1a-5125-96b7-314fabdbcb2c")
+	)
+	(label "SERVO_5V"
+		(at 166.37 158.75 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "9fd485a9-9e53-5ffa-86a2-06af55bfd388")
+	)
+	(label "LCD_RES"
+		(at 154.94 116.84 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "a15d0442-559a-56ad-9ea0-39f02fcc821d")
+	)
+	(label "LCD_3V3"
+		(at 154.94 109.22 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "a2518ad8-058e-57c0-a16c-8f2c9ea32cdf")
+	)
+	(label "PWM_L4"
+		(at 41.91 71.12 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "a2892a96-6a65-5f47-8a03-720371f7134b")
+	)
+	(label "GND"
+		(at 147.32 66.04 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "a5d4361e-b488-5ffe-aad5-d4cf0b03f5c9")
+	)
+	(label "SERVO_5V"
+		(at 118.11 158.75 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "a6a0fdde-d14b-54b7-ae64-81768a215dc1")
+	)
+	(label "PWM_R1"
+		(at 41.91 53.34 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "a8a3c43e-62fa-5e49-ad58-dfccd163c17f")
+	)
+	(label "PWM_R3"
+		(at 41.91 66.04 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "ab54817b-a9f0-51f5-b4f9-f535665100fc")
+	)
+	(label "PWM_L2"
+		(at 41.91 60.96 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "afe4feff-9d92-5c5a-ba50-14712e6e0e1a")
+	)
+	(label "GND"
+		(at 21.59 137.16 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "afe7e104-9bdc-5a0f-956a-8fa4c110d2f4")
+	)
+	(label "GND"
+		(at 219.71 114.3 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "b186fb7f-f6d4-57bb-956e-8babc3937b0f")
+	)
+	(label "GND"
+		(at 200.66 48.26 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "b18d5de2-0eef-517f-b976-ea4bac51b428")
+	)
+	(label "GND"
+		(at 154.94 106.68 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "b19c1b3f-84cf-5531-8793-a3e06d3fbf55")
+	)
+	(label "SERVO_5V"
+		(at 69.85 139.7 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "b2028a86-0132-5b04-82ab-089bc6043287")
+	)
+	(label "GND"
+		(at 21.59 156.21 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "b7aeae8c-cf32-5e41-91f8-e1674c73f01c")
+	)
+	(label "GND"
+		(at 166.37 156.21 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "b9f5c9f2-c4c2-515b-a453-b6329be3e5dc")
+	)
+	(label "LCD_SCLK"
+		(at 95.25 76.2 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "bdaf3ecf-f4a9-542f-8f75-0ffea961d017")
+	)
+	(label "PWM_PAN"
+		(at 41.91 73.66 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "c40367b3-c886-5d51-87f3-ba2827ed3387")
+	)
+	(label "PWM_R2"
+		(at 69.85 142.24 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "c4c76b91-1638-564d-b465-b7efad0a7abc")
+	)
+	(label "PWM_R1"
+		(at 21.59 142.24 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "c5a504c7-8e49-56b8-ad86-21be2d7d4df8")
+	)
+	(label "SERVO_5V"
+		(at 200.66 45.72 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "ce70ae1d-81c6-5a2a-bedc-1ed63a4e7bd2")
+	)
+	(label "SERVO_5V"
+		(at 95.25 58.42 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "d1554dc0-8e3c-5656-805e-adea83d7e7d8")
+	)
+	(label "PWM_TILT"
+		(at 41.91 76.2 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "d4268796-3809-58ef-a5d3-f4dc9fe5316b")
+	)
+	(label "SERVO_5V"
+		(at 118.11 139.7 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "dc1b0c6d-c9b1-5754-8d35-5d5f55104770")
+	)
+	(label "PWM_L4"
+		(at 118.11 161.29 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "de5e96b5-7e25-57e0-b9f7-0f2247a9d104")
+	)
+	(label "PWM_TILT"
+		(at 214.63 161.29 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "e34f0a25-18d8-5f45-925b-99e59c3d31d4")
+	)
+	(label "LCD_MOSI"
+		(at 154.94 114.3 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "e6b5b127-14ce-50b5-a570-9d82f7b70b7b")
+	)
+	(label "SERVO_5V"
+		(at 219.71 111.76 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "f337f9b0-2716-5f4e-bdf2-6b117c76802f")
+	)
+	(label "SERVO_5V"
+		(at 214.63 139.7 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "f967cc2e-9a18-5876-aeab-326c832863b0")
+	)
+	(label "GND"
+		(at 214.63 137.16 0)
+		(effects
+			(font
+				(size 1.05 1.05)
+			)
+			(justify left bottom)
+		)
+		(uuid "fed64dc3-053c-5ba7-8736-2e0b419c792c")
+	)
+	(symbol
+		(lib_id "sesame_lite:Display")
+		(at 180.34 114.3 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "1071d3c2-e2d8-5f4a-bb2e-ecfc262b95b5")
+		(property "Reference" "J1"
+			(at 180.34 100.34 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "DISPLAY ZH 7P"
+			(at 180.34 102.24 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.15 1.15)
+				)
+			)
+		)
+		(property "Footprint" "sesame_lite:JST_ZH_B7B-ZR_1x07_P1.50mm_Vertical_Ring020_Silk015"
+			(at 180.34 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 180.34 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 180.34 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a45e33a9-98c0-484b-95ee-835a4aa36f2e")
+		)
+		(pin "2"
+			(uuid "779ac48c-5776-4838-835d-5664344ffef3")
+		)
+		(pin "3"
+			(uuid "37394709-c13b-4dfe-a47e-dde76f700be5")
+		)
+		(pin "4"
+			(uuid "5a91f178-b594-4081-bc35-7131a9b3e4f6")
+		)
+		(pin "5"
+			(uuid "ef023a24-6bdf-4673-8837-b7fc4f527d4a")
+		)
+		(pin "6"
+			(uuid "ec7c6690-c37c-4f03-a1d8-f0e0b9d5bbf7")
+		)
+		(pin "7"
+			(uuid "102ddfd9-67c5-4884-ba97-efec1968c756")
+		)
+		(instances
+			(project "sesame-distro-v4.1-lite"
+				(path "/9cf116b4-8e2f-526f-8017-3b398e0f1037"
+					(reference "J1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "sesame_lite:Mount")
+		(at 57.15 111.76 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "16deb55f-e4c5-5584-9545-1156443366e4")
+		(property "Reference" "MH2"
+			(at 57.15 104.15 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "M2"
+			(at 57.15 106.05 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.15 1.15)
+				)
+			)
+		)
+		(property "Footprint" "sesame_lite:MountHole_M2_NPTH"
+			(at 57.15 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 57.15 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 57.15 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "sesame-distro-v4.1-lite"
+				(path "/9cf116b4-8e2f-526f-8017-3b398e0f1037"
+					(reference "MH2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "sesame_lite:SuperMini")
+		(at 71.12 71.12 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "1999a6d4-b6d1-53b7-a50d-691196f67c9b")
+		(property "Reference" "U1"
+			(at 71.12 47 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "ESP32-S3 SuperMini"
+			(at 71.12 48.9 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.15 1.15)
+				)
+			)
+		)
+		(property "Footprint" "sesame_lite:SuperMini_Header_Flywire"
+			(at 71.12 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 71.12 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 71.12 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "3V3"
+			(uuid "77bc30ab-a251-4a13-b924-84d3e422cba4")
+		)
+		(pin "3"
+			(uuid "aa58d189-6c63-45a5-86b9-601c65ede524")
+		)
+		(pin "2"
+			(uuid "f44513e2-c58a-4f91-9470-a27ffbdd7453")
+		)
+		(pin "1"
+			(uuid "288d95b5-e451-479f-bbad-a08a70e029ac")
+		)
+		(pin "18"
+			(uuid "af32e39a-c3c8-4ca7-8dc7-ac9749c0456a")
+		)
+		(pin "17"
+			(uuid "2035947b-0cc0-41cc-879e-4461a53e6351")
+		)
+		(pin "16"
+			(uuid "b8d2a75a-26b8-430c-96e4-dbc1221812be")
+		)
+		(pin "15"
+			(uuid "d86093e6-07a0-453d-abc5-1905de59f5c4")
+		)
+		(pin "14"
+			(uuid "3a23795b-7f1b-46c8-ab83-667fac833499")
+		)
+		(pin "13"
+			(uuid "5daab06d-20b8-4503-a8d9-1383a52ea609")
+		)
+		(pin "12"
+			(uuid "5c0f2f63-5233-4efc-ad3e-0dc86ae7a92a")
+		)
+		(pin "11"
+			(uuid "7207c268-b0ea-40f9-8267-677a8435cddd")
+		)
+		(pin "10"
+			(uuid "d5ba3ee5-98ed-46a6-945e-93d1164f1c9f")
+		)
+		(pin "9"
+			(uuid "ef077136-fcbe-4561-84f9-2eef6323edc3")
+		)
+		(pin "8"
+			(uuid "522b9fe0-0757-4137-97bf-3e87e99cbaf5")
+		)
+		(pin "7"
+			(uuid "0a2aa281-0e18-4e43-98cc-b1d2f3941576")
+		)
+		(pin "6"
+			(uuid "be488bf6-b277-421b-bce2-e77c4977e96e")
+		)
+		(pin "5"
+			(uuid "132f9ca9-02ff-4668-a382-6cb062addbc8")
+		)
+		(pin "4"
+			(uuid "6b2640b1-0365-415d-89da-91b403a4c3ca")
+		)
+		(pin "VBUS"
+			(uuid "3fed23ba-271d-48e0-a112-158e20448e85")
+		)
+		(pin "TX"
+			(uuid "2f0072d2-a8d1-433d-bd9c-9eee929c7aab")
+		)
+		(pin "RX"
+			(uuid "7610fe08-307a-4917-a249-c0b915a02d27")
+		)
+		(pin "GND"
+			(uuid "dcf46cd1-07d1-45f8-922d-12c7ed4d7990")
+		)
+		(instances
+			(project "sesame-distro-v4.1-lite"
+				(path "/9cf116b4-8e2f-526f-8017-3b398e0f1037"
+					(reference "U1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "sesame_lite:Servo")
+		(at 43.18 158.75 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "27a79cd1-ea92-5e77-b735-a73b70e98e5a")
+		(property "Reference" "S5"
+			(at 43.18 149.87 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "R3"
+			(at 43.18 151.77 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.15 1.15)
+				)
+			)
+		)
+		(property "Footprint" "sesame_lite:ServoHeader_1x03_Dense"
+			(at 43.18 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 43.18 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 43.18 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "4cfbb0e8-4144-44a6-9bb7-32bb16fc3e19")
+		)
+		(pin "2"
+			(uuid "b884bd98-7ccc-44ef-908a-d7ef591ae49c")
+		)
+		(pin "3"
+			(uuid "00677397-d364-43c9-924c-32ef546f8593")
+		)
+		(instances
+			(project "sesame-distro-v4.1-lite"
+				(path "/9cf116b4-8e2f-526f-8017-3b398e0f1037"
+					(reference "S5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "sesame_lite:Servo")
+		(at 43.18 139.7 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "2e46a937-0ae6-5b1a-9458-f880210d682e")
+		(property "Reference" "S0"
+			(at 43.18 130.82 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "R1"
+			(at 43.18 132.72 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.15 1.15)
+				)
+			)
+		)
+		(property "Footprint" "sesame_lite:ServoHeader_1x03_Dense"
+			(at 43.18 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 43.18 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 43.18 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5fb3ae20-4801-4efa-bdcb-edd74d6b6715")
+		)
+		(pin "2"
+			(uuid "6f2fbd8b-d3da-418e-9a88-f140994f87d3")
+		)
+		(pin "3"
+			(uuid "98cf2af6-af7a-46b3-a620-7b223fb3cbdd")
+		)
+		(instances
+			(project "sesame-distro-v4.1-lite"
+				(path "/9cf116b4-8e2f-526f-8017-3b398e0f1037"
+					(reference "S0")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "sesame_lite:Servo")
+		(at 139.7 139.7 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "5502b74a-5160-5591-aa29-49505ee758da")
+		(property "Reference" "S2"
+			(at 139.7 130.82 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "L1"
+			(at 139.7 132.72 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.15 1.15)
+				)
+			)
+		)
+		(property "Footprint" "sesame_lite:ServoHeader_1x03_Dense"
+			(at 139.7 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 139.7 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 139.7 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6ec1827f-b701-4fba-af3c-e55d4eae8deb")
+		)
+		(pin "2"
+			(uuid "c2436791-6749-47fe-8d2e-5f5b5575642d")
+		)
+		(pin "3"
+			(uuid "005d842a-298b-46c6-8996-a546e856c7e6")
+		)
+		(instances
+			(project "sesame-distro-v4.1-lite"
+				(path "/9cf116b4-8e2f-526f-8017-3b398e0f1037"
+					(reference "S2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "sesame_lite:Servo")
+		(at 236.22 139.7 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "56767aa5-8bcf-58f4-938b-09d0122dfc8b")
+		(property "Reference" "S4"
+			(at 236.22 130.82 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "R4"
+			(at 236.22 132.72 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.15 1.15)
+				)
+			)
+		)
+		(property "Footprint" "sesame_lite:ServoHeader_1x03_Dense"
+			(at 236.22 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 236.22 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 236.22 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "3"
+			(uuid "f15ca660-d9cb-4fb7-a982-4e3090a75ea1")
+		)
+		(pin "2"
+			(uuid "5ed4306f-0d4a-461f-8cfd-fd2e52de2f0d")
+		)
+		(pin "1"
+			(uuid "f8e8b52a-1112-4c7b-991f-c094dce4206c")
+		)
+		(instances
+			(project "sesame-distro-v4.1-lite"
+				(path "/9cf116b4-8e2f-526f-8017-3b398e0f1037"
+					(reference "S4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "sesame_lite:Servo")
+		(at 91.44 158.75 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "65e38ccb-e9b7-5f20-860e-d45fcdae1762")
+		(property "Reference" "S6"
+			(at 91.44 149.87 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "L3"
+			(at 91.44 151.77 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.15 1.15)
+				)
+			)
+		)
+		(property "Footprint" "sesame_lite:ServoHeader_1x03_Dense"
+			(at 91.44 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 91.44 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 91.44 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e13f4828-82c0-4106-9506-292fa47c3ad4")
+		)
+		(pin "2"
+			(uuid "a21a8f78-ee38-44f0-a9a5-9244a55ba46b")
+		)
+		(pin "3"
+			(uuid "f3ba1311-ea2b-4dcc-91dc-10d1a30d4ea4")
+		)
+		(instances
+			(project "sesame-distro-v4.1-lite"
+				(path "/9cf116b4-8e2f-526f-8017-3b398e0f1037"
+					(reference "S6")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "sesame_lite:Servo")
+		(at 187.96 139.7 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "68099295-77c1-57e4-99c9-5ded83fd5095")
+		(property "Reference" "S3"
+			(at 187.96 130.82 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "L2"
+			(at 187.96 132.72 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.15 1.15)
+				)
+			)
+		)
+		(property "Footprint" "sesame_lite:ServoHeader_1x03_Dense"
+			(at 187.96 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 187.96 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 187.96 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3e3a23a1-108c-41f6-b014-6a16979fa604")
+		)
+		(pin "2"
+			(uuid "9dfde39f-fe8a-4eb6-be70-fbbc2ae74502")
+		)
+		(pin "3"
+			(uuid "0e610e94-2332-4c0a-8df2-c46e238796b3")
+		)
+		(instances
+			(project "sesame-distro-v4.1-lite"
+				(path "/9cf116b4-8e2f-526f-8017-3b398e0f1037"
+					(reference "S3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "sesame_lite:Mount")
+		(at 74.93 111.76 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "75835e14-3e3c-52b6-8228-2bc3690e618a")
+		(property "Reference" "MH3"
+			(at 74.93 104.15 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "M2"
+			(at 74.93 106.05 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.15 1.15)
+				)
+			)
+		)
+		(property "Footprint" "sesame_lite:MountHole_M2_NPTH"
+			(at 74.93 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 74.93 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 74.93 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "sesame-distro-v4.1-lite"
+				(path "/9cf116b4-8e2f-526f-8017-3b398e0f1037"
+					(reference "MH3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "sesame_lite:Mount")
+		(at 92.71 111.76 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "75933e4a-76c9-5a16-bbc1-d794b161936b")
+		(property "Reference" "MH4"
+			(at 92.71 104.15 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "M2"
+			(at 92.71 106.05 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.15 1.15)
+				)
+			)
+		)
+		(property "Footprint" "sesame_lite:MountHole_M2_NPTH"
+			(at 92.71 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 92.71 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 92.71 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "sesame-distro-v4.1-lite"
+				(path "/9cf116b4-8e2f-526f-8017-3b398e0f1037"
+					(reference "MH4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "sesame_lite:Mount")
+		(at 39.37 111.76 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "849b0697-ab6f-5b6b-9058-6c0a0741d678")
+		(property "Reference" "MH1"
+			(at 39.37 104.15 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "M2"
+			(at 39.37 106.05 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.15 1.15)
+				)
+			)
+		)
+		(property "Footprint" "sesame_lite:MountHole_M2_NPTH"
+			(at 39.37 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 39.37 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 39.37 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "sesame-distro-v4.1-lite"
+				(path "/9cf116b4-8e2f-526f-8017-3b398e0f1037"
+					(reference "MH1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "sesame_lite:Servo")
+		(at 91.44 139.7 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "879cfd99-1d2b-5eb6-be2d-e46f18b6eb63")
+		(property "Reference" "S1"
+			(at 91.44 130.82 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "R2"
+			(at 91.44 132.72 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.15 1.15)
+				)
+			)
+		)
+		(property "Footprint" "sesame_lite:ServoHeader_1x03_Dense"
+			(at 91.44 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 91.44 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 91.44 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "75bf40fb-5caa-44bb-928d-14a9d245270d")
+		)
+		(pin "2"
+			(uuid "a4eebd32-ae34-4989-b577-a863b0ba806b")
+		)
+		(pin "3"
+			(uuid "880a9ea3-ffc4-4263-b9db-db16512553f9")
+		)
+		(instances
+			(project "sesame-distro-v4.1-lite"
+				(path "/9cf116b4-8e2f-526f-8017-3b398e0f1037"
+					(reference "S1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "sesame_lite:Battery")
+		(at 139.7 48.26 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9957ee3b-7c1b-5b24-a8e2-9092468aa101")
+		(property "Reference" "CN1"
+			(at 139.7 39.38 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "BAT 2S"
+			(at 139.7 41.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.15 1.15)
+				)
+			)
+		)
+		(property "Footprint" "sesame_lite:JST_XH_2P_TailEdge"
+			(at 139.7 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 139.7 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 139.7 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "0523e053-d90a-4800-a4fb-e05d3db419c7")
+		)
+		(pin "1"
+			(uuid "d3a4259d-0857-4f40-9f67-58be7bbcc222")
+		)
+		(instances
+			(project "sesame-distro-v4.1-lite"
+				(path "/9cf116b4-8e2f-526f-8017-3b398e0f1037"
+					(reference "CN1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "sesame_lite:Servo")
+		(at 139.7 158.75 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "a13ae82c-c8e7-52e4-a635-b924d822305c")
+		(property "Reference" "S7"
+			(at 139.7 149.87 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "L4"
+			(at 139.7 151.77 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.15 1.15)
+				)
+			)
+		)
+		(property "Footprint" "sesame_lite:ServoHeader_1x03_Dense"
+			(at 139.7 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 139.7 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 139.7 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e197b593-f0ad-4678-8a62-6d9a4e4a7d05")
+		)
+		(pin "2"
+			(uuid "01c3fd3b-d58f-4340-a2b5-bd63215ce9f8")
+		)
+		(pin "3"
+			(uuid "e44b02de-04ba-4eeb-ab0f-419382cf2bda")
+		)
+		(instances
+			(project "sesame-distro-v4.1-lite"
+				(path "/9cf116b4-8e2f-526f-8017-3b398e0f1037"
+					(reference "S7")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "sesame_lite:Servo")
+		(at 187.96 158.75 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "aaa14530-6e8f-542a-a313-3012c4cec981")
+		(property "Reference" "S8"
+			(at 187.96 149.87 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PAN"
+			(at 187.96 151.77 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.15 1.15)
+				)
+			)
+		)
+		(property "Footprint" "sesame_lite:ServoHeader_1x03_Dense"
+			(at 187.96 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 187.96 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 187.96 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9d97ffb8-8ae8-4905-a67f-b348635e853f")
+		)
+		(pin "2"
+			(uuid "49ed9693-89ca-42f2-a15d-68463d14aecd")
+		)
+		(pin "3"
+			(uuid "e4191774-c851-4b23-a405-c75f5b624d91")
+		)
+		(instances
+			(project "sesame-distro-v4.1-lite"
+				(path "/9cf116b4-8e2f-526f-8017-3b398e0f1037"
+					(reference "S8")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 147.32 62.23 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "abcf77bb-35e4-5c39-b3d1-6879dd7b3bbd")
+		(property "Reference" "#FLG002"
+			(at 147.32 58.43 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 147.32 57.73 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.15 1.15)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 147.32 62.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 147.32 62.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 147.32 62.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7d9d91d6-fe84-4e78-8a81-c57c0985b370")
+		)
+		(instances
+			(project "sesame-distro-v4.1-lite"
+				(path "/9cf116b4-8e2f-526f-8017-3b398e0f1037"
+					(reference "#FLG002")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 124.46 62.23 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "c0a57993-d1d2-5e4c-b0a6-b473a4404f1b")
+		(property "Reference" "#FLG001"
+			(at 124.46 58.43 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 124.46 57.73 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.15 1.15)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 124.46 62.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 124.46 62.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 124.46 62.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5efd34b0-3786-4278-b4dc-ee6830991f92")
+		)
+		(instances
+			(project "sesame-distro-v4.1-lite"
+				(path "/9cf116b4-8e2f-526f-8017-3b398e0f1037"
+					(reference "#FLG001")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "sesame_lite:Camera")
+		(at 241.3 114.3 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "dc844985-4380-52b8-8bd8-d96d8acf0e1b")
+		(property "Reference" "CN2"
+			(at 241.3 105.42 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "CAM 5V"
+			(at 241.3 107.32 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.15 1.15)
+				)
+			)
+		)
+		(property "Footprint" "sesame_lite:JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical_Ring020_Silk015"
+			(at 241.3 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 241.3 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 241.3 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "4cd1728f-436c-4253-ae0c-14e566bb74ba")
+		)
+		(pin "1"
+			(uuid "07bd1607-2939-484f-a77e-308df6668cd8")
+		)
+		(instances
+			(project "sesame-distro-v4.1-lite"
+				(path "/9cf116b4-8e2f-526f-8017-3b398e0f1037"
+					(reference "CN2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "sesame_lite:Servo")
+		(at 236.22 158.75 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e633e125-b788-5121-8497-def1c3c02d62")
+		(property "Reference" "S9"
+			(at 236.22 149.87 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "TILT"
+			(at 236.22 151.77 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.15 1.15)
+				)
+			)
+		)
+		(property "Footprint" "sesame_lite:ServoHeader_1x03_Dense"
+			(at 236.22 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 236.22 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 236.22 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "3"
+			(uuid "f57dafb9-79a0-4bf4-9788-831acd559281")
+		)
+		(pin "2"
+			(uuid "069d1140-c2d3-408d-bb06-593200e8cb3e")
+		)
+		(pin "1"
+			(uuid "ad9ce1e4-9012-4e60-9848-da05bccdf86a")
+		)
+		(instances
+			(project "sesame-distro-v4.1-lite"
+				(path "/9cf116b4-8e2f-526f-8017-3b398e0f1037"
+					(reference "S9")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "sesame_lite:Buck_5V")
+		(at 180.34 48.26 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f41726da-20ea-572b-914c-e6af4ac793d0")
+		(property "Reference" "U2"
+			(at 180.34 39.38 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MINI560 5V 5A"
+			(at 180.34 41.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.15 1.15)
+				)
+			)
+		)
+		(property "Footprint" "sesame_lite:MINI560_5V_Module_Draft"
+			(at 180.34 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 180.34 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 180.34 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7afce644-a757-484a-9a6f-68dcc72e89f9")
+		)
+		(pin "2"
+			(uuid "d4781b45-2967-4f45-843b-16a05bf9610d")
+		)
+		(pin "3"
+			(uuid "9798f681-7c83-4cc0-8969-5d08bcc32481")
+		)
+		(pin "4"
+			(uuid "413be49b-744a-4a1f-be51-5308710ab37c")
+		)
+		(instances
+			(project "sesame-distro-v4.1-lite"
+				(path "/9cf116b4-8e2f-526f-8017-3b398e0f1037"
+					(reference "U2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire (pts (xy 241.3 78.74) (xy 241.3 73.66)) (stroke (width 0) (type default)) (uuid "be428835-92a7-44fd-be61-5ac1b7939832"))
+	(label "C1_POS" (at 241.3 73.66 0) (effects (font (size 1.05 1.05)) (justify left bottom)) (uuid "64abfa43-c470-4008-bc5a-d8418b49d60c"))
+	(wire (pts (xy 236.22 69.85) (xy 236.22 73.66)) (stroke (width 0) (type default)) (uuid "598b0a45-7551-42c3-9fe1-e41bcb8da37e"))
+	(wire (pts (xy 246.38 69.85) (xy 246.38 73.66)) (stroke (width 0) (type default)) (uuid "0c139b2e-128d-4343-aabc-44e4a3910d45"))
+	(wire (pts (xy 236.22 73.66) (xy 246.38 73.66)) (stroke (width 0) (type default)) (uuid "e52ea9fc-0085-4ca0-9e63-d0d2868d935f"))
+	(junction (at 241.3 73.66) (diameter 0) (color 0 0 0 0) (uuid "feb69fb8-1c45-4fff-9a33-915059c01062"))
+	(wire (pts (xy 236.22 62.23) (xy 236.22 58.42)) (stroke (width 0) (type default)) (uuid "71c69509-087e-4c4e-b5f0-e2e885848611"))
+	(wire (pts (xy 246.38 62.23) (xy 246.38 58.42)) (stroke (width 0) (type default)) (uuid "8ac4345c-99d6-4924-a075-906d299c382d"))
+	(wire (pts (xy 236.22 58.42) (xy 246.38 58.42)) (stroke (width 0) (type default)) (uuid "7b84941b-0e0b-47ac-a399-ed7a401cac24"))
+	(label "SERVO_5V" (at 241.3 58.42 0) (effects (font (size 1.05 1.05)) (justify left bottom)) (uuid "a4668951-1770-4f2d-a072-df9c4ac14efc"))
+	(symbol
+		(lib_id "Device:R")
+		(at 236.22 66.04 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "71d1825c-5a9f-46af-a7d3-0510f02460bb")
+		(property "Reference" "R1"
+			(at 232.41 64.77 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "1.5R"
+			(at 232.41 67.31 0)
+			(effects (font (size 1.15 1.15)))
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical"
+			(at 236.22 66.04 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "~"
+			(at 236.22 66.04 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "1.5 ohm 1/4W THT inrush limiter for C1"
+			(at 236.22 66.04 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1" (uuid "14fee8fb-3f84-41c9-8d25-aed39f7b55a7"))
+		(pin "2" (uuid "1050fe9d-287b-41ba-8410-99e42d97c5e9"))
+		(instances
+			(project "sesame-distro-v4.1-lite"
+				(path "/9cf116b4-8e2f-526f-8017-3b398e0f1037"
+					(reference "R1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:D_Schottky")
+		(at 246.38 66.04 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "abf8deb1-ca51-4b83-b160-45ed1c75180e")
+		(property "Reference" "D1"
+			(at 250.19 64.77 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "1N5819"
+			(at 250.19 67.31 0)
+			(effects (font (size 1.15 1.15)))
+		)
+		(property "Footprint" "Diode_THT:D_DO-41_SOD81_P2.54mm_Vertical_CathodeUp"
+			(at 246.38 66.04 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "~"
+			(at 246.38 66.04 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "1A/25A-surge DO-41 THT Schottky discharge diode for C1"
+			(at 246.38 66.04 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1" (uuid "a069b3a9-4877-435a-9b49-5f4776e842ee"))
+		(pin "2" (uuid "499c2492-1898-462b-afb9-71eaff055d06"))
+		(instances
+			(project "sesame-distro-v4.1-lite"
+				(path "/9cf116b4-8e2f-526f-8017-3b398e0f1037"
+					(reference "D1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire (pts (xy 241.3 86.36) (xy 241.3 91.44)) (stroke (width 0) (type default)) (uuid "bc19f132-ab6e-4492-b87f-dce18c0e8c21"))
+	(label "GND" (at 241.3 91.44 0) (effects (font (size 1.05 1.05)) (justify left bottom)) (uuid "56fa3758-eb1c-4e4b-99bf-bab23952ab84"))
+	(symbol
+		(lib_id "Device:C_Polarized")
+		(at 241.3 82.55 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "130b25a4-3175-4ae3-9705-947e56e033e2")
+		(property "Reference" "C1" (at 244.475 81.28 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "1000uF 10V" (at 244.475 83.82 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "sesame_lite:ServoBulkCap_WirePads_P3.50mm" (at 241.3 82.55 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "https://na.industrial.panasonic.com/products/capacitors/aluminum-electrolytic-capacitors/lineup/aluminum-electrolytic-capacitors-radial-lead-type/series/83367/model/83608" (at 241.3 82.55 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "Low impedance radial electrolytic, 1000 uF, 10 V, chassis-mounted via short wires" (at 241.3 82.55 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "66eb66ed-6009-4cd6-8d5b-cd0d50f9aa05"))
+		(pin "2" (uuid "5ddfa651-379c-4606-9cb7-0249da45d410"))
+		(instances (project "sesame-distro-v4.1-lite" (path "/9cf116b4-8e2f-526f-8017-3b398e0f1037" (reference "C1") (unit 1))))
+	)
+)

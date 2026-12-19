@@ -1,0 +1,13 @@
+{
+  "id": 1,
+  "jsonrpc": "2.0",
+  "result": {
+    "isError": false,
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"datasheet\" : \"https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C15850\",\n  \"fields\" : {\n    \"Capacitance\" : \"10uF\",\n    \"Package\" : \"0805\",\n    \"Temperature Coefficient\" : \"X5R\",\n    \"Tolerance\" : \"±10%\",\n    \"Voltage Rating\" : \"25V\"\n  },\n  \"lcsc\" : \"C15850\",\n  \"mallProductID\" : 16532,\n  \"mallStock\" : {\n    \"checkedAt\" : 816436173.239821,\n    \"minimumOrder\" : 20,\n    \"orderMultiple\" : 20,\n    \"package\" : \"0805\",\n    \"quantity\" : 1731240,\n    \"source\" : \"https://item.szlcsc.com/16532.html\",\n    \"status\" : \"in_stock\"\n  },\n  \"manufacturer\" : \"Samsung Electro-Mechanics\",\n  \"mpn\" : \"CL21A106KAYNNNE\",\n  \"source\" : \"https://www.lcsc.com/product-detail/C15850.html\"\n}"
+      }
+    ]
+  }
+}

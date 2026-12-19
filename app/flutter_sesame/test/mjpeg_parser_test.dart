@@ -30,6 +30,19 @@ void main() {
     expect(frames, [first, second]);
   });
 
+  test('keeps frames intact when the buffer grows and is reused', () {
+    final parser = MjpegParser();
+    final big = [0xFF, 0xD8, ...List.filled(200 * 1024, 0x42), 0xFF, 0xD9];
+    final frames = <List<int>>[];
+    final bytes = [..._part(big), ..._part(first), ..._part(big)];
+    for (var at = 0; at < bytes.length; at += 1460) {
+      frames.addAll(
+        parser.add(bytes.sublist(at, (at + 1460).clamp(0, bytes.length))),
+      );
+    }
+    expect(frames, [big, first, big]);
+  });
+
   test('drops a frame that exceeds the size limit', () {
     final parser = MjpegParser(maxFrameBytes: 16);
     expect(parser.add([0xFF, 0xD8, ...List.filled(32, 0x11)]), isEmpty);

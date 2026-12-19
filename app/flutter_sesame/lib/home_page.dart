@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import 'action_drawer.dart';
+import 'ble/battery_indicator.dart';
 import 'ble/ble_connect_page.dart';
 import 'brain/doodle.dart';
 import 'brain/mind_sheet.dart';
@@ -216,7 +217,10 @@ class _HomePageState extends State<HomePage> {
   void _showBrainFace(String face) {
     if (!mounted) return;
     setState(() => _face = face);
-    if (_ble.connected) _ble.control(face: face).catchError((_) {});
+    // The robot's screen shows the picture until the bubble is closed.
+    if (_ble.connected && !(_brain.showsDoodle && _ble.supportsCanvas)) {
+      _ble.control(face: face).catchError((_) {});
+    }
   }
 
   int _brainTaps = 0;
@@ -281,7 +285,7 @@ class _HomePageState extends State<HomePage> {
   static String _describe(Object error) =>
       error is StateError ? error.message : '$error';
 
-  /// Electrical check of the PCA9685 and its channels; failures turn red
+  /// Checks the servo driver and its leg channels. Failures turn red
   /// and are reported. Passing channels stay untouched until tapped.
   Future<void> _checkDrivers() async {
     try {
@@ -298,7 +302,7 @@ class _HomePageState extends State<HomePage> {
         }
       }
       if (!report.driverOk) {
-        _toast('舵机驱动板无响应，请检查接线和供电');
+        _toast('舵机驱动未就绪');
       } else if (failed.isNotEmpty) {
         _toast('舵机通道异常：${failed.join('、')}');
       }
@@ -488,7 +492,13 @@ class _HomePageState extends State<HomePage> {
             onPressed: _openBle,
           ),
         ),
-        title: const Text('小蛛'),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Flexible(child: Text('小蛛', overflow: TextOverflow.fade)),
+            BatteryIndicator(ble: _ble),
+          ],
+        ),
         actions: [
           // The camera bubble's arrow points at this icon.
           IconButton(

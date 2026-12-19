@@ -4,11 +4,46 @@
 # ESP-IDF build products and machine-local configuration.
 # Keep sdkconfig.defaults and dependency manifests under version control.
 firmware/espidf/build/
+firmware/espidf/build-*/
 firmware/espidf/managed_components/
 firmware/espidf/sdkconfig
 firmware/espidf/sdkconfig.old
+# One sdkconfig per board (SESAME_BOARD in firmware/espidf/CMakeLists.txt).
+firmware/espidf/sdkconfig.n16r8
+firmware/espidf/sdkconfig.n16r8.old
+firmware/espidf/sdkconfig.supermini
+firmware/espidf/sdkconfig.supermini.old
 firmware/espidf/.vscode/
 firmware/espidf-cam/build/
+firmware/espidf-cam/build-*/
 firmware/espidf-cam/managed_components/
 firmware/espidf-cam/sdkconfig
 firmware/espidf-cam/sdkconfig.old
+__pycache__/
+*.pyc
+
+# KiCad 本机历史、窗口状态与编辑锁；工程、规则、库和采购配置仍提交。
+**/.history/
+*.kicad_prl
+~*.lck
+
+# 原始大波形仅留本地；保留 .verification.json、网表、solver.log、
+# 汇总判据与抽样图表。需要完整波形时按工程模型/网表重新运行。
+hardware/pcb/distro-v4.1/electrical-draft/kicad/*.verification/**/waveform.json
+hardware/pcb/distro-v4.1/simulation/draft-servo-transient/*-raw.json.gz
+
+# 厂家原始压缩包和移植 LIB 保留；解压出的 OrCAD GUI 工程可从 zip 恢复。
+hardware/pcb/distro-v4.1/simulation/vendor/tps54302/TPS54302_PSPICE_TRANS/
+
+# 不整目录忽略 electrical-draft、archive、simulation 或 reports：
+# 草案包含独立设计；备份中有与 Git 基准不同的 BOM/仿真配置；
+# 小型候选模型、失败记录、日志、脚本和厂商依据用于追溯验证边界。
+
+# 归档证据中的原始仿真波形仅留本地。
+hardware/pcb/distro-v4.1/evidence/**/*.verification/**/waveform.json
+
+# 所有 PCB 仿真目录的原始波形仅留本地。
+hardware/pcb/**/*.verification/**/waveform.json
+
+# PCB 生产导出文件仅留本地，下单生产包不提交。
+hardware/pcb/**/production/

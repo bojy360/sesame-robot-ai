@@ -51,6 +51,7 @@ std::atomic<uint16_t> g_conn_handle{BLE_HS_CONN_HANDLE_NONE};
 uint16_t g_event_handle = 0;
 std::atomic<bool> g_event_subscribed{false};
 std::atomic<bool> g_force_joints{false};
+std::atomic<bool> g_force_battery{false};
 uint16_t g_wifi_event_handle = 0;
 std::atomic<bool> g_wifi_subscribed{false};
 esp_timer_handle_t g_joint_timer = nullptr;
@@ -226,7 +227,10 @@ int GapEvent(ble_gap_event* event, void*) {
             if (event->subscribe.attr_handle == g_event_handle) {
                 g_event_subscribed = event->subscribe.cur_notify != 0;
                 // Send the current pose right away to a new subscriber.
-                if (g_event_subscribed) g_force_joints = true;
+                if (g_event_subscribed) {
+                    g_force_joints = true;
+                    g_force_battery = true;
+                }
             } else if (event->subscribe.attr_handle == g_wifi_event_handle) {
                 g_wifi_subscribed = event->subscribe.cur_notify != 0;
             }
@@ -318,6 +322,7 @@ void JointTimer(void*) {
         return;
     }
     g_controller->PublishJoints(g_force_joints.exchange(false));
+    g_controller->PublishBattery(g_force_battery.exchange(false));
 }
 
 void OnReset(int reason) {
@@ -362,6 +367,11 @@ int DecodeBase64(const char* input, uint8_t* output, size_t output_size) {
 
 // Writes {"v":1[,"id":N],"ok":...} followed by `extra` (already a JSON
 // fragment starting with ',' or empty).
+const char* SubmitError(esp_err_t result) {
+    if (result == ESP_OK) return nullptr;
+    return result == ESP_ERR_NOT_ALLOWED ? "battery_low" : "busy";
+}
+
 void WriteResponse(char* output, size_t output_size, bool has_id, uint32_t id, bool ok,
                    const char* error, const char* extra = "") {
     char id_field[20] = "";
@@ -446,6 +456,26 @@ void BleController::PublishJoints(bool force) {
     Notify(json);
 }
 
+void BleController::PublishBattery(bool force) {
+    if (!power_.present()) return;
+    const PowerStatus power = power_.status();
+    const int64_t now = esp_timer_get_time();
+    const PowerStatus& last = published_power_;
+    const bool changed = power.valid != last.valid || power.battery != last.battery ||
+                         power.usb != last.usb || power.charge != last.charge ||
+                         power.level != last.level || power.faults != last.faults ||
+                         power.percent != last.percent;
+    if (!force && !changed && now - battery_published_us_ < kBatteryRefreshUs) return;
+    published_power_ = power;
+    battery_published_us_ = now;
+    char fields[128];
+    FormatPowerFields(power, fields, sizeof(fields));
+    char json[kMaxResponseLength + 1];
+    snprintf(json, sizeof(json), "{\"v\":%u,\"event\":\"battery\",%s}", kProtocolVersion,
+             fields);
+    Notify(json);
+}
+
 void BleController::StopMotion() {
     motion_.Submit({MotionCommand::Stop, Joint::R1, 90});
     // A held gimbal arrow must not keep turning after the link drops.
@@ -453,16 +483,20 @@ void BleController::StopMotion() {
 }
 
 void BleController::BuildStatus(char* output, size_t output_size) const {
-    snprintf(output, output_size, "{\"v\":%u,\"currentCommand\":\"%s\",\"currentFace\":\"%s\"}",
-             kProtocolVersion, motion_.CurrentCommandName(), faces_.CurrentFaceName());
+    snprintf(output, output_size,
+             "{\"v\":%u,\"currentCommand\":\"%s\",\"currentFace\":\"%s\",\"faceStyle\":\"%s\"}",
+             kProtocolVersion, motion_.CurrentCommandName(), faces_.CurrentFaceName(),
+             FaceStyleName(faces_.style()));
 }
 
 void BleController::BuildInfo(char* output, size_t output_size) const {
     snprintf(output, output_size,
              "{\"v\":%u,\"name\":\"%s\",\"model\":\"sesame\",\"fw\":\"%.24s\","
              "\"caps\":[\"control\",\"status\",\"selftest\",\"joints\",\"wifi\",\"notice\","
-             "\"gimbal\"]}",
-             kProtocolVersion, g_device_name, esp_app_get_description()->version);
+             "\"gimbal\",\"canvas\"%s%s]}",
+             kProtocolVersion, g_device_name, esp_app_get_description()->version,
+             FaceController::SupportsColor() ? ",\"faceStyle\"" : "",
+             power_.present() ? ",\"battery\"" : "");
 }
 
 void BleController::HandleRequest(const char* request, char* response, size_t response_size) {
@@ -479,9 +513,21 @@ void BleController::HandleRequest(const char* request, char* response, size_t re
         return;
     }
     if (strcmp(op, "status") == 0) {
-        char extra[96];
-        snprintf(extra, sizeof(extra), ",\"currentCommand\":\"%s\",\"currentFace\":\"%s\"",
-                 motion_.CurrentCommandName(), faces_.CurrentFaceName());
+        char extra[128];
+        snprintf(extra, sizeof(extra),
+                 ",\"currentCommand\":\"%s\",\"currentFace\":\"%s\",\"faceStyle\":\"%s\"",
+                 motion_.CurrentCommandName(), faces_.CurrentFaceName(),
+                 FaceStyleName(faces_.style()));
+        WriteResponse(response, response_size, has_id, id, true, nullptr, extra);
+        return;
+    }
+    if (strcmp(op, "battery") == 0) {
+        if (!power_.present()) {
+            WriteResponse(response, response_size, has_id, id, false, "battery_unavailable");
+            return;
+        }
+        char extra[160] = ",";
+        FormatPowerFields(power_.status(), extra + 1, sizeof(extra) - 1);
         WriteResponse(response, response_size, has_id, id, true, nullptr, extra);
         return;
     }
@@ -513,8 +559,8 @@ void BleController::HandleRequest(const char* request, char* response, size_t re
         } else if (!servos_.ready()) {
             WriteResponse(response, response_size, has_id, id, false, "driver_unavailable");
         } else {
-            const bool ok = motion_.Submit(motion) == ESP_OK;
-            WriteResponse(response, response_size, has_id, id, ok, ok ? nullptr : "busy");
+            const char* error = SubmitError(motion_.Submit(motion));
+            WriteResponse(response, response_size, has_id, id, error == nullptr, error);
         }
         return;
     }
@@ -522,8 +568,33 @@ void BleController::HandleRequest(const char* request, char* response, size_t re
         HandleNotice(op, request, has_id, id, response, response_size);
         return;
     }
+    if (strncmp(op, "canvas", 6) == 0) {
+        HandleCanvas(op, request, has_id, id, response, response_size);
+        return;
+    }
     if (strcmp(op, "gimbal") == 0) {
         HandleGimbal(request, has_id, id, response, response_size);
+        return;
+    }
+    if (strcmp(op, "face.style") == 0) {
+        // Optional `style` switches the face set; the reply carries the
+        // style in use either way.
+        char name[12] = {};
+        FaceStyle style = faces_.style();
+        const char* error = nullptr;
+        if (ExtractJsonString(request, "style", name, sizeof(name))) {
+            if (!ParseFaceStyle(name, &style)) {
+                error = "bad_request";
+            } else if (style == FaceStyle::Color && !FaceController::SupportsColor()) {
+                error = "unsupported_style";
+            } else if (faces_.SetStyle(style) != ESP_OK) {
+                error = "display_unavailable";
+            }
+        }
+        char extra[32];
+        snprintf(extra, sizeof(extra), ",\"faceStyle\":\"%s\"", FaceStyleName(faces_.style()));
+        WriteResponse(response, response_size, has_id, id, error == nullptr, error,
+                      error == nullptr ? extra : "");
         return;
     }
     if (strcmp(op, "control") != 0) {
@@ -548,9 +619,63 @@ void BleController::HandleRequest(const char* request, char* response, size_t re
         error = "display_unavailable";
     } else if (has_command) {
         if (has_face) strlcpy(motion.face_override, face, sizeof(motion.face_override));
-        if (motion_.Submit(motion) != ESP_OK) error = "busy";
+        error = SubmitError(motion_.Submit(motion));
     } else if (faces_.SetFace(face) != ESP_OK) {
         error = "display_unavailable";
+    }
+    WriteResponse(response, response_size, has_id, id, error == nullptr, error);
+}
+
+void BleController::HandleCanvas(const char* op, const char* request, bool has_id, uint32_t id,
+                                 char* response, size_t response_size) {
+    const char* error = nullptr;
+    if (!faces_.ready()) {
+        error = "display_unavailable";
+    } else if (strcmp(op, "canvas.clear") == 0) {
+        uint32_t background = 0;
+        ExtractJsonUint(request, "bg", &background);
+        if (background > 0xFFFFFF) {
+            error = "bad_request";
+        } else if (faces_.ClearCanvas(background) != ESP_OK) {
+            error = "display_unavailable";
+        }
+    } else if (strcmp(op, "canvas") == 0) {
+        // `p` lists cell indexes (y * 16 + x) as two hex digits each.
+        char cells_hex[kMaxRequestLength] = {};
+        uint8_t cells[kMaxRequestLength / 2];
+        uint32_t rgb = 0;
+        size_t count = 0;
+        bool valid = ExtractJsonUint(request, "rgb", &rgb) && rgb <= 0xFFFFFF &&
+                     ExtractJsonString(request, "p", cells_hex, sizeof(cells_hex));
+        const size_t length = valid ? strlen(cells_hex) : 0;
+        valid = valid && length > 0 && length % 2 == 0;
+        auto nibble = [](char c) -> int {
+            if (c >= '0' && c <= '9') return c - '0';
+            if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+            if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+            return -1;
+        };
+        for (size_t i = 0; valid && i < length; i += 2) {
+            const int high = nibble(cells_hex[i]);
+            const int low = nibble(cells_hex[i + 1]);
+            valid = high >= 0 && low >= 0;
+            cells[count++] = static_cast<uint8_t>(high * 16 + low);
+        }
+        if (!valid) {
+            error = "bad_request";
+        } else if (faces_.PaintCanvas(rgb, cells, count) != ESP_OK) {
+            error = "display_unavailable";
+        }
+    } else if (strcmp(op, "canvas.show") == 0) {
+        uint32_t duration_ms = kDefaultNoticeMs;
+        if (ExtractJsonUint(request, "ms", &duration_ms)) {
+            duration_ms = std::clamp<uint32_t>(duration_ms, kMinNoticeMs, kMaxNoticeMs);
+        }
+        if (faces_.ShowCanvas(duration_ms) != ESP_OK) error = "display_unavailable";
+    } else if (strcmp(op, "canvas.close") == 0) {
+        if (faces_.CloseCanvas() != ESP_OK) error = "display_unavailable";
+    } else {
+        error = "unsupported_op";
     }
     WriteResponse(response, response_size, has_id, id, error == nullptr, error);
 }
@@ -603,7 +728,9 @@ void BleController::HandleNotice(const char* op, const char* request, bool has_i
 
 void BleController::HandleGimbal(const char* request, bool has_id, uint32_t id,
                                  char* response, size_t response_size) {
-    const char* error = servos_.ready() ? gimbal_.ApplyJson(request) : "driver_unavailable";
+    const char* error = !servos_.ready()         ? "driver_unavailable"
+                        : motion_.power_locked() ? "battery_low"
+                                                 : gimbal_.ApplyJson(request);
     if (error != nullptr) {
         WriteResponse(response, response_size, has_id, id, false, error);
         return;
@@ -672,6 +799,23 @@ void BleController::HandleWifiRequest(const char* request, char* response, size_
     } else if (strcmp(op, "wifi.forget") == 0) {
         const bool ok = wifi_.Forget() == ESP_OK;
         WriteResponse(response, response_size, has_id, id, ok, ok ? nullptr : "busy");
+    } else if (strcmp(op, "cam.ota") == 0 && camera_link_ != nullptr) {
+        // A one-time token for one ESP32-CAM firmware upload; it only leaves
+        // the robot over this paired link and the encrypted camera link.
+        uint8_t token[camlink::kOtaTokenLength];
+        esp_fill_random(token, sizeof(token));
+        if (camera_link_->GrantOta(token) != ESP_OK) {
+            WriteResponse(response, response_size, has_id, id, false, "camera_offline");
+            return;
+        }
+        char extra[64] = ",\"token\":\"";
+        for (uint8_t byte : token) {
+            snprintf(extra + strlen(extra), sizeof(extra) - strlen(extra), "%02x", byte);
+        }
+        strlcat(extra, "\"", sizeof(extra));
+        memset(token, 0, sizeof(token));
+        WriteResponse(response, response_size, has_id, id, true, nullptr, extra);
+        memset(extra, 0, sizeof(extra));
     } else {
         WriteResponse(response, response_size, has_id, id, false, "unsupported_op");
     }

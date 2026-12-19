@@ -36,6 +36,27 @@ class BleRobotController extends ChangeNotifier {
   bool get supportsNotice =>
       (_info['caps'] as List<dynamic>? ?? const []).contains('notice');
 
+  /// Whether the robot's screen can mirror the 16x16 pixel drawings
+  /// (`canvas` capability).
+  bool get supportsCanvas =>
+      (_info['caps'] as List<dynamic>? ?? const []).contains('canvas');
+
+  /// Whether the robot's TFT can switch to colour faces (`faceStyle`
+  /// capability).
+  bool get supportsFaceStyle =>
+      (_info['caps'] as List<dynamic>? ?? const []).contains('faceStyle');
+
+  /// Battery and charger readings (`battery` event); `null` until the first
+  /// event, and always on boards without a charger.
+  final battery = ValueNotifier<BatteryStatus?>(null);
+
+  /// Whether the board reports its battery (`battery` capability).
+  bool get supportsBattery =>
+      (_info['caps'] as List<dynamic>? ?? const []).contains('battery');
+
+  /// Face set on the robot's screen; `null` until read.
+  final faceStyle = ValueNotifier<FaceStyle?>(null);
+
   /// Whether the firmware drives a camera gimbal (`gimbal` capability).
   bool get supportsGimbal =>
       (_info['caps'] as List<dynamic>? ?? const []).contains('gimbal');
@@ -190,8 +211,13 @@ class BleRobotController extends ChangeNotifier {
     if (id != null) {
       _pending.remove(id)?.complete(response);
     } else {
-      final joints = SesameBle.jointsFromEvent(response.data);
-      if (joints != null) jointAngles.value = joints;
+      switch (response.data['event']) {
+        case 'joints':
+          final joints = SesameBle.jointsFromEvent(response.data);
+          if (joints != null) jointAngles.value = joints;
+        case 'battery':
+          battery.value = BatteryStatus.fromJson(response.data);
+      }
     }
   }
 
@@ -245,7 +271,11 @@ class BleRobotController extends ChangeNotifier {
 
   Future<Map<String, dynamic>> status() async => (await request('status')).data;
 
-  /// Electrical self-test: PCA9685 link plus per-channel register readback.
+  /// Reads the battery now; the robot also pushes `battery` events.
+  Future<BatteryStatus> refreshBattery() async =>
+      battery.value = BatteryStatus.fromJson((await request('battery')).data);
+
+  /// Checks the firmware's servo driver and leg channels.
   /// Returns `null` for every joint when the driver itself failed.
   Future<ServoSelfTestReport> selfTest() async {
     final data = (await request('selftest')).data;
@@ -275,6 +305,34 @@ class BleRobotController extends ChangeNotifier {
       'command': command,
     });
   }
+
+  /// Reads the robot's face set.
+  Future<FaceStyle?> refreshFaceStyle() async {
+    final data = (await request('face.style')).data;
+    return faceStyle.value = FaceStyle.parse(data['faceStyle']);
+  }
+
+  /// Switches the robot's face set; the robot remembers it.
+  Future<void> setFaceStyle(FaceStyle style) async {
+    final data = (await request('face.style', {'style': style.wire})).data;
+    faceStyle.value = FaceStyle.parse(data['faceStyle']) ?? style;
+  }
+
+  /// Starts a new picture on the robot's screen, filled with [background]
+  /// (RGB, no alpha). The canvas stays up while it is painted.
+  Future<void> canvasClear(int background) =>
+      request('canvas.clear', {'bg': background & 0xffffff});
+
+  /// Paints [cells] (`y * 16 + x`) of the robot's canvas with [rgb].
+  Future<void> canvasPaint(int rgb, List<int> cells) async {
+    for (final chunk in SesameBle.canvasChunks(rgb, cells)) {
+      await request('canvas', chunk);
+    }
+  }
+
+  /// Takes the picture off the robot's screen (back to its idle face);
+  /// any other face on it stays.
+  Future<void> canvasClose() => request('canvas.close');
 
   /// Swings one joint briefly so the user can confirm it moves.
   Future<void> wiggle(String joint) {
@@ -371,6 +429,17 @@ class BleRobotController extends ChangeNotifier {
     );
   }
 
+  /// Asks the robot to let its ESP32-CAM module accept one firmware upload
+  /// and returns the one-time token for it (`X-Ota-Token`). Goes over the
+  /// paired provisioning link only.
+  Future<String> cameraOtaToken() async {
+    final token = (await _wifiSend('cam.ota')).data['token'];
+    if (token is! String || token.length != 32) {
+      throw StateError('机器人未返回授权');
+    }
+    return token;
+  }
+
   /// Networks the robot can see, strongest first.
   Future<List<WifiNetwork>> wifiScan() async {
     await unlockWifi();
@@ -430,6 +499,8 @@ class BleRobotController extends ChangeNotifier {
     _command = null;
     _info = const {};
     jointAngles.value = null;
+    battery.value = null;
+    faceStyle.value = null;
     _wifiRequest = null;
     _wifiEvent = null;
     _wifiUnlocked = false;
@@ -448,6 +519,7 @@ class BleRobotController extends ChangeNotifier {
     _device?.disconnect();
     _clear();
     jointAngles.dispose();
+    battery.dispose();
     wifiStatus.dispose();
     super.dispose();
   }

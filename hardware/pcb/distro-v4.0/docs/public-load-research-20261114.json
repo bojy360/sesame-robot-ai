@@ -1,0 +1,210 @@
+{
+  "date": "2026-11-14T13:50:41.985034+08:00",
+  "board": "sesame-distro-v4",
+  "scope": "公开规格的适用性核对与必要供电功率检查；非整板仿真，不将同名型号或额定输出电流当作实物负载保证值",
+  "sources": [
+    {
+      "url": "https://www.beemong.com/product/mg90-mg90s-180-degree",
+      "owner": "BEEMONG，供货方自述规格",
+      "values": {
+        "stallCurrentA": 0.86,
+        "tolerance": 0.1,
+        "referenceVoltageV": 6
+      },
+      "applicability": "模拟MG90S参考版本；与本地途格斯产品未建立同厂/同批次对应，仅用于条件压力计算"
+    },
+    {
+      "url": "https://towerpro.com.tw/product/mg90s-3/",
+      "owner": "TowerPro",
+      "applicability": "官网描述为数字版，本地资料为模拟版，不合并规格；页面未列堵转电流"
+    },
+    {
+      "url": "https://makerhero.com/img/files/download/DM-TFT13-377-Datasheet.pdf",
+      "owner": "DisplayModule 厂家手册，第三方镜像",
+      "model": "DM-TFT13-377",
+      "pages": [
+        6,
+        9
+      ],
+      "values": {
+        "logicOperatingMaximumA": 0.01,
+        "backlightSpecifiedMaximumA": 0.04
+      },
+      "applicability": "尺寸及7针顺序与本地图吻合；未确认实物品牌/PCB版本。40mA是该版本背光规格，不证明未知版本在3.318V下仍受限；PCB含驱动/限流，模块总电流还含其支路电流。手册供电表typ 3.8V高于max 3.3V，属矛盾数据，不采用typ作为放行依据。"
+    },
+    {
+      "url": "https://www.microne.com.cn/en/ldo-linear-regulator",
+      "owner": "南京微盟",
+      "values": {
+        "ME6211RatedOutputA": 0.5,
+        "inputMaximumV": 6.5
+      },
+      "applicability": "只用于摄像头LDO容量及热评估；500mA不是整块摄像头实测或保证最大输入电流"
+    },
+    {
+      "url": "https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_cn.pdf",
+      "owner": "乐鑫",
+      "applicability": "芯片规格不能代替包含闪光灯、Flash、SD与传感器的整模块最大输入电流"
+    }
+  ],
+  "referenceServoEnvelope": {
+    "basis": "https://www.beemong.com/product/mg90-mg90s-180-degree",
+    "perServoStressA": 0.9460000000000001,
+    "count": 10,
+    "railV": 5.76,
+    "note": "以公开参考版6V堵转上限在5.76V作压力点，不线性插值降额，也不声称覆盖本地未知版本"
+  },
+  "powerChecks": [
+    {
+      "batteryV": 6.8,
+      "referenceStalledServoCount": 1,
+      "servoCurrentA": 0.9460000000000001,
+      "servoPowerW": 5.4489600000000005,
+      "idealBatteryCurrentA": 0.8013176470588236,
+      "exceedsBattery3A": false,
+      "exceedsU2Nominal5A": false,
+      "scope": "必要条件：效率100%、不含其余负载、无USB输入；超过即该压力下不可能满足，未超过不表示通过"
+    },
+    {
+      "batteryV": 6.8,
+      "referenceStalledServoCount": 3,
+      "servoCurrentA": 2.838,
+      "servoPowerW": 16.346880000000002,
+      "idealBatteryCurrentA": 2.403952941176471,
+      "exceedsBattery3A": false,
+      "exceedsU2Nominal5A": false,
+      "scope": "必要条件：效率100%、不含其余负载、无USB输入；超过即该压力下不可能满足，未超过不表示通过"
+    },
+    {
+      "batteryV": 6.8,
+      "referenceStalledServoCount": 4,
+      "servoCurrentA": 3.7840000000000003,
+      "servoPowerW": 21.795840000000002,
+      "idealBatteryCurrentA": 3.2052705882352943,
+      "exceedsBattery3A": true,
+      "exceedsU2Nominal5A": false,
+      "scope": "必要条件：效率100%、不含其余负载、无USB输入；超过即该压力下不可能满足，未超过不表示通过"
+    },
+    {
+      "batteryV": 6.8,
+      "referenceStalledServoCount": 10,
+      "servoCurrentA": 9.46,
+      "servoPowerW": 54.4896,
+      "idealBatteryCurrentA": 8.013176470588236,
+      "exceedsBattery3A": true,
+      "exceedsU2Nominal5A": true,
+      "scope": "必要条件：效率100%、不含其余负载、无USB输入；超过即该压力下不可能满足，未超过不表示通过"
+    },
+    {
+      "batteryV": 7.4,
+      "referenceStalledServoCount": 1,
+      "servoCurrentA": 0.9460000000000001,
+      "servoPowerW": 5.4489600000000005,
+      "idealBatteryCurrentA": 0.7363459459459459,
+      "exceedsBattery3A": false,
+      "exceedsU2Nominal5A": false,
+      "scope": "必要条件：效率100%、不含其余负载、无USB输入；超过即该压力下不可能满足，未超过不表示通过"
+    },
+    {
+      "batteryV": 7.4,
+      "referenceStalledServoCount": 3,
+      "servoCurrentA": 2.838,
+      "servoPowerW": 16.346880000000002,
+      "idealBatteryCurrentA": 2.209037837837838,
+      "exceedsBattery3A": false,
+      "exceedsU2Nominal5A": false,
+      "scope": "必要条件：效率100%、不含其余负载、无USB输入；超过即该压力下不可能满足，未超过不表示通过"
+    },
+    {
+      "batteryV": 7.4,
+      "referenceStalledServoCount": 4,
+      "servoCurrentA": 3.7840000000000003,
+      "servoPowerW": 21.795840000000002,
+      "idealBatteryCurrentA": 2.9453837837837837,
+      "exceedsBattery3A": false,
+      "exceedsU2Nominal5A": false,
+      "scope": "必要条件：效率100%、不含其余负载、无USB输入；超过即该压力下不可能满足，未超过不表示通过"
+    },
+    {
+      "batteryV": 7.4,
+      "referenceStalledServoCount": 10,
+      "servoCurrentA": 9.46,
+      "servoPowerW": 54.4896,
+      "idealBatteryCurrentA": 7.36345945945946,
+      "exceedsBattery3A": true,
+      "exceedsU2Nominal5A": true,
+      "scope": "必要条件：效率100%、不含其余负载、无USB输入；超过即该压力下不可能满足，未超过不表示通过"
+    },
+    {
+      "batteryV": 8.4,
+      "referenceStalledServoCount": 1,
+      "servoCurrentA": 0.9460000000000001,
+      "servoPowerW": 5.4489600000000005,
+      "idealBatteryCurrentA": 0.6486857142857143,
+      "exceedsBattery3A": false,
+      "exceedsU2Nominal5A": false,
+      "scope": "必要条件：效率100%、不含其余负载、无USB输入；超过即该压力下不可能满足，未超过不表示通过"
+    },
+    {
+      "batteryV": 8.4,
+      "referenceStalledServoCount": 3,
+      "servoCurrentA": 2.838,
+      "servoPowerW": 16.346880000000002,
+      "idealBatteryCurrentA": 1.9460571428571432,
+      "exceedsBattery3A": false,
+      "exceedsU2Nominal5A": false,
+      "scope": "必要条件：效率100%、不含其余负载、无USB输入；超过即该压力下不可能满足，未超过不表示通过"
+    },
+    {
+      "batteryV": 8.4,
+      "referenceStalledServoCount": 4,
+      "servoCurrentA": 3.7840000000000003,
+      "servoPowerW": 21.795840000000002,
+      "idealBatteryCurrentA": 2.5947428571428572,
+      "exceedsBattery3A": false,
+      "exceedsU2Nominal5A": false,
+      "scope": "必要条件：效率100%、不含其余负载、无USB输入；超过即该压力下不可能满足，未超过不表示通过"
+    },
+    {
+      "batteryV": 8.4,
+      "referenceStalledServoCount": 10,
+      "servoCurrentA": 9.46,
+      "servoPowerW": 54.4896,
+      "idealBatteryCurrentA": 6.486857142857143,
+      "exceedsBattery3A": true,
+      "exceedsU2Nominal5A": true,
+      "scope": "必要条件：效率100%、不含其余负载、无USB输入；超过即该压力下不可能满足，未超过不表示通过"
+    }
+  ],
+  "remaining": [
+    "本地途格斯模拟MG90S与公开电流规格的产品身份对应仍未确认",
+    "屏幕实物PCB是否对应DM-TFT13-377及其背光限流支路待确认",
+    "未找到艾尔赛705DESP32S3CAM01整模块最大电流的可核验公开保证值；不能沿用旧ESP32-CAM、Seeed或其他板子数据"
+  ],
+  "options": [
+    {
+      "id": "A",
+      "title": "保留电池、接口与整体布局，增加过流保护",
+      "changes": [
+        "在系统/舵机供电路径加入硬件限流或故障断电，阈值计入误差后不超过现有电池/开关的连续额定能力",
+        "摄像头支路增加与其端口和线束匹配的限流及电源隔离；双路电源仍须同时防止摄像头USB侧反灌",
+        "核对屏幕版本；按真实供电拓扑修正输出设定及反馈容差，必要时独立稳压/背光驱动",
+        "对供电及摄像头区域做局部增件与布线，接口位置、板框和安装孔保持为设计约束"
+      ],
+      "tradeoff": "堵转/过载将进入保护，不承诺十路同时堵转仍保持动作。正常步态负载及保护瞬态仍须验证。",
+      "requiresLayoutApproval": true
+    },
+    {
+      "id": "B",
+      "title": "按十路堵转持续供电重做电源",
+      "changes": [
+        "以参考压力9.46A及相机/逻辑负载为起点，设计更高电流舵机电源与铜皮",
+        "同步升级电池、开关、连接器和线束，并核对充电芯片电池通路与保护",
+        "重新验证热、压降、启动与故障保护"
+      ],
+      "tradeoff": "范围大，可能影响外壳、接口及布局；9.46A为参考数据，仍须绑定实际器件。",
+      "requiresLayoutApproval": true
+    }
+  ],
+  "electricalFunctionVerified": false
+}

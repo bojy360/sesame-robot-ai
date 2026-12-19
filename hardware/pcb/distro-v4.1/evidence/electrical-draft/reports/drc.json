@@ -1,0 +1,23 @@
+{
+  "board": "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/electrical-draft/kicad/sesame-distro-v4.1-electrical-draft.kicad_pcb",
+  "drc": {
+    "errors": 0,
+    "introduced": [],
+    "introducedErrors": 0,
+    "introducedWarnings": 0,
+    "resolved": 1,
+    "unconnected": 0,
+    "warnings": 0
+  },
+  "edit": {
+    "changes": [
+      "PCB_VIA 05bd5321-541c-41b8-9abe-b7abcb326840：挪到 (114.200, 103.100)；外径 0.450 mm；孔径 0.200 mm",
+      "重新填充了 13 个铺铜"
+    ],
+    "id": 25,
+    "newProblems": 0,
+    "note": "仅电气草案：C41地缝合过孔按工程最小0.45mm外径调整，横移0.1mm保留0.15mm以上净空，保持短地线连接",
+    "time": "2026-11-15T06:02:38Z",
+    "warnings": []
+  }
+}

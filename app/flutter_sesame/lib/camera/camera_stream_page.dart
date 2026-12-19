@@ -9,6 +9,7 @@ import '../ble/wifi_provision_page.dart';
 import '../ui/ui.dart';
 import '../vr/vr_camera_page.dart';
 import 'camera_activity.dart';
+import 'camera_rotation.dart';
 import 'jpeg_frame_view.dart';
 import 'mjpeg_parser.dart';
 import 'wave_responder.dart';
@@ -62,23 +63,6 @@ Uri cameraStreamUri(String ip) => Uri(
   port: cameraStreamPort,
   path: cameraStreamPath,
 );
-
-/// Whether the phone reaches the ESP32-CAM module's HTTP server at [host].
-Future<bool> probeCameraModule(String host) async {
-  final client = HttpClient()..connectionTimeout = const Duration(seconds: 3);
-  try {
-    final request = await client.getUrl(
-      Uri(scheme: 'http', host: host, path: '/status'),
-    );
-    final response = await request.close().timeout(const Duration(seconds: 3));
-    await response.drain<void>();
-    return response.statusCode == HttpStatus.ok;
-  } on Exception {
-    return false;
-  } finally {
-    client.close(force: true);
-  }
-}
 
 /// Reads the camera's address (the robot, or its ESP32-CAM module) over the
 /// encrypted BLE Wi-Fi service.
@@ -301,6 +285,26 @@ class _CameraStreamViewState extends State<CameraStreamView> {
     }
   }
 
+  Widget _vrButton() => Material(
+    color: Colors.black54,
+    borderRadius: BorderRadius.circular(4),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(4),
+      onTap: _openVr,
+      child: const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.vrpano, size: 14, color: Colors.white),
+            SizedBox(width: 4),
+            Text('VR', style: TextStyle(color: Colors.white, fontSize: 12)),
+          ],
+        ),
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final compact = widget.compact;
@@ -354,7 +358,12 @@ class _CameraStreamViewState extends State<CameraStreamView> {
         Positioned.fill(
           child: InteractiveViewer(
             maxScale: 4,
-            child: Center(child: JpegFrameView(decoder: _frames)),
+            child: Center(
+              child: RobotCameraFrameView(
+                decoder: _frames,
+                fillWhenSideways: true,
+              ),
+            ),
           ),
         ),
         Positioned(
@@ -370,27 +379,29 @@ class _CameraStreamViewState extends State<CameraStreamView> {
         Positioned(
           right: 8,
           top: 8,
-          child: Material(
-            color: Colors.black54,
-            borderRadius: BorderRadius.circular(4),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(4),
-              onTap: _openVr,
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.vrpano, size: 14, color: Colors.white),
-                    SizedBox(width: 4),
-                    Text(
-                      'VR',
-                      style: TextStyle(color: Colors.white, fontSize: 12),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Material(
+                color: Colors.black54,
+                borderRadius: BorderRadius.circular(4),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(4),
+                  onTap: CameraRotation.shared.rotate,
+                  child: const Padding(
+                    padding: EdgeInsets.all(4),
+                    child: Icon(
+                      Icons.rotate_90_degrees_cw,
+                      size: 18,
+                      color: Colors.white,
+                      semanticLabel: '旋转画面',
                     ),
-                  ],
+                  ),
                 ),
               ),
-            ),
+              const SizedBox(width: 8),
+              _vrButton(),
+            ],
           ),
         ),
         // Bottom right, clear of the popover's bottom-left resize grip.

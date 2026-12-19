@@ -1,0 +1,11 @@
+stderr Warning: can't find the initialization file spinit.
+stdout ******
+stdout ** ngspice-45.2 shared library
+stdout ******
+stdout Note: Compatibility modes selected: ps a
+stdout Circuit: * lm66100 ce tied out vendor test
+stderr Error: unknown subckt: x1.x_x_load x1.drop 0 x1.n01299 x1.n01759 x1.n01447 zx
+stderr in line no. 80 from file circbyline
+stderr Simulation parameter "klu" can't be set until
+stderr a circuit has been loaded.
+stderr Error: there aren't any circuits loaded.

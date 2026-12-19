@@ -1,5 +1,7 @@
 #pragma once
 
+#include <mutex>
+
 #include "camera.hpp"
 #include "camera_wifi.hpp"
 
@@ -15,7 +17,8 @@ namespace sesame {
 const char* ResetReasonName(esp_reset_reason_t reason);
 
 // Same endpoints as the robot firmware's local camera, so clients only swap
-// the host: GET /capture[?flash=1] on port 80, MJPEG on :81/stream.
+// the host: GET /capture[?flash=1] on port 80, MJPEG on :81/stream. Also
+// GET /status, and /debug with its /control settings.
 class HttpServer {
 public:
     HttpServer(Camera& camera, CameraWifi& wifi) : camera_(camera), wifi_(wifi) {}
@@ -26,9 +29,22 @@ private:
     static esp_err_t CaptureHandler(httpd_req_t* request);
     static esp_err_t StatusHandler(httpd_req_t* request);
     static esp_err_t StreamHandler(httpd_req_t* request);
+    static esp_err_t DebugPageHandler(httpd_req_t* request);
+    static esp_err_t ControlHandler(httpd_req_t* request);
+
+    // The last 5 s of the running stream, for /status; zeros without one.
+    struct StreamStats {
+        float fps = 0;
+        unsigned kb_per_frame = 0;
+        unsigned capture_ms = 0;
+        unsigned send_ms = 0;
+    };
+    void SetStreamStats(const StreamStats& stats);
 
     Camera& camera_;
     CameraWifi& wifi_;
+    std::mutex stats_mutex_;
+    StreamStats stream_stats_;
     httpd_handle_t server_ = nullptr;
     // MJPEG runs on its own server so a long-lived stream never blocks
     // /capture on port 80.

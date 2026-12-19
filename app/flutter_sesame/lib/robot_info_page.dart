@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'ble/battery_indicator.dart';
 import 'ble/ble_connect_page.dart';
 import 'ble/ble_robot_controller.dart';
 import 'ble/sesame_ble_protocol.dart';
+import 'camera/camera_ota.dart';
+import 'camera/camera_ota_page.dart';
 import 'camera/camera_stream_page.dart';
 import 'notice/wechat_notice.dart';
 import 'ui/ui.dart';
@@ -39,7 +42,11 @@ class _RobotInfoPageState extends State<RobotInfoPage>
     super.initState();
     _wasConnected = _ble.connected;
     _ble.addListener(_onBleChanged);
-    if (_ble.connected) _refresh();
+    if (_ble.connected) {
+      _refresh();
+      _refreshFaceStyle();
+      _refreshBattery();
+    }
     if (WechatNoticeSource.supported) {
       WidgetsBinding.instance.addObserver(this);
       _checkNoticeAccess();
@@ -70,7 +77,11 @@ class _RobotInfoPageState extends State<RobotInfoPage>
 
   void _onBleChanged() {
     final connected = _ble.connected;
-    if (connected && !_wasConnected) _refresh();
+    if (connected && !_wasConnected) {
+      _refresh();
+      _refreshFaceStyle();
+      _refreshBattery();
+    }
     _wasConnected = connected;
     if (mounted) setState(() {});
   }
@@ -90,6 +101,32 @@ class _RobotInfoPageState extends State<RobotInfoPage>
       if (mounted) setState(() => _error = '读取失败：${_describe(error)}');
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _refreshBattery() async {
+    if (!_ble.supportsBattery) return;
+    try {
+      await _ble.refreshBattery();
+    } catch (error) {
+      debugPrint('battery read failed: $error');
+    }
+  }
+
+  Future<void> _refreshFaceStyle() async {
+    if (!_ble.supportsFaceStyle) return;
+    try {
+      await _ble.refreshFaceStyle();
+    } catch (error) {
+      debugPrint('face style read failed: $error');
+    }
+  }
+
+  Future<void> _setFaceStyle(FaceStyle style) async {
+    try {
+      await _ble.setFaceStyle(style);
+    } catch (error) {
+      if (mounted) showToast(context, '切换失败：${_describe(error)}');
     }
   }
 
@@ -145,6 +182,55 @@ class _RobotInfoPageState extends State<RobotInfoPage>
                     child: const Text('连接'),
                   ),
           ),
+          if (connected && _ble.supportsBattery) ...[
+            const SectionHeader(
+              '电池',
+              trailing: InfoButton(
+                title: '电池',
+                text:
+                    '电量按电池静置电压估算，走动时会有起伏。'
+                    '电量过低时机器人会关闭全部舵机并拒绝动作，充一会儿电后自动恢复。'
+                    '关着电源开关也能用 USB-C 充电。',
+              ),
+            ),
+            ValueListenableBuilder<BatteryStatus?>(
+              valueListenable: _ble.battery,
+              builder: (context, status, _) => status == null
+                  ? const ListTile(
+                      leading: Icon(Icons.battery_unknown),
+                      title: Text('读取中…'),
+                    )
+                  : _BatteryDetails(status: status),
+            ),
+          ],
+          if (connected && _ble.supportsFaceStyle) ...[
+            const SectionHeader('屏幕'),
+            ValueListenableBuilder<FaceStyle?>(
+              valueListenable: _ble.faceStyle,
+              builder: (context, style, _) => ListTile(
+                leading: const Icon(Icons.mood_outlined),
+                title: const Text('表情'),
+                trailing: style == null
+                    ? const Text('读取中…')
+                    : SegmentedButton<FaceStyle>(
+                        showSelectedIcon: false,
+                        style: const ButtonStyle(
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        segments: [
+                          for (final option in FaceStyle.values)
+                            ButtonSegment(
+                              value: option,
+                              label: Text(option.label),
+                            ),
+                        ],
+                        selected: {style},
+                        onSelectionChanged: (selection) =>
+                            _setFaceStyle(selection.first),
+                      ),
+              ),
+            ),
+          ],
           if (WechatNoticeSource.supported) ...[
             const SectionHeader('提醒'),
             _WechatNoticeTile(
@@ -168,7 +254,11 @@ class _RobotInfoPageState extends State<RobotInfoPage>
               valueListenable: _ble.wifiStatus,
               builder: (context, status, _) => status?.cameraIp == null
                   ? const SizedBox.shrink()
-                  : _CameraModuleDetails(status: status!, onCopyIp: _copyIp),
+                  : _CameraModuleDetails(
+                      ble: _ble,
+                      status: status!,
+                      onCopyIp: _copyIp,
+                    ),
             ),
             if (_loading && _ble.wifiStatus.value == null)
               const ListTile(
@@ -248,8 +338,13 @@ class _WifiDetails extends StatelessWidget {
 /// ESP32-CAM camera module (firmware with `camIp`): whether the robot hears
 /// it, whether it joined Wi-Fi, and whether this phone can reach it.
 class _CameraModuleDetails extends StatefulWidget {
-  const _CameraModuleDetails({required this.status, required this.onCopyIp});
+  const _CameraModuleDetails({
+    required this.ble,
+    required this.status,
+    required this.onCopyIp,
+  });
 
+  final BleRobotController ble;
   final WifiStatus status;
   final ValueChanged<String> onCopyIp;
 
@@ -262,6 +357,9 @@ enum _Reach { unknown, checking, ok, failed }
 class _CameraModuleDetailsState extends State<_CameraModuleDetails> {
   _Reach _reach = _Reach.unknown;
   int _probe = 0;
+
+  /// The module's firmware version once it answered `/status`.
+  String? _version;
 
   String get _ip => widget.status.cameraIp ?? '';
 
@@ -286,10 +384,23 @@ class _CameraModuleDetailsState extends State<_CameraModuleDetails> {
       return;
     }
     setState(() => _reach = _Reach.checking);
-    final ok = await probeCameraModule(ip);
+    final status = await fetchCameraModuleStatus(ip);
     if (mounted && probe == _probe) {
-      setState(() => _reach = ok ? _Reach.ok : _Reach.failed);
+      setState(() {
+        _reach = status != null ? _Reach.ok : _Reach.failed;
+        _version = status?.version ?? _version;
+      });
     }
+  }
+
+  Future<void> _openUpdate() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            CameraOtaPage(ble: widget.ble, host: _ip, currentVersion: _version),
+      ),
+    );
+    if (mounted) _check();
   }
 
   @override
@@ -359,6 +470,16 @@ class _CameraModuleDetailsState extends State<_CameraModuleDetails> {
           },
           onTap: _ip.isNotEmpty && _reach != _Reach.checking ? _check : null,
         ),
+        ListTile(
+          leading: const Icon(Icons.system_update_outlined),
+          title: const Text('固件升级'),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [Text(_version ?? '—'), chevron],
+          ),
+          // Needs the module on the LAN; its old firmware has no /ota yet.
+          onTap: _reach == _Reach.ok ? _openUpdate : null,
+        ),
       ],
     );
   }
@@ -399,6 +520,54 @@ class _WechatNoticeTile extends StatelessWidget {
         children: [Text(state), chevron],
       ),
       onTap: access == null ? null : WechatNoticeSource.openAccessSettings,
+    );
+  }
+}
+
+class _BatteryDetails extends StatelessWidget {
+  const _BatteryDetails({required this.status});
+
+  final BatteryStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        ListTile(
+          leading: Icon(
+            batteryIcon(status),
+            color: batteryColor(context, status),
+          ),
+          title: Text(status.label),
+          trailing: status.present && !status.stale
+              ? Text(status.voltageLabel, style: theme.textTheme.bodySmall)
+              : null,
+        ),
+        if (status.present && !status.stale)
+          ListTile(
+            leading: const Icon(Icons.bolt_outlined),
+            title: const Text('电流'),
+            trailing: Text(
+              status.currentLabel,
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
+        ListTile(
+          leading: Icon(status.usb ? Icons.usb : Icons.usb_off),
+          title: const Text('USB-C'),
+          trailing: Text(
+            status.usb ? '已接入' : '未接入',
+            style: theme.textTheme.bodySmall,
+          ),
+        ),
+        if (status.level == BatteryLevel.critical)
+          const ErrorBanner('电量过低，舵机已关闭，请先充电'),
+        if (status.faults != 0)
+          ErrorBanner(
+            '充电芯片报故障：0x${status.faults.toRadixString(16).padLeft(4, '0')}',
+          ),
+      ],
     );
   }
 }

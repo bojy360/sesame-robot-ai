@@ -12,6 +12,12 @@ extern "C" {
 #include "freertos/semphr.h"
 }
 
+// The SuperMini exposes too few edge pins for the 15-wire DVP bus, and its
+// display uses GPIO 7 and 10 (camera HREF and D0).
+#if defined(SESAME_BOARD_SUPERMINI) && defined(CONFIG_SESAME_CAMERA_LOCAL)
+#error "SuperMini: select Camera -> ESP32-CAM camera module in idf.py menuconfig"
+#endif
+
 namespace sesame {
 
 // Parallel (DVP) wiring for the OV2640 breakout labelled "BYDZ OV2640".

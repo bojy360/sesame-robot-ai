@@ -1,0 +1,366 @@
+{
+  "repairs": [
+    {
+      "refs": [
+        "C2",
+        "C7",
+        "C11",
+        "C20",
+        "C28",
+        "C35",
+        "C_MUX2",
+        "C_MUX3"
+      ],
+      "lcsc": "C1591",
+      "mpn": "CL10B104KB8NNNC",
+      "manufacturer": "Samsung Electro-Mechanics",
+      "verifiedNominalSpecs": {
+        "Capacitance": "100nF",
+        "Package": "0603",
+        "Temperature Coefficient": "X7R",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V"
+      },
+      "source": "https://www.lcsc.com/product-detail/C1591.html",
+      "mallStock": {
+        "checkedAt": 816392686.016642,
+        "minimumOrder": 48000000,
+        "orderMultiple": 4000,
+        "package": "0603",
+        "quantity": 720000,
+        "source": "https://item.szlcsc.com/1943.html",
+        "status": "in_stock"
+      }
+    },
+    {
+      "refs": [
+        "C3"
+      ],
+      "lcsc": "C57112",
+      "mpn": "0603B103K500NT",
+      "manufacturer": "FH",
+      "verifiedNominalSpecs": {
+        "Capacitance": "10nF",
+        "Package": "0603",
+        "Temperature Coefficient": "X7R",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V"
+      },
+      "source": "https://www.lcsc.com/product-detail/C57112.html",
+      "mallStock": {
+        "checkedAt": 816392717.636414,
+        "minimumOrder": 100,
+        "orderMultiple": 100,
+        "package": "0603",
+        "quantity": 102100,
+        "source": "https://item.szlcsc.com/58143.html",
+        "status": "in_stock"
+      }
+    },
+    {
+      "refs": [
+        "C5"
+      ],
+      "lcsc": "C15849",
+      "mpn": "CL10A105KB8NNNC",
+      "manufacturer": "Samsung Electro-Mechanics",
+      "verifiedNominalSpecs": {
+        "Capacitance": "1uF",
+        "Package": "0603",
+        "Temperature Coefficient": "X5R",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V"
+      },
+      "source": "https://www.lcsc.com/product-detail/C15849.html",
+      "mallStock": {
+        "checkedAt": 816392717.843649,
+        "minimumOrder": 50,
+        "orderMultiple": 50,
+        "package": "0603",
+        "quantity": 276500,
+        "source": "https://item.szlcsc.com/16531.html",
+        "status": "in_stock"
+      }
+    },
+    {
+      "refs": [
+        "C14"
+      ],
+      "lcsc": "C19702",
+      "mpn": "CL10A106KP8NNNC",
+      "manufacturer": "Samsung Electro-Mechanics",
+      "verifiedNominalSpecs": {
+        "Capacitance": "10uF",
+        "Package": "0603",
+        "Temperature Coefficient": "X5R",
+        "Tolerance": "±10%",
+        "Voltage Rating": "10V"
+      },
+      "source": "https://www.lcsc.com/product-detail/C19702.html",
+      "mallStock": {
+        "checkedAt": 816392718.139471,
+        "minimumOrder": 20,
+        "orderMultiple": 20,
+        "package": "0603",
+        "quantity": 2255180,
+        "source": "https://item.szlcsc.com/20411.html",
+        "status": "in_stock"
+      }
+    },
+    {
+      "refs": [
+        "C19"
+      ],
+      "lcsc": "C1671",
+      "mpn": "CL10C470JB8NNNC",
+      "manufacturer": "Samsung Electro-Mechanics",
+      "verifiedNominalSpecs": {
+        "Capacitance": "47pF",
+        "Package": "0603",
+        "Temperature Coefficient": "C0G",
+        "Tolerance": "±5%",
+        "Voltage Rating": "50V"
+      },
+      "source": "https://www.lcsc.com/product-detail/C1671.html",
+      "mallStock": {
+        "checkedAt": 816392718.666073,
+        "minimumOrder": 100,
+        "orderMultiple": 100,
+        "package": "0603",
+        "quantity": 180200,
+        "source": "https://item.szlcsc.com/2023.html",
+        "status": "in_stock"
+      }
+    },
+    {
+      "refs": [
+        "C25",
+        "C29",
+        "C30"
+      ],
+      "lcsc": "C69335",
+      "mpn": "CL10A475KA8NQNC",
+      "manufacturer": "Samsung Electro-Mechanics",
+      "verifiedNominalSpecs": {
+        "Capacitance": "4.7uF",
+        "Package": "0603",
+        "Temperature Coefficient": "X5R",
+        "Tolerance": "±10%",
+        "Voltage Rating": "25V"
+      },
+      "source": "https://www.lcsc.com/product-detail/C69335.html",
+      "mallStock": {
+        "checkedAt": 816392716.955166,
+        "minimumOrder": 10,
+        "orderMultiple": 10,
+        "package": "0603",
+        "quantity": 479350,
+        "source": "https://item.szlcsc.com/70449.html",
+        "status": "in_stock"
+      }
+    },
+    {
+      "refs": [
+        "C26"
+      ],
+      "lcsc": "C15850",
+      "mpn": "CL21A106KAYNNNE",
+      "manufacturer": "Samsung Electro-Mechanics",
+      "verifiedNominalSpecs": {
+        "Capacitance": "10uF",
+        "Package": "0805",
+        "Temperature Coefficient": "X5R",
+        "Tolerance": "±10%",
+        "Voltage Rating": "25V"
+      },
+      "source": "https://www.lcsc.com/product-detail/C15850.html",
+      "mallStock": {
+        "checkedAt": 816392601.34687,
+        "minimumOrder": 20,
+        "orderMultiple": 20,
+        "package": "0805",
+        "quantity": 1735040,
+        "source": "https://item.szlcsc.com/16532.html",
+        "status": "in_stock"
+      }
+    },
+    {
+      "refs": [
+        "R25",
+        "R26",
+        "R27"
+      ],
+      "lcsc": "C4190",
+      "mpn": "0603WAF2201T5E",
+      "manufacturer": "UNI-ROYAL",
+      "verifiedNominalSpecs": {
+        "Operating Temperature": "-55℃~+155℃",
+        "Package": "0603",
+        "Power(Watts)": "100mW",
+        "Resistance": "2.2kΩ",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Tolerance": "±1%",
+        "Type": "Thick Film Resistor",
+        "Voltage Rating": "75V"
+      },
+      "source": "https://www.lcsc.com/product-detail/C4190.html",
+      "mallStock": {
+        "checkedAt": 816392716.460326,
+        "minimumOrder": 100,
+        "orderMultiple": 100,
+        "package": "0603",
+        "quantity": 1851400,
+        "source": "https://item.szlcsc.com/4597.html",
+        "status": "in_stock"
+      }
+    },
+    {
+      "refs": [
+        "R1",
+        "R13"
+      ],
+      "lcsc": "C23162",
+      "mpn": "0603WAF4701T5E",
+      "manufacturer": "UNI-ROYAL",
+      "verifiedNominalSpecs": {
+        "Operating Temperature": "-55℃~+155℃",
+        "Package": "0603",
+        "Power(Watts)": "100mW",
+        "Resistance": "4.7kΩ",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Tolerance": "±1%",
+        "Type": "Thick Film Resistor",
+        "Voltage Rating": "75V"
+      },
+      "source": "https://www.lcsc.com/product-detail/C23162.html",
+      "mallStock": {
+        "checkedAt": 816392716.674372,
+        "minimumOrder": 100,
+        "orderMultiple": 100,
+        "package": "0603",
+        "quantity": 2673300,
+        "source": "https://item.szlcsc.com/23889.html",
+        "status": "in_stock"
+      }
+    },
+    {
+      "refs": [
+        "R22",
+        "R23"
+      ],
+      "lcsc": "C23186",
+      "mpn": "0603WAF5101T5E",
+      "manufacturer": "UNI-ROYAL",
+      "verifiedNominalSpecs": {
+        "Operating Temperature": "-55℃~+155℃",
+        "Package": "0603",
+        "Power(Watts)": "100mW",
+        "Resistance": "5.1kΩ",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Tolerance": "±1%",
+        "Type": "Thick Film Resistor",
+        "Voltage Rating": "75V"
+      },
+      "source": "https://www.lcsc.com/product-detail/C23186.html",
+      "mallStock": {
+        "checkedAt": 816392717.434393,
+        "minimumOrder": 100,
+        "orderMultiple": 100,
+        "package": "0603",
+        "quantity": 13904700,
+        "source": "https://item.szlcsc.com/23913.html",
+        "status": "in_stock"
+      }
+    },
+    {
+      "refs": [
+        "R5",
+        "R7",
+        "R12",
+        "R15"
+      ],
+      "lcsc": "C25804",
+      "mpn": "0603WAF1002T5E",
+      "manufacturer": "UNI-ROYAL",
+      "verifiedNominalSpecs": {
+        "Operating Temperature": "-55℃~+155℃",
+        "Package": "0603",
+        "Power(Watts)": "100mW",
+        "Resistance": "10kΩ",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Tolerance": "±1%",
+        "Type": "Thick Film Resistor",
+        "Voltage Rating": "75V"
+      },
+      "source": "https://www.lcsc.com/product-detail/C25804.html",
+      "mallStock": {
+        "checkedAt": 816392717.238582,
+        "minimumOrder": 100,
+        "orderMultiple": 100,
+        "package": "0603",
+        "quantity": 1375600,
+        "source": "https://item.szlcsc.com/26547.html",
+        "status": "in_stock"
+      }
+    },
+    {
+      "refs": [
+        "R14"
+      ],
+      "lcsc": "C4216",
+      "mpn": "0603WAF3302T5E",
+      "manufacturer": "UNI-ROYAL",
+      "verifiedNominalSpecs": {
+        "Operating Temperature": "-55℃~+155℃",
+        "Package": "0603",
+        "Power(Watts)": "100mW",
+        "Resistance": "33kΩ",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Tolerance": "±1%",
+        "Type": "Thick Film Resistor",
+        "Voltage Rating": "75V"
+      },
+      "source": "https://www.lcsc.com/product-detail/C4216.html",
+      "mallStock": {
+        "checkedAt": 816392717.63027,
+        "minimumOrder": 100,
+        "orderMultiple": 100,
+        "package": "0603",
+        "quantity": 2014000,
+        "source": "https://item.szlcsc.com/4623.html",
+        "status": "in_stock"
+      }
+    }
+  ],
+  "repairedRefs": [
+    "C2",
+    "C7",
+    "C11",
+    "C20",
+    "C28",
+    "C35",
+    "C_MUX2",
+    "C_MUX3",
+    "C3",
+    "C5",
+    "C14",
+    "C19",
+    "C25",
+    "C29",
+    "C30",
+    "C26",
+    "R25",
+    "R26",
+    "R27",
+    "R1",
+    "R13",
+    "R22",
+    "R23",
+    "R5",
+    "R7",
+    "R12",
+    "R15",
+    "R14"
+  ],
+  "scope": "采购资料修复，不修改PCB、原理图或电路数值；有效容量/瞬态/整机功能仍需验证"
+}

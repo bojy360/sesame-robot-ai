@@ -1,0 +1,13 @@
+* Ideal CCVS capacitor load isolation equivalence
+Itest 0 sense PWL(0 0 1u 0 1.001u 3 2u 3 2.001u .2 3u .2 3.001u 2.3)
+Vsense sense 0 0
+Hdirect direct 0 Vsense 1
+Cdirect direct direct_mem 1u
+Rdirect direct_mem 0 10k
+Hbuffer controlled 0 Vsense 1
+Ebuffer buffered 0 controlled 0 1
+Cbuffer buffered buffered_mem 1u
+Rbuffer buffered_mem 0 10k
+.options method=gear reltol=.0001 vntol=1u
+.tran .2n 4u 0 1n uic
+.end

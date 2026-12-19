@@ -1,0 +1,102 @@
+{
+  "approvedScope": "C27改0805 C15850，LED3改TUOZHAN C2827321；局部扇出收尾，不变更其他器件、接口或板框",
+  "backup": "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/electrical-draft/archive/before-c27-led-stock-20261115-194841",
+  "board": "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/electrical-draft/kicad/sesame-distro-v4.1-electrical-draft.kicad_pcb",
+  "changes": {
+    "footprintCount": 85,
+    "changedFootprints": {
+      "C27": {
+        "before": {
+          "at": [
+            "142",
+            "104.65"
+          ],
+          "layer": "F.Cu",
+          "footprint": "Capacitor_SMD:C_0603_1608Metric",
+          "pads": {
+            "1": "VSYS",
+            "2": "GND"
+          }
+        },
+        "after": {
+          "at": [
+            "142",
+            "104.35"
+          ],
+          "layer": "F.Cu",
+          "footprint": "Capacitor_SMD:C_0805_2012Metric",
+          "pads": {
+            "1": "VSYS",
+            "2": "GND"
+          }
+        }
+      },
+      "LED3": {
+        "before": {
+          "at": [
+            "145.4",
+            "102",
+            "90"
+          ],
+          "layer": "F.Cu",
+          "footprint": "sesame_distro:RGB_Status_LED_3528",
+          "pads": {
+            "1": "5V_SERVO",
+            "2": "RGB_B_K",
+            "3": "RGB_R_K",
+            "4": "RGB_G_K"
+          }
+        },
+        "after": {
+          "at": [
+            "145.4",
+            "101.6",
+            "-90"
+          ],
+          "layer": "F.Cu",
+          "footprint": "sesame_distro:RGB_TUOZHAN_S4_3528RGBTA_A_R1",
+          "pads": {
+            "1": "RGB_B_K",
+            "2": "5V_SERVO",
+            "3": "RGB_G_K",
+            "4": "RGB_R_K"
+          }
+        }
+      }
+    },
+    "otherFootprintsUnchanged": 83,
+    "outlineUnchanged": true,
+    "schematicConnectivity": "与备份相比，仅LED3按1→2、2→1、3→4、4→3重编号，其余连接不变",
+    "clearanceScope": "DRC/Courtyard覆盖整板；实物手焊/插拔与外壳净空仍非实测",
+    "geometryNotes": [
+      "C27保持X=142，Y由104.65到104.35mm；0805标准焊盘与courtyard",
+      "LED3保持X=145.4，Y由102到101.6mm；按厂家推荐1.8x0.8mm焊盘，0.6mm纵向间隙，1.6mm横向间隙",
+      "其余83个封装的位置、方向、面别和板框未改，接口/按键/安装孔未移动"
+    ]
+  },
+  "manufacturingAndAssembly": "本轮综合质检已完成且current=true；ERC/DRC/连通性/采购贴装数据通过。3.2有27条铜路/电流/电压告警，3.3有15条额定值告警及缺失。自动子电路报告过期(3.6)，动态/信号未覆盖范围继续未验证。未自动确认黄色项，未导出新生产包，readyForBareBoard=false，readyForAssembly=false。",
+  "knownLimits": [
+    "LED3为按厂家3.5×2.8×1.9mm尺寸构建的外形包络模型，不是供应商精确装配模型",
+    "手焊可接近性、插拔工具、外壳光学窗口和样板三色点亮未做实物验证",
+    "电容有效容量、纹波、温度老化与完整电源动态仍按既有验证范围披露"
+  ],
+  "sources": {
+    "C27": "https://item.szlcsc.com/16532.html",
+    "LED3": "https://item.szlcsc.com/2972617.html"
+  },
+  "checks": {
+    "ercViolations": 0,
+    "drcErrors": 0,
+    "drcWarnings": 0,
+    "unconnected": 0,
+    "schematicParity": 0,
+    "dcScenariosCompleted": 23,
+    "declaredFunctionsPassed": 4,
+    "transientPassCount": 3,
+    "transientTotalIncludingGaps": 5,
+    "signalPassCount": 2,
+    "signalTotalIncludingGaps": 14,
+    "procurementAssemblyRefsChecked": 79
+  },
+  "stockAudit": true
+}

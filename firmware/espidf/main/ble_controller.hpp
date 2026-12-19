@@ -9,6 +9,7 @@
 #include "face_controller.hpp"
 #include "gimbal_controller.hpp"
 #include "motion_controller.hpp"
+#include "power_monitor.hpp"
 #include "servo_controller.hpp"
 #include "wifi_manager.hpp"
 
@@ -28,9 +29,10 @@ public:
     static constexpr uint8_t kProtocolVersion = 1;
 
     BleController(MotionController& motion, FaceController& faces, ServoController& servos,
-                  GimbalController& gimbal, WifiManager& wifi, CameraLink* camera_link = nullptr)
+                  GimbalController& gimbal, WifiManager& wifi, PowerMonitor& power,
+                  CameraLink* camera_link = nullptr)
         : motion_(motion), faces_(faces), servos_(servos), gimbal_(gimbal), wifi_(wifi),
-          camera_link_(camera_link) {}
+          power_(power), camera_link_(camera_link) {}
 
     esp_err_t Start();
 
@@ -42,7 +44,13 @@ public:
     // Notifies the joint angles if they changed since the last notification
     // (or unconditionally when `force`). Called from the joint timer task.
     void PublishJoints(bool force);
+    // Notifies the `battery` event when the charge state, level or percentage
+    // changed, every kBatteryRefreshUs otherwise, or unconditionally when
+    // `force`. Called from the joint timer task.
+    void PublishBattery(bool force);
     // Notice screen: `notice` writes bitmap chunks, `notice.show` displays them.
+    void HandleCanvas(const char* op, const char* request, bool has_id, uint32_t id,
+                      char* response, size_t response_size);
     void HandleNotice(const char* op, const char* request, bool has_id, uint32_t id,
                       char* response, size_t response_size);
 
@@ -67,9 +75,13 @@ private:
     ServoController& servos_;
     GimbalController& gimbal_;
     WifiManager& wifi_;
+    PowerMonitor& power_;
     // ESP32-CAM camera module; null when the OV2640 is wired to this board.
     CameraLink* camera_link_;
     std::array<int, kJointCount> published_angles_{};
+    static constexpr int64_t kBatteryRefreshUs = 10 * 1000 * 1000;
+    PowerStatus published_power_{};
+    int64_t battery_published_us_ = 0;
     std::atomic<bool> showing_passkey_{false};
     // Notice bitmap assembled from `notice` chunks; host task only.
     std::array<uint8_t, OledDisplay::kBufferSize> notice_{};

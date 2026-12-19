@@ -66,7 +66,8 @@ class GestureChannel(private val context: Context, messenger: BinaryMessenger) :
                     result.error("bad_args", "frame missing", null)
                     return
                 }
-                run(result) { recognizeJpeg(bytes) }
+                val rotation = call.argument<Int>("rotation") ?: 0
+                run(result) { recognizeJpeg(bytes, rotation) }
             }
             "close" -> run(result) { close(); null }
             else -> result.notImplemented()
@@ -120,10 +121,10 @@ class GestureChannel(private val context: Context, messenger: BinaryMessenger) :
         return recognizeBitmap(toBitmap(nv21, width, height, stride), rotation)
     }
 
-    private fun recognizeJpeg(jpeg: ByteArray): Map<String, Any>? {
+    private fun recognizeJpeg(jpeg: ByteArray, rotation: Int): Map<String, Any>? {
         val bitmap = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size)
             ?: throw IllegalArgumentException("invalid JPEG")
-        return recognizeBitmap(bitmap, 0)
+        return recognizeBitmap(bitmap, rotation)
     }
 
     /**

@@ -107,7 +107,7 @@ menu "Sesame robot"
     endmenu
 
     menu "Camera gimbal"
-        comment "Pan (base) and tilt (camera) servos on free PCA9685 channels"
+        comment "PCA9685 channel settings apply only when using the external PWM board"
 
         config SESAME_GIMBAL_PAN_CHANNEL
             int "Pan (base) servo PCA9685 channel"
@@ -136,15 +136,17 @@ menu "Sesame robot"
         config SESAME_GIMBAL_TILT_MIN
             int "Tilt minimum angle"
             range 0 90
-            default 45
+            default 70
             help
-                Keeps the camera from hitting the robot body; widen only after
-                checking the mechanical travel by hand.
+                90 is level and larger looks up. 70 (20 degrees down) and
+                SESAME_GIMBAL_TILT_MAX 115 (25 degrees up) keep the current
+                gimbal from jamming; widen only after checking the mechanical
+                travel by hand.
 
         config SESAME_GIMBAL_TILT_MAX
             int "Tilt maximum angle"
             range 90 180
-            default 135
+            default 115
 
         config SESAME_GIMBAL_PAN_REVERSED
             bool "Reverse pan direction"
@@ -153,13 +155,49 @@ menu "Sesame robot"
                 Logical pan angles grow to the robot's left. Enable if the
                 App's left arrow turns the camera right.
 
-        config SESAME_GIMBAL_TILT_REVERSED
+        config SESAME_GIMBAL_TILT_FLIPPED
             bool "Reverse tilt direction"
+            default n
+            help
+                Logical tilt angles grow upward. Off for the current gimbal
+                (camera mounted sideways), whose tilt servo points the camera
+                up as its pulse grows; enable if the App's up arrow points the
+                camera down. Renamed from SESAME_GIMBAL_TILT_REVERSED so older
+                sdkconfig files pick up the new default.
+    endmenu
+
+    menu "Display (ST7789 TFT)"
+        comment "Used only when SESAME_DISPLAY is st7789 in CMakeLists.txt"
+
+        config SESAME_TFT_FACE_COLOR
+            hex "Face colour (RGB888)"
+            range 0x000000 0xFFFFFF
+            default 0xFFFFFF
+            help
+                Colour of the monochrome faces on the black background, for
+                example 0x00E5FF for cyan.
+
+        config SESAME_TFT_ROTATE_180
+            bool "Rotate the TFT by 180 degrees"
+            default n
+            help
+                Enable if the faces appear upside down for the way the module
+                is mounted.
+
+        config SESAME_TFT_INVERT
+            bool "Colour inversion (IPS panels)"
             default y
             help
-                Logical tilt angles grow upward. On by default for the current
-                gimbal, whose tilt servo points the camera down as its pulse
-                grows; disable if the App's up arrow points the camera down.
+                IPS ST7789 panels show a negative image without it. Disable
+                if the background is white and the faces are dark.
+
+        config SESAME_TFT_SPI_MHZ
+            int "SPI clock (MHz)"
+            range 1 80
+            default 10
+            help
+                Default 10 MHz follows the current ST7789S timing evidence.
+                A faster clock requires verifying the exact panel and wiring.
     endmenu
 
 endmenu

@@ -1,0 +1,46 @@
+{
+  "installedVersion": "0.1.0 (92.11151656)",
+  "tests": 440,
+  "failures": 0,
+  "skipped": 13,
+  "current": true,
+  "verificationCurrent": true,
+  "transient": {
+    "basis": "工程已有TI TPS54531兼容移植宏模型；与当前草案反馈/负载对应，VIN8.45V、L3.76µH、Cbulk656µF、Ccer6µF、0.55→1.8→0.2A；输入电容预充，独立相机和逻辑采用功率预算。此前失败记录不视为通过。原模型 https://www.ti.com/lit/zip/slvm872；本轮F1统一采用50mΩ损耗敏感度（非厂家最大热阻保证），保留电气判据与完整12ms窗口；使用KLU求解和600秒资源预算。",
+    "evidenceFiles": {
+      "circuit.cir": "3853156a9f0dbd3c3551e119faae915961831f70608afec53350ba3e25c664c9",
+      "process.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "solver.log": "5c35639685ddf20e408f3443ee09805a8e7670b72934081d73dbf8bda7d12af3",
+      "waveform.json": "83b2094dca3e43980ee0f2aec60fdaaf569f26648ca0f63c3cddb3d9a38d6543"
+    },
+    "evidencePath": "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/electrical-draft/kicad/sesame-distro-v4.1-electrical-draft.verification/FAB11160-5CE2-4A9B-8289-C0EC83D98B90/0",
+    "id": "servo_start_rise_release",
+    "limitations": [
+      "兼容移植并非TI在ngspice中认证的模型；当前仅单一高公差条件。",
+      "不覆盖逻辑/相机开关电源、输入缓升、热、EMC和全PVT。"
+    ],
+    "status": "pass",
+    "summary": "完整波形与声明窗口通过（vendor_switching）",
+    "title": "TPS54531高公差启动、加载和卸载",
+    "values": {
+      "0.out.min": 5.388986331632838,
+      "0.windowEndS": 0.012,
+      "0.windowStartS": 0.004,
+      "1.out.max": 5.796991598758737,
+      "1.windowEndS": 0.012,
+      "1.windowStartS": 2e-10,
+      "2.lout#branch.max": 3.3656063230205775,
+      "2.windowEndS": 0.012,
+      "2.windowStartS": 2e-10,
+      "evidence.remeasured": 1,
+      "time.endS": 0.012,
+      "time.points": 1609862,
+      "time.startS": 2e-10
+    }
+  },
+  "waveformPoints": 1609862,
+  "elapsedSeconds": 510.049286,
+  "dcCompleted": 23,
+  "electricalFunctionVerified": false,
+  "readyToOrder": false
+}

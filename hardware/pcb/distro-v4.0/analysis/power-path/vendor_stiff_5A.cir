@@ -1,0 +1,26 @@
+TPS54531 vendor switching transient, PCB-extracted component values
+.include "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.0/analysis/power-path/vendor/TPS54531/TPS54531_PSPICE_TRANS/TPS54531_TRANS.LIB"
+Vsource source 0 PWL(0 0 100u 0 200u 7.4 12m 7.4)
+Rsource source vin 1e-06
+Cin vin 0 2e-05
+XU2 boot comp en 0 ph ss vin fb TPS54531_TRANS
+Cboot boot ph 100n
+Css ss 0 10n
+Ccomp comp crc 3.3n
+Rcomp crc 0 33k
+Chf comp 0 47p
+Rtop out fb 62k
+Rbottom fb 0 10k
+Lout ph lx 4.7u
+Rdcr lx out 0.033
+Dfree 0 ph SS54_APPROX
+.model SS54_APPROX D(Is=20u N=1.1 Rs=.035 Cjo=500p Bv=40 Ibv=100u)
+Resr out cap 0.02
+Cbulk cap 0 0.00082
+Ccer out 0 22u
+Iload out 0 PWL(0 0 3m 0 3.01m 1 7m 1 7.01m 5.0 10m 5.0 10.01m 1 12m 1)
+Rleak out 0 100k
+.save v(out) v(vin) v(ss) v(comp) i(lout) i(vsource)
+.options reltol=.003 abstol=1n vntol=10u method=gear itl4=100
+.tran .2u 12m 0 .2u
+.end

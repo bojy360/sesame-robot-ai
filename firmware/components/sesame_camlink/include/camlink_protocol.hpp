@@ -20,6 +20,10 @@ extern "C" {
 //    not match its own. Both echo the camera's current challenge, which the
 //    camera replaces after each accepted command, so a recorded command
 //    cannot be replayed.
+// 5. The master sends OtaGrant (same challenge rule) when the App asks it,
+//    over the paired BLE provisioning service, to update the camera: the
+//    camera then accepts one firmware upload carrying that token over HTTP
+//    for a short while (see firmware/espidf-cam/README.md).
 //
 // Every message carries a truncated HMAC-SHA256 over the sender's MAC and the
 // message, keyed by the shared pairing key. Unicast frames are additionally
@@ -32,6 +36,7 @@ constexpr size_t kKeyLength = 16;
 constexpr size_t kMacLength = 6;
 constexpr size_t kChallengeLength = 8;
 constexpr size_t kTagLength = 16;
+constexpr size_t kOtaTokenLength = 16;
 constexpr uint8_t kBroadcast[kMacLength] = {0xff, 0xff, 0xff, 0xff, 0xff, 0xff};
 
 enum class MessageType : uint8_t {
@@ -40,6 +45,7 @@ enum class MessageType : uint8_t {
     Status = 3,       // camera -> master, encrypted
     Credentials = 4,  // master -> camera, encrypted
     Forget = 5,       // master -> camera, encrypted
+    OtaGrant = 6,     // master -> camera, encrypted
 };
 
 enum class CameraWifiState : uint8_t {
@@ -88,6 +94,13 @@ struct __attribute__((packed)) Credentials {
 
 struct __attribute__((packed)) Forget {
     Header header;
+    uint8_t challenge[kChallengeLength];
+    uint8_t tag[kTagLength];
+};
+
+struct __attribute__((packed)) OtaGrant {
+    Header header;
+    uint8_t token[kOtaTokenLength];
     uint8_t challenge[kChallengeLength];
     uint8_t tag[kTagLength];
 };

@@ -1,0 +1,12 @@
+* Isolated current-replica accounting test
+Vbat vin 0 8
+Vprimary vin a 0
+Rmos a out .08
+Rload out 0 8
+Ecopy mirror_vin 0 vin 0 1
+Fcopy mirror_vin sense Vprimary 1
+Vsense sense 0 0
+Bcopy mirror_vin sense2 I=i(Vsense)
+Vsense2 sense2 0 0
+.op
+.end

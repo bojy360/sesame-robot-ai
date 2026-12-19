@@ -1,10 +1,12 @@
-# AI-Thinker ESP32-CAM: ESP32 with 4 MB flash and 4 MB quad PSRAM.
-CONFIG_IDF_TARGET="esp32"
+# Settings shared by both boards; choose one with `idf.py set-target`. Flash
+# size, PSRAM mode and console are in sdkconfig.defaults.<target>.
 CONFIG_FREERTOS_HZ=1000
 CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
-CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
-# Wi-Fi + camera + HTTP do not fit the default 1 MB app partition.
-CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y
+# One app partition, flashed by cable (no updates over Wi-Fi).
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+# Crashes save a core dump to flash; GET /status reports its summary.
+CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH=y
 # PSRAM holds the OV2640 JPEG frame buffers.
 CONFIG_SPIRAM=y
 # MJPEG stream throughput, same as the robot firmware: the default 5760-byte

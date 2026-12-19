@@ -1,0 +1,2 @@
+# AI-Thinker ESP32-CAM: ESP32 with 4 MB flash and 4 MB quad PSRAM.
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y

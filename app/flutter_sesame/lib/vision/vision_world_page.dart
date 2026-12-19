@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../ble/ble_connect_page.dart';
 import '../ble/ble_robot_controller.dart';
+import '../camera/camera_rotation.dart';
 import '../camera/jpeg_frame_view.dart';
 import '../camera/robot_camera_stream.dart';
 import '../data/app_database.dart';
@@ -491,7 +492,10 @@ class _VisionWorldPageState extends State<VisionWorldPage>
             DateTime.now().difference(_sweepMovedAt) < _sweepMoving)) {
       return;
     }
-    _process(JpegFrame(jpeg), _rigged ? VisionRole.robot : VisionRole.camera);
+    _process(
+      JpegFrame(jpeg, rotation: CameraRotation.shared.degrees),
+      _rigged ? VisionRole.robot : VisionRole.camera,
+    );
   }
 
   /// One frame per role at a time; frames arriving meanwhile are dropped.
@@ -989,7 +993,7 @@ class _VisionWorldPageState extends State<VisionWorldPage>
       );
     }
     return ListenableBuilder(
-      listenable: _robotFrames,
+      listenable: Listenable.merge([_robotFrames, CameraRotation.shared]),
       builder: (context, _) {
         final image = _robotFrames.image;
         if (image == null || !_robot.live) {
@@ -997,15 +1001,21 @@ class _VisionWorldPageState extends State<VisionWorldPage>
           if (compact) return _InsetMessage(text: text);
           return _CameraMessage(text: text, busy: true);
         }
-        final width = image.width.toDouble();
+        // Results are in the upright frame, so the overlay is too.
+        final turns = CameraRotation.shared.value;
+        final sideways = turns.isOdd;
+        final width = (sideways ? image.height : image.width).toDouble();
         return FittedBox(
           child: SizedBox(
             width: width,
-            height: image.height.toDouble(),
+            height: (sideways ? image.width : image.height).toDouble(),
             child: Stack(
               fit: StackFit.expand,
               children: [
-                RawImage(image: image),
+                RotatedBox(
+                  quarterTurns: turns,
+                  child: RawImage(image: image),
+                ),
                 CustomPaint(
                   painter: _OverlayPainter(_result, scale: width / 360),
                 ),

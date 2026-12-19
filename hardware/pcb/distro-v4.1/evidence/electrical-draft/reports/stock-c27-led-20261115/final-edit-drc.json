@@ -1,0 +1,13 @@
+{
+  "id": 1,
+  "jsonrpc": "2.0",
+  "result": {
+    "isError": false,
+    "content": [
+      {
+        "text": "{\n  \"board\" : \"/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/electrical-draft/kicad/sesame-distro-v4.1-electrical-draft.kicad_pcb\",\n  \"drc\" : {\n    \"errors\" : 0,\n    \"introduced\" : [\n\n    ],\n    \"introducedErrors\" : 0,\n    \"introducedWarnings\" : 0,\n    \"resolved\" : 1,\n    \"unconnected\" : 0,\n    \"warnings\" : 0\n  },\n  \"edit\" : {\n    \"changes\" : [\n      \"GND 加过孔 (143.900, 103.950)，外径 0.450 孔 0.200 mm\",\n      \"GND 在 F.Cu 上加了 2 段走线，宽 0.300 mm\",\n      \"重新填充了 13 个铺铜\"\n    ],\n    \"id\" : 5,\n    \"newProblems\" : 0,\n    \"note\" : \"为C27地端补直接接地短线和过孔，改善扩大封装后的接地与热焊盘连接\",\n    \"time\" : \"2026-11-15T12:03:32Z\",\n    \"warnings\" : [\n\n    ]\n  }\n}",
+        "type": "text"
+      }
+    ]
+  }
+}

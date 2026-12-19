@@ -1,0 +1,51 @@
+{
+  "allFootprintsOnTop": true,
+  "footprintCount": 74,
+  "removedRefs": [
+    "C36",
+    "C37",
+    "C38",
+    "C39",
+    "C40",
+    "C41",
+    "C42",
+    "D2",
+    "L2",
+    "U12",
+    "U13"
+  ],
+  "protectedRefsUnchanged": [
+    "USBC1",
+    "CN1",
+    "CN2",
+    "JST1",
+    "U6",
+    "SW1",
+    "SW2",
+    "S0",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S7",
+    "S8",
+    "S9",
+    "MH1",
+    "MH2",
+    "MH3",
+    "MH4"
+  ],
+  "boardOutlineUnchanged": true,
+  "C11KiCadMM": [
+    "137",
+    "124.55"
+  ],
+  "C14KiCadMM": [
+    "99.4",
+    "122.5",
+    "90"
+  ],
+  "backup": "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/archive/before-shared5v-all-top-20261115-220208"
+}

@@ -1,0 +1,42 @@
+{
+  "switches": {
+    "_U48_S6": {
+      "roff": 1000000000.0,
+      "ron": 2000.0,
+      "voff": 1.0,
+      "von": 3.0
+    },
+    "_U45_S5": {
+      "roff": 1000000.0,
+      "ron": 1.0,
+      "voff": 1.0,
+      "von": 3.0
+    },
+    "_U47_S1": {
+      "roff": 1000000000.0,
+      "ron": 10.0,
+      "voff": 0.0,
+      "von": 1.0
+    },
+    "_U42_S3": {
+      "roff": 1000000000.0,
+      "ron": 0.08,
+      "voff": 0.5,
+      "von": 2.1
+    },
+    "_U42_S2": {
+      "roff": 1000000000.0,
+      "ron": 0.001,
+      "voff": 1.0,
+      "von": 3.0
+    },
+    "_U42_S4": {
+      "roff": 9.7,
+      "ron": 1000000000.0,
+      "voff": 1.0,
+      "von": 3.0
+    }
+  },
+  "switchEquationSource": "https://e2e.ti.com/cfs-file/__key/communityserver-discussions-components-files/234/PSpice_5F00_ReferenceguideOrCAD.pdf",
+  "inputAccounting": "Two current replica branches use ideal VIN copy; physical high-side path remains supplied by actual VIN. Original model duplicate input currents are separately tested."
+}

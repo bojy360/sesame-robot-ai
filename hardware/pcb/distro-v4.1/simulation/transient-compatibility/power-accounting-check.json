@@ -1,0 +1,58 @@
+[
+  {
+    "case": "low",
+    "steadyInputA": 2.457493029617978,
+    "inputPowerW": 15.727955389555062,
+    "declaredOutputPowerW": 14.511201347651495,
+    "totalPowerResidualW": 1.2167540419035667,
+    "scope": "残差包含转换器、二极管、电感、保险丝/采样及预算模型损耗，不能当作U2芯片结温模型。"
+  },
+  {
+    "case": "full",
+    "steadyInputA": 1.8687581969771163,
+    "inputPowerW": 15.79100676445663,
+    "declaredOutputPowerW": 14.512835055130948,
+    "totalPowerResidualW": 1.278171709325683,
+    "scope": "残差包含转换器、二极管、电感、保险丝/采样及预算模型损耗，不能当作U2芯片结温模型。"
+  },
+  {
+    "case": "upper",
+    "steadyInputA": 1.9348685908253669,
+    "inputPowerW": 16.34963959247435,
+    "declaredOutputPowerW": 15.06933440887202,
+    "totalPowerResidualW": 1.28030518360233,
+    "scope": "残差包含转换器、二极管、电感、保险丝/采样及预算模型损耗，不能当作U2芯片结温模型。"
+  },
+  {
+    "case": "lower",
+    "steadyInputA": 2.373287655262643,
+    "inputPowerW": 15.189040993680917,
+    "declaredOutputPowerW": 13.964338568113755,
+    "totalPowerResidualW": 1.2247024255671626,
+    "scope": "残差包含转换器、二极管、电感、保险丝/采样及预算模型损耗，不能当作U2芯片结温模型。"
+  },
+  {
+    "case": "lowesr",
+    "steadyInputA": 2.458679503531205,
+    "inputPowerW": 15.73554882259971,
+    "declaredOutputPowerW": 14.511996585962416,
+    "totalPowerResidualW": 1.2235522366372944,
+    "scope": "残差包含转换器、二极管、电感、保险丝/采样及预算模型损耗，不能当作U2芯片结温模型。"
+  },
+  {
+    "case": "dropout",
+    "steadyInputA": 2.6382903639173376,
+    "inputPowerW": 16.88505832907096,
+    "declaredOutputPowerW": 15.067724635312773,
+    "totalPowerResidualW": 1.8173336937581883,
+    "scope": "残差包含转换器、二极管、电感、保险丝/采样及预算模型损耗，不能当作U2芯片结温模型。"
+  },
+  {
+    "case": "faststep",
+    "steadyInputA": 2.372399744883218,
+    "inputPowerW": 15.183358367252595,
+    "declaredOutputPowerW": 13.964342961497174,
+    "totalPowerResidualW": 1.219015405755421,
+    "scope": "残差包含转换器、二极管、电感、保险丝/采样及预算模型损耗，不能当作U2芯片结温模型。"
+  }
+]

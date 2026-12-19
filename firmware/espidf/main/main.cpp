@@ -8,14 +8,20 @@
 #include "ble_controller.hpp"
 #include "motion_controller.hpp"
 #include "oled_display.hpp"
+#include "power_monitor.hpp"
 #include "servo_controller.hpp"
 #include "web_controller.hpp"
 #include "wifi_manager.hpp"
 
 extern "C" {
+#if CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG
+#include "driver/usb_serial_jtag.h"
+#include "driver/usb_serial_jtag_vfs.h"
+#endif
 #include "esp_err.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
+#include "nvs_flash.h"
 #include "freertos/task.h"
 }
 
@@ -38,11 +44,13 @@ sesame::CameraLink* const kCameraLink = &camera_link;
 constexpr bool kRemoteCamera = false;  // OV2640 wired to this board
 sesame::CameraLink* const kCameraLink = nullptr;
 #endif
+sesame::PowerMonitor power_monitor(motion_controller, gimbal_controller);
 sesame::WebController web_controller(motion_controller, face_controller, servo_controller,
                                      gimbal_controller, wifi_manager, camera_controller,
-                                     kCameraLink);
+                                     power_monitor, kCameraLink);
 sesame::BleController ble_controller(motion_controller, face_controller, servo_controller,
-                                     gimbal_controller, wifi_manager, kCameraLink);
+                                     gimbal_controller, wifi_manager, power_monitor,
+                                     kCameraLink);
 
 void PrintHelp() {
     std::puts(
@@ -51,6 +59,7 @@ void PrintHelp() {
         "  wave | dance | swim | point | pushup | bow | cute | freaky\n"
         "  worm | shake | shrug | dead | crab\n"
         "  face <name>               Show a face without moving\n"
+        "  facestyle [classic|color] Show or switch the face set (color: TFT only)\n"
         "  idle                      Enter the idle face/blink state\n"
         "  <joint|0-7> <angle>       Set one joint, e.g. R1 90 or 0 90\n"
         "  all <angle>               Set all joints with current staggering\n"
@@ -60,7 +69,8 @@ void PrintHelp() {
         "  gimbal <pan> <tilt>       Point the camera gimbal (90 90 = center)\n"
         "  gimbal off                Disable the gimbal servos\n"
         "  status                     Show controller state and calibration\n"
-        "  selftest                   Check PCA9685 link and channel registers\n"
+        "  battery                    Show the BQ25798 battery and charger readings\n"
+        "  selftest                   Check servo PWM driver and leg channels\n"
         "  camera                     Capture one JPEG frame (or show the ESP32-CAM link)\n"
         "  flash <0|1>                Switch the camera fill light\n"
         "  help");
@@ -76,9 +86,30 @@ void PrintCameraLink() {
     }
 }
 
+void PrintBattery() {
+    if (!power_monitor.present()) {
+        std::puts("battery: no BQ25798 charger on this board");
+        return;
+    }
+    const sesame::PowerStatus power = power_monitor.status();
+    if (!power.valid) {
+        std::puts("battery: no reading");
+        return;
+    }
+    std::printf("battery: %s %u%% %umV %dmA (%us) charge=%s level=%s%s\n",
+                power.battery ? "present" : "absent", power.percent, power.battery_mv,
+                power.battery_ma, power.cells, sesame::ChargeStateName(power.charge),
+                sesame::BatteryLevelName(power.level),
+                motion_controller.power_locked() ? " motion-locked" : "");
+    std::printf("usb=%s vbus=%umV sys=%umV charger=%dC faults=0x%04X\n",
+                power.usb ? "yes" : "no", power.usb_mv, power.system_mv, power.charger_temp_c,
+                power.faults);
+}
+
 void PrintStatus() {
-    std::printf("motion=%s face=%s pca9685=%s oled=%s camera=%s\n",
+    std::printf("motion=%s face=%s %s=%s oled=%s camera=%s\n",
                 motion_controller.CurrentCommandName(), face_controller.CurrentFaceName(),
+                servo_controller.DriverName(),
                 servo_controller.ready() ? "ready" : "not-ready",
                 face_controller.ready() ? "ready" : "not-ready",
                 kRemoteCamera ? "esp32-cam"
@@ -96,6 +127,7 @@ void PrintStatus() {
     std::printf("gimbal pan=%d tilt=%d\n",
                 servo_controller.GimbalAngle(sesame::GimbalAxis::Pan),
                 servo_controller.GimbalAngle(sesame::GimbalAxis::Tilt));
+    PrintBattery();
 }
 
 bool SubmitNamedMotion(const char* line) {
@@ -103,7 +135,11 @@ bool SubmitNamedMotion(const char* line) {
     if (!sesame::ParseMotionCommand(line, &command)) return false;
     const sesame::MotionRequest request{command, sesame::Joint::R1, 90};
     const esp_err_t error = motion_controller.Submit(request);
-    if (error != ESP_OK) ESP_LOGE(kLogTag, "submit failed: %s", esp_err_to_name(error));
+    if (error == ESP_ERR_NOT_ALLOWED) {
+        ESP_LOGE(kLogTag, "battery too low to move; charge it first (see `battery`)");
+    } else if (error != ESP_OK) {
+        ESP_LOGE(kLogTag, "submit failed: %s", esp_err_to_name(error));
+    }
     return true;
 }
 
@@ -119,9 +155,13 @@ void HandleConsoleLine(char* line) {
         PrintStatus();
         return;
     }
+    if (strcasecmp(line, "battery") == 0) {
+        PrintBattery();
+        return;
+    }
     if (strcasecmp(line, "selftest") == 0) {
         const sesame::ServoSelfTestResult result = servo_controller.SelfTest();
-        std::printf("pca9685=%s\n", result.driver_ok ? "ok" : "FAIL");
+        std::printf("%s=%s\n", servo_controller.DriverName(), result.driver_ok ? "ok" : "FAIL");
         for (size_t i = 0; i < sesame::kJointCount; ++i) {
             std::printf("%u %-2s %s\n", static_cast<unsigned>(i),
                         sesame::JointName(static_cast<sesame::Joint>(i)),
@@ -171,6 +211,20 @@ void HandleConsoleLine(char* line) {
         } else {
             std::puts("usage: gimbal <pan 0-180> <tilt 0-180> | gimbal off");
         }
+        return;
+    }
+    if (strcasecmp(line, "facestyle") == 0) {
+        std::printf("face style: %s\n", sesame::FaceStyleName(face_controller.style()));
+        return;
+    }
+    if (strncasecmp(line, "facestyle ", 10) == 0) {
+        sesame::FaceStyle style;
+        if (!sesame::ParseFaceStyle(line + 10, &style)) {
+            std::puts("usage: facestyle [classic|color]");
+            return;
+        }
+        std::printf("face style %s: %s\n", sesame::FaceStyleName(style),
+                    esp_err_to_name(face_controller.SetStyle(style)));
         return;
     }
     if (strncasecmp(line, "face ", 5) == 0) {
@@ -238,16 +292,34 @@ void HandleConsoleLine(char* line) {
 }  // namespace
 
 extern "C" void app_main(void) {
-    // Without a PCA9685 the robot cannot move, but BLE, Wi-Fi and the face
-    // still start so the board can be provisioned and diagnosed.
+#if CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG
+    // The SuperMini's only USB port is the chip's USB-Serial-JTAG; reading
+    // console commands from it needs the driver instead of the default VFS.
+    usb_serial_jtag_driver_config_t usb_config = USB_SERIAL_JTAG_DRIVER_CONFIG_DEFAULT();
+    if (usb_serial_jtag_driver_install(&usb_config) == ESP_OK) {
+        usb_serial_jtag_vfs_use_driver();
+    }
+#endif
+#ifdef SESAME_BOARD_NAME
+    ESP_LOGI(kLogTag, "board %s", SESAME_BOARD_NAME);
+#endif
+    // Keep provisioning and diagnostics available after servo driver errors.
     const esp_err_t servo_error = servo_controller.Initialize();
     if (servo_error != ESP_OK) {
-        ESP_LOGW(kLogTag, "PCA9685 unavailable; motion commands will fail: %s",
-                 esp_err_to_name(servo_error));
+        ESP_LOGW(kLogTag, "%s unavailable; motion commands will fail: %s",
+                 servo_controller.DriverName(), esp_err_to_name(servo_error));
     }
     if (servo_error == ESP_OK) {
         ESP_ERROR_CHECK_WITHOUT_ABORT(gimbal_controller.Start());
     }
+    // NVS holds the face style, Wi-Fi credentials and BLE bonds. WifiManager
+    // initialises it again, which is a no-op once it is up.
+    esp_err_t nvs_error = nvs_flash_init();
+    if (nvs_error == ESP_ERR_NVS_NO_FREE_PAGES || nvs_error == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        ESP_ERROR_CHECK_WITHOUT_ABORT(nvs_flash_erase());
+        nvs_error = nvs_flash_init();
+    }
+    ESP_ERROR_CHECK_WITHOUT_ABORT(nvs_error);
     const esp_err_t face_error = face_controller.Start();
     if (face_error != ESP_OK) {
         ESP_LOGW(kLogTag, "OLED face system unavailable; robot control continues: %s",
@@ -262,6 +334,12 @@ extern "C" void app_main(void) {
                  esp_err_to_name(camera_error));
     }
     ESP_ERROR_CHECK(motion_controller.Start());
+    if (const auto bus = servo_controller.bus(); bus != nullptr) {
+        const esp_err_t power_error = power_monitor.Start(bus);
+        if (power_error != ESP_OK && power_error != ESP_ERR_NOT_FOUND) {
+            ESP_LOGW(kLogTag, "battery monitor unavailable: %s", esp_err_to_name(power_error));
+        }
+    }
     // Wi-Fi is station-only and provisioned over BLE; the robot stays
     // controllable over BLE and serial if it is unavailable.
     const esp_err_t wifi_error = wifi_manager.Start();

@@ -1,0 +1,9 @@
+{
+  "status": "not_accepted_as_validation",
+  "reason": "移植到ngspice后的输入功率不守恒；低压工况虽完成12ms，但2A输出时平均输入5.886A，不能作为电池、电源效率或整板动态通过证据。标称工况长时间未完成，已终止。",
+  "vendorModel": "TPS54531_TRANS.LIB",
+  "source": "https://www.ti.com/lit/zip/slvm872",
+  "port": "6个VSWITCH改为SW，中点阈值，1mV滞回，保留开关电阻；此移植未通过完整等价性核对。",
+  "waveformRetainedOutsideProject": "/tmp/aim-tps-candidate-low.json.gz",
+  "validAlternatives": "平均直流仿真和数据手册额定值筛查；不得用这些替代瞬态验证。"
+}

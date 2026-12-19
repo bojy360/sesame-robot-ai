@@ -2,13 +2,18 @@ import 'dart:math' as math;
 
 import 'package:flutter_sesame/ble/ble_robot_controller.dart';
 import 'package:flutter_sesame/brain/brain_motion.dart';
+import 'package:flutter_sesame/brain/doodle.dart';
 import 'package:flutter_sesame/brain/shallow_brain.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A connected robot whose running motion the test sets.
 class _FakeRobot extends BleRobotController {
   String current = 'stop';
+  bool canvas = false;
   final sent = <String>[];
+
+  @override
+  bool get supportsCanvas => canvas;
 
   @override
   bool get connected => true;
@@ -142,6 +147,29 @@ void main() {
     await settle();
     expect(robot.sent, isEmpty);
     expect(motions.pending, isNull);
+  });
+
+  test('waits while the robot screen shows a picture', () async {
+    robot.canvas = true;
+    brain.store.setDoodle(
+      Doodle(
+        time: now,
+        title: '',
+        intent: '',
+        caption: '',
+        strokes: const [
+          DoodleStroke(say: '', symbol: 'R', cells: [0]),
+        ],
+      ),
+    );
+    expect(motions.request('wave'), isTrue);
+    await settle();
+    expect(robot.sent, isEmpty);
+
+    brain.store.hideDoodle();
+    await settle();
+    expect(robot.sent, ['wave']);
+    brain.store.doodle = null;
   });
 
   test('does nothing when switched off', () async {

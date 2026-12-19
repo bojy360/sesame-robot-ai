@@ -1,6 +1,10 @@
 #include "master_link.hpp"
 
+#include "diagnostics.hpp"
+
 #include <cstring>
+
+#include "sdkconfig.h"
 
 extern "C" {
 #include "driver/gpio.h"
@@ -20,15 +24,31 @@ using camlink::CameraWifiState;
 using camlink::MessageType;
 
 constexpr char kLogTag[] = "sesame_cam_link";
-// Red LED on the back of the board, active low: lit while the robot is
-// linked and Wi-Fi is connected.
-constexpr gpio_num_t kLedGpio = GPIO_NUM_33;
+// Status LED: lit while the robot is linked and Wi-Fi is connected.
+#if CONFIG_IDF_TARGET_ESP32S3
+// emakefun: GPIO 2, yellow-green, active high. ESP32-S3-CAM V1.1: none (-1).
+// GPIO 33-37 belong to the octal PSRAM on both.
+constexpr int kLedGpio = CONFIG_SESAME_CAM_STATUS_LED_GPIO;
+constexpr int kLedOnLevel = 1;
+#else
+// Red, on the back of the board, active low.
+constexpr int kLedGpio = 33;
+constexpr int kLedOnLevel = 0;
+#endif
 constexpr int64_t kStatusIntervalUs = 2 * 1000 * 1000;
 // While linked, Hello doubles as a keep-alive: a robot that rebooted has
 // forgotten us and must answer it before it can decrypt our Status again.
 constexpr int64_t kKeepAliveIntervalUs = 5 * 1000 * 1000;
 constexpr int64_t kSearchIntervalUs = 300 * 1000;
 constexpr int64_t kLinkTimeoutUs = 20 * 1000 * 1000;
+// Once provisioned, the module's Wi-Fi and video do not depend on the
+// robot: a lost link never makes it leave a working network. Only right
+// after boot, if the robot is not heard on the stored network within
+// kBootListenUs, does it leave that network and hop channels, because the
+// robot may have moved to another network meanwhile. At kBootSearchEndUs it
+// rejoins its stored network, unless the robot has pushed a new one.
+constexpr int64_t kBootListenUs = 10 * 1000 * 1000;
+constexpr int64_t kBootSearchEndUs = 40 * 1000 * 1000;
 // Without Wi-Fi the robot's channel is unknown: try each for ~1 s.
 constexpr int kHellosPerChannel = 3;
 constexpr uint8_t kMaxChannel = 13;
@@ -44,11 +64,13 @@ esp_err_t MasterLink::Start() {
                  "robot link disabled");
         return ESP_ERR_INVALID_ARG;
     }
-    gpio_config_t led_config = {};
-    led_config.pin_bit_mask = 1ULL << kLedGpio;
-    led_config.mode = GPIO_MODE_OUTPUT;
-    ESP_RETURN_ON_ERROR(gpio_config(&led_config), kLogTag, "configure LED");
-    SetLed(false);
+    if (kLedGpio >= 0) {
+        gpio_config_t led_config = {};
+        led_config.pin_bit_mask = 1ULL << (kLedGpio >= 0 ? kLedGpio : 0);
+        led_config.mode = GPIO_MODE_OUTPUT;
+        ESP_RETURN_ON_ERROR(gpio_config(&led_config), kLogTag, "configure LED");
+        SetLed(false);
+    }
     ESP_RETURN_ON_ERROR(esp_wifi_get_mac(WIFI_IF_STA, own_mac_), kLogTag, "read MAC");
     NewChallenge();
     frames_ = xQueueCreate(8, sizeof(Frame));
@@ -81,6 +103,7 @@ void MasterLink::Run() {
     int64_t next_hello_us = 0;
     int64_t next_status_us = 0;
     int hellos_on_channel = 0;
+    bool boot_search_done = false;
     while (true) {
         Frame frame;
         if (xQueueReceive(frames_, &frame, pdMS_TO_TICKS(100)) == pdTRUE) {
@@ -89,11 +112,18 @@ void MasterLink::Run() {
         }
         const int64_t now = esp_timer_get_time();
         const bool linked = have_master_ && now - last_ack_us_ < kLinkTimeoutUs;
-        if (!linked && now >= kLinkTimeoutUs) {
-            // The robot was reprovisioned onto another network (and channel),
-            // or our network keeps the radio off its channel: leave it so the
-            // search below can hop until the robot answers and pushes its own.
-            wifi_.Suspend();
+        if (g_diagnostics.robot_linked.exchange(linked) && !linked) {
+            ++g_diagnostics.robot_link_losses;
+            ESP_LOGW(kLogTag, "robot link lost");
+        }
+        if (!boot_search_done) {
+            if (now >= kBootSearchEndUs) {
+                boot_search_done = true;
+                wifi_.Resume();  // no-op if the robot pushed a network
+            } else if (!linked && now >= kBootListenUs && !g_diagnostics.streaming) {
+                // Not on our network's channel: the search below hops.
+                wifi_.Suspend();
+            }
         }
         const bool wifi_connected = wifi_.status().state == CameraWifiState::Connected;
         SetLed(linked && wifi_connected);
@@ -118,7 +148,8 @@ void MasterLink::Handle(const Frame& frame) {
     if (!camlink::Open(frame.data, frame.size, key_, frame.sender, &type)) return;
     if (type == MessageType::HelloAck) {
         HandleHelloAck(frame);
-    } else if (type == MessageType::Credentials || type == MessageType::Forget) {
+    } else if (type == MessageType::Credentials || type == MessageType::Forget ||
+               type == MessageType::OtaGrant) {
         HandleCommand(frame, type);
     }
 }
@@ -145,13 +176,16 @@ void MasterLink::HandleHelloAck(const Frame& frame) {
 
 void MasterLink::HandleCommand(const Frame& frame, MessageType type) {
     if (!have_master_ || memcmp(master_mac_, frame.sender, camlink::kMacLength) != 0) return;
-    // Credentials and Forget share the challenge position relative to the tag.
+    // Every command keeps the challenge just before the tag.
     const uint8_t* challenge =
         frame.data + frame.size - camlink::kTagLength - camlink::kChallengeLength;
     if (memcmp(challenge, challenge_, camlink::kChallengeLength) != 0) return;  // replay
     NewChallenge();
     if (type == MessageType::Forget) {
         wifi_.Forget();
+    } else if (type == MessageType::OtaGrant) {
+        // Updates over Wi-Fi are disabled: the module is flashed by cable.
+        ESP_LOGW(kLogTag, "robot granted a firmware update; this firmware is flashed by cable only");
     } else {
         camlink::Credentials credentials;
         memcpy(&credentials, frame.data, sizeof(credentials));
@@ -192,6 +226,9 @@ void MasterLink::SendStatus() {
 
 void MasterLink::NewChallenge() { esp_fill_random(challenge_, sizeof(challenge_)); }
 
-void MasterLink::SetLed(bool on) { gpio_set_level(kLedGpio, on ? 0 : 1); }
+void MasterLink::SetLed(bool on) {
+    if (kLedGpio < 0) return;
+    gpio_set_level(static_cast<gpio_num_t>(kLedGpio), on ? kLedOnLevel : !kLedOnLevel);
+}
 
 }  // namespace sesame

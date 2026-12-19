@@ -1,0 +1,48 @@
+{
+  "appVersion": "0.1.0",
+  "appBuild": "92.11151820",
+  "installedApp": "/Applications/AIMech.app",
+  "installLog": "/Users/boyu/Desktop/code/AIMech/build/install_app-20261115-181732-7518.log",
+  "regressionTests": {
+    "total": 440,
+    "failed": 0,
+    "skipped": 13,
+    "log": "app-regression-20261115.log"
+  },
+  "boardSHA256": "0020ac71561987c22bd12c799d62134959c68a974ac579baf1f4fd4f6a822adc",
+  "schematicSHA256": "a528cc05c5756e6b4982405a5cccdb6dea3cecd7f4ed314683143b63a38948d2",
+  "modelSHA256": "3ff22e0324c8e57e5c004d86702f4784a1b6a45f1682df9076be675ae550685e",
+  "sourceFilesCurrent": true,
+  "firmware": {
+    "spiDefaultHz": 10000000,
+    "buildSuccess": true,
+    "flashed": false,
+    "buildDirectory": "/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf/build-electrical-10mhz-n16r8"
+  },
+  "invariants": {
+    "board": "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/electrical-draft/kicad/sesame-distro-v4.1-electrical-draft.kicad_pcb",
+    "boardSHA256": "0020ac71561987c22bd12c799d62134959c68a974ac579baf1f4fd4f6a822adc",
+    "baseline": "/Users/boyu/Desktop/code/sesame-robot-ai/hardware/pcb/distro-v4.1/electrical-draft/archive/before-local-margin-20261115-170825",
+    "footprintsUnchanged": true,
+    "footprintCount": 85,
+    "outlineUnchanged": true,
+    "schematicUnchanged": true,
+    "schematicSHA256": "a528cc05c5756e6b4982405a5cccdb6dea3cecd7f4ed314683143b63a38948d2",
+    "projectRulesUnchanged": true,
+    "projectSHA256": "e5c952ff0dd1adfcf636234ebc889bc6d9a5f39f6cd9351048badc58e8712bc6"
+  },
+  "criticalLimitations": [
+    "BAT_IN和VSYS原70%预警线仍触发",
+    "两路电源完整动态/有效容量、PWM接收/时钟、SPI延迟/模块及USB通道/实测仍待验证"
+  ],
+  "qcCurrent": true,
+  "verificationCurrent": true,
+  "electricalFunctionVerified": false,
+  "uiVerified": true,
+  "uiEvidence": [
+    "安装版显示23/23直流工况完成",
+    "安装版显示TPS54531与两组LM66100通过",
+    "安装版显示SPI默认10MHz与十路PWM、USB保留未验证",
+    "综合报告27条直流/铜路问题、15条额定问题，current=true"
+  ]
+}

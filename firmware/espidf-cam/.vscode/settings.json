@@ -1,5 +1,18 @@
 {
     "idf.currentSetup": "/Users/boyu/.espressif/v6.1/esp-idf",
-    "idf.port": "/dev/tty.usbserial-120",
-    "idf.flashType": "UART"
+    "idf.port": "/dev/tty.usbmodem1101",
+    "idf.flashType": "UART",
+    "idf.openOcdConfigs": [
+        "board/esp32s3-builtin.cfg"
+    ],
+    "idf.customExtraVars": {
+        "OPENOCD_USB_ADAPTER_LOCATION": "0-1",
+        "IDF_TARGET": "esp32s3"
+    },
+    "clangd.path": "/Users/boyu/.espressif/tools/esp-clangd/esp-21.1.3_20260408/esp-clangd/bin/clangd",
+    "clangd.arguments": [
+        "--background-index",
+        "--query-driver=**",
+        "--compile-commands-dir=/Users/boyu/Desktop/code/sesame-robot-ai/firmware/espidf-cam/build"
+    ]
 }

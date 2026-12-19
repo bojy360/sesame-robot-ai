@@ -1,0 +1,10 @@
+# ESP32-S3 camera boards (ESP32-S3-CAM V1.1 or emakefun ESP32S3-CAM, chosen
+# in menuconfig): at least 8 MB flash and 8 MB octal PSRAM. The Type-C port is
+# the chip's USB-Serial-JTAG, so the console runs there.
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_80M=y
+# A chip without octal PSRAM still boots and streams QVGA from internal RAM.
+CONFIG_SPIRAM_IGNORE_NOTFOUND=y

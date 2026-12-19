@@ -1,19 +1,16 @@
+# Settings shared by every board. Board-specific flash, PSRAM, partition and
+# console settings are in sdkconfig.defaults.<board>; see CMakeLists.txt.
 CONFIG_IDF_TARGET="esp32s3"
 CONFIG_FREERTOS_HZ=1000
-CONFIG_ESP_CONSOLE_UART_DEFAULT=y
-CONFIG_ESP_CONSOLE_UART_NUM=0
-CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
 CONFIG_BT_ENABLED=y
 CONFIG_BT_NIMBLE_ENABLED=y
 CONFIG_BT_NIMBLE_GATT_SERVER=y
 CONFIG_PARTITION_TABLE_CUSTOM=y
-CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
 CONFIG_SESAME_SERVO_SG90=y
 # Keep BLE bonds across reboots so the phone pairs once for Wi-Fi provisioning.
 CONFIG_BT_NIMBLE_NVS_PERSIST=y
-# N16R8 octal PSRAM holds the OV2640 JPEG frame buffers.
+# PSRAM holds the OV2640 JPEG frame buffers; the mode is set per board.
 CONFIG_SPIRAM=y
-CONFIG_SPIRAM_MODE_OCT=y
 CONFIG_SPIRAM_SPEED_80M=y
 # MJPEG stream throughput: the default 5760-byte TCP send buffer needs
 # several round trips per ~30 KB frame, capping the stream at ~7 fps.

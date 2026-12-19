@@ -21,6 +21,7 @@ size_t ExpectedSize(MessageType type) {
         case MessageType::Status: return sizeof(Status);
         case MessageType::Credentials: return sizeof(Credentials);
         case MessageType::Forget: return sizeof(Forget);
+        case MessageType::OtaGrant: return sizeof(OtaGrant);
     }
     return 0;
 }

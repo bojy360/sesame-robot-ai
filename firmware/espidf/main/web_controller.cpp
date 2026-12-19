@@ -13,6 +13,7 @@ extern "C" {
 #include "esp_check.h"
 #include "esp_log.h"
 #include "esp_timer.h"
+#include "lwip/sockets.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 }
@@ -155,6 +156,11 @@ esp_err_t WebController::CaptiveFallbackHandler(httpd_req_t* request) {
     return RootHandler(request);
 }
 
+esp_err_t WebController::SendBatteryLow(httpd_req_t* request) {
+    return SendJson(request, "{\"error\":\"电量过低，请先充电\",\"code\":\"battery_low\"}",
+                    "503 Service Unavailable");
+}
+
 esp_err_t WebController::SubmitNamed(const char* name, const char* face_override) {
     MotionCommand command;
     if (!ParseMotionCommand(name, &command)) return ESP_ERR_NOT_FOUND;
@@ -196,6 +202,7 @@ esp_err_t WebController::CommandHandler(httpd_req_t* request) {
         httpd_resp_set_type(request, "text/plain");
         return httpd_resp_sendstr(request, "OK");
     }
+    if (error == ESP_ERR_NOT_ALLOWED) return SendBatteryLow(request);
     return SendJson(request, "{\"error\":\"命令或参数无效\"}",
                     "400 Bad Request");
 }
@@ -241,7 +248,7 @@ esp_err_t WebController::StatusHandler(httpd_req_t* request) {
     }
     const bool camera_ready =
         self->camera_link_ != nullptr ? camera_link.ip[0] != '\0' : self->camera_.ready();
-    char json[384];
+    char json[640];
     int length = snprintf(json, sizeof(json),
                           "{\"currentCommand\":\"%s\",\"currentFace\":\"%s\","
                           "\"networkConnected\":%s,\"ip\":\"%s\",\"camera\":%s,%s"
@@ -257,7 +264,21 @@ esp_err_t WebController::StatusHandler(httpd_req_t* request) {
                            self->servos_.LastLogicalAngle(static_cast<Joint>(i)));
     }
     if (length < static_cast<int>(sizeof(json))) {
-        snprintf(json + length, sizeof(json) - length, "]}");
+        length += snprintf(json + length, sizeof(json) - length, "]");
+    }
+    // Same fields as the BLE `battery` event; absent without a BQ25798.
+    if (self->power_.present() && length < static_cast<int>(sizeof(json))) {
+        length += snprintf(json + length, sizeof(json) - length, ",\"battery\":{");
+        if (length < static_cast<int>(sizeof(json))) {
+            length += FormatPowerFields(self->power_.status(), json + length,
+                                        sizeof(json) - length);
+        }
+        if (length < static_cast<int>(sizeof(json))) {
+            length += snprintf(json + length, sizeof(json) - length, "}");
+        }
+    }
+    if (length < static_cast<int>(sizeof(json))) {
+        snprintf(json + length, sizeof(json) - length, "}");
     }
     return SendJson(request, json);
 }
@@ -283,8 +304,12 @@ esp_err_t WebController::ApiCommandHandler(httpd_req_t* request) {
         return SendJson(request, "{\"error\":\"显示器不可用\"}",
                         "503 Service Unavailable");
     }
-    if (has_command && self->SubmitNamed(command, has_face ? face : nullptr) != ESP_OK) {
-        return SendJson(request, "{\"error\":\"命令无法识别\"}", "400 Bad Request");
+    if (has_command) {
+        const esp_err_t error = self->SubmitNamed(command, has_face ? face : nullptr);
+        if (error == ESP_ERR_NOT_ALLOWED) return SendBatteryLow(request);
+        if (error != ESP_OK) {
+            return SendJson(request, "{\"error\":\"命令无法识别\"}", "400 Bad Request");
+        }
     }
     if (!has_command && self->faces_.SetFace(face) != ESP_OK) {
         return SendJson(request, "{\"error\":\"显示器不可用\"}", "503 Service Unavailable");
@@ -316,7 +341,9 @@ esp_err_t WebController::DriveHandler(httpd_req_t* request) {
     if (!walking) {
         MotionRequest motion{command, Joint::R1, 90};
         motion.walk_cycles = MotionRequest::kWalkUntilStopped;
-        if (self->motion_.Submit(motion) != ESP_OK) {
+        const esp_err_t error = self->motion_.Submit(motion);
+        if (error == ESP_ERR_NOT_ALLOWED) return SendBatteryLow(request);
+        if (error != ESP_OK) {
             return SendJson(request, "{\"error\":\"机器人忙\"}", "503 Service Unavailable");
         }
         self->drive_move_ = command;
@@ -346,8 +373,9 @@ esp_err_t WebController::GimbalHandler(httpd_req_t* request) {
         return SendJson(request, "{\"error\":\"bad_request\"}", "400 Bad Request");
     }
     WebController* self = Self(request);
-    const char* error =
-        self->servos_.ready() ? self->gimbal_.ApplyJson(body) : "driver_unavailable";
+    const char* error = !self->servos_.ready()         ? "driver_unavailable"
+                        : self->motion_.power_locked() ? "battery_low"
+                                                       : self->gimbal_.ApplyJson(body);
     char json[64];
     if (error != nullptr) {
         snprintf(json, sizeof(json), "{\"error\":\"%s\"}", error);
@@ -414,6 +442,12 @@ esp_err_t WebController::StreamHandler(httpd_req_t* request) {
     httpd_resp_set_type(request, content_type);
     httpd_resp_set_hdr(request, "Cache-Control", "no-store");
     httpd_resp_set_hdr(request, "Access-Control-Allow-Origin", "*");
+    // Every frame ends in small writes (chunk trailer, next part header).
+    // With Nagle on they wait for the viewer's delayed ACK, up to 200 ms
+    // per frame, so send each write at once.
+    const int nodelay = 1;
+    setsockopt(httpd_req_to_sockfd(request), IPPROTO_TCP, TCP_NODELAY, &nodelay,
+               sizeof(nodelay));
     ESP_LOGI(kLogTag, "camera stream started");
     // Logged every 5 s to tell a slow sensor (capture) from a slow link (send).
     struct Stats {

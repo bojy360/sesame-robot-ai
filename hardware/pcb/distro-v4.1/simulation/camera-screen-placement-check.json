@@ -1,0 +1,18 @@
+{
+  "sameRefs": true,
+  "sameOutline": true,
+  "changes": [
+    {
+      "ref": "R7",
+      "field": "value",
+      "before": "10k",
+      "after": "10k 0.1%"
+    },
+    {
+      "ref": "R6",
+      "field": "value",
+      "before": "45.3k",
+      "after": "45.3k 0.1%"
+    }
+  ]
+}
