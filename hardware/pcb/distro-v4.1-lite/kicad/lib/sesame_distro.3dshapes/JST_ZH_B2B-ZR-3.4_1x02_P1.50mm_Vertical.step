@@ -1,7 +1,7 @@
 ISO-10303-21;
 HEADER;
-FILE_DESCRIPTION(('AIMech component model'),'2;1');
-FILE_NAME('JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical.step','2026-11-11T15:00:24Z',(''),(''),'AIMech','AIMech','');
+FILE_DESCRIPTION(('Sesame Robot component model'),'2;1');
+FILE_NAME('JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical.step','2026-11-11T15:00:24Z',(''),(''),'','','');
 FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));
 ENDSEC;
 DATA;

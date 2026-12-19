@@ -1,7 +1,7 @@
 ISO-10303-21;
 HEADER;
-FILE_DESCRIPTION(('AIMech component model'),'2;1');
-FILE_NAME('mini560-5v.step','2026-12-07T11:40:04Z',(''),(''),'AIMech','AIMech','');
+FILE_DESCRIPTION(('Sesame Robot component model'),'2;1');
+FILE_NAME('mini560-5v.step','2026-12-07T11:40:04Z',(''),(''),'','','');
 FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));
 ENDSEC;
 DATA;

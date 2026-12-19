@@ -1,7 +1,7 @@
 ISO-10303-21;
 HEADER;
-FILE_DESCRIPTION(('AIMech component model'),'2;1');
-FILE_NAME('C1 EEUFR1A102L wired preview.step','2026-11-24T03:29:45Z',(''),(''),'AIMech','AIMech','');
+FILE_DESCRIPTION(('Sesame Robot component model'),'2;1');
+FILE_NAME('C1 EEUFR1A102L wired preview.step','2026-11-24T03:29:45Z',(''),(''),'','','');
 FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));
 ENDSEC;
 DATA;

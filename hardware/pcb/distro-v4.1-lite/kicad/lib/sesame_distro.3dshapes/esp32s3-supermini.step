@@ -1,7 +1,7 @@
 ISO-10303-21;
 HEADER;
-FILE_DESCRIPTION(('AIMech component model'),'2;1');
-FILE_NAME('esp32s3-supermini.step','2026-11-24T03:22:15Z',(''),(''),'AIMech','AIMech','');
+FILE_DESCRIPTION(('Sesame Robot component model'),'2;1');
+FILE_NAME('esp32s3-supermini.step','2026-11-24T03:22:15Z',(''),(''),'','','');
 FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));
 ENDSEC;
 DATA;
