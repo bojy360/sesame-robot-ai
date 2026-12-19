@@ -1,6 +1,0 @@
-kicad/freerouting/
-kicad/*-backups/
-kicad/fp-info-cache
-kicad/*.kicad_prl
-kicad/~*.lck
-scripts/__pycache__/

@@ -1,9 +1,0 @@
-{
-  "case": "load_step_1_to_3A",
-  "solver": "failed",
-  "error": " Reference value :  1.11720e-02\r\n Reference value :  1.11985e-02\r\n Reference value :  1.12262e-02\r\n Reference value :  1.12508e-02\r\n Reference value :  1.12770e-02\r\n Reference value :  1.13032e-02\r\n Reference value :  1.13278e-02\r\n Reference value :  1.13540e-02\r\n Reference value :  1.13803e-02\r\n Reference value :  1.14065e-02\r\n Reference value :  1.14327e-02\r\n Reference value :  1.14573e-02\r\n Reference value :  1.14835e-02\r\n Reference value :  1.15091e-02\r\n Reference value :  1.15343e-02\r\n Reference value :  1.15605e-02\r\n Reference value :  1.15868e-02\r\n Reference value :  1.16130e-02\r\n Reference value :  1.16393e-02\r\n Reference value :  1.16673e-02\r\n Reference value :  1.16937e-02\r\n Reference value :  1.17215e-02\r\nstdout No. of Data Rows : 2352846\nstderr doAnalyses: TRAN:  Timestep too small; time = 0.0117478, timestep = 2.5e-19: trouble with node \"h.xu2.x_u42_h1.h_u42_h1#branch\"\nstderr run simulation(s) aborted",
-  "parameters": {
-    "vin": "PWL(0 0 100u 0 200u 7.4 12m 7.4)",
-    "load": "PWL(0 0 3m 0 3.01m 1 7m 1 7.01m 3 10m 3 10.01m 1 12m 1)"
-  }
-}

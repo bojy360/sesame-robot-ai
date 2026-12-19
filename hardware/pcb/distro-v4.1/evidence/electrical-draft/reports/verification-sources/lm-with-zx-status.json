@@ -1,7 +1,0 @@
-{
-  "completed": false,
-  "elapsedWallSeconds": 149.27597951889038,
-  "reason": "用Cadence通用ZX定义后约4.99679ms进展极慢；要求6ms未完成，未用于电气放行。",
-  "dependencyBasis": "https://resources.pcb.cadence.com/pspice-application-notes/pspice-modeling-voltage-controlled-resistors-and-capacitors-in-pspice",
-  "scope": "数学端口按Cadence公开阻抗关系实现，非TI的ngspice认证，也非整路AP63205/相机验证"
-}

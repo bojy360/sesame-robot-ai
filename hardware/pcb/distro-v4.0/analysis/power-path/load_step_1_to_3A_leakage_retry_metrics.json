@@ -1,8 +1,0 @@
-{
-  "case": "load_step_1_to_3A_leakage_retry",
-  "solver": "failed",
-  "error": " Reference value :  7.04183e-03\r\n Reference value :  7.05233e-03\r\n Reference value :  7.06283e-03\r\n Reference value :  7.07336e-03\r\n Reference value :  7.08386e-03\r\n Reference value :  7.09441e-03\r\n Reference value :  7.10503e-03\r\n Reference value :  7.11553e-03\r\n Reference value :  7.12603e-03\r\n Reference value :  7.13827e-03\r\n Reference value :  7.15228e-03\r\n Reference value :  7.17151e-03\r\n Reference value :  7.19776e-03\r\n Reference value :  7.22400e-03\r\n Reference value :  7.25016e-03\r\n Reference value :  7.27486e-03\r\n Reference value :  7.30102e-03\r\n Reference value :  7.32735e-03\r\n Reference value :  7.35527e-03\r\n Reference value :  7.38172e-03\r\n Reference value :  7.40942e-03\r\n Reference value :  7.43577e-03\r\nstdout No. of Data Rows : 1843415\nstderr doAnalyses: TRAN:  Timestep too small; time = 0.00744801, timestep = 2.5e-19: trouble with node \"h.xu2.x_u42_h1.h_u42_h1#branch\"\nstderr run simulation(s) aborted",
-  "parameters": {
-    "load": "PWL(0 0 3m 0 3.01m 1 7m 1 7.01m 3 10m 3 10.01m 1 12m 1)"
-  }
-}

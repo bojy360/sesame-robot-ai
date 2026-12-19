@@ -1,9 +1,0 @@
-{
-  "kicad/sesame-distro-v4.1.kicad_pcb": "810d9470b4c3f8b1135f891aca1ffcd83d867427a478b66c568b7af87f963aa6",
-  "kicad/sesame-distro-v4.1.kicad_sch": "234869df7cf5adfb21bae320f8ac51dcdd89095546f6a002d364439da16f0af5",
-  "kicad/sesame-distro-v4.1.kicad_pro": "6f007dfc7195ca9fadcd362582674cd62230e2f2a43b3a18c84aaf6898173afb",
-  "kicad/sesame-distro-v4.1.kicad_dru": "edd74546c3a662048c2f81cace7014020026bf6586abc6b7333db7df5644bfc7",
-  "kicad/sesame-distro-v4.1.bom.json": "72516def32175b29466063d7547b18ccde55f69bcb597f5c94b8b911062068d3",
-  "variants/camera-inboard/kicad/sesame-distro-v4.1-camera-inboard.kicad_pcb": "4e4a41c601bd66dab3ffdf0e3af1bc68e0134ede2ce42244cff2e0e67034a8ca",
-  "variants/camera-inboard/kicad/sesame-distro-v4.1-camera-inboard.kicad_sch": "251531343f665ed2d76ad063293e8ab339b8846e90edf366986f096c9e41861f"
-}
