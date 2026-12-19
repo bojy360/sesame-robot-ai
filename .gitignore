@@ -19,6 +19,7 @@ firmware/espidf-cam/build-*/
 firmware/espidf-cam/managed_components/
 firmware/espidf-cam/sdkconfig
 firmware/espidf-cam/sdkconfig.old
+firmware/espidf-cam/.vscode/
 __pycache__/
 *.pyc
 
