@@ -65,6 +65,14 @@ esp_err_t WifiManager::Start() {
 
     wifi_config_t stored = {};
     esp_wifi_get_config(WIFI_IF_STA, &stored);
+    if (stored.sta.ssid[0] != '\0' &&
+        (stored.sta.scan_method != WIFI_ALL_CHANNEL_SCAN ||
+         stored.sta.sort_method != WIFI_CONNECT_AP_BY_SIGNAL)) {
+        // Always pick the strongest AP (important on multi-AP/mesh networks).
+        stored.sta.scan_method = WIFI_ALL_CHANNEL_SCAN;
+        stored.sta.sort_method = WIFI_CONNECT_AP_BY_SIGNAL;
+        esp_wifi_set_config(WIFI_IF_STA, &stored);
+    }
     {
         std::lock_guard<std::mutex> lock(mutex_);
         strlcpy(status_.ssid, reinterpret_cast<const char*>(stored.sta.ssid),
@@ -93,6 +101,8 @@ esp_err_t WifiManager::Connect(const char* ssid, const char* password) {
     memcpy(config.sta.password, password, password_length);
     config.sta.threshold.authmode = password_length ? WIFI_AUTH_WPA_PSK : WIFI_AUTH_OPEN;
     config.sta.pmf_cfg.capable = true;
+    config.sta.scan_method = WIFI_ALL_CHANNEL_SCAN;
+    config.sta.sort_method = WIFI_CONNECT_AP_BY_SIGNAL;
 
     esp_timer_stop(retry_timer_);
     {

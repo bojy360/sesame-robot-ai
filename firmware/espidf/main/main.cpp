@@ -3,6 +3,7 @@
 
 #include "camera_controller.hpp"
 #include "camera_link.hpp"
+#include "camera_screen.hpp"
 #include "face_controller.hpp"
 #include "gimbal_controller.hpp"
 #include "ble_controller.hpp"
@@ -45,12 +46,13 @@ constexpr bool kRemoteCamera = false;  // OV2640 wired to this board
 sesame::CameraLink* const kCameraLink = nullptr;
 #endif
 sesame::PowerMonitor power_monitor(motion_controller, gimbal_controller);
+sesame::CameraScreen camera_screen(oled_display, face_controller, camera_controller, kCameraLink);
 sesame::WebController web_controller(motion_controller, face_controller, servo_controller,
                                      gimbal_controller, wifi_manager, camera_controller,
                                      power_monitor, kCameraLink);
 sesame::BleController ble_controller(motion_controller, face_controller, servo_controller,
                                      gimbal_controller, wifi_manager, power_monitor,
-                                     kCameraLink);
+                                     camera_screen, kCameraLink);
 
 void PrintHelp() {
     std::puts(
@@ -187,6 +189,11 @@ void HandleConsoleLine(char* line) {
     }
     if (strcasecmp(line, "flash 0") == 0 || strcasecmp(line, "flash 1") == 0) {
         std::printf("flash: %s\n", esp_err_to_name(camera_controller.SetFlash(line[6] == '1')));
+        return;
+    }
+    if (strcasecmp(line, "camscreen 0") == 0 || strcasecmp(line, "camscreen 1") == 0) {
+        std::printf("camscreen: %s\n",
+                    esp_err_to_name(camera_screen.SetEnabled(line[10] == '1')));
         return;
     }
     if (strcasecmp(line, "idle") == 0) {

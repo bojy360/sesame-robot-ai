@@ -58,6 +58,9 @@ public:
     // Returns to idle if the canvas is (or is about to be) on screen; leaves
     // any other face alone.
     esp_err_t CloseCanvas();
+    // Hands the screen to an external drawer (such as CameraScreen) and labels
+    // the current screen state with `name` until the next request.
+    esp_err_t HoldScreen(const char* name);
     // Colour faces need the ST7789 TFT.
     static constexpr bool SupportsColor() { return OledDisplay::kSupportsColor; }
     FaceStyle style() const { return style_.load(); }
@@ -69,7 +72,7 @@ public:
     bool ready() const { return display_.ready() && queue_ != nullptr; }
 
 private:
-    enum class RequestType : uint8_t { SetFace, Idle, Passkey, Notice, Canvas, Restyle };
+    enum class RequestType : uint8_t { SetFace, Idle, Passkey, Notice, Canvas, Restyle, Hold };
     struct Request {
         RequestType type = RequestType::SetFace;
         FaceAnimationMode mode = FaceAnimationMode::Loop;
@@ -91,6 +94,8 @@ private:
     QueueHandle_t queue_ = nullptr;
     TaskHandle_t task_ = nullptr;
     std::atomic<const char*> current_name_{"off"};
+    // Persistent storage for HoldScreen()'s name (face task only).
+    char hold_name_[32] = {};
     // The last request queued was a canvas, and no timeout has ended it.
     std::atomic<bool> canvas_active_{false};
     // Written by ShowNotice, drawn by the face task.

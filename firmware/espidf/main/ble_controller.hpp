@@ -6,6 +6,7 @@
 #include <cstdint>
 
 #include "camera_link.hpp"
+#include "camera_screen.hpp"
 #include "face_controller.hpp"
 #include "gimbal_controller.hpp"
 #include "motion_controller.hpp"
@@ -30,9 +31,9 @@ public:
 
     BleController(MotionController& motion, FaceController& faces, ServoController& servos,
                   GimbalController& gimbal, WifiManager& wifi, PowerMonitor& power,
-                  CameraLink* camera_link = nullptr)
+                  CameraScreen& camera_screen, CameraLink* camera_link = nullptr)
         : motion_(motion), faces_(faces), servos_(servos), gimbal_(gimbal), wifi_(wifi),
-          power_(power), camera_link_(camera_link) {}
+          power_(power), camera_screen_(camera_screen), camera_link_(camera_link) {}
 
     esp_err_t Start();
 
@@ -76,6 +77,7 @@ private:
     GimbalController& gimbal_;
     WifiManager& wifi_;
     PowerMonitor& power_;
+    CameraScreen& camera_screen_;
     // ESP32-CAM camera module; null when the OV2640 is wired to this board.
     CameraLink* camera_link_;
     std::array<int, kJointCount> published_angles_{};

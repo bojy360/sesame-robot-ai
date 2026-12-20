@@ -280,6 +280,16 @@ esp_err_t FaceController::CloseCanvas() {
     return canvas_active_ ? EnterIdle() : ESP_OK;
 }
 
+esp_err_t FaceController::HoldScreen(const char* name) {
+    if (queue_ == nullptr) return ESP_ERR_INVALID_STATE;
+    if (name == nullptr) return ESP_ERR_INVALID_ARG;
+    Request request = {};
+    request.type = RequestType::Hold;
+    strlcpy(request.name, name, sizeof(request.name));
+    canvas_active_ = false;
+    return xQueueOverwrite(queue_, &request) == pdTRUE ? ESP_OK : ESP_FAIL;
+}
+
 // duration_ms 0 holds the canvas until the next request.
 esp_err_t FaceController::RequestCanvas(uint32_t duration_ms) {
     if (queue_ == nullptr) return ESP_ERR_INVALID_STATE;
@@ -401,6 +411,13 @@ void FaceController::TaskLoop() {
                 // Hold the passkey (no animation) until the next request.
                 ESP_ERROR_CHECK_WITHOUT_ABORT(display_.DrawDigits(request.name));
                 hold("passkey");
+                continue;
+            }
+            if (request.type == RequestType::Hold) {
+                // Copy into a member buffer: request.name is loop-local and
+                // cleared on the next iteration.
+                strlcpy(hold_name_, request.name, sizeof(hold_name_));
+                hold(hold_name_);
                 continue;
             }
             const bool next_idle = request.type == RequestType::Idle;

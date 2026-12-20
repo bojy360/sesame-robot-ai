@@ -20,6 +20,7 @@ firmware/espidf-cam/managed_components/
 firmware/espidf-cam/sdkconfig
 firmware/espidf-cam/sdkconfig.old
 firmware/espidf-cam/.vscode/
+firmware/camlink.defaults
 __pycache__/
 *.pyc
 

@@ -47,6 +47,10 @@ message(STATUS "Sesame board: ${SESAME_BOARD}, display: ${SESAME_DISPLAY}, servo
 set(SDKCONFIG_DEFAULTS
     "${CMAKE_CURRENT_LIST_DIR}/sdkconfig.defaults"
     "${CMAKE_CURRENT_LIST_DIR}/sdkconfig.defaults.${SESAME_BOARD}")
+# Shared local pairing key so main board and ESP32-CAM never diverge.
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/../camlink.defaults")
+    list(APPEND SDKCONFIG_DEFAULTS "${CMAKE_CURRENT_LIST_DIR}/../camlink.defaults")
+endif()
 set(SDKCONFIG "${CMAKE_CURRENT_LIST_DIR}/sdkconfig.${SESAME_BOARD}")
 
 # Shared with the ESP32-CAM camera firmware (../espidf-cam).

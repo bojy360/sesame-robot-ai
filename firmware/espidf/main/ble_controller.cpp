@@ -132,7 +132,7 @@ int InfoAccess(uint16_t, uint16_t, ble_gatt_access_ctxt* context, void*) {
     if (context->op != BLE_GATT_ACCESS_OP_READ_CHR || g_controller == nullptr) {
         return BLE_ATT_ERR_UNLIKELY;
     }
-    char info[kMaxResponseLength + 1];
+    char info[220];
     g_controller->BuildInfo(info, sizeof(info));
     return AppendText(context->om, info);
 }
@@ -493,9 +493,10 @@ void BleController::BuildInfo(char* output, size_t output_size) const {
     snprintf(output, output_size,
              "{\"v\":%u,\"name\":\"%s\",\"model\":\"sesame\",\"fw\":\"%.24s\","
              "\"caps\":[\"control\",\"status\",\"selftest\",\"joints\",\"wifi\",\"notice\","
-             "\"gimbal\",\"canvas\"%s%s]}",
+             "\"gimbal\",\"canvas\"%s%s%s]}",
              kProtocolVersion, g_device_name, esp_app_get_description()->version,
              FaceController::SupportsColor() ? ",\"faceStyle\"" : "",
+             CameraScreen::supported() ? ",\"camScreen\"" : "",
              power_.present() ? ",\"battery\"" : "");
 }
 
@@ -593,6 +594,31 @@ void BleController::HandleRequest(const char* request, char* response, size_t re
         }
         char extra[32];
         snprintf(extra, sizeof(extra), ",\"faceStyle\":\"%s\"", FaceStyleName(faces_.style()));
+        WriteResponse(response, response_size, has_id, id, error == nullptr, error,
+                      error == nullptr ? extra : "");
+        return;
+    }
+    if (strcmp(op, "cam.screen") == 0) {
+        uint32_t on = 0;
+        const char* error = nullptr;
+        if (ExtractJsonUint(request, "on", &on)) {
+            if (on > 1) {
+                error = "bad_request";
+            } else {
+                const esp_err_t err = camera_screen_.SetEnabled(on == 1);
+                if (err == ESP_ERR_NOT_SUPPORTED) {
+                    error = "unsupported_op";
+                } else if (err == ESP_ERR_NOT_FOUND) {
+                    error = "camera_offline";
+                } else if (err == ESP_ERR_INVALID_STATE) {
+                    error = "display_unavailable";
+                } else if (err != ESP_OK) {
+                    error = "busy";
+                }
+            }
+        }
+        char extra[16];
+        snprintf(extra, sizeof(extra), ",\"on\":%s", camera_screen_.enabled() ? "true" : "false");
         WriteResponse(response, response_size, has_id, id, error == nullptr, error,
                       error == nullptr ? extra : "");
         return;

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../ble/ble_connect_page.dart';
 import '../ble/ble_robot_controller.dart';
+import '../ble/sesame_ble_protocol.dart';
 import '../ble/wifi_provision_page.dart';
 import '../ui/ui.dart';
 import '../vr/vr_camera_page.dart';
@@ -137,6 +138,9 @@ class _CameraStreamViewState extends State<CameraStreamView> {
   bool _strobeEnabled = false;
   bool _strobeBusy = false;
 
+  /// Robot TFT camera-screen mirroring request in flight.
+  bool _screenBusy = false;
+
   // Frames per second, measured over the last second.
   int _framesThisSecond = 0;
   int _fps = 0;
@@ -166,7 +170,10 @@ class _CameraStreamViewState extends State<CameraStreamView> {
         _fail(StateError('画面中断'));
       }
     });
-    if (_ble.connected) _start();
+    if (_ble.connected) {
+      _start();
+      _refreshScreenState();
+    }
   }
 
   @override
@@ -187,7 +194,10 @@ class _CameraStreamViewState extends State<CameraStreamView> {
   void _onBleChanged() {
     final connected = _ble.connected;
     if (connected) _waveUnanswered = false;
-    if (connected && !_wasConnected && _subscription == null) _start();
+    if (connected && !_wasConnected && _subscription == null) {
+      _start();
+      _refreshScreenState();
+    }
     _wasConnected = connected;
     if (mounted) setState(() {});
   }
@@ -338,6 +348,61 @@ class _CameraStreamViewState extends State<CameraStreamView> {
     }
   }
 
+  Future<void> _refreshScreenState() async {
+    if (!_ble.supportsCameraScreen) return;
+    try {
+      await _ble.refreshCameraScreen();
+    } catch (_) {
+      // Non-fatal: the toggle stays in its last known state.
+    }
+  }
+
+  Future<void> _toggleScreen() async {
+    if (!_ble.supportsCameraScreen || _screenBusy) return;
+    final next = !_ble.cameraScreen.value;
+    setState(() => _screenBusy = true);
+    try {
+      await _ble.setCameraScreen(next);
+    } catch (error) {
+      if (!mounted) return;
+      showToast(context, error is BleProtocolException ? '$error' : '投屏切换失败');
+    } finally {
+      if (mounted) setState(() => _screenBusy = false);
+    }
+  }
+
+  Widget _screenButton(BuildContext context) => ValueListenableBuilder<bool>(
+    valueListenable: _ble.cameraScreen,
+    builder: (context, on, _) => Material(
+      color: on
+          ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.85)
+          : Colors.black54,
+      borderRadius: BorderRadius.circular(4),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(4),
+        onTap: _screenBusy ? null : _toggleScreen,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                on ? Icons.connected_tv : Icons.tv_off,
+                size: 14,
+                color: Colors.white,
+              ),
+              const SizedBox(width: 4),
+              const Text(
+                '投屏',
+                style: TextStyle(color: Colors.white, fontSize: 12),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
   Widget _strobeButton(BuildContext context) => Material(
     color: _strobeEnabled
         ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.85)
@@ -464,6 +529,10 @@ class _CameraStreamViewState extends State<CameraStreamView> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (_ble.supportsCameraScreen) ...[
+                _screenButton(context),
+                const SizedBox(width: 8),
+              ],
               _strobeButton(context),
               const SizedBox(width: 8),
               Material(

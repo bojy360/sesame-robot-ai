@@ -46,6 +46,14 @@ class BleRobotController extends ChangeNotifier {
   bool get supportsFaceStyle =>
       (_info['caps'] as List<dynamic>? ?? const []).contains('faceStyle');
 
+  /// Whether the robot's TFT can show the live camera scene (`camScreen`
+  /// capability).
+  bool get supportsCameraScreen =>
+      (_info['caps'] as List<dynamic>? ?? const []).contains('camScreen');
+
+  /// Whether the robot's screen is currently showing the camera feed.
+  final cameraScreen = ValueNotifier<bool>(false);
+
   /// Battery and charger readings (`battery` event); `null` until the first
   /// event, and always on boards without a charger.
   final battery = ValueNotifier<BatteryStatus?>(null);
@@ -318,6 +326,18 @@ class BleRobotController extends ChangeNotifier {
     faceStyle.value = FaceStyle.parse(data['faceStyle']) ?? style;
   }
 
+  /// Reads whether the robot's screen is currently showing the camera feed.
+  Future<bool> refreshCameraScreen() async {
+    final data = (await request('cam.screen')).data;
+    return cameraScreen.value = data['on'] == true;
+  }
+
+  /// Turns camera-to-screen mirroring on or off on the robot's TFT.
+  Future<bool> setCameraScreen(bool on) async {
+    final data = (await request('cam.screen', {'on': on ? 1 : 0})).data;
+    return cameraScreen.value = data['on'] == true;
+  }
+
   /// Starts a new picture on the robot's screen, filled with [background]
   /// (RGB, no alpha). The canvas stays up while it is painted.
   Future<void> canvasClear(int background) =>
@@ -501,6 +521,7 @@ class BleRobotController extends ChangeNotifier {
     jointAngles.value = null;
     battery.value = null;
     faceStyle.value = null;
+    cameraScreen.value = false;
     _wifiRequest = null;
     _wifiEvent = null;
     _wifiUnlocked = false;
@@ -520,6 +541,7 @@ class BleRobotController extends ChangeNotifier {
     _clear();
     jointAngles.dispose();
     battery.dispose();
+    cameraScreen.dispose();
     wifiStatus.dispose();
     super.dispose();
   }
