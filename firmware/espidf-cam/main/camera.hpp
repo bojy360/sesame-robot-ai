@@ -1,5 +1,6 @@
 #pragma once
 
+#include <atomic>
 #include <mutex>
 
 #include "sdkconfig.h"
@@ -7,6 +8,7 @@
 extern "C" {
 #include "esp_camera.h"
 #include "esp_err.h"
+#include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 }
@@ -88,8 +90,12 @@ public:
     // on the ESP32-S3-CAM V1.1). Photos only. Fails without a flash GPIO.
     esp_err_t SetFlash(bool on);
     bool flash_on() const { return flash_on_; }
+    // Strobe mode: brief pulses (50 ms on / 150 ms off), default off, auto-stops
+    // after 30 s. Mutually exclusive with steady torch. Fails without a flash GPIO.
+    esp_err_t SetStrobe(bool on);
+    bool strobe_on() const { return strobe_on_.load(); }
     static int flash_gpio();
-    // Called every second: switches off a flash left on for 30 s.
+    // Called every second: switches off a flash or strobe left on for 30 s.
     void CheckTorchTimeout();
 
 private:
@@ -97,6 +103,8 @@ private:
     esp_err_t InitializeLocked(int xclk_hz);
     void StopLocked();
     static void RecoverSccbBus();
+    static void StrobeTimerCallback(void* arg);
+    void StopStrobeInternal();
 
     // Serialises starting and stopping (HTTP /control, clock task).
     std::mutex lifecycle_mutex_;
@@ -116,6 +124,10 @@ private:
     Tuning tuning_;
     bool flash_on_ = false;
     int64_t flash_on_since_us_ = 0;
+    std::atomic<bool> strobe_on_{false};
+    std::atomic<bool> strobe_led_high_{false};
+    int64_t strobe_on_since_us_ = 0;
+    esp_timer_handle_t strobe_timer_ = nullptr;
     // Set once the sensor turned out to have no JPEG output.
     bool software_jpeg_ = false;
 };

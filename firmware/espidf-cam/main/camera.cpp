@@ -32,8 +32,10 @@ constexpr int kFlashOnLevel = 1;
 constexpr int kFlashGpio = 4;
 constexpr int kFlashOnLevel = 1;
 #endif
-// The V1.1 LED has no series resistor: a torch left on is switched off.
+// The V1.1 LED has no series resistor: a torch or strobe left on is switched off.
 constexpr int64_t kTorchTimeoutUs = 30 * 1000 * 1000;
+constexpr int64_t kStrobeOnUs = 50 * 1000;
+constexpr int64_t kStrobeOffUs = 150 * 1000;
 constexpr int kInitAttempts = 3;
 
 #if defined(CONFIG_SESAME_CAM_FRAME_QVGA)
@@ -373,13 +375,75 @@ esp_err_t Camera::CaptureJpeg(FrameSink sink, void* context) {
     return error;
 }
 
+void Camera::StopStrobeInternal() {
+    if (strobe_timer_ != nullptr) {
+        esp_timer_stop(strobe_timer_);
+    }
+    strobe_on_.store(false);
+    strobe_led_high_.store(false);
+}
+
+void Camera::StrobeTimerCallback(void* arg) {
+    auto* self = static_cast<Camera*>(arg);
+    if (!self->strobe_on_.load() || kFlashGpio < 0) return;
+    if (esp_timer_get_time() - self->strobe_on_since_us_ > kTorchTimeoutUs) {
+        ESP_LOGI(kLogTag, "flash strobe on for %lld s: switching it off",
+                 kTorchTimeoutUs / 1000000);
+        self->strobe_on_.store(false);
+        self->strobe_led_high_.store(false);
+        gpio_set_level(static_cast<gpio_num_t>(kFlashGpio), !kFlashOnLevel);
+        self->flash_on_ = false;
+        return;
+    }
+    const bool next_on = !self->strobe_led_high_.load();
+    self->strobe_led_high_.store(next_on);
+    gpio_set_level(static_cast<gpio_num_t>(kFlashGpio),
+                   next_on ? kFlashOnLevel : !kFlashOnLevel);
+    esp_timer_start_once(self->strobe_timer_, next_on ? kStrobeOnUs : kStrobeOffUs);
+}
+
 esp_err_t Camera::SetFlash(bool on) {
     if (mutex_ == nullptr || kFlashGpio < 0) return ESP_ERR_INVALID_STATE;
+    if (strobe_on_.load()) StopStrobeInternal();
     ESP_RETURN_ON_ERROR(gpio_set_level(static_cast<gpio_num_t>(kFlashGpio),
                                        on ? kFlashOnLevel : !kFlashOnLevel),
                         kLogTag, "set flash");
     if (on && !flash_on_) flash_on_since_us_ = esp_timer_get_time();
     flash_on_ = on;
+    return ESP_OK;
+}
+
+esp_err_t Camera::SetStrobe(bool on) {
+    if (mutex_ == nullptr || kFlashGpio < 0) return ESP_ERR_INVALID_STATE;
+    if (!on) {
+        StopStrobeInternal();
+        ESP_RETURN_ON_ERROR(gpio_set_level(static_cast<gpio_num_t>(kFlashGpio), !kFlashOnLevel),
+                            kLogTag, "set flash off");
+        flash_on_ = false;
+        return ESP_OK;
+    }
+    if (strobe_timer_ == nullptr) {
+        const esp_timer_create_args_t args = {
+            .callback = &Camera::StrobeTimerCallback,
+            .arg = this,
+            .dispatch_method = ESP_TIMER_TASK,
+            .name = "cam_strobe",
+            .skip_unhandled_events = true,
+        };
+        ESP_RETURN_ON_ERROR(esp_timer_create(&args, &strobe_timer_), kLogTag,
+                            "create strobe timer");
+    }
+    if (strobe_on_.load()) {
+        return ESP_OK;
+    }
+    flash_on_ = false;
+    strobe_on_since_us_ = esp_timer_get_time();
+    strobe_on_.store(true);
+    strobe_led_high_.store(true);
+    ESP_RETURN_ON_ERROR(gpio_set_level(static_cast<gpio_num_t>(kFlashGpio), kFlashOnLevel),
+                        kLogTag, "set strobe on");
+    ESP_RETURN_ON_ERROR(esp_timer_start_once(strobe_timer_, kStrobeOnUs), kLogTag,
+                        "start strobe timer");
     return ESP_OK;
 }
 
@@ -390,10 +454,16 @@ namespace sesame {
 int Camera::flash_gpio() { return kFlashGpio; }
 
 void Camera::CheckTorchTimeout() {
-    if (flash_on_ && esp_timer_get_time() - flash_on_since_us_ > kTorchTimeoutUs) {
+    if (flash_on_ && !strobe_on_.load() &&
+        esp_timer_get_time() - flash_on_since_us_ > kTorchTimeoutUs) {
         ESP_LOGI(kLogTag, "flash LED on for %lld s: switching it off",
                  kTorchTimeoutUs / 1000000);
         SetFlash(false);
+    }
+    if (strobe_on_.load() && esp_timer_get_time() - strobe_on_since_us_ > kTorchTimeoutUs) {
+        ESP_LOGI(kLogTag, "flash strobe on for %lld s: switching it off",
+                 kTorchTimeoutUs / 1000000);
+        SetStrobe(false);
     }
 }
 

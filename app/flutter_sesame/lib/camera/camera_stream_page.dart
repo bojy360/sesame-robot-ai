@@ -64,6 +64,14 @@ Uri cameraStreamUri(String ip) => Uri(
   path: cameraStreamPath,
 );
 
+/// Control endpoint on the ESP32-CAM module (e.g. `strobe=0|1`).
+Uri cameraControlUri(String ip, Map<String, String> queryParameters) => Uri(
+  scheme: 'http',
+  host: ip,
+  path: '/control',
+  queryParameters: queryParameters,
+);
+
 /// Reads the camera's address (the robot, or its ESP32-CAM module) over the
 /// encrypted BLE Wi-Fi service.
 Future<String> robotCameraIp(BleRobotController ble) async {
@@ -125,6 +133,10 @@ class _CameraStreamViewState extends State<CameraStreamView> {
   /// Last wave could not be answered because Bluetooth is disconnected.
   bool _waveUnanswered = false;
 
+  /// Strobe flash switch on the ESP32-CAM module; defaults to off.
+  bool _strobeEnabled = false;
+  bool _strobeBusy = false;
+
   // Frames per second, measured over the last second.
   int _framesThisSecond = 0;
   int _fps = 0;
@@ -162,6 +174,10 @@ class _CameraStreamViewState extends State<CameraStreamView> {
     _ble.removeListener(_onBleChanged);
     _fpsTimer?.cancel();
     _retryTimer?.cancel();
+    final ip = _ip;
+    if (_strobeEnabled && ip != null) {
+      unawaited(_sendControl(ip, {'strobe': '0'}));
+    }
     _stop();
     _frames.dispose();
     _wave?.close();
@@ -285,6 +301,72 @@ class _CameraStreamViewState extends State<CameraStreamView> {
     }
   }
 
+  Future<void> _sendControl(String ip, Map<String, String> params) async {
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+    try {
+      final request = await client
+          .getUrl(cameraControlUri(ip, params))
+          .timeout(const Duration(seconds: 3));
+      final response = await request.close().timeout(
+        const Duration(seconds: 3),
+      );
+      await response.drain<void>();
+      if (response.statusCode != HttpStatus.ok) {
+        throw StateError('HTTP ${response.statusCode}');
+      }
+    } finally {
+      client.close(force: true);
+    }
+  }
+
+  Future<void> _toggleStrobe() async {
+    final ip = _ip;
+    if (ip == null || _strobeBusy) return;
+    final next = !_strobeEnabled;
+    setState(() {
+      _strobeBusy = true;
+      _strobeEnabled = next;
+    });
+    try {
+      await _sendControl(ip, {'strobe': next ? '1' : '0'});
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _strobeEnabled = !next);
+      showToast(context, '爆闪切换失败');
+    } finally {
+      if (mounted) setState(() => _strobeBusy = false);
+    }
+  }
+
+  Widget _strobeButton(BuildContext context) => Material(
+    color: _strobeEnabled
+        ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.85)
+        : Colors.black54,
+    borderRadius: BorderRadius.circular(4),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(4),
+      onTap: _strobeBusy ? null : _toggleStrobe,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              _strobeEnabled ? Icons.flash_on : Icons.flash_off,
+              size: 14,
+              color: Colors.white,
+            ),
+            const SizedBox(width: 4),
+            const Text(
+              '爆闪',
+              style: TextStyle(color: Colors.white, fontSize: 12),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
   Widget _vrButton() => Material(
     color: Colors.black54,
     borderRadius: BorderRadius.circular(4),
@@ -382,6 +464,8 @@ class _CameraStreamViewState extends State<CameraStreamView> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              _strobeButton(context),
+              const SizedBox(width: 8),
               Material(
                 color: Colors.black54,
                 borderRadius: BorderRadius.circular(4),

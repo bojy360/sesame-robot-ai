@@ -77,7 +77,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0;font-size:1
       <div class="row"><label><input type="checkbox" id="vflip"> 上下翻转</label><label><input type="checkbox" id="hmirror"> 左右镜像</label></div>
     </div>
     <div class="card" style="margin-top:12px"><h2>闪光灯 / 拍照</h2>
-      <div class="row"><button id="flash">常亮</button><button id="snap">拍照</button><label><input type="checkbox" id="snapflash"> 带闪光</label></div>
+      <div class="row"><button id="flash">常亮</button><button id="strobe">爆闪</button><button id="snap">拍照</button><label><input type="checkbox" id="snapflash"> 带闪光</label></div>
       <img id="shot" alt="">
     </div>
     <div class="card" style="margin-top:12px"><h2>模块</h2><dl id="info"></dl></div>
@@ -218,6 +218,7 @@ function show(s) {
     $('wb').value = String(s.tune.wb); $('vflip').checked = !!s.tune.vflip; $('hmirror').checked = !!s.tune.hmirror;
   }
   $('flash').textContent = s.flash ? '关闭' : '常亮';
+  $('strobe').textContent = s.strobe ? '停爆闪' : '爆闪';
   prev = s;
   $('sub').textContent = `${s.version} · ${s.ip} · 接入点 ${s.bssid} · 信道 ${s.channel}`;
   setTile('t-mfps', s.stream.active ? s.stream.fps : '–');
@@ -226,7 +227,7 @@ function show(s) {
   setTile('t-kb', s.stream.active ? s.stream.kb : '–');
   const rows = [['板子', s.board], ['传感器', s.camera ? s.sensor : `未就绪：${s.cameraError}，已重试 ${s.cameraRetries} 次`], ['版本', s.version], ['开机', s.uptime + ' 秒'], ['上次重启', s.reset], ['接入点', s.bssid], ['信道', s.channel],
     ['摄像头时钟', `${(s.xclk / 1000).toFixed(2)} MHz${s.xclkAuto ? '（自动）' : '（手动）'}`], ['分辨率 / 画质', `${s.frame} / ${s.quality}`], ['目标帧率', s.fpsTarget ? s.fpsTarget + ' fps' : '不限'],
-    ['闪光灯', s.flashGpio < 0 ? '未设置 GPIO' : `GPIO ${s.flashGpio}${s.flash ? '（亮）' : ''}`],
+    ['闪光灯', s.flashGpio < 0 ? '未设置 GPIO' : `GPIO ${s.flashGpio}${s.strobe ? '（爆闪）' : s.flash ? '（亮）' : ''}`],
     ['抓帧', s.stream.capture + ' ms'], ['视频连接次数', s.diag.streams], ['Wi-Fi 掉线', s.diag.wifiDrops], ['漫游', s.diag.roams],
     ['机器人链路', s.diag.robotLink ? '已建立' : '断开'], ['崩溃记录', s.crash ? '有（见事件）' : '无']];
   $('info').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
@@ -271,6 +272,7 @@ for (const k of ['brightness', 'contrast', 'saturation', 'ae']) {
 $('wb').onchange = () => control({wb: $('wb').value}, '白平衡已调整');
 for (const k of ['vflip', 'hmirror']) $(k).onchange = () => control({[k]: $(k).checked ? 1 : 0}, '画面已调整');
 $('flash').onclick = () => control({flash: prev && prev.flash ? 0 : 1}, prev && prev.flash ? '闪光灯已关' : '闪光灯已开，30 秒后自动关');
+$('strobe').onclick = () => control({strobe: prev && prev.strobe ? 0 : 1}, prev && prev.strobe ? '爆闪已关' : '爆闪已开，30 秒后自动关');
 $('snap').onclick = async () => {
   const t0 = performance.now();
   try {

@@ -135,7 +135,7 @@ esp_err_t HttpServer::CaptureHandler(httpd_req_t* request) {
     }
     char flash[4];
     const bool use_flash = QueryValue(request, "flash", flash, sizeof(flash)) &&
-                           strcmp(flash, "1") == 0 && !camera.flash_on();
+                           strcmp(flash, "1") == 0 && !camera.flash_on() && !camera.strobe_on();
     if (use_flash && camera.SetFlash(true) == ESP_OK) vTaskDelay(pdMS_TO_TICKS(150));
     const esp_err_t error = camera.CaptureJpeg(
         [](const camera_fb_t& frame, void* context) {
@@ -175,7 +175,7 @@ esp_err_t HttpServer::StatusHandler(httpd_req_t* request) {
              "{\"version\":\"%s\",\"camera\":%s,\"wifi\":\"%s\",\"ip\":\"%s\","
              "\"rssi\":%d,\"bssid\":\"%s\",\"channel\":%u,\"xclk\":%d,\"xclkAuto\":%s,"
              "\"frame\":\"%s\",\"quality\":%d,\"fpsTarget\":%d,\"board\":\"%s\","
-             "\"sensor\":\"%s\",\"flashGpio\":%d,\"flash\":%s,\"tune\":{\"brightness\":%d,"
+             "\"sensor\":\"%s\",\"flashGpio\":%d,\"flash\":%s,\"strobe\":%s,\"tune\":{\"brightness\":%d,"
              "\"contrast\":%d,\"saturation\":%d,\"ae\":%d,\"wb\":%d,\"vflip\":%d,"
              "\"hmirror\":%d},\"cameraError\":\"%s\",\"cameraRetries\":%lu,\"uptime\":%lld,\"reset\":\"%s\","
              "\"stream\":{\"active\":%s,"
@@ -189,7 +189,8 @@ esp_err_t HttpServer::StatusHandler(httpd_req_t* request) {
              FrameName(self->camera_.frame_size()), self->camera_.quality(),
              self->camera_.target_fps(), Camera::BoardName(),
              Camera::SensorName(self->camera_.sensor_pid()), Camera::flash_gpio(),
-             self->camera_.flash_on() ? "true" : "false", tune.brightness, tune.contrast,
+             self->camera_.flash_on() ? "true" : "false",
+             self->camera_.strobe_on() ? "true" : "false", tune.brightness, tune.contrast,
              tune.saturation, tune.ae_level, tune.wb_mode, tune.vflip, tune.hmirror,
              self->camera_.ready() ? "" : esp_err_to_name(self->camera_.last_error()),
              self->camera_.retries(),
@@ -218,7 +219,8 @@ esp_err_t HttpServer::DebugPageHandler(httpd_req_t* request) {
 // Debug page settings, kept until reboot: GET /control?frame=qvga|cif|vga,
 // &quality=4..63, &xclk=auto|26666|20000|16000 (kHz), &fps=0..60 (0 =
 // unlimited), &brightness|contrast|saturation|ae=-2..2, &wb=0..4,
-// &vflip|hmirror=0|1, &flash=0|1 (keeps the LED lit, at most 30 s). Anyone on
+// &vflip|hmirror=0|1, &flash=0|1 (keeps the LED lit, at most 30 s),
+// &strobe=0|1 (flashes the LED 50 ms on / 150 ms off, at most 30 s). Anyone on
 // the LAN can call it,
 // but it only changes the picture and the flash LED, never the network or
 // firmware.
@@ -271,9 +273,16 @@ esp_err_t HttpServer::ControlHandler(httpd_req_t* request) {
     if (QueryInt(request, "flash", 0, 1, &flash) && flash == INT32_MIN) {
         return SendJson(request, "{\"error\":\"flash\"}", "400 Bad Request");
     }
+    int strobe = -1;
+    if (QueryInt(request, "strobe", 0, 1, &strobe) && strobe == INT32_MIN) {
+        return SendJson(request, "{\"error\":\"strobe\"}", "400 Bad Request");
+    }
     camera.set_target_fps(fps);
     if (tuned) camera.SetTuning(tune);
     if (flash >= 0 && camera.SetFlash(flash == 1) != ESP_OK) {
+        return SendJson(request, "{\"error\":\"没有闪光灯 GPIO\"}", "409 Conflict");
+    }
+    if (strobe >= 0 && camera.SetStrobe(strobe == 1) != ESP_OK) {
         return SendJson(request, "{\"error\":\"没有闪光灯 GPIO\"}", "409 Conflict");
     }
     if (QueryValue(request, "xclk", value, sizeof(value))) {
