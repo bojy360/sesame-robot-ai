@@ -119,6 +119,10 @@ class _RobotModelViewState extends State<RobotModelView> {
       'assets/models/sesame_robot.glb',
       'model/gltf-binary',
     ),
+    '/sesame_robot_gimbal.glb': (
+      'assets/models/sesame_robot_gimbal.glb',
+      'model/gltf-binary',
+    ),
   };
 
   HttpServer? _server;

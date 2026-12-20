@@ -38,6 +38,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { createBrain } from './brain.js';
 import { createBubble } from './bubble.js';
+import { ColorFaceAnimator, findColorLook } from './color_face.js';
 import { buildHouse } from './house.js';
 
 // SG90 no-load speed is about 0.1 s / 60 degrees.
@@ -71,18 +72,14 @@ const DECAL_SIZE = [0.006, 0.04];
 const STICKER_FONT = '-apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif';
 const EMOJI_FONT = '"Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", sans-serif';
 
-// Visible glass of the 0.96" SSD1306 module (the mesh whose glTF extras
-// `source` names Display_OLED), in the OLED mesh's local CAD millimetres (measured from the exported model). The module is tilted: its
-// outward normal points forward and up. Screen +X is the viewer's right
-// (local +Y), screen +Y is up the glass.
-const SCREEN = {
-  right: new Vector3(0, 1, 0),
-  up: new Vector3(0.342, 0, -0.9397),
-  normal: new Vector3(-0.9397, 0, -0.342),
-  // Glass surface plus a hair, so the panel is not z-fighting.
-  depth: 20.55,
-  center: [2.36, 38.2], // along right, up
-  size: [21.74, 10.86], // SSD1306 0.96" active area
+// Visible active glass of the 1.3" 240x240 ST7789 TFT module (measured from
+// AIMech Sesame小蛛机器人-PCB.aimech `part_1989`). In glTF metres (Y-up, -Z-front).
+const TFT_SCREEN = {
+  right: new Vector3(-1, 0, 0),
+  up: new Vector3(0, 0.9397, 0.3420),
+  normal: new Vector3(0, 0.3420, -0.9397),
+  position: new Vector3(0, 0.07402, -0.03452),
+  size: [0.0234, 0.0234],
 };
 const OLED_COLOR = '#9fe8ff';
 
@@ -231,8 +228,9 @@ resize();
 
 function applyJoint(joint) {
   const radians = (joint.sign * (joint.current - joint.stand) * Math.PI) / 180;
+  const axis = joint.axis || JOINT_AXIS;
   joint.node.quaternion.copy(joint.base).multiply(
-    new Quaternion().setFromAxisAngle(JOINT_AXIS, radians));
+    new Quaternion().setFromAxisAngle(axis, radians));
 }
 
 function setJointAngles(angles, instant) {
@@ -270,31 +268,44 @@ function setActive(active) {
   if (active) clock.getDelta();
 }
 
-// --- Simulated OLED --------------------------------------------------------
-// Mirrors firmware FaceController: frames loop at the face's rate; the idle
-// face blinks every 2-5 s. "stand" and "default" resolve like FindFace().
+// --- Simulated 1.3" 240x240 colour TFT screen (with bitmap fallback) -------
+// Uses the procedural 240x240 colour faces from firmware/espidf/main/color_face.cpp
+// drawn full-bleed 1:1 on the square TFT active area.
+const COLOR_FRAME_SIZE = 160;
 const screenCanvas = document.createElement('canvas');
-screenCanvas.width = 128;
-screenCanvas.height = 64;
+screenCanvas.width = COLOR_FRAME_SIZE;
+screenCanvas.height = COLOR_FRAME_SIZE;
 const screenContext = screenCanvas.getContext('2d');
+const colorImage = screenContext.createImageData(COLOR_FRAME_SIZE, COLOR_FRAME_SIZE);
+const colorAnimator = new ColorFaceAnimator();
+let useColorFace = true;
+let lastColorDraw = 0;
+
 const screenTexture = new CanvasTexture(screenCanvas);
 screenTexture.colorSpace = SRGBColorSpace;
-// Crisp pixels up close; mipmaps keep 1-pixel strokes visible when the
-// model is small on a phone.
 screenTexture.magFilter = NearestFilter;
 screenTexture.minFilter = LinearMipmapLinearFilter;
 screenTexture.anisotropy = 4;
 let faceBitmaps = null; // name -> {fps, frames: [ImageData]}
 const faceState = { requested: 'idle', face: null, frame: 0, nextFrame: 0, nextBlink: 0, blinking: false };
 
+function drawColorFrame(now) {
+  const dt = lastColorDraw ? Math.min((now - lastColorDraw) / 1000, 0.1) : 0;
+  lastColorDraw = now;
+  colorAnimator.step(dt);
+  colorAnimator.renderToImageData(colorImage);
+  screenContext.putImageData(colorImage, 0, 0);
+  screenTexture.needsUpdate = true;
+}
+
 function decodeFaces(data) {
-  screenCanvas.width = data.width;
-  screenCanvas.height = data.height;
   const color = new Color(OLED_COLOR);
   const on = [color.r * 255, color.g * 255, color.b * 255];
   const faces = {};
   for (const [name, face] of Object.entries(data.faces)) {
     faces[name] = {
+      width: data.width,
+      height: data.height,
       fps: Math.max(1, face.fps),
       frames: face.frames.map((encoded) => {
         const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
@@ -314,29 +325,54 @@ function decodeFaces(data) {
   return faces;
 }
 
+function drawBitmapFrame(face, index) {
+  const tmp = document.createElement('canvas');
+  tmp.width = face.width;
+  tmp.height = face.height;
+  tmp.getContext('2d').putImageData(face.frames[index], 0, 0);
+  const w = screenCanvas.width;
+  const h = screenCanvas.height;
+  const drawH = (w * face.height) / face.width;
+  screenContext.fillStyle = '#000';
+  screenContext.fillRect(0, 0, w, h);
+  screenContext.drawImage(tmp, 0, (h - drawH) / 2, w, drawH);
+  screenTexture.needsUpdate = true;
+}
+
 function findFace(name) {
   const lookup = { default: 'rest', defualt: 'rest', stand: 'idle' }[name] || name;
-  return faceBitmaps[lookup] ? lookup : null;
+  return faceBitmaps && faceBitmaps[lookup] ? lookup : null;
 }
 
 function showFace(name, now) {
   faceState.face = name;
   faceState.frame = 0;
   faceState.nextFrame = now + 1000 / faceBitmaps[name].fps;
-  screenContext.putImageData(faceBitmaps[name].frames[0], 0, 0);
-  screenTexture.needsUpdate = true;
+  drawBitmapFrame(faceBitmaps[name], 0);
 }
 
 function setFace(name) {
   faceState.requested = name || 'idle';
-  if (!faceBitmaps) return;
   const now = performance.now();
+  if (findColorLook(faceState.requested)) {
+    useColorFace = true;
+    colorAnimator.setLook(faceState.requested);
+    drawColorFrame(now);
+    return;
+  }
+  useColorFace = false;
+  if (!faceBitmaps) return;
   faceState.blinking = false;
   faceState.nextBlink = now + 2000 + Math.random() * 3000;
   showFace(findFace(faceState.requested) || findFace('rest') || 'idle', now);
 }
 
 function stepFace(now) {
+  if (useColorFace) {
+    if (now - lastColorDraw < 33) return;
+    drawColorFrame(now);
+    return;
+  }
   if (!faceBitmaps || !faceState.face) return;
   if (faceState.face === 'idle' && !faceState.blinking &&
       faceBitmaps.idle_blink && now >= faceState.nextBlink) {
@@ -355,30 +391,30 @@ function stepFace(now) {
     return;
   }
   faceState.frame = (faceState.frame + 1) % face.frames.length;
-  screenContext.putImageData(face.frames[faceState.frame], 0, 0);
-  screenTexture.needsUpdate = true;
+  drawBitmapFrame(face, faceState.frame);
 }
 
 function addScreen(oled) {
   const panel = new Mesh(
-    new PlaneGeometry(SCREEN.size[0], SCREEN.size[1]),
-    // Unlit and not tone mapped: an OLED emits its own light.
+    new PlaneGeometry(TFT_SCREEN.size[0], TFT_SCREEN.size[1]),
+    // Unlit and not tone mapped: a TFT emits its own light.
     new MeshBasicMaterial({ map: screenTexture, toneMapped: false }));
-  const { right, up, normal } = SCREEN;
+  const { right, up, normal, position } = TFT_SCREEN;
   panel.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(right, up, normal));
-  panel.position.copy(normal).multiplyScalar(SCREEN.depth)
-    .addScaledVector(right, SCREEN.center[0])
-    .addScaledVector(up, SCREEN.center[1]);
+  panel.position.copy(position);
   panel.userData.screen = true;
   oled.userData.screen = true;
-  oled.add(panel);
+  oled.parent.add(panel);
 }
+
+// Render the initial colour face immediately while faces.json loads as fallback.
+drawColorFrame(performance.now());
 
 fetch('faces.json')
   .then((response) => response.json())
   .then((data) => {
     faceBitmaps = decodeFaces(data);
-    setFace(faceState.requested);
+    if (!useColorFace) setFace(faceState.requested);
   })
   .catch((error) => post(`error:faces ${error && error.message ? error.message : error}`));
 
@@ -691,26 +727,47 @@ function showThought(text, holdMs) {
   else bubble.hide();
 }
 
+const gimbalState = { pan: null, tilt: null, panAngle: 90, tiltAngle: 90 };
+function setGimbal(pan, tilt) {
+  if (typeof pan === 'number' && pan >= 0) gimbalState.panAngle = Math.max(0, Math.min(180, pan));
+  if (typeof tilt === 'number' && tilt >= 0) gimbalState.tiltAngle = Math.max(0, Math.min(180, tilt));
+  if (gimbalState.pan) gimbalState.pan.rotation.y = ((gimbalState.panAngle - 90) * Math.PI) / 180;
+  if (gimbalState.tilt) gimbalState.tilt.rotation.x = ((gimbalState.tiltAngle - 90) * Math.PI) / 180;
+}
+
 window.sesame = {
   setJointAngles, setServoStates, setActive, setFace, setBrain, showThought,
   setUrge: brain.setUrge, setPaint, setPaintMode, flashPart, selectDecal, setHome, setExplode, setSpin,
+  setGimbal,
 };
 
-new GLTFLoader().load('sesame_robot.glb', (gltf) => {
+new GLTFLoader().load('sesame_robot_gimbal.glb', (gltf) => {
   const model = gltf.scene;
   model.traverse((node) => {
-    if (node.isMesh) { node.castShadow = true; node.receiveShadow = true; }
+    if (node.isMesh) {
+      if (node.geometry && !node.geometry.attributes.normal) {
+        node.geometry.computeVertexNormals();
+      }
+      node.castShadow = true;
+      node.receiveShadow = true;
+    }
     const data = node.userData || {};
     if (data.sesame_joint) {
+      const axis = Array.isArray(data.sesame_axis)
+        ? new Vector3(data.sesame_axis[0], data.sesame_axis[1], data.sesame_axis[2]).normalize()
+        : JOINT_AXIS;
       joints[data.sesame_joint] = {
         node,
         base: node.quaternion.clone(),
+        axis,
         sign: data.sesame_sign,
         stand: data.sesame_stand,
         current: data.sesame_stand,
         target: data.sesame_stand,
       };
     }
+    if (data.gimbal_axis === 'pan') gimbalState.pan = node;
+    if (data.gimbal_axis === 'tilt') gimbalState.tilt = node;
     if (node.isMesh && node.material && node.material.name.startsWith('Servo_')) {
       const name = node.material.name.substring(6);
       node.material = node.material.clone();
@@ -743,32 +800,20 @@ new GLTFLoader().load('sesame_robot.glb', (gltf) => {
   });
   let oled = null;
   model.traverse((node) => {
-    if (node.isMesh && /Display_OLED/.test(node.userData.source || '')) oled = node;
+    if (node.isMesh && /Display_TFT_130|Display_OLED/.test(node.userData.source || '')) oled = node;
   });
   if (oled) addScreen(oled);
   buildPieces(model, new Box3().setFromObject(model));
   scene.add(model);
   robot = model;
 
-  // Frame the robot from the front-right, slightly above. Blender +Y (the
-  // robot's front) is glTF -Z; the right side is +X.
-  // The rest pose spreads the legs, so frame a sphere around the whole reach.
   const box = new Box3().setFromObject(model);
-  // Brain above the body, sized to the robot's height; the bubble hangs
-  // off the top of the head (above the OLED).
   const robotSize = box.getSize(new Vector3());
-  const brainSize = robotSize.y * 0.85;
+  const brainSize = robotSize.y * 0.72;
   const top = box.getCenter(new Vector3());
   headAnchor.set(top.x, box.max.y, top.z);
-  if (oled) {
-    const screen = oled.getWorldPosition(new Vector3());
-    headAnchor.set(screen.x, box.max.y, screen.z);
-  }
   brain.place(headAnchor, brainSize);
   brain.group.visible = paintMode === 'off' && !explode.on;
-  // Frame the robot close, lifted a little so the brain (which stays at
-  // the viewer's upper left) fits above it. The legs may touch the edges
-  // at some orbit angles; filling the screen matters more.
   resize();
   const center = box.getCenter(new Vector3());
   center.y += brainSize * FRAME_LIFT;
@@ -780,6 +825,7 @@ new GLTFLoader().load('sesame_robot.glb', (gltf) => {
   setHome(houseData);
 
   if (pendingAngles) setJointAngles(pendingAngles.angles, pendingAngles.instant);
+  setGimbal(gimbalState.panAngle, gimbalState.tiltAngle);
   setPaint(paint);
   post('ready');
 }, undefined, (error) => post(`error:${error && error.message ? error.message : error}`));

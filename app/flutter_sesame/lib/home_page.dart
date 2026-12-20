@@ -599,6 +599,15 @@ class _HomePageState extends State<HomePage> {
                         : const Center(child: Icon(Icons.smart_toy, size: 96)),
                   ),
                   Positioned(
+                    top: Spacing.sm,
+                    right: Spacing.md,
+                    child: IconButton.filledTonal(
+                      tooltip: '表情',
+                      icon: const Icon(Icons.sentiment_satisfied_alt_outlined),
+                      onPressed: _pickFace,
+                    ),
+                  ),
+                  Positioned(
                     bottom: Spacing.md,
                     left: Spacing.md,
                     right: Spacing.md,
