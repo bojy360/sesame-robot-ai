@@ -30,7 +30,8 @@
 
 目录：[`app/flutter_sesame`](app/flutter_sesame) · 详细说明见 [app/flutter_sesame/README.md](app/flutter_sesame/README.md)
 
-![App 控制器](assets/716dfc7820e69afa2972ec03072eb779.jpg)
+![1797776078428_temp](assets/1797776078428_temp.jpg)
+
 
 ### 固件烧录
 
