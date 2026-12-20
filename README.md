@@ -1,6 +1,8 @@
 # Sesame Robot AI
 
 > 基于开源项目改装开发：https://github.com/dorianborian/sesame-robot 
+> 
+![IMG_20261220_122839](assets/IMG_20261220_122839.jpg)
 
 
 ## 材料清单
