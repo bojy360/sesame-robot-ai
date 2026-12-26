@@ -5,16 +5,21 @@ import 'package:flutter_sesame/brain/doodle.dart';
 import 'package:flutter_sesame/main.dart';
 import 'package:flutter_sesame/memory/mind_store.dart';
 import 'package:flutter_sesame/settings/backup_service.dart';
+import 'package:flutter_sesame/settings/robot_mode.dart';
 import 'package:flutter_sesame/toolbox/mini_app.dart';
 import 'package:flutter_sesame/toolbox/toolbox_page.dart';
 import 'package:flutter_sesame/ui/ui.dart';
 
 void main() {
-  testWidgets('shows the Sesame remote control', (tester) async {
+  setUp(() => RobotModeStore.shared.value = RobotMode.motion);
+
+  testWidgets('shows the Sesame remote control in motion mode by default', (
+    tester,
+  ) async {
     await tester.pumpWidget(const SesameApp(showModel: false));
     expect(find.widgetWithText(AppBar, '小蛛'), findsOneWidget);
     expect(find.byTooltip('连接蓝牙'), findsNothing);
-    // Single page: no bottom tabs.
+    expect(find.byTooltip('摄像头'), findsNothing);
     expect(find.byType(NavigationBar), findsOneWidget);
     for (final tab in ['首页', '性格', '设置']) {
       expect(find.text(tab), findsOneWidget);
@@ -25,7 +30,37 @@ void main() {
     expect(find.text('挥手'), findsNothing);
     await tester.tap(find.text('控制'));
     await tester.pumpAndSettle();
-    // Walking and gimbal pads side by side, then two rows of motions.
+    // Motion mode: centered walking pad only, no gimbal pad, two rows of motions.
+    for (final label in ['前进', '后退', '左转', '右转', '站立']) {
+      expect(find.byTooltip(label), findsOneWidget);
+    }
+    expect(find.byTooltip('云台回中'), findsNothing);
+    for (final hidden in ['停止', '休息', '模型姿态']) {
+      expect(find.text(hidden), findsNothing);
+    }
+    final stand = tester.getCenter(find.byTooltip('站立'));
+    final wave = tester.getCenter(find.text('挥手'));
+    final shake = tester.getCenter(find.text('摇摆'));
+    expect(wave.dy, greaterThan(stand.dy));
+    expect(shake.dy, greaterThan(wave.dy));
+  });
+
+  testWidgets('switching to gimbal mode shows camera and gimbal controls', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const SesameApp(showModel: false));
+    await tester.tap(find.text('设置'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('云台模式'), 200);
+    await tester.tap(find.text('云台模式'));
+    await tester.pumpAndSettle();
+    expect(RobotModeStore.shared.value, RobotMode.gimbal);
+
+    await tester.tap(find.text('首页'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('摄像头'), findsOneWidget);
+    await tester.tap(find.text('控制'));
+    await tester.pumpAndSettle();
     for (final label in ['前进', '后退', '左转', '右转', '站立', '云台回中']) {
       expect(find.byTooltip(label), findsOneWidget);
     }
@@ -36,13 +71,6 @@ void main() {
     final gimbal = tester.getCenter(find.byTooltip('云台回中'));
     expect(gimbal.dy, closeTo(stand.dy, 0.5));
     expect(gimbal.dx, greaterThan(stand.dx));
-    for (final hidden in ['停止', '休息', '模型姿态']) {
-      expect(find.text(hidden), findsNothing);
-    }
-    final wave = tester.getCenter(find.text('挥手'));
-    final shake = tester.getCenter(find.text('摇摆'));
-    expect(wave.dy, greaterThan(stand.dy));
-    expect(shake.dy, greaterThan(wave.dy));
     // Without Bluetooth the gimbal asks to connect first.
     await tester.tap(find.bySemanticsLabel('云台向左'));
     await tester.pump();
@@ -52,7 +80,7 @@ void main() {
   testWidgets('top-right entry opens the robot info page', (tester) async {
     await tester.pumpWidget(const SesameApp(showModel: false));
     expect(find.byTooltip('石头剪刀布'), findsNothing);
-    expect(find.byTooltip('摄像头'), findsOneWidget);
+    expect(find.byTooltip('摄像头'), findsNothing);
     await tester.tap(find.byTooltip('机器人信息'));
     await tester.pumpAndSettle();
     expect(find.text('机器人信息'), findsOneWidget);
@@ -63,6 +91,7 @@ void main() {
   testWidgets('camera icon opens a non-modal popover instead of a page', (
     tester,
   ) async {
+    RobotModeStore.shared.value = RobotMode.gimbal;
     await tester.pumpWidget(const SesameApp(showModel: false));
     await tester.tap(find.byTooltip('摄像头'));
     await tester.pumpAndSettle();

@@ -15,6 +15,7 @@ import 'memory/memory_page.dart';
 import 'notice/notice_forwarder.dart';
 import 'notice/wechat_notice.dart';
 import 'memory/mind_store.dart';
+import 'settings/robot_mode.dart';
 import 'settings/settings_page.dart';
 import 'sketch/pixel_sketch.dart';
 import 'sketch/sketch_page.dart';
@@ -87,6 +88,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    RobotModeStore.shared.load();
     _brain.init().then((_) {
       if (mounted) _desk.init();
     });

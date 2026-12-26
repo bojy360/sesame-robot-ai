@@ -21,10 +21,14 @@ class ActionDrawer extends StatefulWidget {
     super.key,
     required this.ble,
     required this.onMessage,
+    this.showGimbal = false,
     this.onCommand,
   });
 
   final BleRobotController ble;
+
+  /// Whether to show the camera gimbal pad beside the walking pad.
+  final bool showGimbal;
 
   /// Reports a result or error to the user.
   final ValueChanged<String> onMessage;
@@ -107,20 +111,22 @@ class _ActionDrawerState extends State<ActionDrawer> {
                         children: [
                           Padding(
                             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                            child: Row(
-                              children: [
-                                _labeled(theme, '行走', _directionPad()),
-                                const SizedBox(width: 16),
-                                _labeled(
-                                  theme,
-                                  '云台',
-                                  GimbalPad(
-                                    ble: widget.ble,
-                                    onMessage: widget.onMessage,
-                                  ),
-                                ),
-                              ],
-                            ),
+                            child: widget.showGimbal
+                                ? Row(
+                                    children: [
+                                      _labeled(theme, '行走', _directionPad()),
+                                      const SizedBox(width: 16),
+                                      _labeled(
+                                        theme,
+                                        '云台',
+                                        GimbalPad(
+                                          ble: widget.ble,
+                                          onMessage: widget.onMessage,
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                                : Center(child: _directionPad()),
                           ),
                           _motionRows(),
                         ],

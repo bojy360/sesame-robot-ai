@@ -5,6 +5,7 @@ import 'package:flutter_sesame/ble/ble_robot_controller.dart';
 import 'package:flutter_sesame/brain/shallow_brain.dart';
 import 'package:flutter_sesame/camera/camera_popover.dart';
 import 'package:flutter_sesame/home_page.dart';
+import 'package:flutter_sesame/settings/robot_mode.dart';
 import 'package:flutter_sesame/vr/vr_camera_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -34,10 +35,15 @@ void main() {
   }
 
   setUp(() {
+    RobotModeStore.shared.value = RobotMode.gimbal;
     ble = _Ble(isConnected: true);
     home = HomeRemote();
     wentHome = 0;
     tools = cameraTools(ble: ble, home: home, goHome: () async => wentHome++);
+  });
+
+  tearDown(() {
+    RobotModeStore.shared.value = RobotMode.motion;
   });
 
   Future<void> pumpHome(WidgetTester tester) => tester.pumpWidget(

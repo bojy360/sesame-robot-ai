@@ -21,6 +21,7 @@ import 'robot_info_page.dart';
 import 'robot_model_view.dart';
 import 'robot_pose.dart';
 import 'servo_self_test.dart';
+import 'settings/robot_mode.dart';
 import 'sketch/doodle_bubble.dart';
 import 'sketch/pixel_sketch.dart';
 import 'ui/ui.dart';
@@ -34,10 +35,11 @@ class HomeRemote {
   bool get attached => _page != null;
   bool get cameraOpen => _page?._cameraAnchor != null;
 
-  /// Opens the camera bubble; false when the page is not built.
+  /// Opens the camera bubble; false when the page is not built or not in
+  /// gimbal mode.
   bool openCamera() {
     final page = _page;
-    if (page == null) return false;
+    if (page == null || !RobotModeStore.shared.value.isGimbal) return false;
     page._openCamera();
     return true;
   }
@@ -118,6 +120,7 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     _ble.addListener(_onBleChanged);
+    RobotModeStore.shared.addListener(_onModeChanged);
     HouseStore.room.load();
     HouseStore.forest.load();
     HouseStore.lake.load();
@@ -186,6 +189,7 @@ class _HomePageState extends State<HomePage> {
     _brainTapTimer?.cancel();
     if (widget.remote?._page == this) widget.remote?._page = null;
     _ble.removeListener(_onBleChanged);
+    RobotModeStore.shared.removeListener(_onModeChanged);
     _brain
       ..onFace = null
       ..senses = null;
@@ -354,11 +358,21 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  void _onModeChanged() {
+    if (!RobotModeStore.shared.value.isGimbal && _cameraAnchor != null) {
+      _closeCamera();
+    } else if (mounted) {
+      setState(() {});
+    }
+  }
+
   /// Opens the camera bubble under the icon. It stays open while the rest
   /// of the page is used; only its close button removes it.
   void _openCamera() {
     if (_cameraAnchor != null) return;
-    final box = _cameraIconKey.currentContext!.findRenderObject()! as RenderBox;
+    final context = _cameraIconKey.currentContext;
+    if (context == null) return;
+    final box = context.findRenderObject()! as RenderBox;
     setState(() => _cameraAnchor = box.localToGlobal(Offset.zero) & box.size);
   }
 
@@ -451,6 +465,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final cameraAnchor = _cameraAnchor;
+    final showGimbal = RobotModeStore.shared.value.isGimbal;
     return Scaffold(
       appBar: AppBar(
         title: Row(
@@ -462,12 +477,13 @@ class _HomePageState extends State<HomePage> {
         ),
         actions: [
           // The camera bubble's arrow points at this icon.
-          IconButton(
-            key: _cameraIconKey,
-            tooltip: '摄像头',
-            icon: const CameraLiveIcon(),
-            onPressed: _openCamera,
-          ),
+          if (showGimbal)
+            IconButton(
+              key: _cameraIconKey,
+              tooltip: '摄像头',
+              icon: const CameraLiveIcon(),
+              onPressed: _openCamera,
+            ),
           // Block programming (lib/program/) entry is hidden for now.
           IconButton(
             tooltip: '涂装',
@@ -656,6 +672,7 @@ class _HomePageState extends State<HomePage> {
             ),
             ActionDrawer(
               ble: _ble,
+              showGimbal: showGimbal,
               onMessage: _toast,
               onCommand: (command) {
                 _lastCommand = command;

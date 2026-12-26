@@ -8,6 +8,7 @@ import 'ble/sesame_ble_protocol.dart';
 import 'camera/camera_ota.dart';
 import 'camera/camera_ota_page.dart';
 import 'camera/camera_stream_page.dart';
+import 'settings/robot_mode.dart';
 import 'ui/ui.dart';
 
 /// Basic robot information: the Bluetooth link and the robot's Wi-Fi state
@@ -114,6 +115,7 @@ class _RobotInfoPageState extends State<RobotInfoPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final connected = _ble.connected;
+    final showGimbal = RobotModeStore.shared.value.isGimbal;
     return Scaffold(
       appBar: AppBar(
         title: const Text('机器人信息'),
@@ -218,16 +220,17 @@ class _RobotInfoPageState extends State<RobotInfoPage> {
               builder: (context, status, _) =>
                   _WifiDetails(status: status, onCopyIp: _copyIp),
             ),
-            ValueListenableBuilder<WifiStatus?>(
-              valueListenable: _ble.wifiStatus,
-              builder: (context, status, _) => status?.cameraIp == null
-                  ? const SizedBox.shrink()
-                  : _CameraModuleDetails(
-                      ble: _ble,
-                      status: status!,
-                      onCopyIp: _copyIp,
-                    ),
-            ),
+            if (showGimbal)
+              ValueListenableBuilder<WifiStatus?>(
+                valueListenable: _ble.wifiStatus,
+                builder: (context, status, _) => status?.cameraIp == null
+                    ? const SizedBox.shrink()
+                    : _CameraModuleDetails(
+                        ble: _ble,
+                        status: status!,
+                        onCopyIp: _copyIp,
+                      ),
+              ),
             if (_loading && _ble.wifiStatus.value == null)
               const ListTile(
                 leading: Icon(Icons.pin_outlined),
@@ -235,16 +238,19 @@ class _RobotInfoPageState extends State<RobotInfoPage> {
                 subtitle: Text(pairingHint),
               ),
             if (_error != null) ErrorBanner(_error!),
-            ListTile(
-              leading: const Icon(Icons.videocam_outlined),
-              title: const Text('摄像头'),
-              trailing: chevron,
-              enabled: _ble.supportsWifi,
-              onTap: () => Navigator.push<void>(
-                context,
-                MaterialPageRoute(builder: (_) => CameraStreamPage(ble: _ble)),
+            if (showGimbal)
+              ListTile(
+                leading: const Icon(Icons.videocam_outlined),
+                title: const Text('摄像头'),
+                trailing: chevron,
+                enabled: _ble.supportsWifi,
+                onTap: () => Navigator.push<void>(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => CameraStreamPage(ble: _ble),
+                  ),
+                ),
               ),
-            ),
           ],
         ],
       ),
