@@ -1,17 +1,8 @@
 PODS:
   - Flutter (1.0.0)
-  - MediaPipeTasksCommon (1.0.0)
-  - MediaPipeTasksVision (1.0.0):
-    - MediaPipeTasksCommon (= 1.0.0)
 
 DEPENDENCIES:
   - Flutter (from `Flutter`)
-  - MediaPipeTasksVision (= 1.0.0)
-
-SPEC REPOS:
-  trunk:
-    - MediaPipeTasksCommon
-    - MediaPipeTasksVision
 
 EXTERNAL SOURCES:
   Flutter:
@@ -19,9 +10,7 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
-  MediaPipeTasksCommon: 520bf860a59a3425471fdd516d82263d2ced5700
-  MediaPipeTasksVision: 2a0e74fd13f7a5df9eae3716b21e459806c65ce9
 
-PODFILE CHECKSUM: 0ecbabb6c802cde592a66e47c11d2fc274d39884
+PODFILE CHECKSUM: 6a3e7f0189fd7a5e78fec5ccc3f9d3b82f9ef438
 
-COCOAPODS: 1.16.2
+COCOAPODS: 1.17.0

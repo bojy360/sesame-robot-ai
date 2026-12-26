@@ -202,10 +202,21 @@ class BleRobotController extends ChangeNotifier {
         if (Platform.isAndroid && device.mtuNow < SesameBle.minMtu) {
           await device.requestMtu(247);
         }
+        final services = await device.discoverServices();
+        if (!Platform.isAndroid && device.mtuNow < SesameBle.minMtu) {
+          // iOS CoreBluetooth negotiates ATT MTU asynchronously after connect
+          // and service discovery; wait briefly for the updated MTU.
+          await device.mtu
+              .where((m) => m >= SesameBle.minMtu)
+              .first
+              .timeout(
+                const Duration(seconds: 3),
+                onTimeout: () => device.mtuNow,
+              );
+        }
         if (device.mtuNow < SesameBle.minMtu) {
           throw StateError('蓝牙 MTU 过小（${device.mtuNow}），无法使用 Sesame 协议');
         }
-        final services = await device.discoverServices();
         final service = services
             .where((s) => s.uuid == SesameBle.serviceUuid)
             .firstOrNull;
