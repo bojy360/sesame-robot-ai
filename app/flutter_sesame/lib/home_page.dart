@@ -527,12 +527,49 @@ class _HomePageState extends State<HomePage> {
     final showGimbal = RobotModeStore.shared.value.isGimbal;
     return Scaffold(
       appBar: AppBar(
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Flexible(child: Text('小蛛', overflow: TextOverflow.fade)),
-            BatteryIndicator(ble: _ble),
-          ],
+        title: ListenableBuilder(
+          listenable: _ble,
+          builder: (context, _) {
+            final colors = Theme.of(context).colorScheme;
+            final connected = _ble.connected;
+            return Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                InkWell(
+                  borderRadius: BorderRadius.circular(Radii.sm),
+                  onTap: _openBle,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Spacing.xs,
+                      vertical: Spacing.xs,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Semantics(
+                          label: connected ? '蓝牙已连接' : '蓝牙未连接',
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: connected
+                                  ? colors.success
+                                  : colors.outline,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: Spacing.sm),
+                        const Text('小蛛机器人', overflow: TextOverflow.fade),
+                      ],
+                    ),
+                  ),
+                ),
+                BatteryIndicator(ble: _ble),
+              ],
+            );
+          },
         ),
         actions: [
           // The camera bubble's arrow points at this icon.

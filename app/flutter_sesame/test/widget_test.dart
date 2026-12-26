@@ -18,7 +18,7 @@ void main() {
   ) async {
     await tester.pumpWidget(const SesameApp(showModel: false));
     await tester.pump();
-    expect(find.widgetWithText(AppBar, '小蛛'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, '小蛛机器人'), findsOneWidget);
     expect(find.byTooltip('连接蓝牙'), findsNothing);
     expect(find.text('连接小蛛'), findsOneWidget);
     expect(find.byTooltip('摄像头'), findsNothing);
@@ -102,7 +102,7 @@ void main() {
     await tester.tap(find.byTooltip('摄像头'));
     await tester.pumpAndSettle();
     // Still on the home page, with the video bubble on top.
-    expect(find.widgetWithText(AppBar, '小蛛'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, '小蛛机器人'), findsOneWidget);
     expect(find.text('摄像头'), findsOneWidget);
     expect(find.text('请先连接蓝牙'), findsOneWidget);
     // The bubble's arrow sits under the camera icon.
