@@ -184,7 +184,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           remote: _home,
         ),
         MemoryPage(brain: _brain),
-        SettingsPage(brain: _brain, motions: _motions),
+        SettingsPage(brain: _brain),
       ],
     ),
     bottomNavigationBar: NavigationBar(

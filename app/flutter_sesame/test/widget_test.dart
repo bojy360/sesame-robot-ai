@@ -179,7 +179,14 @@ void main() {
       await tester.scrollUntilVisible(find.text(item), 200);
       expect(find.text(item), findsOneWidget);
     }
-    for (final hidden in ['桌面小蛛', '对外 Skill', '数据备份', '导出备份', '自动备份']) {
+    for (final hidden in [
+      '浅脑控制动作',
+      '桌面小蛛',
+      '对外 Skill',
+      '数据备份',
+      '导出备份',
+      '自动备份',
+    ]) {
       expect(find.text(hidden), findsNothing);
     }
     expect(BackupService.shared.autoEnabled, isFalse);

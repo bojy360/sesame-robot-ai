@@ -1,7 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-import '../brain/brain_motion.dart';
 import '../brain/local_chat_page.dart';
 import '../brain/mind_sheet.dart';
 import '../brain/shallow_brain.dart';
@@ -14,15 +13,13 @@ import '../cloud/key_dialog.dart';
 import '../ui/ui.dart';
 import 'robot_mode.dart';
 
-/// App settings: the shallow brain, its motions, and the DeepSeek key/budget.
-/// Desktop pet sync, external skill (MCP), and backup UI are hidden for now.
+/// App settings: the shallow brain, the DeepSeek key/budget, and robot mode.
+/// Brain motions, desktop pet sync, external skill (MCP), and backup UI are
+/// hidden for now.
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key, required this.brain, this.motions});
+  const SettingsPage({super.key, required this.brain});
 
   final ShallowBrain brain;
-
-  /// The brain's own motions; its switch lives here.
-  final BrainMotion? motions;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -100,31 +97,6 @@ class _SettingsPageState extends State<SettingsPage> {
               MaterialPageRoute(builder: (_) => const LocalChatPage()),
             ),
           ),
-          if (widget.motions case final motions?) ...[
-            const SectionHeader(
-              '动作',
-              trailing: InfoButton(
-                title: '浅脑控制动作',
-                text:
-                    '浅脑想完一个念头后，按心情换表情并做个动作，比如开心挥手、兴奋跳舞、困了休息。\n\n'
-                    '你或其他功能在让小蛛动时，它会等动作做完、安静 20 秒后再动；'
-                    '一次只等一个动作，等超过 1 分钟就放弃。',
-              ),
-            ),
-            ListenableBuilder(
-              listenable: Listenable.merge([motions, brain]),
-              builder: (context, _) => SwitchListTile(
-                secondary: const Icon(Icons.directions_run),
-                title: const Text('浅脑控制动作'),
-                subtitle: switch (motions.status) {
-                  final status? when motions.enabled => Text(status),
-                  _ => null,
-                },
-                value: motions.enabled && brain.enabled,
-                onChanged: brain.enabled ? motions.setEnabled : null,
-              ),
-            ),
-          ],
           const SectionHeader(
             'DeepSeek',
             trailing: InfoButton(
