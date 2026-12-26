@@ -175,7 +175,7 @@ void main() {
     await tester.tap(find.text('设置'));
     await tester.pumpAndSettle();
     expect(find.text('开启浅脑'), findsOneWidget);
-    for (final item in ['让浅脑用眼睛', '手势触发动作', '每日上限', '20 次']) {
+    for (final item in ['每日上限', '20 次']) {
       await tester.scrollUntilVisible(find.text(item), 200);
       expect(find.text(item), findsOneWidget);
     }

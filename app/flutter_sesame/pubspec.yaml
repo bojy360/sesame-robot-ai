@@ -38,7 +38,6 @@ dependencies:
   permission_handler: ^12.0.3
   webview_flutter: ^4.11.0
   webview_flutter_android: ^4.14.1
-  camera: ^0.12.1
   llamadart: ^0.9.0
   path_provider: ^2.1.6
   dio: ^5.9.2
@@ -72,9 +71,6 @@ flutter:
   assets:
     - assets/models/sesame_robot.glb
     - assets/models/sesame_robot_gimbal.glb
-    - assets/models/gesture_recognizer.task
-    - assets/models/depth_anything_v2_small_uint8.onnx
-    - assets/models/efficientdet_lite0.tflite
     - assets/viewer/
     - assets/motions/motions.json
 

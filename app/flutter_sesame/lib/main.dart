@@ -25,7 +25,6 @@ import 'toolbox/mini_app.dart';
 import 'toolbox/mini_app_sheet.dart';
 import 'toolbox/toolbox_page.dart';
 import 'ui/ui.dart';
-import 'vision/robot_eyes.dart';
 
 void main() => runApp(const SesameApp());
 
@@ -60,7 +59,6 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   final _ble = BleRobotController();
   final _brain = ShallowBrain();
-  late final _eyes = RobotEyes(ble: _ble, brain: _brain);
   late final _motions = BrainMotion(ble: _ble, brain: _brain);
   late final _doodleMirror = DoodleMirror(
     ble: _ble,
@@ -80,7 +78,6 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     motions: _motions,
     home: _home,
     goHome: _goHome,
-    eyes: _eyes,
     desk: _desk,
     wechatSupported: WechatNoticeSource.supported,
     openMiniApp: _openMiniApp,
@@ -99,13 +96,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _brain
-      ..sight = _eyes.sense
-      ..init().then((_) {
-        BackupService.shared.maybeAutoBackup();
-        if (mounted) _desk.init();
-      });
-    _eyes.init();
+    _brain.init().then((_) {
+      BackupService.shared.maybeAutoBackup();
+      if (mounted) _desk.init();
+    });
     _motions.init();
     _doodleMirror.init();
     _skill.load();
@@ -132,7 +126,6 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     _notices?.dispose();
     _deskNotices?.dispose();
     _desk.dispose();
-    _eyes.dispose();
     _motions.dispose();
     _doodleMirror.dispose();
     _brain.dispose();
@@ -207,7 +200,6 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         HomePage(
           ble: _ble,
           brain: _brain,
-          eyes: _eyes,
           showModel: widget.showModel,
           visible: _tab == 0,
           onOpenDoodle: _openDoodle,
@@ -219,7 +211,6 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         SettingsPage(
           brain: _brain,
           motions: _motions,
-          eyes: _eyes,
           desk: _desk,
           skill: _skill,
         ),

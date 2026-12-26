@@ -3,13 +3,11 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_sesame/agent/agent_tool.dart';
 import 'package:flutter_sesame/agent/settings_tools.dart';
-import 'package:flutter_sesame/ble/ble_robot_controller.dart';
 import 'package:flutter_sesame/brain/shallow_brain.dart';
 import 'package:flutter_sesame/cloud/deepseek.dart';
 import 'package:flutter_sesame/cloud/deepseek_budget.dart';
 import 'package:flutter_sesame/cloud/deepseek_chat.dart';
 import 'package:flutter_sesame/desk/desk_pet_link.dart';
-import 'package:flutter_sesame/vision/robot_eyes.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Replies with the next of [rounds] each time.
@@ -40,7 +38,6 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late ShallowBrain brain;
-  late RobotEyes eyes;
   late DeskPetLink desk;
   late List<AgentTool> tools;
   final budget = DeepSeekBudget.shared;
@@ -50,14 +47,8 @@ void main() {
 
   setUp(() async {
     brain = ShallowBrain();
-    eyes = RobotEyes(ble: BleRobotController(), brain: brain);
     desk = DeskPetLink(brain: brain);
-    tools = settingsTools(
-      brain: brain,
-      eyes: eyes,
-      desk: desk,
-      wechatSupported: true,
-    );
+    tools = settingsTools(brain: brain, desk: desk, wechatSupported: true);
     await budget.load();
     await budget.setEnabled(true);
     await budget.setDailyLimit(DeepSeekBudget.defaultDailyLimit);
@@ -69,9 +60,6 @@ void main() {
     final keys = (update.parameters['properties']! as Map).keys;
     expect(keys, [
       'brain',
-      'eyes',
-      'gesture_motions',
-      'auto_look',
       'desk_sync',
       'desk_wechat',
       'deepseek',
@@ -79,7 +67,7 @@ void main() {
       'min_gap_minutes',
       'auto_backup',
     ]);
-    // Without eyes, desk or WeChat their switches are not offered.
+    // Without desk or WeChat their switches are not offered.
     final bare = settingsTools(brain: brain).last;
     expect((bare.parameters['properties']! as Map).keys, [
       'brain',
@@ -88,32 +76,6 @@ void main() {
       'min_gap_minutes',
       'auto_backup',
     ]);
-  });
-
-  test('eyes and gestures turn on together, in order', () async {
-    final result = await update({'gesture_motions': true, 'eyes': true});
-    expect(result.ok, isTrue);
-    expect(result.label, '眼睛 开、手势动作 开');
-    expect(eyes.enabled, isTrue);
-    expect(eyes.gestureMotions, isTrue);
-  });
-
-  test('a switch that needs another fails alone', () async {
-    await eyes.setEnabled(false);
-    final result = await update({
-      'gesture_motions': true,
-      'min_gap_minutes': 7,
-    });
-    expect(result.ok, isTrue);
-    expect(result.label, '最小间隔 5 分钟');
-    expect(eyes.gestureMotions, isFalse);
-    expect(budget.minGapMinutes, 5);
-    final data = jsonDecode(result.toModelJson()) as Map;
-    expect(data['not_changed'], {'gesture_motions': '要先打开眼睛'});
-
-    final none = await update({'auto_look': true});
-    expect(none.ok, isFalse);
-    expect(none.error, '要先打开眼睛');
   });
 
   test('desk sync and WeChat follow each other', () async {
@@ -136,7 +98,7 @@ void main() {
 
   test('bad values and unknown keys are refused', () async {
     for (final args in [
-      {'eyes': 'yes'},
+      {'desk_sync': 'yes'},
       {'daily_limit': '很多'},
       {'deepseek': true},
       {'api_key': 'sk-x'},
@@ -145,12 +107,11 @@ void main() {
       expect(result.ok, isFalse, reason: '$args');
     }
     expect(budget.enabled, isTrue);
-    expect(eyes.enabled, isFalse);
   });
 
   test('get_settings reports every section', () async {
     final result = await runAgentTool(tools, 'get_settings', '');
-    expect(result.data.keys, ['brain', 'eyes', 'desk', 'deepseek', 'backup']);
+    expect(result.data.keys, ['brain', 'desk', 'deepseek', 'backup']);
     expect((result.data['deepseek']! as Map)['daily_limit'], 20);
   });
 

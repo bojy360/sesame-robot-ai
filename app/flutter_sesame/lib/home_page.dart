@@ -23,12 +23,10 @@ import 'program/program_page.dart';
 import 'robot_info_page.dart';
 import 'robot_model_view.dart';
 import 'robot_pose.dart';
-import 'vision/robot_eyes.dart';
 import 'servo_self_test.dart';
 import 'sketch/doodle_bubble.dart';
 import 'sketch/pixel_sketch.dart';
 import 'ui/ui.dart';
-import 'vision/vision_world_page.dart';
 import 'vr/vr_camera_page.dart';
 
 /// Lets others (the app's agent) do what the home page's camera buttons
@@ -62,7 +60,6 @@ class HomePage extends StatefulWidget {
     super.key,
     required this.ble,
     required this.brain,
-    this.eyes,
     this.showModel = true,
     this.visible = true,
     this.onOpenDoodle,
@@ -78,8 +75,6 @@ class HomePage extends StatefulWidget {
   /// its moods on the robot's face.
   final ShallowBrain brain;
 
-  /// The robot's camera for the brain (for "take a look" in the mind panel).
-  final RobotEyes? eyes;
   final bool showModel;
 
   /// False while another tab is showing; the 3D view then stops rendering.
@@ -401,8 +396,6 @@ class _HomePageState extends State<HomePage> {
     if (hadCamera && mounted) _openCamera();
   }
 
-  Future<void> _openVisionWorld() => _pushVideoPage(VisionWorldPage(ble: _ble));
-
   Future<void> _onHouseTap(String event) async {
     final scene = _scene;
     if (scene == null) return;
@@ -508,11 +501,6 @@ class _HomePageState extends State<HomePage> {
             onPressed: _openCamera,
           ),
           IconButton(
-            tooltip: '视觉世界',
-            icon: const Icon(Icons.view_in_ar),
-            onPressed: _openVisionWorld,
-          ),
-          IconButton(
             tooltip: '积木编程',
             icon: const Icon(Icons.extension_outlined),
             onPressed: () => Navigator.push<void>(
@@ -520,8 +508,6 @@ class _HomePageState extends State<HomePage> {
               MaterialPageRoute(builder: (_) => ProgramPage(ble: _ble)),
             ),
           ),
-          // Rock-paper-scissors (lib/rps/) is hidden for now; its entry
-          // used this slot.
           IconButton(
             tooltip: '涂装',
             icon: const Icon(Icons.palette_outlined),
@@ -587,11 +573,8 @@ class _HomePageState extends State<HomePage> {
                               thought: _brain.latest?.text,
                               thoughtSerial: _brain.bubbleSerial,
                               onBrainTap: _onBrainTap,
-                              onBrainLongPress: () => showMindSheet(
-                                context,
-                                _brain,
-                                eyes: widget.eyes,
-                              ),
+                              onBrainLongPress: () =>
+                                  showMindSheet(context, _brain),
                               onThoughtDone: _brain.bubbleDone,
                               active: widget.visible,
                             ),

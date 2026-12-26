@@ -13,7 +13,6 @@ import 'camera_activity.dart';
 import 'camera_rotation.dart';
 import 'jpeg_frame_view.dart';
 import 'mjpeg_parser.dart';
-import 'wave_responder.dart';
 
 /// Port and path of the firmware's MJPEG server (`web_controller.cpp`).
 const cameraStreamPort = 81;
@@ -101,8 +100,7 @@ class CameraStreamPage extends StatelessWidget {
 /// Live video from the robot's OV2640. The robot's IP comes from the BLE
 /// Wi-Fi status; the video itself travels over the local Wi-Fi network, so
 /// the phone must be on the same network as the robot. The stream stops
-/// when the view is disposed. While "wave back" is on, the phone watches the
-/// frames for someone waving and makes the robot wave back.
+/// when the view is disposed.
 class CameraStreamView extends StatefulWidget {
   const CameraStreamView({super.key, required this.ble, this.compact = false});
 
@@ -126,13 +124,6 @@ class _CameraStreamViewState extends State<CameraStreamView> {
   final _recovery = StreamRecovery();
   bool _reconnecting = false;
   Timer? _retryTimer;
-
-  /// "Wave back" switch, remembered for the app session.
-  static bool _waveEnabled = true;
-  WaveResponder? _wave;
-
-  /// Last wave could not be answered because Bluetooth is disconnected.
-  bool _waveUnanswered = false;
 
   /// Strobe flash switch on the ESP32-CAM module; defaults to off.
   bool _strobeEnabled = false;
@@ -187,13 +178,11 @@ class _CameraStreamViewState extends State<CameraStreamView> {
     }
     _stop();
     _frames.dispose();
-    _wave?.close();
     super.dispose();
   }
 
   void _onBleChanged() {
     final connected = _ble.connected;
-    if (connected) _waveUnanswered = false;
     if (connected && !_wasConnected && _subscription == null) {
       _start();
       _refreshScreenState();
@@ -246,7 +235,6 @@ class _CameraStreamViewState extends State<CameraStreamView> {
               _reconnecting = false;
             });
           }
-          if (_waveEnabled) _waveResponder().addFrame(frames.last);
         },
         onError: (Object error) => _fail(error),
         onDone: () => _fail(StateError('视频流已断开')),
@@ -286,29 +274,6 @@ class _CameraStreamViewState extends State<CameraStreamView> {
       MaterialPageRoute(builder: (_) => VrCameraPage(ble: _ble)),
     );
     if (mounted && _ble.connected) _start();
-  }
-
-  /// Started on the first frame so the recognizer only loads with video.
-  WaveResponder _waveResponder() {
-    final existing = _wave;
-    if (existing != null) return existing;
-    final responder = _wave = WaveResponder(ble: _ble)
-      ..onWave = (responded) {
-        if (mounted) setState(() => _waveUnanswered = !responded);
-      };
-    responder.start();
-    return responder;
-  }
-
-  void _toggleWave() {
-    setState(() {
-      _waveEnabled = !_waveEnabled;
-      _waveUnanswered = false;
-    });
-    if (!_waveEnabled) {
-      _wave?.close();
-      _wave = null;
-    }
   }
 
   Future<void> _sendControl(String ip, Map<String, String> params) async {
@@ -514,16 +479,6 @@ class _CameraStreamViewState extends State<CameraStreamView> {
           ),
         ),
         Positioned(
-          left: 8,
-          top: 8,
-          child: _WaveChip(
-            enabled: _waveEnabled,
-            status: _wave?.status,
-            unanswered: _waveUnanswered,
-            onTap: _toggleWave,
-          ),
-        ),
-        Positioned(
           right: 8,
           top: 8,
           child: Row(
@@ -576,72 +531,6 @@ class _CameraStreamViewState extends State<CameraStreamView> {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// "Wave back" switch showing what the recognizer sees.
-class _WaveChip extends StatelessWidget {
-  const _WaveChip({
-    required this.enabled,
-    required this.status,
-    required this.unanswered,
-    required this.onTap,
-  });
-
-  final bool enabled;
-  final ValueNotifier<WaveStatus>? status;
-  final bool unanswered;
-  final VoidCallback onTap;
-
-  static String _label(WaveStatus status, bool unanswered) => switch (status) {
-    WaveStatus.starting => '启动中',
-    WaveStatus.watching when unanswered => '蓝牙未连接',
-    WaveStatus.watching => '向它挥手',
-    WaveStatus.handSeen => '看到手了',
-    WaveStatus.responding => '挥手中',
-    WaveStatus.unavailable => '不可用',
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final status = this.status;
-    Widget chip(String text, {bool active = false}) => Material(
-      color: active
-          ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.85)
-          : Colors.black54,
-      borderRadius: BorderRadius.circular(4),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(4),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                enabled ? Icons.waving_hand : Icons.waving_hand_outlined,
-                size: 14,
-                color: Colors.white,
-              ),
-              const SizedBox(width: 4),
-              Text(
-                text,
-                style: const TextStyle(color: Colors.white, fontSize: 12),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (!enabled) return chip('挥手');
-    if (status == null) return chip(_label(WaveStatus.starting, false));
-    return ValueListenableBuilder<WaveStatus>(
-      valueListenable: status,
-      builder: (context, value, _) => chip(
-        _label(value, unanswered),
-        active: value == WaveStatus.responding,
-      ),
     );
   }
 }

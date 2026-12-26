@@ -3,7 +3,6 @@ import '../brain/shallow_brain.dart';
 import '../cloud/deepseek_budget.dart';
 import '../desk/desk_pet_link.dart';
 import '../settings/backup_service.dart';
-import '../vision/robot_eyes.dart';
 import 'agent_tool.dart';
 
 /// The 每日上限 and 最小间隔 wheels' values in the 设置 page; the agent
@@ -19,12 +18,11 @@ String _onOff(bool value) => value ? '开' : '关';
 /// Tools for the 设置 page's switches and numbers. Left out on purpose:
 /// the API key (never through the model), restoring a backup (overwrites
 /// everything) and switching DeepSeek on (the chat itself needs it).
-/// [eyes] and [desk] are optional like the page's sections;
+/// [desk] is optional like the page's section;
 /// [wechatSupported] says whether 同步微信 exists (Android).
 List<AgentTool> settingsTools({
   required ShallowBrain brain,
   BrainMotion? motions,
-  RobotEyes? eyes,
   DeskPetLink? desk,
   bool wechatSupported = false,
   DeepSeekBudget? budget,
@@ -40,14 +38,6 @@ List<AgentTool> settingsTools({
         'type': 'boolean',
         'description': '浅脑控制动作：按心情自己做动作（需浅脑开着）',
       },
-    if (eyes != null) ...{
-      'eyes': {'type': 'boolean', 'description': '让浅脑用眼睛（机器人摄像头）'},
-      'gesture_motions': {'type': 'boolean', 'description': '手势触发动作（需眼睛开着）'},
-      'auto_look': {
-        'type': 'boolean',
-        'description': '看到新东西时仔细看（需眼睛开着、DeepSeek 启用）',
-      },
-    },
     if (desk != null) ...{
       'desk_sync': {'type': 'boolean', 'description': '把念头同步到桌面小蛛'},
       if (wechatSupported)
@@ -80,13 +70,6 @@ List<AgentTool> settingsTools({
         'phase': brain.phase.name,
         if (motions != null) 'motions': motions.enabled,
       },
-      if (eyes != null)
-        'eyes': {
-          'enabled': eyes.enabled,
-          'status': eyes.enabled ? eyes.status : null,
-          'gesture_motions': eyes.gestureMotions,
-          'auto_look': eyes.autoLook,
-        },
       if (desk != null)
         'desk': {
           'sync': desk.enabled,
@@ -111,7 +94,7 @@ List<AgentTool> settingsTools({
     AgentTool(
       name: 'get_settings',
       description:
-          '查看设置页的所有开关和数值：浅脑、浅脑控制动作、眼睛、手势、仔细看、桌面小蛛同步、'
+          '查看设置页的所有开关和数值：浅脑、浅脑控制动作、桌面小蛛同步、'
           'DeepSeek（开关、每日上限、最小间隔、今天用量）、自动备份。',
       run: (_) async => AgentToolResult.ok('查看设置', await snapshot()),
     ),
@@ -119,7 +102,7 @@ List<AgentTool> settingsTools({
       name: 'update_settings',
       description:
           '修改设置页的开关和数值，只给要改的项。依赖关系按顺序处理：'
-          '同一次里打开眼睛和手势可以一起给。',
+          '同一次里打开浅脑和浅脑控制动作可以一起给。',
       parameters: {
         'type': 'object',
         'properties': switches,
@@ -152,30 +135,6 @@ List<AgentTool> settingsTools({
             } else {
               await motions.setEnabled(on);
               done.add('浅脑控制动作 ${_onOff(on)}');
-            }
-          }
-        }
-        if (eyes != null) {
-          if (flag('eyes') case final on?) {
-            await eyes.setEnabled(on);
-            done.add('眼睛 ${_onOff(on)}');
-          }
-          if (flag('gesture_motions') case final on?) {
-            if (on && !eyes.enabled) {
-              errors['gesture_motions'] = '要先打开眼睛';
-            } else {
-              await eyes.setGestureMotions(on);
-              done.add('手势动作 ${_onOff(on)}');
-            }
-          }
-          if (flag('auto_look') case final on?) {
-            if (on && !eyes.enabled) {
-              errors['auto_look'] = '要先打开眼睛';
-            } else if (on && !deepSeek.enabled) {
-              errors['auto_look'] = 'DeepSeek 已关闭';
-            } else {
-              await eyes.setAutoLook(on);
-              done.add('仔细看 ${_onOff(on)}');
             }
           }
         }

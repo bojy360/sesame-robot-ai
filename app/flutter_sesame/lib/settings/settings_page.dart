@@ -13,7 +13,6 @@ import '../cloud/deepseek_usage_bar.dart';
 import '../cloud/key_dialog.dart';
 import '../desk/desk_pet_link.dart';
 import '../notice/wechat_notice.dart';
-import '../vision/robot_eyes.dart';
 import '../ui/ui.dart';
 import '../agent/mcp_server.dart';
 import 'backup_service.dart';
@@ -26,7 +25,6 @@ class SettingsPage extends StatefulWidget {
     super.key,
     required this.brain,
     this.motions,
-    this.eyes,
     this.desk,
     this.skill,
   });
@@ -35,9 +33,6 @@ class SettingsPage extends StatefulWidget {
 
   /// The brain's own motions; its switch lives here.
   final BrainMotion? motions;
-
-  /// The robot's camera for the brain; its switches live here.
-  final RobotEyes? eyes;
 
   /// The link to the macOS desktop pet; its switch lives here.
   final DeskPetLink? desk;
@@ -266,48 +261,6 @@ class _SettingsPageState extends State<SettingsPage> {
                   },
                   value: motions.enabled && brain.enabled,
                   onChanged: brain.enabled ? motions.setEnabled : null,
-                ),
-              ),
-            ],
-            if (widget.eyes case final eyes?) ...[
-              const SectionHeader(
-                '视觉',
-                trailing: InfoButton(
-                  title: '视觉',
-                  text:
-                      '约每秒用机器人摄像头拍一张，在手机上识别人、物体、手势和光线，不上传。'
-                      '需要蓝牙和机器人 Wi-Fi 都连着。\n\n'
-                      '手势触发动作：👍 卖萌、✌️ 跳舞、“我爱你”鞠躬、☝️ 指向、张开手掌停下，'
-                      '有人来了挥手，最多每 15 秒一次。\n\n'
-                      '仔细看：一周内没见过的东西会请 DeepSeek 看图，最多每 30 分钟一次，计入预算。',
-                ),
-              ),
-              ListenableBuilder(
-                listenable: Listenable.merge([eyes, _budget]),
-                builder: (context, _) => Column(
-                  children: [
-                    SwitchListTile(
-                      secondary: const Icon(Icons.visibility_outlined),
-                      title: const Text('让浅脑用眼睛'),
-                      subtitle: eyes.enabled ? Text(eyes.status) : null,
-                      value: eyes.enabled,
-                      onChanged: eyes.setEnabled,
-                    ),
-                    SwitchListTile(
-                      secondary: const Icon(Icons.back_hand_outlined),
-                      title: const Text('手势触发动作'),
-                      value: eyes.gestureMotions,
-                      onChanged: eyes.enabled ? eyes.setGestureMotions : null,
-                    ),
-                    SwitchListTile(
-                      secondary: const Icon(Icons.image_search_outlined),
-                      title: const Text('看到新东西时仔细看'),
-                      value: eyes.autoLook && _budget.enabled,
-                      onChanged: eyes.enabled && _budget.enabled
-                          ? eyes.setAutoLook
-                          : null,
-                    ),
-                  ],
                 ),
               ),
             ],
