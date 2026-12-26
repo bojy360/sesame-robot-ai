@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'action_drawer.dart';
 import 'ble/battery_indicator.dart';
+import 'ble/ble_connect_page.dart';
 import 'brain/doodle.dart';
 import 'brain/mind_sheet.dart';
 import 'brain/mind_state.dart';
@@ -297,7 +298,29 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  void _toast(String message) => showToast(context, message);
+  Future<void> _openBle() async {
+    final connected = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => BleConnectPage(controller: _ble)),
+    );
+    if (connected == true && mounted) _toast('已连接');
+  }
+
+  void _toast(String message) {
+    if (message == connectFirst) {
+      final messenger = ScaffoldMessenger.of(context);
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(message),
+            action: SnackBarAction(label: '去连接', onPressed: _openBle),
+          ),
+        );
+      return;
+    }
+    showToast(context, message);
+  }
 
   static String _describe(Object error) =>
       error is StateError ? error.message : '$error';
@@ -601,6 +624,27 @@ class _HomePageState extends State<HomePage> {
                       tooltip: '表情',
                       icon: const Icon(Icons.sentiment_satisfied_alt_outlined),
                       onPressed: _pickFace,
+                    ),
+                  ),
+                  Positioned(
+                    top: Spacing.sm,
+                    left: 0,
+                    right: 0,
+                    child: Center(
+                      child: ListenableBuilder(
+                        listenable: _ble,
+                        builder: (context, _) => AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 200),
+                          child: _ble.connected || _ble.autoConnecting
+                              ? const SizedBox.shrink()
+                              : FilledButton.icon(
+                                  key: const ValueKey('ble-connect'),
+                                  onPressed: _openBle,
+                                  icon: const Icon(Icons.bluetooth, size: 18),
+                                  label: const Text('连接小蛛'),
+                                ),
+                        ),
+                      ),
                     ),
                   ),
                   Positioned(

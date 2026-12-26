@@ -163,7 +163,7 @@ class _BleConnectPageState extends State<BleConnectPage> {
               height: 320,
               child: EmptyState(
                 icon: Icons.bluetooth_searching,
-                text: _scanning ? '搜索中…' : '未找到机器人',
+                text: _scanning ? '搜索中…' : '未找到小蛛，请确认已开机',
                 busy: _scanning,
                 action: _scanning
                     ? null

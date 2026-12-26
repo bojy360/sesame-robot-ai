@@ -20,6 +20,7 @@ class BleRobotController extends ChangeNotifier {
   final _pending = <int, Completer<BleResponse>>{};
   bool _manualDisconnect = false;
   bool _autoConnecting = false;
+  bool _connecting = false;
   bool _disposed = false;
   Timer? _reconnectTimer;
   StreamSubscription<List<ScanResult>>? _autoScanSubscription;
@@ -88,7 +89,7 @@ class BleRobotController extends ChangeNotifier {
 
   BluetoothDevice? get device => _device;
   bool get connected => _device != null && _command != null;
-  bool get autoConnecting => _autoConnecting;
+  bool get autoConnecting => _autoConnecting || _connecting;
   bool get manualDisconnect => _manualDisconnect;
   Map<String, dynamic> get info => _info;
   String get deviceName {
@@ -163,75 +164,81 @@ class BleRobotController extends ChangeNotifier {
   Future<void> stopScan() => FlutterBluePlus.stopScan();
 
   Future<void> connect(BluetoothDevice device) async {
+    _connecting = true;
     cancelAutoConnect();
     _manualDisconnect = false;
-    await disconnect();
-    if (FlutterBluePlus.isScanningNow) await FlutterBluePlus.stopScan();
-    await device.connect(
-      license: License.nonprofit,
-      timeout: const Duration(seconds: 15),
-    );
     try {
-      if (Platform.isAndroid && device.mtuNow < SesameBle.minMtu) {
-        await device.requestMtu(247);
-      }
-      if (device.mtuNow < SesameBle.minMtu) {
-        throw StateError('蓝牙 MTU 过小（${device.mtuNow}），无法使用 Sesame 协议');
-      }
-      final services = await device.discoverServices();
-      final service = services
-          .where((s) => s.uuid == SesameBle.serviceUuid)
-          .firstOrNull;
-      if (service == null) {
-        throw StateError('未找到 Sesame 控制服务，请确认机器人已烧录支持 BLE 的固件');
-      }
-      BluetoothCharacteristic find(Guid uuid) =>
-          service.characteristics.firstWhere(
-            (c) => c.uuid == uuid,
-            orElse: () => throw StateError('固件缺少特征 $uuid，请更新固件'),
-          );
-      final command = find(SesameBle.commandUuid);
-      final event = find(SesameBle.eventUuid);
-      final infoCharacteristic = find(SesameBle.infoUuid);
-
-      final info = SesameBle.decode(await infoCharacteristic.read());
-      if (info['v'] != SesameBle.protocolVersion) {
-        throw StateError(
-          '协议版本不兼容：机器人 v${info['v']}，App v${SesameBle.protocolVersion}',
-        );
-      }
-
-      final eventSubscription = event.onValueReceived.listen(_onEvent);
-      device.cancelWhenDisconnected(eventSubscription);
-      await event.setNotifyValue(true);
-
-      _stateSubscription = device.connectionState.listen((state) {
-        if (state == BluetoothConnectionState.disconnected) {
-          _clear();
-          _scheduleReconnect();
-        }
-      });
-      final wifiService = services
-          .where((s) => s.uuid == SesameBle.wifiServiceUuid)
-          .firstOrNull;
-      _wifiRequest = wifiService?.characteristics
-          .where((c) => c.uuid == SesameBle.wifiRequestUuid)
-          .firstOrNull;
-      _wifiEvent = wifiService?.characteristics
-          .where((c) => c.uuid == SesameBle.wifiEventUuid)
-          .firstOrNull;
-      _device = device;
-      _command = command;
-      _info = info;
-      unawaited(
-        AppDatabase.shared
-            .setSetting(lastDeviceKey, device.remoteId.str)
-            .catchError((_) {}),
+      await disconnect();
+      if (FlutterBluePlus.isScanningNow) await FlutterBluePlus.stopScan();
+      await device.connect(
+        license: License.nonprofit,
+        timeout: const Duration(seconds: 15),
       );
-      notifyListeners();
-    } catch (_) {
-      await device.disconnect();
-      rethrow;
+      try {
+        if (Platform.isAndroid && device.mtuNow < SesameBle.minMtu) {
+          await device.requestMtu(247);
+        }
+        if (device.mtuNow < SesameBle.minMtu) {
+          throw StateError('蓝牙 MTU 过小（${device.mtuNow}），无法使用 Sesame 协议');
+        }
+        final services = await device.discoverServices();
+        final service = services
+            .where((s) => s.uuid == SesameBle.serviceUuid)
+            .firstOrNull;
+        if (service == null) {
+          throw StateError('未找到 Sesame 控制服务，请确认机器人已烧录支持 BLE 的固件');
+        }
+        BluetoothCharacteristic find(Guid uuid) =>
+            service.characteristics.firstWhere(
+              (c) => c.uuid == uuid,
+              orElse: () => throw StateError('固件缺少特征 $uuid，请更新固件'),
+            );
+        final command = find(SesameBle.commandUuid);
+        final event = find(SesameBle.eventUuid);
+        final infoCharacteristic = find(SesameBle.infoUuid);
+
+        final info = SesameBle.decode(await infoCharacteristic.read());
+        if (info['v'] != SesameBle.protocolVersion) {
+          throw StateError(
+            '协议版本不兼容：机器人 v${info['v']}，App v${SesameBle.protocolVersion}',
+          );
+        }
+
+        final eventSubscription = event.onValueReceived.listen(_onEvent);
+        device.cancelWhenDisconnected(eventSubscription);
+        await event.setNotifyValue(true);
+
+        _stateSubscription = device.connectionState.listen((state) {
+          if (state == BluetoothConnectionState.disconnected) {
+            _clear();
+            _scheduleReconnect();
+          }
+        });
+        final wifiService = services
+            .where((s) => s.uuid == SesameBle.wifiServiceUuid)
+            .firstOrNull;
+        _wifiRequest = wifiService?.characteristics
+            .where((c) => c.uuid == SesameBle.wifiRequestUuid)
+            .firstOrNull;
+        _wifiEvent = wifiService?.characteristics
+            .where((c) => c.uuid == SesameBle.wifiEventUuid)
+            .firstOrNull;
+        _device = device;
+        _command = command;
+        _info = info;
+        unawaited(
+          AppDatabase.shared
+              .setSetting(lastDeviceKey, device.remoteId.str)
+              .catchError((_) {}),
+        );
+        notifyListeners();
+      } catch (_) {
+        await device.disconnect();
+        rethrow;
+      }
+    } finally {
+      _connecting = false;
+      if (!_disposed) notifyListeners();
     }
   }
 
@@ -553,20 +560,27 @@ class BleRobotController extends ChangeNotifier {
   /// reconnects to it. On a fresh install (no saved device) it does nothing,
   /// so nearby robots owned by others are never connected by mistake.
   Future<void> tryAutoConnect() async {
-    if (_disposed || connected || _autoConnecting || _manualDisconnect) return;
+    if (_disposed ||
+        connected ||
+        _autoConnecting ||
+        _connecting ||
+        _manualDisconnect) {
+      return;
+    }
     _reconnectTimer?.cancel();
     _reconnectTimer = null;
-    String? lastId;
-    try {
-      lastId = await AppDatabase.shared.setting(lastDeviceKey);
-    } catch (_) {}
-    if (lastId == null || lastId.isEmpty) return;
-    if (!await _isReadySilently()) return;
-    if (_disposed || connected || _autoConnecting || _manualDisconnect) return;
-
+    // Mark autoConnecting synchronously before any await so the first frame
+    // does not flash the "连接小蛛" pill while we check the saved device.
     _autoConnecting = true;
-    notifyListeners();
     try {
+      String? lastId;
+      try {
+        lastId = await AppDatabase.shared.setting(lastDeviceKey);
+      } catch (_) {}
+      if (lastId == null || lastId.isEmpty) return;
+      if (!await _isReadySilently()) return;
+      if (_disposed || connected || _manualDisconnect) return;
+
       final picked = Completer<BluetoothDevice?>();
       _autoScanSubscription = FlutterBluePlus.onScanResults.listen((results) {
         if (picked.isCompleted) return;

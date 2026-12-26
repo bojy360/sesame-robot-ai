@@ -17,8 +17,10 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(const SesameApp(showModel: false));
+    await tester.pump();
     expect(find.widgetWithText(AppBar, '小蛛'), findsOneWidget);
     expect(find.byTooltip('连接蓝牙'), findsNothing);
+    expect(find.text('连接小蛛'), findsOneWidget);
     expect(find.byTooltip('摄像头'), findsNothing);
     expect(find.byType(NavigationBar), findsOneWidget);
     for (final tab in ['首页', '性格', '设置']) {
