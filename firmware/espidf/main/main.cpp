@@ -10,6 +10,7 @@
 #include "ble_controller.hpp"
 #include "motion_controller.hpp"
 #include "oled_display.hpp"
+#include "ota_updater.hpp"
 #include "power_monitor.hpp"
 #include "servo_controller.hpp"
 #include "web_controller.hpp"
@@ -22,6 +23,7 @@ extern "C" {
 #endif
 #include "esp_err.h"
 #include "esp_log.h"
+#include "esp_ota_ops.h"
 #include "freertos/FreeRTOS.h"
 #include "nvs_flash.h"
 #include "freertos/task.h"
@@ -36,6 +38,7 @@ sesame::GimbalController gimbal_controller(servo_controller);
 sesame::OledDisplay oled_display;
 sesame::FaceController face_controller(oled_display);
 sesame::ArtStore art_store;
+sesame::OtaUpdater ota_updater;
 sesame::MotionController motion_controller(servo_controller, face_controller, &art_store);
 sesame::WifiManager wifi_manager;
 sesame::CameraController camera_controller;
@@ -54,7 +57,7 @@ sesame::WebController web_controller(motion_controller, face_controller, servo_c
                                      power_monitor, kCameraLink);
 sesame::BleController ble_controller(motion_controller, face_controller, servo_controller,
                                      gimbal_controller, wifi_manager, power_monitor,
-                                     camera_screen, kCameraLink, &art_store);
+                                     camera_screen, kCameraLink, &art_store, &ota_updater);
 
 void PrintHelp() {
     std::puts(
@@ -370,6 +373,9 @@ extern "C" void app_main(void) {
     if (ble_error != ESP_OK) {
         ESP_LOGW(kLogTag, "BLE unavailable; serial control continues: %s",
                  esp_err_to_name(ble_error));
+    } else {
+        // Confirm the booted OTA image once core subsystems and BLE are up.
+        esp_ota_mark_app_valid_cancel_rollback();
     }
 
     ESP_LOGI(kLogTag,

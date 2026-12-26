@@ -26,6 +26,7 @@ UUID 基址为 `d9f8b3f0-2c1a-4d4e-9a40-17c3e531xxxx`，末 4 位为短 ID：
 | `0002` | Command | Write / Write Without Response | App 写入请求 JSON |
 | `0003` | Event | Read / Notify | 通知请求的响应和主动事件；Read 返回当前状态 |
 | `0004` | Info | Read | 设备信息与协议版本 |
+| `0005` | OTA Data | Write Without Response | 固件升级二进制分片：`[offset:u32 LE][payload]`，不返回通知 |
 
 Wi-Fi 配网是**独立的 GATT 服务**（见下文「Wi-Fi 配网服务」），不复用控制服务的特征；能力通过 Info 的 `caps` 声明。
 
@@ -68,6 +69,10 @@ Wi-Fi 配网是**独立的 GATT 服务**（见下文「Wi-Fi 配网服务」）�
 | `art.begin` | `size`、`crc` | 开始原子上传新的 `SART` v1 像素画图库（写入临时文件），`size` 为总字节数（最大 128 KB），`crc` 为 body 部分的标准 CRC32 |
 | `art.write` | `at`、`data` | 顺序写入图库分片：`at` 为字节偏移，`data` 为 base64 编码字节（1–90 字节） |
 | `art.commit` | — | 校验已写入临时文件的长度与 CRC32 后原子替换生效，自由模式下固件会按一定概率停下并在彩屏上逐笔画出其中一幅，返回 `ver`、`count`、`crc` |
+| `ota.begin` | `size`、`crc` | 开始离线蓝牙固件升级（仅 `ota` 能力）：停止运动并准备写入备用 OTA 分区，`size` 为镜像字节数，`crc` 为标准 CRC32；响应带 `window`（推荐同步窗口字节数，默认 `8192`） |
+| `ota.sync` | — | 查询固件已连续写入的字节偏移，返回 `written`（字节数）与 `active`（会话是否有效）；App 每发送一个窗口的 `0005` 二进制分片后调用一次，若发生丢包则从 `written` 处重发 |
+| `ota.commit` | — | 校验总长度与 CRC32 后切换启动分区并约 500 ms 后重启；新固件在 BLE 启动后调用 `esp_ota_mark_app_valid_cancel_rollback()`，启动失败时由 bootloader 自动回滚 |
+| `ota.abort` | — | 中止当前固件升级会话并丢弃未提交数据（BLE 断连时固件也会自动中止） |
 | `battery` | — | 读取电池和充电芯片状态（仅 `battery` 能力），见下文 |
 | `ping` | — | 连通性测试 |
 
@@ -94,6 +99,9 @@ Wi-Fi 配网是**独立的 GATT 服务**（见下文「Wi-Fi 配网服务」）�
 | `driver_unavailable` | 舵机 PWM 驱动初始化失败 |
 | `battery_low` | 电池电量过低，舵机已关闭，运动命令（`stop`、`off` 除外）、`wiggle` 和 `gimbal` 一律拒绝，充电后自动恢复 |
 | `battery_unavailable` | 主板上没有 BQ25798 充电芯片（`battery` 请求） |
+| `ota_failed` | 固件升级写入或切换分区失败 |
+| `crc_mismatch` | `ota.commit` 校验 CRC32 不一致 |
+| `size_mismatch` | `ota.commit` 校验已写入长度与 `size` 不一致 |
 
 `selftest` 响应：
 
@@ -174,7 +182,7 @@ SG90 舵机没有反馈信号，`selftest` 无法判断舵机是否插好或损�
 {"v":1,"name":"Sesame-A1B2","model":"sesame","fw":"589da6a","caps":["control","status","selftest","joints","wifi","notice","gimbal","canvas","roam","faceStyle"]}
 ```
 
-`caps` 列出固件支持的能力，App 据此决定显示哪些功能（`notice`：支持 `notice` / `notice.show` 提示屏；`gimbal`：支持摄像头云台；`canvas`：屏幕可同步显示 16×16 像素画，240×240 彩屏铺满整屏显示原色，128×64 OLED 居中显示 64×64 单色版；`roam`：支持 `roam` 固件端自主自由模式；`art`：彩屏固件支持通过 `art.*` 同步 16×16 彩色像素画图库到 SPIFFS 并在自由模式中离线逐笔播放；`faceStyle`：屏幕为 240×240 彩屏，可用 `face.style` 切换彩色表情，OLED 固件不声明；`camScreen`：支持 `cam.screen` 将摄像头画面投屏到 240×240 彩屏，OLED 固件不声明；`battery`：主板有 BQ25798 充电芯片，支持 `battery` 请求和事件）。
+`caps` 列出固件支持的能力，App 据此决定显示哪些功能（`notice`：支持 `notice` / `notice.show` 提示屏；`gimbal`：支持摄像头云台；`canvas`：屏幕可同步显示 16×16 像素画，240×240 彩屏铺满整屏显示原色，128×64 OLED 居中显示 64×64 单色版；`roam`：支持 `roam` 固件端自主自由模式；`art`：彩屏固件支持通过 `art.*` 同步 16×16 彩色像素画图库到 SPIFFS 并在自由模式中离线逐笔播放；`ota`：支持通过 `ota.*` 与 `0005` 特征进行离线蓝牙固件升级；`faceStyle`：屏幕为 240×240 彩屏，可用 `face.style` 切换彩色表情，OLED 固件不声明；`camScreen`：支持 `cam.screen` 将摄像头画面投屏到 240×240 彩屏，OLED 固件不声明；`battery`：主板有 BQ25798 充电芯片，支持 `battery` 请求和事件）。
 
 ## Wi-Fi 配网服务
 

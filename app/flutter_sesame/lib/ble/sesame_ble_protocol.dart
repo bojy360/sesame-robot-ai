@@ -34,6 +34,7 @@ class SesameBle {
   static final commandUuid = Guid('d9f8b3f0-2c1a-4d4e-9a40-17c3e5310002');
   static final eventUuid = Guid('d9f8b3f0-2c1a-4d4e-9a40-17c3e5310003');
   static final infoUuid = Guid('d9f8b3f0-2c1a-4d4e-9a40-17c3e5310004');
+  static final otaDataUuid = Guid('d9f8b3f0-2c1a-4d4e-9a40-17c3e5310005');
 
   /// Wi-Fi provisioning service; every access needs an encrypted,
   /// passkey-authenticated (bonded) link.
@@ -131,6 +132,9 @@ class SesameBle {
     'camera_offline' => '摄像头模块未上线',
     'battery_low' => '电量过低，请先充电',
     'battery_unavailable' => '这块主板没有电量芯片',
+    'ota_failed' => '固件写入失败',
+    'crc_mismatch' => '固件校验失败',
+    'size_mismatch' => '固件传输不完整',
     'invalid_credentials' => 'Wi-Fi 名称或密码格式不正确（密码需 8–63 位，开放网络留空）',
     _ => '未知错误：$code',
   };

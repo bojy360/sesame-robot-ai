@@ -11,6 +11,7 @@
 #include "face_controller.hpp"
 #include "gimbal_controller.hpp"
 #include "motion_controller.hpp"
+#include "ota_updater.hpp"
 #include "power_monitor.hpp"
 #include "servo_controller.hpp"
 #include "wifi_manager.hpp"
@@ -33,10 +34,10 @@ public:
     BleController(MotionController& motion, FaceController& faces, ServoController& servos,
                   GimbalController& gimbal, WifiManager& wifi, PowerMonitor& power,
                   CameraScreen& camera_screen, CameraLink* camera_link = nullptr,
-                  ArtStore* art_store = nullptr)
+                  ArtStore* art_store = nullptr, OtaUpdater* ota = nullptr)
         : motion_(motion), faces_(faces), servos_(servos), gimbal_(gimbal), wifi_(wifi),
           power_(power), camera_screen_(camera_screen), camera_link_(camera_link),
-          art_store_(art_store) {}
+          art_store_(art_store), ota_(ota) {}
 
     esp_err_t Start();
 
@@ -59,6 +60,9 @@ public:
                       char* response, size_t response_size);
     void HandleArt(const char* op, const char* request, bool has_id, uint32_t id,
                    char* response, size_t response_size);
+    void HandleOta(const char* op, const char* request, bool has_id, uint32_t id,
+                   char* response, size_t response_size);
+    void HandleOtaData(const uint8_t* data, size_t length);
 
     // Camera gimbal: absolute `pan`/`tilt`, relative `dpan`/`dtilt` and
     // speeds `vpan`/`vtilt`.
@@ -86,6 +90,7 @@ private:
     // ESP32-CAM camera module; null when the OV2640 is wired to this board.
     CameraLink* camera_link_;
     ArtStore* art_store_;
+    OtaUpdater* ota_;
     std::array<int, kJointCount> published_angles_{};
     static constexpr int64_t kBatteryRefreshUs = 10 * 1000 * 1000;
     PowerStatus published_power_{};

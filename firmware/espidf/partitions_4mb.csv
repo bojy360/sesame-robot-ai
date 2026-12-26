@@ -1,7 +1,9 @@
-# ESP32-S3 SuperMini (4 MB flash). No OTA slots: the firmware does not use OTA
-# yet, and two OTA slots would leave under 2 MB per image.
+# ESP32-S3 SuperMini (4 MB flash) with dual OTA slots for safe BLE rollback
+# updates, plus a 320 KB SPIFFS partition for synced pixel artworks.
 # Name,   Type, SubType, Offset,   Size,     Flags
-nvs,      data, nvs,     0x9000,   0x6000,
+nvs,      data, nvs,     0x9000,   0x4000,
+otadata,  data, ota,     0xd000,   0x2000,
 phy_init, data, phy,     0xf000,   0x1000,
-factory,  app,  factory, 0x10000,  3M,
-storage,  data, spiffs,  0x310000, 0xf0000,
+ota_0,    app,  ota_0,   0x10000,  0x1D0000,
+ota_1,    app,  ota_1,   0x1E0000, 0x1D0000,
+storage,  data, spiffs,  0x3B0000, 0x50000,

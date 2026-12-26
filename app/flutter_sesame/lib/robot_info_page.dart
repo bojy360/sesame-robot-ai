@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -9,6 +11,8 @@ import 'ble/sesame_ble_protocol.dart';
 import 'camera/camera_ota.dart';
 import 'camera/camera_ota_page.dart';
 import 'camera/camera_stream_page.dart';
+import 'ota/robot_ota.dart';
+import 'ota/robot_ota_page.dart';
 import 'settings/robot_mode.dart';
 import 'ui/ui.dart';
 
@@ -39,6 +43,7 @@ class _RobotInfoPageState extends State<RobotInfoPage> {
     super.initState();
     _wasConnected = _ble.connected;
     _ble.addListener(_onBleChanged);
+    unawaited(RobotOtaStore.shared.load());
     if (_ble.connected) {
       _refresh();
       _refreshBattery();
@@ -91,6 +96,26 @@ class _RobotInfoPageState extends State<RobotInfoPage> {
   void _copyIp(String ip) {
     Clipboard.setData(ClipboardData(text: ip));
     showToast(context, '已复制');
+  }
+
+  Future<void> _confirmRobotOta(BundledFirmwareInfo bundled) async {
+    final current = _ble.firmwareVersion ?? '';
+    final notes = bundled.notes.isNotEmpty ? '\n${bundled.notes}' : '';
+    final ok = await confirmAction(
+      context,
+      title: '升级固件？',
+      message:
+          '版本 v$current → v${bundled.version}$notes\n\n升级期间请保持电量充足，勿关闭 App 或断电',
+      confirm: '立即升级',
+    );
+    if (!ok || !mounted) return;
+    await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            RobotOtaPage(ble: _ble, target: bundled, currentVersion: current),
+      ),
+    );
   }
 
   @override
@@ -154,6 +179,34 @@ class _RobotInfoPageState extends State<RobotInfoPage> {
                   )
                 : null,
           ),
+          if (connected && _ble.supportsOta)
+            ListenableBuilder(
+              listenable: RobotOtaStore.shared,
+              builder: (context, _) {
+                final bundled = RobotOtaStore.shared.info;
+                final hasUpdate = RobotOtaStore.shared.hasUpdate(_ble);
+                final current = _ble.firmwareVersion ?? '';
+                return ListTile(
+                  leading: Badge(
+                    isLabelVisible: hasUpdate,
+                    child: const Icon(Icons.system_update_outlined),
+                  ),
+                  title: const Text('固件升级'),
+                  trailing: hasUpdate && bundled != null
+                      ? Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text('v$current → v${bundled.version}'),
+                            chevron,
+                          ],
+                        )
+                      : const Text('已是最新'),
+                  onTap: hasUpdate && bundled != null
+                      ? () => _confirmRobotOta(bundled)
+                      : null,
+                );
+              },
+            ),
           if (connected && _ble.supportsArt)
             ListenableBuilder(
               listenable: ArtSync.shared,

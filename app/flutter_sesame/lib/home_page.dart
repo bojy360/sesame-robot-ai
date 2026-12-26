@@ -19,6 +19,7 @@ import 'camera/camera_popover.dart';
 import 'face_library.dart';
 import 'data/app_database.dart';
 import 'house/robot_house.dart';
+import 'ota/robot_ota.dart';
 import 'robot_info_page.dart';
 import 'robot_model_view.dart';
 import 'robot_pose.dart';
@@ -125,6 +126,7 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     _ble.addListener(_onBleChanged);
     RobotModeStore.shared.addListener(_onModeChanged);
+    unawaited(RobotOtaStore.shared.load());
     HouseStore.room.load();
     HouseStore.forest.load();
     HouseStore.lake.load();
@@ -600,12 +602,18 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
           ),
-          IconButton(
-            tooltip: '机器人信息',
-            icon: const Icon(Icons.info_outline),
-            onPressed: () => Navigator.push<void>(
-              context,
-              MaterialPageRoute(builder: (_) => RobotInfoPage(ble: _ble)),
+          ListenableBuilder(
+            listenable: Listenable.merge([_ble, RobotOtaStore.shared]),
+            builder: (context, _) => IconButton(
+              tooltip: '机器人信息',
+              icon: Badge(
+                isLabelVisible: RobotOtaStore.shared.hasUpdate(_ble),
+                child: const Icon(Icons.info_outline),
+              ),
+              onPressed: () => Navigator.push<void>(
+                context,
+                MaterialPageRoute(builder: (_) => RobotInfoPage(ble: _ble)),
+              ),
             ),
           ),
         ],

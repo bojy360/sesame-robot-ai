@@ -73,6 +73,7 @@ flutter:
     - assets/models/sesame_robot_gimbal.glb
     - assets/viewer/
     - assets/motions/motions.json
+    - assets/firmware/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

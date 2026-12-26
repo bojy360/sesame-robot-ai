@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
@@ -16,6 +17,7 @@ class BleRobotController extends ChangeNotifier {
 
   BluetoothDevice? _device;
   BluetoothCharacteristic? _command;
+  BluetoothCharacteristic? _otaData;
   Map<String, dynamic> _info = const {};
   StreamSubscription<BluetoothConnectionState>? _stateSubscription;
   final _pending = <int, Completer<BleResponse>>{};
@@ -72,6 +74,22 @@ class BleRobotController extends ChangeNotifier {
   /// gallery (`art` capability).
   bool get supportsArt =>
       (_info['caps'] as List<dynamic>? ?? const []).contains('art');
+
+  /// Whether the firmware supports offline BLE OTA updates (`ota` capability
+  /// and binary data characteristic `0005`).
+  bool get supportsOta =>
+      _otaData != null &&
+      (_info['caps'] as List<dynamic>? ?? const []).contains('ota');
+
+  /// Current firmware version reported in BLE Info (`fw` field).
+  String? get firmwareVersion => _info['fw'] as String?;
+
+  /// Maximum payload bytes per OTA binary packet (excluding the 4-byte offset
+  /// header and 3-byte ATT header).
+  int get otaMaxChunkBytes {
+    final mtu = _device?.mtuNow ?? SesameBle.minMtu;
+    return max(20, min(512, mtu - 3 - 4));
+  }
 
   /// Whether the robot is currently in autonomous roam mode.
   final roam = ValueNotifier<bool>(false);
@@ -202,6 +220,9 @@ class BleRobotController extends ChangeNotifier {
         final command = find(SesameBle.commandUuid);
         final event = find(SesameBle.eventUuid);
         final infoCharacteristic = find(SesameBle.infoUuid);
+        final otaData = service.characteristics
+            .where((c) => c.uuid == SesameBle.otaDataUuid)
+            .firstOrNull;
 
         final info = SesameBle.decode(await infoCharacteristic.read());
         if (info['v'] != SesameBle.protocolVersion) {
@@ -231,6 +252,7 @@ class BleRobotController extends ChangeNotifier {
             .firstOrNull;
         _device = device;
         _command = command;
+        _otaData = otaData;
         _info = info;
         unawaited(
           AppDatabase.shared
@@ -415,6 +437,57 @@ class BleRobotController extends ChangeNotifier {
 
   /// Validates CRC32 and atomically activates the uploaded art pack.
   Future<void> artCommit() => request('art.commit');
+
+  /// Starts a BLE firmware OTA session; returns the firmware's recommended
+  /// window size in bytes between `ota.sync` checkpoints.
+  Future<int> otaBegin({required int size, required int crc}) async {
+    final command = _command;
+    if (command == null) throw StateError('蓝牙机器人未连接');
+    final data = (await _send(command, 'ota.begin', {
+      'size': size,
+      'crc': crc,
+    }, timeout: const Duration(seconds: 15))).data;
+    return (data['window'] as num?)?.toInt() ?? 8192;
+  }
+
+  /// Writes one binary OTA packet (`[offset:u32 LE][payload]`) over `0005`
+  /// without response.
+  Future<void> otaWritePacket(Uint8List packet) async {
+    final channel = _otaData;
+    if (channel == null) throw StateError('当前固件不支持蓝牙升级');
+    await channel.write(packet, withoutResponse: true);
+  }
+
+  /// Queries how many contiguous bytes the firmware has written so far.
+  Future<({int written, bool active})> otaSync() async {
+    final command = _command;
+    if (command == null) throw StateError('蓝牙机器人未连接');
+    final data = (await _send(
+      command,
+      'ota.sync',
+      const {},
+      timeout: const Duration(seconds: 5),
+    )).data;
+    return (
+      written: (data['written'] as num?)?.toInt() ?? 0,
+      active: data['active'] == true,
+    );
+  }
+
+  /// Verifies CRC32, switches the boot partition, and triggers a reboot.
+  Future<void> otaCommit() async {
+    final command = _command;
+    if (command == null) throw StateError('蓝牙机器人未连接');
+    await _send(
+      command,
+      'ota.commit',
+      const {},
+      timeout: const Duration(seconds: 10),
+    );
+  }
+
+  /// Aborts the current OTA session on the firmware.
+  Future<void> otaAbort() => request('ota.abort');
 
   /// Starts a new picture on the robot's screen, filled with [background]
   /// (RGB, no alpha). The canvas stays up while it is painted.
@@ -714,6 +787,7 @@ class BleRobotController extends ChangeNotifier {
     _stateSubscription = null;
     _device = null;
     _command = null;
+    _otaData = null;
     _info = const {};
     jointAngles.value = null;
     battery.value = null;

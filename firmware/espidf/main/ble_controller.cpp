@@ -69,11 +69,12 @@ const ble_uuid128_t kServiceUuid = SESAME_UUID(0x0001);
 const ble_uuid128_t kCommandUuid = SESAME_UUID(0x0002);
 const ble_uuid128_t kEventUuid = SESAME_UUID(0x0003);
 const ble_uuid128_t kInfoUuid = SESAME_UUID(0x0004);
+const ble_uuid128_t kOtaDataUuid = SESAME_UUID(0x0005);
 const ble_uuid128_t kWifiServiceUuid = SESAME_UUID(0x0010);
 const ble_uuid128_t kWifiRequestUuid = SESAME_UUID(0x0011);
 const ble_uuid128_t kWifiEventUuid = SESAME_UUID(0x0012);
 
-ble_gatt_chr_def g_characteristics[4];
+ble_gatt_chr_def g_characteristics[5];
 ble_gatt_chr_def g_wifi_characteristics[3];
 ble_gatt_svc_def g_services[3];
 
@@ -132,9 +133,24 @@ int InfoAccess(uint16_t, uint16_t, ble_gatt_access_ctxt* context, void*) {
     if (context->op != BLE_GATT_ACCESS_OP_READ_CHR || g_controller == nullptr) {
         return BLE_ATT_ERR_UNLIKELY;
     }
-    char info[220];
+    char info[240];
     g_controller->BuildInfo(info, sizeof(info));
     return AppendText(context->om, info);
+}
+
+int OtaDataAccess(uint16_t, uint16_t, ble_gatt_access_ctxt* context, void*) {
+    if (context->op != BLE_GATT_ACCESS_OP_WRITE_CHR || g_controller == nullptr) {
+        return BLE_ATT_ERR_UNLIKELY;
+    }
+    const uint16_t length = OS_MBUF_PKTLEN(context->om);
+    // Static buffer avoids putting 516 bytes on the NimBLE host task stack.
+    static uint8_t packet[516];
+    if (length <= 4 || length > sizeof(packet)) return BLE_ATT_ERR_INVALID_ATTR_VALUE_LEN;
+    if (ble_hs_mbuf_to_flat(context->om, packet, length, nullptr) != 0) {
+        return BLE_ATT_ERR_UNLIKELY;
+    }
+    g_controller->HandleOtaData(packet, length);
+    return 0;
 }
 
 int WifiRequestAccess(uint16_t, uint16_t, ble_gatt_access_ctxt* context, void*) {
@@ -179,6 +195,9 @@ void BuildGattTable() {
     g_characteristics[2].uuid = &kInfoUuid.u;
     g_characteristics[2].access_cb = InfoAccess;
     g_characteristics[2].flags = BLE_GATT_CHR_F_READ;
+    g_characteristics[3].uuid = &kOtaDataUuid.u;
+    g_characteristics[3].access_cb = OtaDataAccess;
+    g_characteristics[3].flags = BLE_GATT_CHR_F_WRITE_NO_RSP;
     g_services[0].type = BLE_GATT_SVC_TYPE_PRIMARY;
     g_services[0].uuid = &kServiceUuid.u;
     g_services[0].characteristics = g_characteristics;
@@ -485,6 +504,7 @@ void BleController::StopMotion() {
     // A held gimbal arrow must not keep turning after the link drops.
     gimbal_.Halt();
     if (art_store_ != nullptr) art_store_->AbortWrite();
+    if (ota_ != nullptr) ota_->Abort();
 }
 
 void BleController::BuildStatus(char* output, size_t output_size) const {
@@ -497,14 +517,16 @@ void BleController::BuildStatus(char* output, size_t output_size) const {
 
 void BleController::BuildInfo(char* output, size_t output_size) const {
     const bool has_art = art_store_ != nullptr && art_store_->ready();
+    const bool has_ota = ota_ != nullptr && ota_->supported();
     snprintf(output, output_size,
              "{\"v\":%u,\"name\":\"%s\",\"model\":\"sesame\",\"fw\":\"%.24s\","
              "\"caps\":[\"control\",\"status\",\"selftest\",\"joints\",\"wifi\",\"notice\","
-             "\"gimbal\",\"canvas\",\"roam\"%s%s%s%s]}",
+             "\"gimbal\",\"canvas\",\"roam\"%s%s%s%s%s]}",
              kProtocolVersion, g_device_name, esp_app_get_description()->version,
              FaceController::SupportsColor() ? ",\"faceStyle\"" : "",
              CameraScreen::supported() ? ",\"camScreen\"" : "",
              has_art ? ",\"art\"" : "",
+             has_ota ? ",\"ota\"" : "",
              power_.present() ? ",\"battery\"" : "");
 }
 
@@ -600,6 +622,10 @@ void BleController::HandleRequest(const char* request, char* response, size_t re
     }
     if (strncmp(op, "art.", 4) == 0) {
         HandleArt(op, request, has_id, id, response, response_size);
+        return;
+    }
+    if (strncmp(op, "ota.", 4) == 0) {
+        HandleOta(op, request, has_id, id, response, response_size);
         return;
     }
     if (strcmp(op, "gimbal") == 0) {
@@ -795,6 +821,62 @@ void BleController::HandleArt(const char* op, const char* request, bool has_id, 
         return;
     }
     WriteResponse(response, response_size, has_id, id, false, "unsupported_op");
+}
+
+void BleController::HandleOta(const char* op, const char* request, bool has_id, uint32_t id,
+                              char* response, size_t response_size) {
+    if (ota_ == nullptr || !ota_->supported()) {
+        WriteResponse(response, response_size, has_id, id, false, "unsupported_op");
+        return;
+    }
+    if (strcmp(op, "ota.begin") == 0) {
+        uint32_t size = 0;
+        uint32_t crc = 0;
+        if (!ExtractJsonUint(request, "size", &size) || !ExtractJsonUint(request, "crc", &crc)) {
+            WriteResponse(response, response_size, has_id, id, false, "bad_request");
+            return;
+        }
+        // Halt motion and gimbal so servos stay still while writing flash.
+        motion_.Submit({MotionCommand::Stop, Joint::R1, 90});
+        gimbal_.Halt();
+        const esp_err_t err = ota_->Begin(size, crc);
+        if (err != ESP_OK) {
+            WriteResponse(response, response_size, has_id, id, false,
+                          err == ESP_ERR_INVALID_SIZE ? "bad_request" : "ota_failed");
+            return;
+        }
+        WriteResponse(response, response_size, has_id, id, true, nullptr, ",\"window\":8192");
+        return;
+    }
+    if (strcmp(op, "ota.sync") == 0) {
+        char extra[48];
+        snprintf(extra, sizeof(extra), ",\"written\":%lu,\"active\":%s",
+                 static_cast<unsigned long>(ota_->written()), ota_->active() ? "true" : "false");
+        WriteResponse(response, response_size, has_id, id, true, nullptr, extra);
+        return;
+    }
+    if (strcmp(op, "ota.commit") == 0) {
+        const esp_err_t err = ota_->Commit();
+        if (err != ESP_OK) {
+            const char* reason = "ota_failed";
+            if (err == ESP_ERR_INVALID_CRC) reason = "crc_mismatch";
+            else if (err == ESP_ERR_INVALID_SIZE) reason = "size_mismatch";
+            WriteResponse(response, response_size, has_id, id, false, reason);
+            return;
+        }
+        WriteResponse(response, response_size, has_id, id, true, nullptr);
+        return;
+    }
+    if (strcmp(op, "ota.abort") == 0) {
+        ota_->Abort();
+        WriteResponse(response, response_size, has_id, id, true, nullptr);
+        return;
+    }
+    WriteResponse(response, response_size, has_id, id, false, "unsupported_op");
+}
+
+void BleController::HandleOtaData(const uint8_t* data, size_t length) {
+    if (ota_ != nullptr) ota_->WritePacket(data, length);
 }
 
 void BleController::HandleNotice(const char* op, const char* request, bool has_id, uint32_t id,
