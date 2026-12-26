@@ -98,6 +98,14 @@ class _RobotInfoPageState extends State<RobotInfoPage> {
     showToast(context, '已复制');
   }
 
+  static String _formatVersion(String version) {
+    final trimmed = version.trim();
+    if (trimmed.isEmpty) return '';
+    return trimmed.startsWith('v') || trimmed.startsWith('V')
+        ? trimmed
+        : 'v$trimmed';
+  }
+
   Future<void> _confirmRobotOta(BundledFirmwareInfo bundled) async {
     final current = _ble.firmwareVersion ?? '';
     final notes = bundled.notes.isNotEmpty ? '\n${bundled.notes}' : '';
@@ -105,7 +113,7 @@ class _RobotInfoPageState extends State<RobotInfoPage> {
       context,
       title: '升级固件？',
       message:
-          '版本 v$current → v${bundled.version}$notes\n\n升级期间请保持电量充足，勿关闭 App 或断电',
+          '版本 ${_formatVersion(current)} → ${_formatVersion(bundled.version)}$notes\n\n升级期间请保持电量充足，勿关闭 App 或断电',
       confirm: '立即升级',
     );
     if (!ok || !mounted) return;
@@ -196,11 +204,17 @@ class _RobotInfoPageState extends State<RobotInfoPage> {
                       ? Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text('v$current → v${bundled.version}'),
+                            Text(
+                              '${_formatVersion(current)} → ${_formatVersion(bundled.version)}',
+                            ),
                             chevron,
                           ],
                         )
-                      : const Text('已是最新'),
+                      : Text(
+                          current.isNotEmpty
+                              ? '${_formatVersion(current)} · 已是最新'
+                              : '已是最新',
+                        ),
                   onTap: hasUpdate && bundled != null
                       ? () => _confirmRobotOta(bundled)
                       : null,
