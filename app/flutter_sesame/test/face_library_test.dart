@@ -19,8 +19,11 @@ void main() {
   });
 
   test('every picker face exists and has a label', () {
+    expect(pickerFaces.first, 'clock');
     for (final face in pickerFaces) {
-      expect(library.faces, contains(face));
+      if (face != 'clock') {
+        expect(library.faces, contains(face));
+      }
       expect(robotLabel(face), isNot(face), reason: '$face has no label');
     }
   });

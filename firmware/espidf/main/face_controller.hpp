@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <mutex>
 
+#include "clock_face.hpp"
 #include "color_face.hpp"
 #include "oled_display.hpp"
 
@@ -67,6 +68,9 @@ public:
     // Switches the face set, saves it in NVS and redraws the current face.
     // Notices, the canvas and the passkey are not affected.
     esp_err_t SetStyle(FaceStyle style);
+    bool clock_mode() const { return clock_mode_.load(); }
+    // Enables or disables persistent desk-clock mode (saved in NVS).
+    esp_err_t SetClockMode(bool on);
     bool HasFace(const char* name) const;
     const char* CurrentFaceName() const;
     bool IsIdle() const;
@@ -77,7 +81,7 @@ public:
     bool ready() const { return display_.ready() && queue_ != nullptr; }
 
 private:
-    enum class RequestType : uint8_t { SetFace, Idle, Passkey, Notice, Canvas, Restyle, Hold };
+    enum class RequestType : uint8_t { SetFace, Idle, Clock, Passkey, Notice, Canvas, Restyle, Hold };
     struct Request {
         RequestType type = RequestType::SetFace;
         FaceAnimationMode mode = FaceAnimationMode::Loop;
@@ -93,7 +97,9 @@ private:
     const colorface::Look* ColorLook(const char* name) const;
     // Advances the animation and redraws what changed (everything if `full`).
     void DrawColorFrame(bool full);
+    void DrawClockFrame();
     static void FillColor(void* context, int x0, int y0, int x1, int y1, uint16_t* pixels);
+    static void FillClock(void* context, int x0, int y0, int x1, int y1, uint16_t* pixels);
 
     OledDisplay& display_;
     QueueHandle_t queue_ = nullptr;
@@ -112,9 +118,11 @@ private:
     uint32_t canvas_background_ = 0;
 
     std::atomic<FaceStyle> style_{FaceStyle::Classic};
+    std::atomic<bool> clock_mode_{false};
     std::atomic<uint32_t> external_seq_{0};
     // Owned by the face task.
     colorface::Animator animator_{esp_random};
+    ClockFace clock_face_;
     colorface::Rect last_bounds_;
     int64_t last_frame_us_ = 0;
     // Frame statistics, logged every 10 s.

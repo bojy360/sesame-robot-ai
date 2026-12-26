@@ -73,6 +73,7 @@ Wi-Fi 配网是**独立的 GATT 服务**（见下文「Wi-Fi 配网服务」）�
 | `ota.sync` | — | 查询固件已连续写入的字节偏移，返回 `written`（字节数）与 `active`（会话是否有效）；App 每发送一个窗口的 `0005` 二进制分片后调用一次，若发生丢包则从 `written` 处重发 |
 | `ota.commit` | — | 校验总长度与 CRC32 后切换启动分区并约 500 ms 后重启；新固件在 BLE 启动后调用 `esp_ota_mark_app_valid_cancel_rollback()`，启动失败时由 bootloader 自动回滚 |
 | `ota.abort` | — | 中止当前固件升级会话并丢弃未提交数据（BLE 断连时固件也会自动中止） |
+| `time.sync` | `ts`、`tz`（可选） | 同步设备系统时间（仅 `clock` 能力）：`ts` 为当前 Unix 秒级时间戳，`tz` 为本地时区相对 UTC 的偏移秒数（如东八区 `28800`，保存在 NVS 供 Wi-Fi SNTP 复用） |
 | `battery` | — | 读取电池和充电芯片状态（仅 `battery` 能力），见下文 |
 | `ping` | — | 连通性测试 |
 
@@ -182,7 +183,7 @@ SG90 舵机没有反馈信号，`selftest` 无法判断舵机是否插好或损�
 {"v":1,"name":"Sesame-A1B2","model":"sesame","fw":"589da6a","caps":["control","status","selftest","joints","wifi","notice","gimbal","canvas","roam","faceStyle"]}
 ```
 
-`caps` 列出固件支持的能力，App 据此决定显示哪些功能（`notice`：支持 `notice` / `notice.show` 提示屏；`gimbal`：支持摄像头云台；`canvas`：屏幕可同步显示 16×16 像素画，240×240 彩屏铺满整屏显示原色，128×64 OLED 居中显示 64×64 单色版；`roam`：支持 `roam` 固件端自主自由模式；`art`：彩屏固件支持通过 `art.*` 同步 16×16 彩色像素画图库到 SPIFFS 并在自由模式中离线逐笔播放；`ota`：支持通过 `ota.*` 与 `0005` 特征进行离线蓝牙固件升级；`faceStyle`：屏幕为 240×240 彩屏，可用 `face.style` 切换彩色表情，OLED 固件不声明；`camScreen`：支持 `cam.screen` 将摄像头画面投屏到 240×240 彩屏，OLED 固件不声明；`battery`：主板有 BQ25798 充电芯片，支持 `battery` 请求和事件）。
+`caps` 列出固件支持的能力，App 据此决定显示哪些功能（`notice`：支持 `notice` / `notice.show` 提示屏；`gimbal`：支持摄像头云台；`canvas`：屏幕可同步显示 16×16 像素画，240×240 彩屏铺满整屏显示原色，128×64 OLED 居中显示 64×64 单色版；`roam`：支持 `roam` 固件端自主自由模式；`art`：彩屏固件支持通过 `art.*` 同步 16×16 彩色像素画图库到 SPIFFS 并在自由模式中离线逐笔播放；`ota`：支持通过 `ota.*` 与 `0005` 特征进行离线蓝牙固件升级；`clock`：支持 `clock` 桌面时钟表情（持久化在 NVS，动作结束后自动返回时钟）及 `time.sync` 蓝牙校时；`faceStyle`：屏幕为 240×240 彩屏，可用 `face.style` 切换彩色表情，OLED 固件不声明；`camScreen`：支持 `cam.screen` 将摄像头画面投屏到 240×240 彩屏，OLED 固件不声明；`battery`：主板有 BQ25798 充电芯片，支持 `battery` 请求和事件）。
 
 ## Wi-Fi 配网服务
 

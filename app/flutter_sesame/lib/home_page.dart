@@ -207,6 +207,9 @@ class _HomePageState extends State<HomePage> {
       if (_ble.supportsRoam) {
         unawaited(_ble.refreshRoam().catchError((_) => false));
       }
+      if (_ble.supportsClock) {
+        unawaited(_ble.syncTime().catchError((_) {}));
+      }
       if (_ble.supportsArt) {
         unawaited(ArtSync.shared.syncIfNeeded(_ble));
       }
@@ -332,7 +335,14 @@ class _HomePageState extends State<HomePage> {
       _toast('未连接，仅预览');
       return;
     }
+    if (face == 'clock' && !_ble.supportsClock) {
+      _toast('固件不支持时钟，请先升级固件');
+      return;
+    }
     try {
+      if (face == 'clock') {
+        await _ble.syncTime();
+      }
       await _ble.control(face: face);
       if (mounted) setState(() => _face = face);
       _brain.note(

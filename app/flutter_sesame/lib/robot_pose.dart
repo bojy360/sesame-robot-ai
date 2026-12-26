@@ -37,6 +37,7 @@ String robotLabel(String name) =>
       'stand': '站立',
       'walk': '走路',
       'rest': '休息',
+      'clock': '时钟',
       'idle': '待机',
       'happy': '开心',
       'love': '喜爱',

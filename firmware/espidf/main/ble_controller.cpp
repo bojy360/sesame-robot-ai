@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <cstring>
 
+#include "clock_face.hpp"
 #include "json_fields.hpp"
 
 extern "C" {
@@ -521,9 +522,10 @@ void BleController::BuildInfo(char* output, size_t output_size) const {
     snprintf(output, output_size,
              "{\"v\":%u,\"name\":\"%s\",\"model\":\"sesame\",\"fw\":\"%.24s\","
              "\"caps\":[\"control\",\"status\",\"selftest\",\"joints\",\"wifi\",\"notice\","
-             "\"gimbal\",\"canvas\",\"roam\"%s%s%s%s%s]}",
+             "\"gimbal\",\"canvas\",\"roam\"%s%s%s%s%s%s]}",
              kProtocolVersion, g_device_name, esp_app_get_description()->version,
              FaceController::SupportsColor() ? ",\"faceStyle\"" : "",
+             FaceController::SupportsColor() ? ",\"clock\"" : "",
              CameraScreen::supported() ? ",\"camScreen\"" : "",
              has_art ? ",\"art\"" : "",
              has_ota ? ",\"ota\"" : "",
@@ -540,6 +542,18 @@ void BleController::HandleRequest(const char* request, char* response, size_t re
     }
 
     if (strcmp(op, "ping") == 0) {
+        WriteResponse(response, response_size, has_id, id, true, nullptr);
+        return;
+    }
+    if (strcmp(op, "time.sync") == 0) {
+        uint32_t ts = 0;
+        int32_t tz = ClockFace::TimeZoneOffsetSec();
+        if (!ExtractJsonUint(request, "ts", &ts) || ts < 1700000000U) {
+            WriteResponse(response, response_size, has_id, id, false, "bad_request");
+            return;
+        }
+        ExtractJsonInt(request, "tz", &tz);
+        ClockFace::SyncTime(static_cast<int64_t>(ts), tz);
         WriteResponse(response, response_size, has_id, id, true, nullptr);
         return;
     }
@@ -701,8 +715,13 @@ void BleController::HandleRequest(const char* request, char* response, size_t re
     } else if (has_command) {
         if (has_face) strlcpy(motion.face_override, face, sizeof(motion.face_override));
         error = SubmitError(motion_.Submit(motion));
-    } else if (faces_.SetFace(face) != ESP_OK) {
-        error = "display_unavailable";
+    } else {
+        // Explicit user face selection toggles persistent clock mode.
+        const bool want_clock = strcasecmp(face, "clock") == 0;
+        if (!want_clock) faces_.SetClockMode(false);
+        if (faces_.SetFace(face) != ESP_OK) {
+            error = "display_unavailable";
+        }
     }
     WriteResponse(response, response_size, has_id, id, error == nullptr, error);
 }

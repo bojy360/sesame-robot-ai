@@ -20,6 +20,7 @@ constexpr char kLogTag[] = "sesame_face";
 constexpr uint8_t kMaxFrames = 6;
 constexpr char kNvsNamespace[] = "sesame_face";
 constexpr char kNvsStyleKey[] = "style";
+constexpr char kNvsClockKey[] = "clock";
 // Colour faces: at most 25 fps, and at least 8 ms of rest per frame so the
 // lower-priority tasks keep running.
 constexpr int64_t kColorFramePeriodUs = 40000;
@@ -112,17 +113,27 @@ bool ParseFaceStyle(const char* name, FaceStyle* style) {
 esp_err_t FaceController::Start() {
     // Colour faces are the default on the TFT; NVS (initialised by main)
     // keeps the App's choice.
+    ClockFace::InitTimeZone();
     FaceStyle style = SupportsColor() ? FaceStyle::Color : FaceStyle::Classic;
+    bool clock_mode = false;
     nvs_handle_t nvs;
     if (nvs_open(kNvsNamespace, NVS_READONLY, &nvs) == ESP_OK) {
         uint8_t saved = 0;
         if (nvs_get_u8(nvs, kNvsStyleKey, &saved) == ESP_OK && saved <= 1) {
             style = static_cast<FaceStyle>(saved);
         }
+        uint8_t saved_clock = 0;
+        if (nvs_get_u8(nvs, kNvsClockKey, &saved_clock) == ESP_OK) {
+            clock_mode = saved_clock != 0;
+        }
         nvs_close(nvs);
     }
-    if (!SupportsColor()) style = FaceStyle::Classic;
+    if (!SupportsColor()) {
+        style = FaceStyle::Classic;
+        clock_mode = false;
+    }
     style_.store(style);
+    clock_mode_.store(clock_mode);
 
     esp_err_t error = display_.Initialize();
     if (error != ESP_OK) {
@@ -167,6 +178,25 @@ esp_err_t FaceController::SetStyle(FaceStyle style) {
     return ESP_OK;
 }
 
+esp_err_t FaceController::SetClockMode(bool on) {
+    if (on && !SupportsColor()) return ESP_ERR_NOT_SUPPORTED;
+    if (queue_ == nullptr) return ESP_ERR_INVALID_STATE;
+    nvs_handle_t nvs;
+    if (nvs_open(kNvsNamespace, NVS_READWRITE, &nvs) == ESP_OK) {
+        if (nvs_set_u8(nvs, kNvsClockKey, on ? 1 : 0) == ESP_OK) nvs_commit(nvs);
+        nvs_close(nvs);
+    }
+    clock_mode_.store(on);
+    if (on) {
+        external_seq_.fetch_add(1);
+        Request request = {};
+        request.type = RequestType::Clock;
+        canvas_active_ = false;
+        return xQueueOverwrite(queue_, &request) == pdTRUE ? ESP_OK : ESP_FAIL;
+    }
+    return ESP_OK;
+}
+
 const colorface::Look* FaceController::ColorLook(const char* name) const {
     if (style_.load() != FaceStyle::Color) return nullptr;
     return colorface::FindLook(name);
@@ -175,6 +205,21 @@ const colorface::Look* FaceController::ColorLook(const char* name) const {
 void FaceController::FillColor(void* context, int x0, int y0, int x1, int y1,
                                uint16_t* pixels) {
     static_cast<FaceController*>(context)->animator_.Render(x0, y0, x1, y1, pixels);
+}
+
+void FaceController::FillClock(void* context, int x0, int y0, int x1, int y1,
+                               uint16_t* pixels) {
+    static_cast<FaceController*>(context)->clock_face_.Render(x0, y0, x1, y1, pixels);
+}
+
+void FaceController::DrawClockFrame() {
+    const int64_t start = esp_timer_get_time();
+    const float dt =
+        last_frame_us_ == 0 ? 0.0f : std::clamp((start - last_frame_us_) / 1e6f, 0.0f, 0.1f);
+    last_frame_us_ = start;
+    clock_face_.Step(dt);
+    ESP_ERROR_CHECK_WITHOUT_ABORT(display_.DrawRegion(
+        0, 0, OledDisplay::kPanelPixels - 1, OledDisplay::kPanelPixels - 1, FillClock, this));
 }
 
 void FaceController::DrawColorFrame(bool full) {
@@ -206,6 +251,7 @@ void FaceController::DrawColorFrame(bool full) {
 }
 
 bool FaceController::HasFace(const char* name) const {
+    if (name != nullptr && strcasecmp(name, "clock") == 0) return SupportsColor();
     return FindFace(name) != nullptr || ColorLook(name) != nullptr;
 }
 
@@ -215,6 +261,9 @@ bool FaceController::IsIdle() const {
 
 esp_err_t FaceController::SetFace(const char* name, FaceAnimationMode mode) {
     if (queue_ == nullptr) return ESP_ERR_INVALID_STATE;
+    if (name != nullptr && strcasecmp(name, "clock") == 0) {
+        return SetClockMode(true);
+    }
     const FaceEntry* face = FindFace(name);
     const colorface::Look* color_look = face == nullptr ? ColorLook(name) : nullptr;
     if (face == nullptr && color_look == nullptr) return ESP_ERR_NOT_FOUND;
@@ -338,6 +387,7 @@ void FaceController::TaskLoop() {
     int direction = 1;
     bool idle = true;
     bool idle_blink = false;
+    bool showing_clock = false;
     // A notice, canvas or passkey owns the screen.
     bool held = false;
     bool notice = false;
@@ -346,7 +396,23 @@ void FaceController::TaskLoop() {
     TickType_t notice_end = 0;
     TickType_t next_blink = 0;
 
+    auto show_clock = [&]() {
+        face = nullptr;
+        look = nullptr;
+        idle = false;
+        idle_blink = false;
+        held = false;
+        showing_clock = true;
+        full_redraw = true;
+        last_frame_us_ = 0;
+        clock_face_.Reset();
+    };
     auto show_face = [&](const FaceEntry* next, bool next_idle, FaceAnimationMode next_mode) {
+        if (next_idle && clock_mode_.load() && style_.load() == FaceStyle::Color) {
+            show_clock();
+            return;
+        }
+        showing_clock = false;
         face = next != nullptr ? next : FallbackFace();
         idle = next_idle;
         idle_blink = false;
@@ -364,6 +430,7 @@ void FaceController::TaskLoop() {
         current_name_.store(name);
         face = nullptr;
         look = nullptr;
+        showing_clock = false;
         held = true;
         idle = false;
         idle_blink = false;
@@ -373,7 +440,14 @@ void FaceController::TaskLoop() {
 
     while (true) {
         uint32_t delay_ms = 250;
-        if (look != nullptr) {
+        if (showing_clock) {
+            const int64_t start = esp_timer_get_time();
+            DrawClockFrame();
+            current_name_.store("clock");
+            const int64_t rest_us = kColorFramePeriodUs - (esp_timer_get_time() - start);
+            delay_ms = std::max<uint32_t>(kColorMinRestMs,
+                                          static_cast<uint32_t>(std::max<int64_t>(0, rest_us) / 1000));
+        } else if (look != nullptr) {
             const int64_t start = esp_timer_get_time();
             DrawColorFrame(full_redraw);
             full_redraw = false;
@@ -442,6 +516,10 @@ void FaceController::TaskLoop() {
                 hold(hold_name_);
                 continue;
             }
+            if (request.type == RequestType::Clock) {
+                show_clock();
+                continue;
+            }
             const bool next_idle = request.type == RequestType::Idle;
             show_face(next_idle ? FindFace("idle") : FindFace(request.name), next_idle,
                       request.mode);
@@ -455,8 +533,8 @@ void FaceController::TaskLoop() {
             continue;
         }
 
-        // Colour faces blink and animate on their own.
-        if (look != nullptr) continue;
+        // Colour faces and clock animate on their own.
+        if (showing_clock || look != nullptr) continue;
 
         if (idle && !idle_blink && xTaskGetTickCount() >= next_blink) {
             const FaceEntry* blink = FindFace("idle_blink");

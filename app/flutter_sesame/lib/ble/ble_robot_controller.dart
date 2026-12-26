@@ -75,6 +75,11 @@ class BleRobotController extends ChangeNotifier {
   bool get supportsArt =>
       (_info['caps'] as List<dynamic>? ?? const []).contains('art');
 
+  /// Whether the firmware supports the persistent desk-clock face and
+  /// `time.sync` (`clock` capability).
+  bool get supportsClock =>
+      (_info['caps'] as List<dynamic>? ?? const []).contains('clock');
+
   /// Whether the firmware supports offline BLE OTA updates (`ota` capability
   /// and binary data characteristic `0005`).
   bool get supportsOta =>
@@ -448,6 +453,16 @@ class BleRobotController extends ChangeNotifier {
 
   /// Validates CRC32 and atomically activates the uploaded art pack.
   Future<void> artCommit() => request('art.commit');
+
+  /// Sends the phone's current wall-clock time and local timezone offset so
+  /// the robot's desk clock stays accurate without Wi-Fi.
+  Future<void> syncTime([DateTime? now]) {
+    final t = now ?? DateTime.now();
+    return request('time.sync', {
+      'ts': t.millisecondsSinceEpoch ~/ 1000,
+      'tz': t.timeZoneOffset.inSeconds,
+    });
+  }
 
   /// Starts a BLE firmware OTA session; returns the firmware's recommended
   /// window size in bytes between `ota.sync` checkpoints.

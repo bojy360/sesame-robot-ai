@@ -5,14 +5,36 @@ import 'package:flutter/services.dart';
 
 import 'robot_pose.dart';
 
-/// Faces offered by the face picker, in display order: moods first, then the
-/// faces the firmware shows during motions.
+/// Faces offered by the face picker, in display order: desk clock first, then
+/// moods and the faces the firmware shows during motions.
 const pickerFaces = [
-  'idle', 'happy', 'love', 'excited', 'cute', 'surprised', 'confused', //
-  'thinking', 'brainstorm', 'sad', 'angry', 'sleepy', 'rest', 'walk', 'dance',
+  'clock',
+  'idle',
+  'happy',
+  'love',
+  'excited',
+  'cute',
+  'surprised',
+  'confused',
+  'thinking',
+  'brainstorm',
+  'sad',
+  'angry',
+  'sleepy',
+  'rest',
+  'walk',
+  'dance',
   'wave',
-  'swim', 'point', 'pushup', 'bow', 'shake', 'shrug', 'crab', 'worm',
-  'freaky', 'dead',
+  'swim',
+  'point',
+  'pushup',
+  'bow',
+  'shake',
+  'shrug',
+  'crab',
+  'worm',
+  'freaky',
+  'dead',
 ];
 
 /// Colour of lit OLED pixels, matching the 3D viewer's simulated screen.
@@ -161,7 +183,7 @@ class _FacePicker extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                   children: [
                     for (final face in pickerFaces)
-                      if (library.faces.containsKey(face))
+                      if (face == 'clock' || library.faces.containsKey(face))
                         _FaceTile(
                           library: library,
                           face: face,
@@ -468,7 +490,8 @@ class ColorFacePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final spec = _colorSpecs[canonicalFace(face)] ?? _colorSpecs['idle']!;
+    final canonical = canonicalFace(face);
+    final spec = _colorSpecs[canonical] ?? _colorSpecs['idle']!;
     return AspectRatio(
       aspectRatio: 1.5,
       child: DecoratedBox(
@@ -480,10 +503,82 @@ class ColorFacePreview extends StatelessWidget {
           ),
           borderRadius: BorderRadius.circular(6),
         ),
-        child: CustomPaint(painter: _ColorFacePainter(spec)),
+        child: canonical == 'clock'
+            ? const _ClockFacePreview()
+            : CustomPaint(painter: _ColorFacePainter(spec)),
       ),
     );
   }
+}
+
+class _ClockFacePreview extends StatelessWidget {
+  const _ClockFacePreview();
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final h = constraints.maxHeight;
+      final eyeW = (h * 0.14).clamp(5.0, 12.0);
+      final eyeH = (h * 0.17).clamp(6.0, 14.0);
+      return Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _miniEye(eyeW, eyeH),
+              SizedBox(width: eyeW * 1.4),
+              _miniEye(eyeW, eyeH),
+            ],
+          ),
+          SizedBox(height: (h * 0.06).clamp(2.0, 6.0)),
+          Text(
+            '12:30',
+            style: TextStyle(
+              color: const Color(0xFFE6FAFF),
+              fontSize: (h * 0.34).clamp(11.0, 22.0),
+              fontWeight: FontWeight.w700,
+              height: 1.0,
+              letterSpacing: 0.8,
+              shadows: const [Shadow(color: Color(0xAA40D8FF), blurRadius: 6)],
+            ),
+          ),
+          SizedBox(height: (h * 0.08).clamp(2.0, 5.0)),
+          Container(
+            width: constraints.maxWidth * 0.56,
+            height: 2.5,
+            decoration: BoxDecoration(
+              color: const Color(0xFF20304A),
+              borderRadius: BorderRadius.circular(2),
+            ),
+            alignment: Alignment.centerLeft,
+            child: FractionallySizedBox(
+              widthFactor: 0.6,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFF5AF0FF),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+
+  static Widget _miniEye(double w, double h) => Container(
+    width: w,
+    height: h,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(w * 0.45),
+      gradient: const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFF5AF0FF), Color(0xFF1C8CFF)],
+      ),
+    ),
+  );
 }
 
 class _ColorFacePainter extends CustomPainter {

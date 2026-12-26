@@ -7,6 +7,7 @@ extern "C" {
 #include "esp_check.h"
 #include "esp_log.h"
 #include "esp_netif.h"
+#include "esp_sntp.h"
 #include "esp_wifi.h"
 #include "nvs_flash.h"
 }
@@ -218,6 +219,13 @@ void WifiManager::HandleEvent(esp_event_base_t base, int32_t id, void* data) {
             ever_connected_ = true;
         }
         ESP_LOGI(kLogTag, "connected, IP " IPSTR, IP2STR(&event->ip_info.ip));
+        if (!esp_sntp_enabled()) {
+            esp_sntp_setoperatingmode(ESP_SNTP_OPMODE_POLL);
+            esp_sntp_setservername(0, "ntp.aliyun.com");
+            esp_sntp_setservername(1, "pool.ntp.org");
+            esp_sntp_init();
+            ESP_LOGI(kLogTag, "SNTP started for clock sync");
+        }
         WifiStatus snapshot;
         {
             std::lock_guard<std::mutex> lock(mutex_);

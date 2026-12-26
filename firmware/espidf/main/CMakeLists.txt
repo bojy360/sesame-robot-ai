@@ -1,4 +1,4 @@
-idf_component_register(SRCS "ota_updater.cpp" "art_store.cpp" "color_face.cpp" "gimbal_controller.cpp" "main.cpp" "servo_controller.cpp" "motion_controller.cpp" "ble_controller.cpp"
+idf_component_register(SRCS "clock_face.cpp" "ota_updater.cpp" "art_store.cpp" "color_face.cpp" "gimbal_controller.cpp" "main.cpp" "servo_controller.cpp" "motion_controller.cpp" "ble_controller.cpp"
                             "oled_display.cpp" "face_controller.cpp" "web_controller.cpp" "json_fields.cpp" "wifi_manager.cpp" "camera_controller.cpp" "camera_link.cpp" "camera_screen.cpp"
                             "battery_estimator.cpp" "power_monitor.cpp"
                        INCLUDE_DIRS "."
