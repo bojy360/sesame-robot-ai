@@ -5,16 +5,24 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../data/app_database.dart';
 import 'sesame_ble_protocol.dart';
 
 /// Owns the BLE link to one Sesame robot and implements protocol v1
 /// request/response on top of the command and event characteristics.
 class BleRobotController extends ChangeNotifier {
+  static const lastDeviceKey = 'ble_last_device_id';
+
   BluetoothDevice? _device;
   BluetoothCharacteristic? _command;
   Map<String, dynamic> _info = const {};
   StreamSubscription<BluetoothConnectionState>? _stateSubscription;
   final _pending = <int, Completer<BleResponse>>{};
+  bool _manualDisconnect = false;
+  bool _autoConnecting = false;
+  bool _disposed = false;
+  Timer? _reconnectTimer;
+  StreamSubscription<List<ScanResult>>? _autoScanSubscription;
 
   /// Live logical joint angles streamed by the firmware (`joints` event);
   /// `null` until the first event. Disabled outputs are left out.
@@ -80,6 +88,8 @@ class BleRobotController extends ChangeNotifier {
 
   BluetoothDevice? get device => _device;
   bool get connected => _device != null && _command != null;
+  bool get autoConnecting => _autoConnecting;
+  bool get manualDisconnect => _manualDisconnect;
   Map<String, dynamic> get info => _info;
   String get deviceName {
     final name = _info['name'] as String?;
@@ -153,6 +163,8 @@ class BleRobotController extends ChangeNotifier {
   Future<void> stopScan() => FlutterBluePlus.stopScan();
 
   Future<void> connect(BluetoothDevice device) async {
+    cancelAutoConnect();
+    _manualDisconnect = false;
     await disconnect();
     if (FlutterBluePlus.isScanningNow) await FlutterBluePlus.stopScan();
     await device.connect(
@@ -194,7 +206,10 @@ class BleRobotController extends ChangeNotifier {
       await event.setNotifyValue(true);
 
       _stateSubscription = device.connectionState.listen((state) {
-        if (state == BluetoothConnectionState.disconnected) _clear();
+        if (state == BluetoothConnectionState.disconnected) {
+          _clear();
+          _scheduleReconnect();
+        }
       });
       final wifiService = services
           .where((s) => s.uuid == SesameBle.wifiServiceUuid)
@@ -208,6 +223,11 @@ class BleRobotController extends ChangeNotifier {
       _device = device;
       _command = command;
       _info = info;
+      unawaited(
+        AppDatabase.shared
+            .setSetting(lastDeviceKey, device.remoteId.str)
+            .catchError((_) {}),
+      );
       notifyListeners();
     } catch (_) {
       await device.disconnect();
@@ -529,7 +549,119 @@ class BleRobotController extends ChangeNotifier {
     return status;
   }
 
-  Future<void> disconnect() async {
+  /// Silently scans for the last manually connected Sesame robot and
+  /// reconnects to it. On a fresh install (no saved device) it does nothing,
+  /// so nearby robots owned by others are never connected by mistake.
+  Future<void> tryAutoConnect() async {
+    if (_disposed || connected || _autoConnecting || _manualDisconnect) return;
+    _reconnectTimer?.cancel();
+    _reconnectTimer = null;
+    String? lastId;
+    try {
+      lastId = await AppDatabase.shared.setting(lastDeviceKey);
+    } catch (_) {}
+    if (lastId == null || lastId.isEmpty) return;
+    if (!await _isReadySilently()) return;
+    if (_disposed || connected || _autoConnecting || _manualDisconnect) return;
+
+    _autoConnecting = true;
+    notifyListeners();
+    try {
+      final picked = Completer<BluetoothDevice?>();
+      _autoScanSubscription = FlutterBluePlus.onScanResults.listen((results) {
+        if (picked.isCompleted) return;
+        for (final result in results) {
+          if (result.device.remoteId.str == lastId) {
+            picked.complete(result.device);
+            return;
+          }
+        }
+      });
+
+      if (FlutterBluePlus.isScanningNow) await FlutterBluePlus.stopScan();
+      await FlutterBluePlus.startScan(
+        withServices: [SesameBle.serviceUuid],
+        timeout: const Duration(seconds: 6),
+      );
+      final target = await picked.future.timeout(
+        const Duration(seconds: 6),
+        onTimeout: () => null,
+      );
+      await _autoScanSubscription?.cancel();
+      _autoScanSubscription = null;
+      if (FlutterBluePlus.isScanningNow) await FlutterBluePlus.stopScan();
+
+      if (target != null && !_disposed && !connected && !_manualDisconnect) {
+        await connect(target);
+      }
+    } catch (error) {
+      debugPrint('BLE auto-connect skipped: $error');
+    } finally {
+      await _autoScanSubscription?.cancel();
+      _autoScanSubscription = null;
+      if (_autoConnecting) {
+        _autoConnecting = false;
+        if (!_disposed) notifyListeners();
+      }
+    }
+  }
+
+  /// Stops any pending auto-connect scan or reconnect timer.
+  void cancelAutoConnect() {
+    _reconnectTimer?.cancel();
+    _reconnectTimer = null;
+    final sub = _autoScanSubscription;
+    _autoScanSubscription = null;
+    if (sub != null) unawaited(sub.cancel());
+    if (_autoConnecting) {
+      _autoConnecting = false;
+      if (!_disposed) notifyListeners();
+    }
+  }
+
+  Future<bool> _isReadySilently() async {
+    try {
+      if (!await FlutterBluePlus.isSupported) return false;
+      if (Platform.isAndroid) {
+        final scan = await Permission.bluetoothScan.status;
+        final connect = await Permission.bluetoothConnect.status;
+        if ((!scan.isGranted && !scan.isLimited) ||
+            (!connect.isGranted && !connect.isLimited)) {
+          return false;
+        }
+      }
+      final state = await FlutterBluePlus.adapterState
+          .where(
+            (s) =>
+                s != BluetoothAdapterState.unknown &&
+                s != BluetoothAdapterState.turningOn,
+          )
+          .first
+          .timeout(
+            const Duration(seconds: 2),
+            onTimeout: () => FlutterBluePlus.adapterStateNow,
+          );
+      return state == BluetoothAdapterState.on;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  void _scheduleReconnect() {
+    if (_disposed || _manualDisconnect || connected) return;
+    _reconnectTimer?.cancel();
+    _reconnectTimer = Timer(const Duration(seconds: 3), () {
+      if (!_disposed && !_manualDisconnect && !connected) {
+        unawaited(tryAutoConnect());
+      }
+    });
+  }
+
+  Future<void> disconnect({bool manual = false}) async {
+    if (manual) {
+      _manualDisconnect = true;
+      cancelAutoConnect();
+    }
     final device = _device;
     _clear();
     await device?.disconnect();
@@ -562,6 +694,8 @@ class BleRobotController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
+    cancelAutoConnect();
     _device?.disconnect();
     _clear();
     jointAngles.dispose();

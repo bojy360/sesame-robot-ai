@@ -89,6 +89,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     RobotModeStore.shared.load();
+    unawaited(_ble.tryAutoConnect());
     _brain.init().then((_) {
       if (mounted) _desk.init();
     });
@@ -130,9 +131,13 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _skill.setForeground(true);
-    if (state == AppLifecycleState.paused) _skill.setForeground(false);
+    if (state == AppLifecycleState.resumed) {
+      _skill.setForeground(true);
+      unawaited(_ble.tryAutoConnect());
+    }
     if (state == AppLifecycleState.paused) {
+      _skill.setForeground(false);
+      _ble.cancelAutoConnect();
       MindStore.shared.flush();
     }
   }

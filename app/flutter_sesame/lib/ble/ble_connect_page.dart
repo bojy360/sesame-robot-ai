@@ -39,6 +39,7 @@ class _BleConnectPageState extends State<BleConnectPage> {
       if (mounted) setState(() => _scanning = scanning);
     });
     _ble.addListener(_onBleChanged);
+    _ble.cancelAutoConnect();
     if (!_ble.connected) _scan();
   }
 
@@ -133,7 +134,7 @@ class _BleConnectPageState extends State<BleConnectPage> {
               title: Text(_ble.deviceName),
               subtitle: Text('固件 ${_ble.info['fw'] ?? '—'}'),
               trailing: OutlinedButton(
-                onPressed: _ble.disconnect,
+                onPressed: () => _ble.disconnect(manual: true),
                 child: const Text('断开'),
               ),
             ),
