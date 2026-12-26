@@ -8,6 +8,7 @@ import 'ble/battery_indicator.dart';
 import 'ble/ble_connect_page.dart';
 import 'ble/ble_robot_controller.dart';
 import 'ble/sesame_ble_protocol.dart';
+import 'ble/wifi_provision_page.dart';
 import 'camera/camera_ota.dart';
 import 'camera/camera_ota_page.dart';
 import 'camera/camera_stream_page.dart';
@@ -96,6 +97,14 @@ class _RobotInfoPageState extends State<RobotInfoPage> {
   void _copyIp(String ip) {
     Clipboard.setData(ClipboardData(text: ip));
     showToast(context, '已复制');
+  }
+
+  Future<void> _openWifiProvision() async {
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(builder: (_) => WifiProvisionPage(controller: _ble)),
+    );
+    if (mounted && _ble.connected) _refresh();
   }
 
   static String _formatVersion(String version) {
@@ -304,8 +313,12 @@ class _RobotInfoPageState extends State<RobotInfoPage> {
           else ...[
             ValueListenableBuilder<WifiStatus?>(
               valueListenable: _ble.wifiStatus,
-              builder: (context, status, _) =>
-                  _WifiDetails(status: status, onCopyIp: _copyIp),
+              builder: (context, status, _) => _WifiDetails(
+                status: status,
+                loading: _loading,
+                onCopyIp: _copyIp,
+                onConfigure: _ble.supportsWifi ? _openWifiProvision : null,
+              ),
             ),
             if (showGimbal)
               ValueListenableBuilder<WifiStatus?>(
@@ -346,15 +359,30 @@ class _RobotInfoPageState extends State<RobotInfoPage> {
 }
 
 class _WifiDetails extends StatelessWidget {
-  const _WifiDetails({required this.status, required this.onCopyIp});
+  const _WifiDetails({
+    required this.status,
+    required this.loading,
+    required this.onCopyIp,
+    this.onConfigure,
+  });
 
   final WifiStatus? status;
+  final bool loading;
   final ValueChanged<String> onCopyIp;
+  final VoidCallback? onConfigure;
 
   @override
   Widget build(BuildContext context) {
     final status = this.status;
-    if (status == null) return const SizedBox.shrink();
+    if (status == null) {
+      if (loading || onConfigure == null) return const SizedBox.shrink();
+      return ListTile(
+        leading: const Icon(Icons.wifi),
+        title: const Text('Wi-Fi 配网'),
+        trailing: chevron,
+        onTap: onConfigure,
+      );
+    }
     final online = status.state == WifiState.connected;
     return Column(
       children: [
@@ -366,7 +394,11 @@ class _WifiDetails extends StatelessWidget {
                 : Theme.of(context).colorScheme.outline,
           ),
           title: const Text('Wi-Fi'),
-          trailing: Text(status.label),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [Text(status.label), if (onConfigure != null) chevron],
+          ),
+          onTap: onConfigure,
         ),
         ListTile(
           leading: const Icon(Icons.lan_outlined),
