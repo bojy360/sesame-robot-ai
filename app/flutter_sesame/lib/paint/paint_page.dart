@@ -6,9 +6,7 @@ import '../robot_pose.dart';
 import '../sketch/pixel_preview.dart';
 import '../sketch/pixel_sketch.dart';
 import '../ui/ui.dart';
-import 'cart_page.dart';
 import 'decal.dart';
-import 'paint_cart.dart';
 import 'paint_scheme.dart';
 
 /// Colors a swatch row offers for any part.
@@ -41,7 +39,6 @@ class PaintPage extends StatefulWidget {
 
 class _PaintPageState extends State<PaintPage> {
   final _store = PaintStore.shared;
-  final _cart = PaintCart.shared;
   late PaintScheme _scheme = _store.value;
   PaintMode _mode = PaintMode.parts;
   PaintPart _part = PaintPart.top;
@@ -57,18 +54,6 @@ class _PaintPageState extends State<PaintPage> {
     _store.load().then((_) {
       if (mounted) setState(() => _scheme = _store.value);
     });
-    _cart.load();
-  }
-
-  /// Puts every recolored part in the cart, one line each.
-  Future<void> _addToCart() async {
-    final items = recoloredParts(_scheme);
-    if (items.isEmpty) {
-      showToast(context, '没有改色的零件');
-      return;
-    }
-    await _cart.addAll(items);
-    if (mounted) showToast(context, '已加入 ${items.length} 种零件');
   }
 
   void _save(PaintScheme scheme) {
@@ -194,21 +179,6 @@ class _PaintPageState extends State<PaintPage> {
               icon: const Icon(Icons.delete_sweep_outlined),
               onPressed: _scheme.decals.isEmpty ? null : _clearDecals,
             ),
-          ValueListenableBuilder<List<CartItem>>(
-            valueListenable: _cart,
-            builder: (context, items, _) => IconButton(
-              tooltip: '购物车',
-              icon: Badge(
-                isLabelVisible: items.isNotEmpty,
-                label: Text('${items.length}'),
-                child: const Icon(Icons.shopping_cart_outlined),
-              ),
-              onPressed: () => Navigator.push<void>(
-                context,
-                MaterialPageRoute(builder: (_) => const CartPage()),
-              ),
-            ),
-          ),
         ],
       ),
       body: SafeArea(
@@ -354,19 +324,6 @@ class _PaintPageState extends State<PaintPage> {
               ),
             ),
           ],
-        ),
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(
-          Spacing.lg,
-          0,
-          Spacing.lg,
-          Spacing.md,
-        ),
-        child: FilledButton.icon(
-          onPressed: _addToCart,
-          icon: const Icon(Icons.add_shopping_cart),
-          label: const Text('一键加入购物车'),
         ),
       ),
     ];

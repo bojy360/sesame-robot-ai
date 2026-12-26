@@ -13,22 +13,18 @@ const drawerMotions = [
 ];
 
 /// Collapsible bottom drawer: a walking pad with stand in the middle and the
-/// camera gimbal pad beside it; a row with stop, rest and the model pose
-/// page; and one scrollable row of the other motions. Sends commands over Bluetooth; collapsed by default so the model
+/// camera gimbal pad beside it, plus two horizontally scrollable rows of other
+/// motions. Sends commands over Bluetooth; collapsed by default so the model
 /// keeps the space.
 class ActionDrawer extends StatefulWidget {
   const ActionDrawer({
     super.key,
     required this.ble,
     required this.onMessage,
-    required this.onPosePreview,
     this.onCommand,
   });
 
   final BleRobotController ble;
-
-  /// Opens the model pose page (model only, sends nothing to the robot).
-  final VoidCallback onPosePreview;
 
   /// Reports a result or error to the user.
   final ValueChanged<String> onMessage;
@@ -93,7 +89,7 @@ class _ActionDrawerState extends State<ActionDrawer> {
                       size: 20,
                     ),
                     const SizedBox(width: 4),
-                    Text('动作', style: theme.textTheme.labelLarge),
+                    Text('控制', style: theme.textTheme.labelLarge),
                   ],
                 ),
               ),
@@ -126,11 +122,7 @@ class _ActionDrawerState extends State<ActionDrawer> {
                               ],
                             ),
                           ),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                            child: _bottomButtons(theme),
-                          ),
-                          _motionRow(),
+                          _motionRows(),
                         ],
                       ),
                     ),
@@ -188,64 +180,37 @@ class _ActionDrawerState extends State<ActionDrawer> {
     ),
   );
 
-  Widget _bottomButtons(ThemeData theme) {
-    // Compact row: 36 dp tall, without the 48 dp padded tap target.
-    const style = ButtonStyle(
-      minimumSize: WidgetStatePropertyAll(Size.fromHeight(36)),
-      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 8)),
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      visualDensity: VisualDensity.compact,
-      iconSize: WidgetStatePropertyAll(18),
-    );
-    return Row(
-      children: [
-        Expanded(
-          child: FilledButton.icon(
-            style: FilledButton.styleFrom(
-              backgroundColor: theme.colorScheme.error,
-              foregroundColor: theme.colorScheme.onError,
-            ).merge(style),
-            onPressed: _onPressed('stop'),
-            icon: const Icon(Icons.stop_circle_outlined),
-            label: const Text('停止'),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: FilledButton.tonalIcon(
-            style: style,
-            onPressed: _onPressed('rest'),
-            icon: const Icon(Icons.airline_seat_flat),
-            label: Text(robotLabel('rest')),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: FilledButton.tonalIcon(
-            style: style,
-            onPressed: widget.onPosePreview,
-            icon: const Icon(Icons.tune),
-            label: const Text('模型姿态'),
-          ),
-        ),
-      ],
+  Widget _motionRows() {
+    final split = (drawerMotions.length + 1) ~/ 2;
+    final rows = [
+      drawerMotions.sublist(0, split),
+      drawerMotions.sublist(split),
+    ];
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var r = 0; r < rows.length; r++) ...[
+            if (r > 0) const SizedBox(height: 8),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < rows[r].length; i++) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  ActionChip(
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    label: Text(robotLabel(rows[r][i])),
+                    onPressed: _onPressed(rows[r][i]),
+                  ),
+                ],
+              ],
+            ),
+          ],
+        ],
+      ),
     );
   }
-
-  Widget _motionRow() => SizedBox(
-    height: 52,
-    child: ListView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-      children: [
-        for (final motion in drawerMotions) ...[
-          if (motion != drawerMotions.first) const SizedBox(width: 8),
-          ActionChip(
-            label: Text(robotLabel(motion)),
-            onPressed: _onPressed(motion),
-          ),
-        ],
-      ],
-    ),
-  );
 }

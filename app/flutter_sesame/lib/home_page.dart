@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 
 import 'action_drawer.dart';
 import 'ble/battery_indicator.dart';
-import 'ble/ble_connect_page.dart';
 import 'brain/doodle.dart';
 import 'brain/mind_sheet.dart';
 import 'brain/mind_state.dart';
@@ -18,7 +17,6 @@ import 'camera/camera_popover.dart';
 import 'face_library.dart';
 import 'data/app_database.dart';
 import 'house/robot_house.dart';
-import 'pose_preview_page.dart';
 import 'robot_info_page.dart';
 import 'robot_model_view.dart';
 import 'robot_pose.dart';
@@ -90,7 +88,7 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  Map<String, num> _modelAngles = standPose;
+  final Map<String, num> _modelAngles = standPose;
   final _servos = {for (final joint in servoJoints) joint: ServoState.unknown};
   String? _activeJoint;
   bool _motionConfirmed = false;
@@ -258,21 +256,6 @@ class _HomePageState extends State<HomePage> {
     for (final entry in _servos.entries)
       if (entry.value != ServoState.unknown) entry.key: entry.value.name,
   };
-
-  Future<void> _openBle() => Navigator.push<bool>(
-    context,
-    MaterialPageRoute(builder: (_) => BleConnectPage(controller: _ble)),
-  );
-
-  Future<void> _openPosePreview() async {
-    final angles = await Navigator.push<Map<String, num>>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => PosePreviewPage(initialAngles: _modelAngles),
-      ),
-    );
-    if (angles != null && mounted) setState(() => _modelAngles = angles);
-  }
 
   void _toast(String message) => showToast(context, message);
 
@@ -467,23 +450,9 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final cameraAnchor = _cameraAnchor;
     return Scaffold(
       appBar: AppBar(
-        leading: ListenableBuilder(
-          listenable: _ble,
-          builder: (context, _) => IconButton(
-            tooltip: _ble.connected ? '蓝牙已连接：${_ble.deviceName}' : '连接蓝牙',
-            icon: Icon(
-              _ble.connected ? Icons.bluetooth_connected : Icons.bluetooth,
-              color: _ble.connected
-                  ? theme.colorScheme.success
-                  : theme.colorScheme.outline,
-            ),
-            onPressed: _openBle,
-          ),
-        ),
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -688,7 +657,6 @@ class _HomePageState extends State<HomePage> {
             ActionDrawer(
               ble: _ble,
               onMessage: _toast,
-              onPosePreview: _openPosePreview,
               onCommand: (command) {
                 _lastCommand = command;
                 _lastCommandAt = DateTime.now();

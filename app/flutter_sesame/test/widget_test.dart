@@ -13,7 +13,7 @@ void main() {
   testWidgets('shows the Sesame remote control', (tester) async {
     await tester.pumpWidget(const SesameApp(showModel: false));
     expect(find.widgetWithText(AppBar, '小蛛'), findsOneWidget);
-    expect(find.byTooltip('连接蓝牙'), findsOneWidget);
+    expect(find.byTooltip('连接蓝牙'), findsNothing);
     // Single page: no bottom tabs.
     expect(find.byType(NavigationBar), findsOneWidget);
     for (final tab in ['首页', '性格', '设置']) {
@@ -23,10 +23,9 @@ void main() {
     expect(find.byTooltip('和小蛛说'), findsNothing);
     expect(find.byTooltip('积木编程'), findsNothing);
     expect(find.text('挥手'), findsNothing);
-    await tester.tap(find.text('动作'));
+    await tester.tap(find.text('控制'));
     await tester.pumpAndSettle();
-    // Walking and gimbal pads side by side, stop/rest/pose in one row
-    // under them, then the other motions.
+    // Walking and gimbal pads side by side, then two rows of motions.
     for (final label in ['前进', '后退', '左转', '右转', '站立', '云台回中']) {
       expect(find.byTooltip(label), findsOneWidget);
     }
@@ -37,12 +36,13 @@ void main() {
     final gimbal = tester.getCenter(find.byTooltip('云台回中'));
     expect(gimbal.dy, closeTo(stand.dy, 0.5));
     expect(gimbal.dx, greaterThan(stand.dx));
-    final stop = tester.getCenter(find.text('停止'));
-    for (final label in ['休息', '模型姿态']) {
-      expect(tester.getCenter(find.text(label)).dy, closeTo(stop.dy, 0.5));
+    for (final hidden in ['停止', '休息', '模型姿态']) {
+      expect(find.text(hidden), findsNothing);
     }
-    expect(stop.dy, greaterThan(stand.dy));
-    expect(find.text('挥手'), findsOneWidget);
+    final wave = tester.getCenter(find.text('挥手'));
+    final shake = tester.getCenter(find.text('摇摆'));
+    expect(wave.dy, greaterThan(stand.dy));
+    expect(shake.dy, greaterThan(wave.dy));
     // Without Bluetooth the gimbal asks to connect first.
     await tester.tap(find.bySemanticsLabel('云台向左'));
     await tester.pump();
@@ -95,9 +95,9 @@ void main() {
     expect(resized.height, lessThan(bubble.height - 40));
     expect(resized.width, closeTo(bubble.width, 0.5));
     // Non-modal: the page below stays usable and the bubble stays open.
-    await tester.tap(find.text('动作'));
+    await tester.tap(find.text('控制'));
     await tester.pumpAndSettle();
-    expect(find.text('停止'), findsOneWidget);
+    expect(find.text('挥手'), findsOneWidget);
     expect(find.text('摄像头'), findsOneWidget);
     await tester.tap(find.byTooltip('关闭'));
     await tester.pumpAndSettle();
