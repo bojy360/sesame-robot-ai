@@ -28,6 +28,10 @@ void main() {
     expect(find.byTooltip('和小蛛说'), findsNothing);
     expect(find.byTooltip('积木编程'), findsNothing);
     expect(find.text('挥手'), findsNothing);
+    expect(find.text('自由模式'), findsOneWidget);
+    await tester.tap(find.text('自由模式'));
+    await tester.pump();
+    expect(find.text('请先连接蓝牙'), findsOneWidget);
     await tester.tap(find.text('控制'));
     await tester.pumpAndSettle();
     // Motion mode: centered walking pad only, no gimbal pad, two rows of motions.

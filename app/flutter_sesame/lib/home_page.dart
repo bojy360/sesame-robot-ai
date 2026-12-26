@@ -94,6 +94,8 @@ class _HomePageState extends State<HomePage> {
   final _servos = {for (final joint in servoJoints) joint: ServoState.unknown};
   String? _activeJoint;
   bool _motionConfirmed = false;
+  bool _roamConfirmed = false;
+  bool _roamBusy = false;
   bool _wasConnected = false;
   String _face = 'idle';
 
@@ -201,6 +203,9 @@ class _HomePageState extends State<HomePage> {
     final connected = _ble.connected;
     if (connected && !_wasConnected) {
       _checkDrivers();
+      if (_ble.supportsRoam) {
+        unawaited(_ble.refreshRoam().catchError((_) => false));
+      }
       _brain.note(EventKind.body, '和身体连上了，可以动起来了', arousal: 0.2);
     } else if (!connected && _wasConnected) {
       _brain.note(EventKind.body, '和身体断开了连接', valence: -0.1);
@@ -260,6 +265,37 @@ class _HomePageState extends State<HomePage> {
     for (final entry in _servos.entries)
       if (entry.value != ServoState.unknown) entry.key: entry.value.name,
   };
+
+  Future<void> _toggleRoam() async {
+    if (_roamBusy) return;
+    if (!_ble.connected) {
+      _toast(connectFirst);
+      return;
+    }
+    if (!_ble.supportsRoam) {
+      _toast('固件不支持，请更新');
+      return;
+    }
+    final next = !_ble.roam.value;
+    if (next && !_roamConfirmed) {
+      final ok = await confirmAction(
+        context,
+        title: '开启自由模式？',
+        message: '小蛛会自己走动和做动作，断开手机后仍会继续',
+        confirm: '开启',
+      );
+      if (!ok || !mounted) return;
+      _roamConfirmed = true;
+    }
+    setState(() => _roamBusy = true);
+    try {
+      await _ble.setRoam(next);
+    } catch (error) {
+      if (mounted) _toast('切换失败：${_describe(error)}');
+    } finally {
+      if (mounted) setState(() => _roamBusy = false);
+    }
+  }
 
   void _toast(String message) => showToast(context, message);
 
@@ -673,6 +709,8 @@ class _HomePageState extends State<HomePage> {
             ActionDrawer(
               ble: _ble,
               showGimbal: showGimbal,
+              onToggleRoam: _toggleRoam,
+              roamBusy: _roamBusy,
               onMessage: _toast,
               onCommand: (command) {
                 _lastCommand = command;

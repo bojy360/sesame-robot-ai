@@ -54,6 +54,13 @@ class BleRobotController extends ChangeNotifier {
   /// Whether the robot's screen is currently showing the camera feed.
   final cameraScreen = ValueNotifier<bool>(false);
 
+  /// Whether the firmware supports on-device autonomous roam mode (`roam`).
+  bool get supportsRoam =>
+      (_info['caps'] as List<dynamic>? ?? const []).contains('roam');
+
+  /// Whether the robot is currently in autonomous roam mode.
+  final roam = ValueNotifier<bool>(false);
+
   /// Battery and charger readings (`battery` event); `null` until the first
   /// event, and always on boards without a charger.
   final battery = ValueNotifier<BatteryStatus?>(null);
@@ -272,9 +279,14 @@ class BleRobotController extends ChangeNotifier {
 
   /// Same semantics as HTTP `POST /api/command`. [own] marks the shallow
   /// brain's own motions, which do not count in [lastMotionAt].
-  Future<void> control({String? command, String? face, bool own = false}) {
+  Future<void> control({
+    String? command,
+    String? face,
+    bool own = false,
+  }) async {
     if (command != null && !own) lastMotionAt = DateTime.now();
-    return request('control', {'command': command, 'face': face});
+    await request('control', {'command': command, 'face': face});
+    if (command != null) roam.value = false;
   }
 
   Future<Map<String, dynamic>> status() async => (await request('status')).data;
@@ -336,6 +348,18 @@ class BleRobotController extends ChangeNotifier {
   Future<bool> setCameraScreen(bool on) async {
     final data = (await request('cam.screen', {'on': on ? 1 : 0})).data;
     return cameraScreen.value = data['on'] == true;
+  }
+
+  /// Reads whether the robot is currently in autonomous roam mode.
+  Future<bool> refreshRoam() async {
+    final data = (await request('roam')).data;
+    return roam.value = data['on'] == true;
+  }
+
+  /// Turns on-device autonomous roam mode on or off.
+  Future<bool> setRoam(bool on) async {
+    final data = (await request('roam', {'on': on ? 1 : 0})).data;
+    return roam.value = data['on'] == true;
   }
 
   /// Starts a new picture on the robot's screen, filled with [background]
@@ -522,6 +546,7 @@ class BleRobotController extends ChangeNotifier {
     battery.value = null;
     faceStyle.value = null;
     cameraScreen.value = false;
+    roam.value = false;
     _wifiRequest = null;
     _wifiEvent = null;
     _wifiUnlocked = false;
@@ -542,6 +567,7 @@ class BleRobotController extends ChangeNotifier {
     jointAngles.dispose();
     battery.dispose();
     cameraScreen.dispose();
+    roam.dispose();
     wifiStatus.dispose();
     super.dispose();
   }

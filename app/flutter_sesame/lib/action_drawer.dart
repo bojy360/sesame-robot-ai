@@ -22,6 +22,8 @@ class ActionDrawer extends StatefulWidget {
     required this.ble,
     required this.onMessage,
     this.showGimbal = false,
+    this.onToggleRoam,
+    this.roamBusy = false,
     this.onCommand,
   });
 
@@ -29,6 +31,10 @@ class ActionDrawer extends StatefulWidget {
 
   /// Whether to show the camera gimbal pad beside the walking pad.
   final bool showGimbal;
+
+  /// Toggles firmware autonomous roam mode.
+  final VoidCallback? onToggleRoam;
+  final bool roamBusy;
 
   /// Reports a result or error to the user.
   final ValueChanged<String> onMessage;
@@ -77,25 +83,54 @@ class _ActionDrawerState extends State<ActionDrawer> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // No ripple or highlight when toggling the drawer.
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => setState(() => _open = !_open),
-              child: SizedBox(
-                height: 36,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      _open
-                          ? Icons.keyboard_arrow_down
-                          : Icons.keyboard_arrow_up,
-                      size: 20,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Spacing.md,
+                Spacing.sm,
+                Spacing.md,
+                Spacing.sm,
+              ),
+              child: Row(
+                children: [
+                  if (widget.onToggleRoam != null) ...[
+                    Expanded(
+                      child: ValueListenableBuilder<bool>(
+                        valueListenable: widget.ble.roam,
+                        builder: (context, active, _) => active
+                            ? FilledButton.icon(
+                                onPressed: widget.roamBusy
+                                    ? null
+                                    : widget.onToggleRoam,
+                                icon: const Icon(
+                                  Icons.stop_circle_outlined,
+                                  size: 18,
+                                ),
+                                label: const Text('自由模式'),
+                              )
+                            : FilledButton.tonalIcon(
+                                onPressed: widget.roamBusy
+                                    ? null
+                                    : widget.onToggleRoam,
+                                icon: const Icon(Icons.toys_outlined, size: 18),
+                                label: const Text('自由模式'),
+                              ),
+                      ),
                     ),
-                    const SizedBox(width: 4),
-                    Text('控制', style: theme.textTheme.labelLarge),
+                    const SizedBox(width: Spacing.sm),
                   ],
-                ),
+                  Expanded(
+                    child: FilledButton.tonalIcon(
+                      onPressed: () => setState(() => _open = !_open),
+                      icon: Icon(
+                        _open
+                            ? Icons.keyboard_arrow_down
+                            : Icons.sports_esports_outlined,
+                        size: 18,
+                      ),
+                      label: const Text('控制'),
+                    ),
+                  ),
+                ],
               ),
             ),
             AnimatedSize(

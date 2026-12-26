@@ -9,6 +9,10 @@
 extern "C" {
 #include "esp_check.h"
 #include "esp_log.h"
+#ifdef ESP_PLATFORM
+#include "esp_random.h"
+#include "nvs.h"
+#endif
 #include "sdkconfig.h"
 }
 
@@ -56,6 +60,44 @@ constexpr int SafeMaxAngle(Joint joint) {
 constexpr int ClampJointAngle(Joint joint, int angle) {
     return std::clamp(angle, SafeMinAngle(joint), SafeMaxAngle(joint));
 }
+
+uint32_t NextRandom() {
+#ifdef ESP_PLATFORM
+    return esp_random();
+#else
+    return static_cast<uint32_t>(std::rand());
+#endif
+}
+
+#ifdef ESP_PLATFORM
+constexpr char kNvsNamespace[] = "sesame_motion";
+constexpr char kNvsRoamKey[] = "roam";
+
+bool LoadRoamSetting() {
+    nvs_handle_t nvs;
+    if (nvs_open(kNvsNamespace, NVS_READONLY, &nvs) != ESP_OK) return false;
+    uint8_t saved = 0;
+    const bool enabled = nvs_get_u8(nvs, kNvsRoamKey, &saved) == ESP_OK && saved == 1;
+    nvs_close(nvs);
+    return enabled;
+}
+
+void SaveRoamSetting(bool enabled) {
+    nvs_handle_t nvs;
+    esp_err_t error = nvs_open(kNvsNamespace, NVS_READWRITE, &nvs);
+    if (error == ESP_OK) {
+        error = nvs_set_u8(nvs, kNvsRoamKey, enabled ? 1 : 0);
+        if (error == ESP_OK) error = nvs_commit(nvs);
+        nvs_close(nvs);
+    }
+    if (error != ESP_OK) {
+        ESP_LOGW(kLogTag, "roam setting not saved: %s", esp_err_to_name(error));
+    }
+}
+#else
+bool LoadRoamSetting() { return false; }
+void SaveRoamSetting(bool) {}
+#endif
 
 }  // namespace
 
@@ -115,6 +157,7 @@ bool ParseMotionCommand(const char* text, MotionCommand* command) {
 }
 
 esp_err_t MotionController::Start() {
+    roam_.store(LoadRoamSetting());
     queue_ = xQueueCreate(1, sizeof(MotionRequest));
     if (queue_ == nullptr) return ESP_ERR_NO_MEM;
     if (xTaskCreate(TaskEntry, "sesame_motion", 6144, this, 6, &task_) != pdPASS) {
@@ -122,7 +165,11 @@ esp_err_t MotionController::Start() {
         queue_ = nullptr;
         return ESP_ERR_NO_MEM;
     }
-    ESP_LOGI(kLogTag, "motion task started; outputs remain disabled until a command arrives");
+    if (roam_.load()) {
+        ESP_LOGI(kLogTag, "motion task started; roam mode restored from NVS");
+    } else {
+        ESP_LOGI(kLogTag, "motion task started; outputs remain disabled until a command arrives");
+    }
     return ESP_OK;
 }
 
@@ -132,7 +179,21 @@ esp_err_t MotionController::Submit(const MotionRequest& request) {
         request.command != MotionCommand::Disable) {
         return ESP_ERR_NOT_ALLOWED;
     }
+    if (!power_locked_.load()) roam_.store(false);
     return xQueueOverwrite(queue_, &request) == pdTRUE ? ESP_OK : ESP_FAIL;
+}
+
+esp_err_t MotionController::SetRoam(bool enabled) {
+    if (queue_ == nullptr) return ESP_ERR_INVALID_STATE;
+    if (enabled && power_locked_.load()) return ESP_ERR_NOT_ALLOWED;
+    SaveRoamSetting(enabled);
+    roam_.store(enabled);
+    if (!enabled) {
+        const MotionRequest stop = {MotionCommand::Stop, Joint::R1, 90};
+        return xQueueOverwrite(queue_, &stop) == pdTRUE ? ESP_OK : ESP_FAIL;
+    }
+    ESP_LOGI(kLogTag, "roam mode enabled");
+    return ESP_OK;
 }
 
 void MotionController::SetTiming(uint32_t frame_delay_ms, uint8_t walk_cycles,
@@ -152,9 +213,69 @@ void MotionController::TaskEntry(void* context) {
 
 void MotionController::TaskLoop() {
     MotionRequest request;
-    while (true) {
-        if (xQueueReceive(queue_, &request, portMAX_DELAY) == pdTRUE) Execute(request);
+    MotionCommand last_roam = MotionCommand::Stop;
+    // When restored from NVS on boot, give power monitor and peripherals a
+    // moment to settle before the first autonomous motion.
+    if (roam_.load()) {
+        DelayInterruptible(1500);
     }
+    while (true) {
+        if (xQueueReceive(queue_, &request, pdMS_TO_TICKS(100)) == pdTRUE) {
+            Execute(request);
+            continue;
+        }
+        if (!roam_.load() || power_locked_.load()) continue;
+        RunRoamStep(&last_roam);
+    }
+}
+
+void MotionController::RunRoamStep(MotionCommand* last_command) {
+    static constexpr MotionCommand kStrolls[] = {
+        MotionCommand::Forward, MotionCommand::Backward, MotionCommand::Left,
+        MotionCommand::Right,   MotionCommand::Crab,     MotionCommand::Worm,
+    };
+    static constexpr MotionCommand kTricks[] = {
+        MotionCommand::Wave,   MotionCommand::Dance,  MotionCommand::Cute,
+        MotionCommand::Swim,   MotionCommand::Shake,  MotionCommand::Pushup,
+        MotionCommand::Bow,    MotionCommand::Freaky, MotionCommand::Dead,
+    };
+
+    const bool stroll = (NextRandom() % 100) < 40;
+    const MotionCommand* pool = stroll ? kStrolls : kTricks;
+    const size_t count = stroll ? (sizeof(kStrolls) / sizeof(kStrolls[0]))
+                                : (sizeof(kTricks) / sizeof(kTricks[0]));
+    size_t idx = NextRandom() % count;
+    if (count > 1 && pool[idx] == *last_command) {
+        idx = (idx + 1) % count;
+    }
+    const MotionCommand picked = pool[idx];
+    *last_command = picked;
+
+    MotionRequest request;
+    request.command = picked;
+    if (picked == MotionCommand::Forward || picked == MotionCommand::Backward ||
+        picked == MotionCommand::Left || picked == MotionCommand::Right) {
+        // Random short stroll (2-5 gait cycles) so it explores naturally.
+        request.walk_cycles = static_cast<uint8_t>(2 + (NextRandom() % 4));
+    }
+    Execute(request);
+    if (!roam_.load() || power_locked_.load() || uxQueueMessagesWaiting(queue_) > 0) {
+        return;
+    }
+
+    if (picked == MotionCommand::Dead) {
+        if (!DelayInterruptible(2000) || !roam_.load() || power_locked_.load()) return;
+        MotionRequest stand;
+        stand.command = MotionCommand::Stand;
+        Execute(stand);
+        if (!roam_.load() || power_locked_.load() || uxQueueMessagesWaiting(queue_) > 0) {
+            return;
+        }
+    }
+
+    // Pause 2-5 seconds between moves; any incoming command wakes immediately.
+    const uint32_t pause_ms = 2000 + (NextRandom() % 3001);
+    DelayInterruptible(pause_ms);
 }
 
 uint8_t MotionController::WalkCycles(const MotionRequest& request) const {

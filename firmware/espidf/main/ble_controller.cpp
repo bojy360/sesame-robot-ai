@@ -477,23 +477,28 @@ void BleController::PublishBattery(bool force) {
 }
 
 void BleController::StopMotion() {
-    motion_.Submit({MotionCommand::Stop, Joint::R1, 90});
+    // Roam mode keeps running on the robot after the phone disconnects; normal
+    // remote control still stops immediately for safety.
+    if (!motion_.roam()) {
+        motion_.Submit({MotionCommand::Stop, Joint::R1, 90});
+    }
     // A held gimbal arrow must not keep turning after the link drops.
     gimbal_.Halt();
 }
 
 void BleController::BuildStatus(char* output, size_t output_size) const {
     snprintf(output, output_size,
-             "{\"v\":%u,\"currentCommand\":\"%s\",\"currentFace\":\"%s\",\"faceStyle\":\"%s\"}",
+             "{\"v\":%u,\"currentCommand\":\"%s\",\"currentFace\":\"%s\","
+             "\"faceStyle\":\"%s\",\"roam\":%s}",
              kProtocolVersion, motion_.CurrentCommandName(), faces_.CurrentFaceName(),
-             FaceStyleName(faces_.style()));
+             FaceStyleName(faces_.style()), motion_.roam() ? "true" : "false");
 }
 
 void BleController::BuildInfo(char* output, size_t output_size) const {
     snprintf(output, output_size,
              "{\"v\":%u,\"name\":\"%s\",\"model\":\"sesame\",\"fw\":\"%.24s\","
              "\"caps\":[\"control\",\"status\",\"selftest\",\"joints\",\"wifi\",\"notice\","
-             "\"gimbal\",\"canvas\"%s%s%s]}",
+             "\"gimbal\",\"canvas\",\"roam\"%s%s%s]}",
              kProtocolVersion, g_device_name, esp_app_get_description()->version,
              FaceController::SupportsColor() ? ",\"faceStyle\"" : "",
              CameraScreen::supported() ? ",\"camScreen\"" : "",
@@ -514,12 +519,29 @@ void BleController::HandleRequest(const char* request, char* response, size_t re
         return;
     }
     if (strcmp(op, "status") == 0) {
-        char extra[128];
+        char extra[160];
         snprintf(extra, sizeof(extra),
-                 ",\"currentCommand\":\"%s\",\"currentFace\":\"%s\",\"faceStyle\":\"%s\"",
+                 ",\"currentCommand\":\"%s\",\"currentFace\":\"%s\",\"faceStyle\":\"%s\","
+                 "\"roam\":%s",
                  motion_.CurrentCommandName(), faces_.CurrentFaceName(),
-                 FaceStyleName(faces_.style()));
+                 FaceStyleName(faces_.style()), motion_.roam() ? "true" : "false");
         WriteResponse(response, response_size, has_id, id, true, nullptr, extra);
+        return;
+    }
+    if (strcmp(op, "roam") == 0) {
+        uint32_t on = 0;
+        const char* error = nullptr;
+        if (ExtractJsonUint(request, "on", &on)) {
+            if (on > 1) {
+                error = "bad_request";
+            } else {
+                error = SubmitError(motion_.SetRoam(on == 1));
+            }
+        }
+        char extra[16];
+        snprintf(extra, sizeof(extra), ",\"on\":%s", motion_.roam() ? "true" : "false");
+        WriteResponse(response, response_size, has_id, id, error == nullptr, error,
+                      error == nullptr ? extra : "");
         return;
     }
     if (strcmp(op, "battery") == 0) {

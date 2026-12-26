@@ -68,9 +68,15 @@ public:
 
     esp_err_t Start();
     // ESP_ERR_NOT_ALLOWED while the power lock holds (only Stop and Disable
-    // pass).
+    // pass). Any external command leaves roam mode.
     esp_err_t Submit(const MotionRequest& request);
-    // Set by PowerMonitor when the battery is too low to move.
+    // Autonomous roam mode: randomly strolls and performs playful motions on
+    // the ESP32 itself, continuing even if BLE disconnects.
+    esp_err_t SetRoam(bool enabled);
+    bool roam() const { return roam_.load(); }
+    // Set by PowerMonitor when the battery is too low to move. Does not clear
+    // the persisted roam preference; roam pauses while locked and resumes once
+    // power recovers.
     void SetPowerLock(bool locked) { power_locked_.store(locked); }
     bool power_locked() const { return power_locked_.load(); }
     const char* CurrentCommandName() const;
@@ -88,6 +94,7 @@ private:
 
     static void TaskEntry(void* context);
     void TaskLoop();
+    void RunRoamStep(MotionCommand* last_command);
     void Execute(const MotionRequest& request);
     uint8_t WalkCycles(const MotionRequest& request) const;
     // Gait and gesture frames jump (staggered) so their timing stays as
@@ -128,6 +135,7 @@ private:
     std::atomic<uint32_t> servo_stagger_ms_{20};
     std::atomic<uint8_t> walk_cycles_{10};
     std::atomic<bool> power_locked_{false};
+    std::atomic<bool> roam_{false};
 };
 
 const char* MotionCommandName(MotionCommand command);
