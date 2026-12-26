@@ -16,6 +16,8 @@ extern "C" {
 
 namespace sesame {
 
+class ArtStore;
+
 enum class MotionCommand : uint8_t {
     Stop,
     Rest,
@@ -63,8 +65,9 @@ class MotionController {
     friend class MotionTimelineRecorder;
 
 public:
-    MotionController(ServoController& servos, FaceController& faces)
-        : servos_(servos), faces_(faces) {}
+    MotionController(ServoController& servos, FaceController& faces,
+                     ArtStore* art_store = nullptr)
+        : servos_(servos), faces_(faces), art_store_(art_store) {}
 
     esp_err_t Start();
     // ESP_ERR_NOT_ALLOWED while the power lock holds (only Stop and Disable
@@ -94,7 +97,8 @@ private:
 
     static void TaskEntry(void* context);
     void TaskLoop();
-    void RunRoamStep(MotionCommand* last_command);
+    void RunRoamStep(MotionCommand* last_command, uint8_t* last_art);
+    bool ShouldAbortRoam() const;
     void Execute(const MotionRequest& request);
     uint8_t WalkCycles(const MotionRequest& request) const;
     // Gait and gesture frames jump (staggered) so their timing stays as
@@ -128,6 +132,7 @@ private:
 
     ServoController& servos_;
     FaceController& faces_;
+    ArtStore* art_store_ = nullptr;
     QueueHandle_t queue_ = nullptr;
     TaskHandle_t task_ = nullptr;
     volatile MotionCommand current_command_ = MotionCommand::Stop;

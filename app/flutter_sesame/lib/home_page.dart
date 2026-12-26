@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import 'action_drawer.dart';
+import 'art/art_sync.dart';
 import 'ble/battery_indicator.dart';
 import 'ble/ble_connect_page.dart';
 import 'brain/doodle.dart';
@@ -207,8 +208,12 @@ class _HomePageState extends State<HomePage> {
       if (_ble.supportsRoam) {
         unawaited(_ble.refreshRoam().catchError((_) => false));
       }
+      if (_ble.supportsArt) {
+        unawaited(ArtSync.shared.syncIfNeeded(_ble));
+      }
       _brain.note(EventKind.body, '和身体连上了，可以动起来了', arousal: 0.2);
     } else if (!connected && _wasConnected) {
+      ArtSync.shared.reset();
       _brain.note(EventKind.body, '和身体断开了连接', valence: -0.1);
     }
     _wasConnected = connected;

@@ -1,6 +1,7 @@
 #include <cstdio>
 #include <cstring>
 
+#include "art_store.hpp"
 #include "camera_controller.hpp"
 #include "camera_link.hpp"
 #include "camera_screen.hpp"
@@ -34,7 +35,8 @@ sesame::ServoController servo_controller;
 sesame::GimbalController gimbal_controller(servo_controller);
 sesame::OledDisplay oled_display;
 sesame::FaceController face_controller(oled_display);
-sesame::MotionController motion_controller(servo_controller, face_controller);
+sesame::ArtStore art_store;
+sesame::MotionController motion_controller(servo_controller, face_controller, &art_store);
 sesame::WifiManager wifi_manager;
 sesame::CameraController camera_controller;
 #ifdef CONFIG_SESAME_CAMERA_REMOTE
@@ -52,7 +54,7 @@ sesame::WebController web_controller(motion_controller, face_controller, servo_c
                                      power_monitor, kCameraLink);
 sesame::BleController ble_controller(motion_controller, face_controller, servo_controller,
                                      gimbal_controller, wifi_manager, power_monitor,
-                                     camera_screen, kCameraLink);
+                                     camera_screen, kCameraLink, &art_store);
 
 void PrintHelp() {
     std::puts(
@@ -340,6 +342,7 @@ extern "C" void app_main(void) {
         ESP_LOGW(kLogTag, "OV2640 camera unavailable; robot control continues: %s",
                  esp_err_to_name(camera_error));
     }
+    ESP_ERROR_CHECK_WITHOUT_ABORT(art_store.Start());
     ESP_ERROR_CHECK(motion_controller.Start());
     if (const auto bus = servo_controller.bus(); bus != nullptr) {
         const esp_err_t power_error = power_monitor.Start(bus);

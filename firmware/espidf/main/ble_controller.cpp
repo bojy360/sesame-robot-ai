@@ -484,6 +484,7 @@ void BleController::StopMotion() {
     }
     // A held gimbal arrow must not keep turning after the link drops.
     gimbal_.Halt();
+    if (art_store_ != nullptr) art_store_->AbortWrite();
 }
 
 void BleController::BuildStatus(char* output, size_t output_size) const {
@@ -495,13 +496,15 @@ void BleController::BuildStatus(char* output, size_t output_size) const {
 }
 
 void BleController::BuildInfo(char* output, size_t output_size) const {
+    const bool has_art = art_store_ != nullptr && art_store_->ready();
     snprintf(output, output_size,
              "{\"v\":%u,\"name\":\"%s\",\"model\":\"sesame\",\"fw\":\"%.24s\","
              "\"caps\":[\"control\",\"status\",\"selftest\",\"joints\",\"wifi\",\"notice\","
-             "\"gimbal\",\"canvas\",\"roam\"%s%s%s]}",
+             "\"gimbal\",\"canvas\",\"roam\"%s%s%s%s]}",
              kProtocolVersion, g_device_name, esp_app_get_description()->version,
              FaceController::SupportsColor() ? ",\"faceStyle\"" : "",
              CameraScreen::supported() ? ",\"camScreen\"" : "",
+             has_art ? ",\"art\"" : "",
              power_.present() ? ",\"battery\"" : "");
 }
 
@@ -593,6 +596,10 @@ void BleController::HandleRequest(const char* request, char* response, size_t re
     }
     if (strncmp(op, "canvas", 6) == 0) {
         HandleCanvas(op, request, has_id, id, response, response_size);
+        return;
+    }
+    if (strncmp(op, "art.", 4) == 0) {
+        HandleArt(op, request, has_id, id, response, response_size);
         return;
     }
     if (strcmp(op, "gimbal") == 0) {
@@ -726,6 +733,68 @@ void BleController::HandleCanvas(const char* op, const char* request, bool has_i
         error = "unsupported_op";
     }
     WriteResponse(response, response_size, has_id, id, error == nullptr, error);
+}
+
+void BleController::HandleArt(const char* op, const char* request, bool has_id, uint32_t id,
+                              char* response, size_t response_size) {
+    if (art_store_ == nullptr || !art_store_->ready()) {
+        WriteResponse(response, response_size, has_id, id, false, "unsupported_op");
+        return;
+    }
+    if (strcmp(op, "art.info") == 0) {
+        const ArtPackInfo info = art_store_->info();
+        char extra[64];
+        snprintf(extra, sizeof(extra), ",\"ver\":%lu,\"count\":%u,\"crc\":%lu",
+                 static_cast<unsigned long>(info.version), info.count,
+                 static_cast<unsigned long>(info.crc32));
+        WriteResponse(response, response_size, has_id, id, true, nullptr, extra);
+        return;
+    }
+    if (strcmp(op, "art.begin") == 0) {
+        uint32_t size = 0;
+        uint32_t crc = 0;
+        if (!ExtractJsonUint(request, "size", &size) || !ExtractJsonUint(request, "crc", &crc)) {
+            WriteResponse(response, response_size, has_id, id, false, "bad_request");
+            return;
+        }
+        const esp_err_t err = art_store_->BeginWrite(size, crc);
+        WriteResponse(response, response_size, has_id, id, err == ESP_OK,
+                      err == ESP_OK ? nullptr : "bad_request");
+        return;
+    }
+    if (strcmp(op, "art.write") == 0) {
+        uint32_t at = 0;
+        char data[kMaxRequestLength] = {};
+        uint8_t bytes[kMaxRequestLength];
+        int count = -1;
+        if (ExtractJsonUint(request, "at", &at) &&
+            ExtractJsonString(request, "data", data, sizeof(data))) {
+            count = DecodeBase64(data, bytes, sizeof(bytes));
+        }
+        if (count <= 0) {
+            WriteResponse(response, response_size, has_id, id, false, "bad_request");
+            return;
+        }
+        const esp_err_t err = art_store_->WriteChunk(at, bytes, static_cast<size_t>(count));
+        WriteResponse(response, response_size, has_id, id, err == ESP_OK,
+                      err == ESP_OK ? nullptr : "bad_request");
+        return;
+    }
+    if (strcmp(op, "art.commit") == 0) {
+        const esp_err_t err = art_store_->Commit();
+        if (err != ESP_OK) {
+            WriteResponse(response, response_size, has_id, id, false, "bad_request");
+            return;
+        }
+        const ArtPackInfo info = art_store_->info();
+        char extra[64];
+        snprintf(extra, sizeof(extra), ",\"ver\":%lu,\"count\":%u,\"crc\":%lu",
+                 static_cast<unsigned long>(info.version), info.count,
+                 static_cast<unsigned long>(info.crc32));
+        WriteResponse(response, response_size, has_id, id, true, nullptr, extra);
+        return;
+    }
+    WriteResponse(response, response_size, has_id, id, false, "unsupported_op");
 }
 
 void BleController::HandleNotice(const char* op, const char* request, bool has_id, uint32_t id,

@@ -1,5 +1,9 @@
 #include "motion_controller.hpp"
 
+#ifdef ESP_PLATFORM
+#include "art_store.hpp"
+#endif
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -214,6 +218,7 @@ void MotionController::TaskEntry(void* context) {
 void MotionController::TaskLoop() {
     MotionRequest request;
     MotionCommand last_roam = MotionCommand::Stop;
+    uint8_t last_art = 0xFF;
     // When restored from NVS on boot, give power monitor and peripherals a
     // moment to settle before the first autonomous motion.
     if (roam_.load()) {
@@ -225,11 +230,15 @@ void MotionController::TaskLoop() {
             continue;
         }
         if (!roam_.load() || power_locked_.load()) continue;
-        RunRoamStep(&last_roam);
+        RunRoamStep(&last_roam, &last_art);
     }
 }
 
-void MotionController::RunRoamStep(MotionCommand* last_command) {
+bool MotionController::ShouldAbortRoam() const {
+    return !roam_.load() || power_locked_.load() || uxQueueMessagesWaiting(queue_) > 0;
+}
+
+void MotionController::RunRoamStep(MotionCommand* last_command, uint8_t* last_art) {
     static constexpr MotionCommand kStrolls[] = {
         MotionCommand::Forward, MotionCommand::Backward, MotionCommand::Left,
         MotionCommand::Right,   MotionCommand::Crab,     MotionCommand::Worm,
@@ -240,7 +249,26 @@ void MotionController::RunRoamStep(MotionCommand* last_command) {
         MotionCommand::Bow,    MotionCommand::Freaky, MotionCommand::Dead,
     };
 
-    const bool stroll = (NextRandom() % 100) < 40;
+    const uint32_t roll = NextRandom() % 100;
+#ifdef ESP_PLATFORM
+    // 20% chance to pause in stand pose and paint a pixel artwork on the TFT.
+    if (art_store_ != nullptr && art_store_->count() > 0 && roll < 20) {
+        Stand();
+        if (ShouldAbortRoam()) return;
+        art_store_->PlayRandom(
+            faces_, last_art,
+            [](void* ctx) { return static_cast<MotionController*>(ctx)->ShouldAbortRoam(); },
+            this);
+        if (ShouldAbortRoam()) return;
+        const uint32_t pause_ms = 2000 + (NextRandom() % 3001);
+        DelayInterruptible(pause_ms);
+        return;
+    }
+#else
+    (void)last_art;
+#endif
+
+    const bool stroll = roll < 55;
     const MotionCommand* pool = stroll ? kStrolls : kTricks;
     const size_t count = stroll ? (sizeof(kStrolls) / sizeof(kStrolls[0]))
                                 : (sizeof(kTricks) / sizeof(kTricks[0]));

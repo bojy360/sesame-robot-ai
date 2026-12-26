@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -66,6 +67,11 @@ class BleRobotController extends ChangeNotifier {
   /// Whether the firmware supports on-device autonomous roam mode (`roam`).
   bool get supportsRoam =>
       (_info['caps'] as List<dynamic>? ?? const []).contains('roam');
+
+  /// Whether the colour-screen firmware supports syncing the offline pixel art
+  /// gallery (`art` capability).
+  bool get supportsArt =>
+      (_info['caps'] as List<dynamic>? ?? const []).contains('art');
 
   /// Whether the robot is currently in autonomous roam mode.
   final roam = ValueNotifier<bool>(false);
@@ -388,6 +394,27 @@ class BleRobotController extends ChangeNotifier {
     final data = (await request('roam', {'on': on ? 1 : 0})).data;
     return roam.value = data['on'] == true;
   }
+
+  /// Reads the synced pixel art pack metadata stored on the robot.
+  Future<({int version, int count, int crc})> artInfo() async {
+    final data = (await request('art.info')).data;
+    return (
+      version: (data['ver'] as num?)?.toInt() ?? 0,
+      count: (data['count'] as num?)?.toInt() ?? 0,
+      crc: (data['crc'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  /// Starts uploading a new `SART` art pack to the robot's SPIFFS partition.
+  Future<void> artBegin({required int size, required int crc}) =>
+      request('art.begin', {'size': size, 'crc': crc});
+
+  /// Writes one sequential chunk (1..90 bytes) of the art pack.
+  Future<void> artWrite({required int offset, required Uint8List bytes}) =>
+      request('art.write', {'at': offset, 'data': base64Encode(bytes)});
+
+  /// Validates CRC32 and atomically activates the uploaded art pack.
+  Future<void> artCommit() => request('art.commit');
 
   /// Starts a new picture on the robot's screen, filled with [background]
   /// (RGB, no alpha). The canvas stays up while it is painted.

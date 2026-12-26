@@ -64,6 +64,10 @@ Wi-Fi 配网是**独立的 GATT 服务**（见下文「Wi-Fi 配网服务」）�
 | `face.style` | `style`（可选：`classic` / `color`） | 屏幕表情套装：`classic` 为 128×64 单色位图，`color` 为 240×240 彩屏的程序化彩色动画表情（仅 `faceStyle` 能力）。给出 `style` 时切换并保存到机器人 NVS（重启后保留），立即重画当前表情；提示、画布和配对码不受影响。响应带 `faceStyle`（当前套装）。没有彩色版本的表情（猜拳手势）在 `color` 下仍显示位图 |
 | `cam.screen` | `on`（可选：`0` / `1`） | 摄像头画面投屏到机器人彩屏（仅 `camScreen` 能力）：`1` 开启、`0` 关闭；不传 `on` 则只查询当前状态。开启后固件在 240×240 ST7789 彩屏上居中裁切显示实时摄像头画面，暂停待机表情；关闭后回到待机表情。响应带 `on`（布尔值） |
 | `roam` | `on`（可选：`0` / `1`） | 自主自由模式（`roam` 能力）：`1` 开启、`0` 关闭；不传 `on` 则只查询当前状态。开关保存在机器人 NVS 中，开启后 ESP32 按随机规则自主溜达与表演动作并切换表情，BLE 断连、手机 App 关闭或断电重启后仍保持自由模式，直到手机再次发送 `roam: 0` 取消；电量过低（`battery_low`）时暂停，供电恢复后继续。响应带 `on`（布尔值） |
+| `art.info` | — | 查询彩屏固件 SPIFFS 中已同步的像素画图库状态（仅 `art` 能力），返回 `ver`（版本号）、`count`（幅数）、`crc`（CRC32） |
+| `art.begin` | `size`、`crc` | 开始原子上传新的 `SART` v1 像素画图库（写入临时文件），`size` 为总字节数（最大 128 KB），`crc` 为 body 部分的标准 CRC32 |
+| `art.write` | `at`、`data` | 顺序写入图库分片：`at` 为字节偏移，`data` 为 base64 编码字节（1–90 字节） |
+| `art.commit` | — | 校验已写入临时文件的长度与 CRC32 后原子替换生效，自由模式下固件会按一定概率停下并在彩屏上逐笔画出其中一幅，返回 `ver`、`count`、`crc` |
 | `battery` | — | 读取电池和充电芯片状态（仅 `battery` 能力），见下文 |
 | `ping` | — | 连通性测试 |
 
@@ -170,7 +174,7 @@ SG90 舵机没有反馈信号，`selftest` 无法判断舵机是否插好或损�
 {"v":1,"name":"Sesame-A1B2","model":"sesame","fw":"589da6a","caps":["control","status","selftest","joints","wifi","notice","gimbal","canvas","roam","faceStyle"]}
 ```
 
-`caps` 列出固件支持的能力，App 据此决定显示哪些功能（`notice`：支持 `notice` / `notice.show` 提示屏；`gimbal`：支持摄像头云台；`canvas`：屏幕可同步显示 16×16 像素画，240×240 彩屏铺满整屏显示原色，128×64 OLED 居中显示 64×64 单色版；`roam`：支持 `roam` 固件端自主自由模式；`faceStyle`：屏幕为 240×240 彩屏，可用 `face.style` 切换彩色表情，OLED 固件不声明；`camScreen`：支持 `cam.screen` 将摄像头画面投屏到 240×240 彩屏，OLED 固件不声明；`battery`：主板有 BQ25798 充电芯片，支持 `battery` 请求和事件）。
+`caps` 列出固件支持的能力，App 据此决定显示哪些功能（`notice`：支持 `notice` / `notice.show` 提示屏；`gimbal`：支持摄像头云台；`canvas`：屏幕可同步显示 16×16 像素画，240×240 彩屏铺满整屏显示原色，128×64 OLED 居中显示 64×64 单色版；`roam`：支持 `roam` 固件端自主自由模式；`art`：彩屏固件支持通过 `art.*` 同步 16×16 彩色像素画图库到 SPIFFS 并在自由模式中离线逐笔播放；`faceStyle`：屏幕为 240×240 彩屏，可用 `face.style` 切换彩色表情，OLED 固件不声明；`camScreen`：支持 `cam.screen` 将摄像头画面投屏到 240×240 彩屏，OLED 固件不声明；`battery`：主板有 BQ25798 充电芯片，支持 `battery` 请求和事件）。
 
 ## Wi-Fi 配网服务
 

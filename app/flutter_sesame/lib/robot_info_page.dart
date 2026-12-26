@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'art/art_sync.dart';
 import 'ble/battery_indicator.dart';
 import 'ble/ble_connect_page.dart';
 import 'ble/ble_robot_controller.dart';
@@ -153,6 +154,59 @@ class _RobotInfoPageState extends State<RobotInfoPage> {
                   )
                 : null,
           ),
+          if (connected && _ble.supportsArt)
+            ListenableBuilder(
+              listenable: ArtSync.shared,
+              builder: (context, _) {
+                final sync = ArtSync.shared;
+                return Column(
+                  children: [
+                    ListTile(
+                      leading: Icon(
+                        sync.phase == ArtSyncPhase.synced
+                            ? Icons.check_circle_outline
+                            : Icons.inventory_2_outlined,
+                        color: sync.phase == ArtSyncPhase.synced
+                            ? theme.colorScheme.success
+                            : sync.phase == ArtSyncPhase.failed
+                            ? theme.colorScheme.error
+                            : null,
+                      ),
+                      title: const Text('系统资源'),
+                      subtitle:
+                          sync.phase == ArtSyncPhase.failed &&
+                              sync.error != null
+                          ? Text(
+                              sync.error!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            )
+                          : null,
+                      trailing: Text(sync.statusLabel),
+                      onTap: sync.busy
+                          ? null
+                          : () => ArtSync.shared.syncIfNeeded(_ble),
+                    ),
+                    if (sync.phase == ArtSyncPhase.syncing)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          Spacing.lg,
+                          0,
+                          Spacing.lg,
+                          Spacing.sm,
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(Radii.sm),
+                          child: LinearProgressIndicator(
+                            value: sync.progress,
+                            minHeight: 6,
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
           if (connected && _ble.supportsBattery) ...[
             const SectionHeader(
               '电池',
