@@ -206,17 +206,38 @@ void FaceController::DrawColorFrame(bool full) {
 }
 
 bool FaceController::HasFace(const char* name) const {
-    return FindFace(name) != nullptr;
+    return FindFace(name) != nullptr || ColorLook(name) != nullptr;
+}
+
+bool FaceController::IsIdle() const {
+    return !canvas_active_.load() && strcmp(current_name_.load(), "idle") == 0;
 }
 
 esp_err_t FaceController::SetFace(const char* name, FaceAnimationMode mode) {
     if (queue_ == nullptr) return ESP_ERR_INVALID_STATE;
     const FaceEntry* face = FindFace(name);
-    if (face == nullptr) return ESP_ERR_NOT_FOUND;
+    const colorface::Look* color_look = face == nullptr ? ColorLook(name) : nullptr;
+    if (face == nullptr && color_look == nullptr) return ESP_ERR_NOT_FOUND;
+    external_seq_.fetch_add(1);
     Request request = {};
     request.type = RequestType::SetFace;
     request.mode = mode;
-    strlcpy(request.name, face->name, sizeof(request.name));
+    strlcpy(request.name, face != nullptr ? face->name : colorface::LookName(color_look),
+            sizeof(request.name));
+    canvas_active_ = false;
+    return xQueueOverwrite(queue_, &request) == pdTRUE ? ESP_OK : ESP_FAIL;
+}
+
+esp_err_t FaceController::SetIdleMood(const char* name) {
+    if (queue_ == nullptr) return ESP_ERR_INVALID_STATE;
+    const FaceEntry* face = FindFace(name);
+    const colorface::Look* color_look = face == nullptr ? ColorLook(name) : nullptr;
+    if (face == nullptr && color_look == nullptr) return ESP_ERR_NOT_FOUND;
+    Request request = {};
+    request.type = RequestType::SetFace;
+    request.mode = FaceAnimationMode::Loop;
+    strlcpy(request.name, face != nullptr ? face->name : colorface::LookName(color_look),
+            sizeof(request.name));
     canvas_active_ = false;
     return xQueueOverwrite(queue_, &request) == pdTRUE ? ESP_OK : ESP_FAIL;
 }
@@ -242,6 +263,7 @@ esp_err_t FaceController::ShowPasskey(uint32_t passkey) {
 esp_err_t FaceController::ShowNotice(const uint8_t* bitmap, uint32_t duration_ms) {
     if (queue_ == nullptr) return ESP_ERR_INVALID_STATE;
     if (bitmap == nullptr) return ESP_ERR_INVALID_ARG;
+    external_seq_.fetch_add(1);
     {
         std::lock_guard<std::mutex> lock(notice_mutex_);
         memcpy(notice_.data(), bitmap, notice_.size());

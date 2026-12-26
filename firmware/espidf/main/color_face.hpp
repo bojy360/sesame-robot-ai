@@ -79,7 +79,7 @@ private:
     };
 
     static constexpr int kMaxItems = 24;
-    static constexpr int kExtraCount = 10;
+    static constexpr int kExtraCount = 11;
 
     float Random01();
     void UpdateBlink(float dt);

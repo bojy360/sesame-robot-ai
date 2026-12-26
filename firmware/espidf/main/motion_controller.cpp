@@ -224,13 +224,130 @@ void MotionController::TaskLoop() {
     if (roam_.load()) {
         DelayInterruptible(1500);
     }
+
+#ifdef ESP_PLATFORM
+    TickType_t last_active = xTaskGetTickCount();
+    TickType_t next_idle_event =
+        last_active + pdMS_TO_TICKS(18000 + (NextRandom() % 22000));
+    TickType_t last_idle_art = 0;
+    uint32_t last_face_seq = faces_.external_seq();
+    uint8_t nap_stage = 0;  // 0 = awake, 1 = sleepy, 2 = napping (rest/Zzz)
+    uint8_t last_idle_mood = 0xFF;
+
+    auto reset_idle_activity = [&]() {
+        const TickType_t now = xTaskGetTickCount();
+        last_active = now;
+        next_idle_event = now + pdMS_TO_TICKS(18000 + (NextRandom() % 22000));
+        nap_stage = 0;
+        last_face_seq = faces_.external_seq();
+    };
+#endif
+
     while (true) {
         if (xQueueReceive(queue_, &request, pdMS_TO_TICKS(100)) == pdTRUE) {
             Execute(request);
+#ifdef ESP_PLATFORM
+            reset_idle_activity();
+#endif
             continue;
         }
-        if (!roam_.load() || power_locked_.load()) continue;
-        RunRoamStep(&last_roam, &last_art);
+        if (power_locked_.load()) continue;
+        if (roam_.load()) {
+            RunRoamStep(&last_roam, &last_art);
+#ifdef ESP_PLATFORM
+            reset_idle_activity();
+#endif
+            continue;
+        }
+
+#ifdef ESP_PLATFORM
+        // Idle screen director (colour TFT only): keeps the face alive with
+        // micro-moods, star chasing, occasional pixel art, and gradual drowsy/nap
+        // even when roam mode is off and servos stay still.
+        if (!FaceController::SupportsColor() || !faces_.ready()) continue;
+        const uint32_t seq = faces_.external_seq();
+        if (seq != last_face_seq) {
+            reset_idle_activity();
+            continue;
+        }
+        const TickType_t now = xTaskGetTickCount();
+        const uint32_t idle_ms = static_cast<uint32_t>(
+            (now - last_active) * portTICK_PERIOD_MS);
+
+        // 3) Gradual drowsy (5 min) -> nap with Zzz (7 min).
+        if (idle_ms >= 7U * 60U * 1000U) {
+            if (nap_stage < 2 &&
+                (faces_.IsIdle() || strcmp(faces_.CurrentFaceName(), "sleepy") == 0)) {
+                nap_stage = 2;
+                faces_.SetIdleMood("rest");
+            }
+            continue;
+        }
+        if (idle_ms >= 5U * 60U * 1000U) {
+            if (nap_stage < 1 && faces_.IsIdle()) {
+                nap_stage = 1;
+                faces_.SetIdleMood("sleepy");
+            }
+            continue;
+        }
+
+        // Only animate while the screen is naturally in `idle` so we never
+        // overwrite user-picked faces, canvases, notices, or camera mirroring.
+        if (!faces_.IsIdle() || static_cast<int32_t>(now - next_idle_event) < 0) {
+            continue;
+        }
+
+        const uint32_t roll = NextRandom() % 100;
+        const bool can_draw =
+            art_store_ != nullptr && art_store_->count() > 0 &&
+            (last_idle_art == 0 ||
+             static_cast<uint32_t>((now - last_idle_art) * portTICK_PERIOD_MS) >= 90000U);
+
+        struct IdleAbortCtx {
+            MotionController* self;
+            uint32_t seq;
+        } abort_ctx{this, last_face_seq};
+        auto idle_aborted = [](void* ctx) -> bool {
+            const auto* c = static_cast<const IdleAbortCtx*>(ctx);
+            return c->self->roam_.load() || c->self->power_locked_.load() ||
+                   uxQueueMessagesWaiting(c->self->queue_) > 0 ||
+                   c->self->faces_.external_seq() != c->seq;
+        };
+
+        if (can_draw && roll < 22) {
+            // 2) Quietly paint a pixel artwork on the TFT without moving servos.
+            if (art_store_->PlayRandom(faces_, &last_art, idle_aborted, &abort_ctx)) {
+                last_idle_art = xTaskGetTickCount();
+            }
+        } else if (roll < 44) {
+            // 4) Eyes smoothly track a glowing flying star.
+            faces_.SetIdleMood("chase");
+            if (DelayInterruptible(5500) && !idle_aborted(&abort_ctx)) {
+                faces_.EnterIdle();
+            }
+        } else {
+            // 1) Living daydream micro-moods.
+            static constexpr const char* kIdleMoods[] = {
+                "happy", "love", "surprised", "brainstorm", "thinking", "cute",
+            };
+            constexpr size_t kMoodCount = sizeof(kIdleMoods) / sizeof(kIdleMoods[0]);
+            uint8_t idx = static_cast<uint8_t>(NextRandom() % kMoodCount);
+            if (idx == last_idle_mood) idx = static_cast<uint8_t>((idx + 1) % kMoodCount);
+            last_idle_mood = idx;
+            faces_.SetIdleMood(kIdleMoods[idx]);
+            const uint32_t hold_ms = 4000 + (NextRandom() % 3500);
+            if (DelayInterruptible(hold_ms) && !idle_aborted(&abort_ctx)) {
+                faces_.EnterIdle();
+            }
+        }
+
+        if (faces_.external_seq() != last_face_seq) {
+            reset_idle_activity();
+        } else {
+            next_idle_event =
+                xTaskGetTickCount() + pdMS_TO_TICKS(20000 + (NextRandom() % 25000));
+        }
+#endif
     }
 }
 

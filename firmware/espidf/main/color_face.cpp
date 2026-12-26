@@ -30,6 +30,7 @@ enum Motion : uint16_t {
     kRainbow = 1 << 9,    // colour cycle
     kSquash = 1 << 10,    // push-up squash
     kSlowBlink = 1 << 11, // drowsy blinks
+    kChase = 1 << 12,     // eyes smoothly track a flying glowing star
 };
 
 // Decorations; the bit index is the slot in Animator::extras_.
@@ -44,6 +45,7 @@ enum Extra : uint16_t {
     kDots = 1 << 7,     // thinking "..."
     kOrbit = 1 << 8,    // brainstorm
     kBubbles = 1 << 9,
+    kFirefly = 1 << 10, // glowing star gliding across the screen
 };
 
 }  // namespace
@@ -160,6 +162,7 @@ constexpr Look kLooks[] = {
     L("dead", S::Cross, E(58, 58, 0), E(58, 58, 0), 0xD2D9E2, 0x7C8796, 0),
     L("crab", S::Round, E(70, 44, 0.45f), E(70, 44, 0.45f), 0xFF9566, 0xFF3A2A, kSway | kBlink, 0,
       0, 0, 2.2f),
+    L("chase", S::Round, kEye, kEye, kCyanTop, kCyanBottom, kBlink | kChase, kFirefly),
 };
 
 float Clamp01(float v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
@@ -380,7 +383,12 @@ void Animator::UpdateBlink(float dt) {
 }
 
 void Animator::UpdateGaze(float dt) {
-    if ((look_->motion & kSaccade) != 0) {
+    if ((look_->motion & kChase) != 0) {
+        const float sx = kCentre + 90.0f * sinf(time_ * 1.15f);
+        const float sy = 56.0f + 26.0f * sinf(time_ * 2.3f);
+        gaze_target_x_ = (sx - kCentre) * 0.24f;
+        gaze_target_y_ = (sy - kCentre) * 0.22f;
+    } else if ((look_->motion & kSaccade) != 0) {
         next_saccade_ -= dt;
         if (next_saccade_ <= 0) {
             if (Random01() < 0.3f) {
@@ -391,6 +399,8 @@ void Animator::UpdateGaze(float dt) {
             }
             next_saccade_ = 0.7f + 2.6f * Random01();
         }
+    } else {
+        gaze_target_x_ = gaze_target_y_ = 0;
     }
     const float k = 1 - expf(-dt / 0.05f);
     gaze_x_ = Approach(gaze_x_, gaze_target_x_, k);
@@ -602,6 +612,20 @@ void Animator::BuildExtras() {
             const float p = fmodf(t * 0.4f + k / 3.0f, 1.0f);
             AddItem(Prim::Ring, 36 + k * 84 + 8 * sinf(kTau * (p * 1.5f + k * 0.3f)), 228 - 150 * p,
                     4 + 4 * p, 1.4f, 0, {150, 235, 255}, a * 0.8f * sinf(kPi * p));
+        }
+    }
+    if (float a = extras_[10]; a > 0.01f) {  // glowing star tracked by the eyes
+        const float sx = kCentre + 90.0f * sinf(t * 1.15f);
+        const float sy = 56.0f + 26.0f * sinf(t * 2.3f);
+        const float tw = 0.7f + 0.3f * sinf(kTau * t * 2.2f);
+        const Rgb gold = {255, 230, 110};
+        AddItem(Prim::Sparkle, sx, sy, 10.0f + 3.0f * tw, 0, 0, gold, a);
+        AddItem(Prim::Disc, sx, sy, 4.5f, 0, 0, white, 0.9f * a);
+        for (int k = 1; k <= 2; ++k) {
+            const float dt_trail = k * 0.14f;
+            const float tx = kCentre + 90.0f * sinf((t - dt_trail) * 1.15f);
+            const float ty = 56.0f + 26.0f * sinf((t - dt_trail) * 2.3f);
+            AddItem(Prim::Disc, tx, ty, 3.6f - k * 0.9f, 0, 0, gold, a * (0.55f - k * 0.18f));
         }
     }
 

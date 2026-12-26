@@ -69,6 +69,11 @@ public:
     esp_err_t SetStyle(FaceStyle style);
     bool HasFace(const char* name) const;
     const char* CurrentFaceName() const;
+    bool IsIdle() const;
+    // Incremented on external screen changes (not idle director moods), so
+    // the idle director can detect user interaction and wake from drowsy/nap.
+    uint32_t external_seq() const { return external_seq_.load(); }
+    esp_err_t SetIdleMood(const char* name);
     bool ready() const { return display_.ready() && queue_ != nullptr; }
 
 private:
@@ -107,6 +112,7 @@ private:
     uint32_t canvas_background_ = 0;
 
     std::atomic<FaceStyle> style_{FaceStyle::Classic};
+    std::atomic<uint32_t> external_seq_{0};
     // Owned by the face task.
     colorface::Animator animator_{esp_random};
     colorface::Rect last_bounds_;
