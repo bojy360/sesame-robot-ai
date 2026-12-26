@@ -1,51 +1,32 @@
 import 'package:flutter/foundation.dart';
-import 'package:llamadart/llamadart.dart';
 
 import '../chat/chat_view.dart';
 import 'local_model.dart';
-import 'persona.dart';
 
 export 'local_model.dart' show LlmStats, modelDisplayName, modelSizeBytes;
 
-/// Persona for the chat test.
-const _systemPrompt = '$robotPersona回答用口语化的中文，一到三句话，聪明、有观点，偶尔带一点机器人式的幽默。';
-
 enum LlmStatus { idle, downloading, loading, ready, generating, failed }
 
-/// Chat with the shared on-device model, timing every reply, for judging
-/// whether the phone can run the robot's local "inner voice".
+/// Stub kept for compatibility after removing the on-device LLM runtime.
 class LocalChat extends ChangeNotifier {
   LocalChat({LocalModel? model}) : model = model ?? LocalModel.shared {
     this.model.addListener(notifyListeners);
   }
 
   final LocalModel model;
-  ChatSession? _session;
-  int _sessionGeneration = -1;
-  bool _acquired = false;
-  bool _generating = false;
-
   bool thinking = false;
   String? error;
   final messages = <ChatMessage>[];
 
-  LlmStatus get status {
-    if (_generating) return LlmStatus.generating;
-    return switch (model.status) {
-      ModelStatus.idle => LlmStatus.idle,
-      ModelStatus.downloading => LlmStatus.downloading,
-      ModelStatus.loading => LlmStatus.loading,
-      ModelStatus.ready => LlmStatus.ready,
-      ModelStatus.failed => LlmStatus.failed,
-    };
-  }
+  LlmStatus get status => switch (model.status) {
+    ModelStatus.idle => LlmStatus.idle,
+    ModelStatus.downloading => LlmStatus.downloading,
+    ModelStatus.loading => LlmStatus.loading,
+    ModelStatus.ready => LlmStatus.ready,
+    ModelStatus.failed => LlmStatus.failed,
+  };
 
-  /// Downloads the model if needed and loads it.
-  Future<void> load() {
-    if (_acquired) return model.ensureLoaded();
-    _acquired = true;
-    return model.acquire();
-  }
+  Future<void> load() => model.acquire();
 
   void setThinking(bool value) {
     thinking = value;
@@ -53,90 +34,14 @@ class LocalChat extends ChangeNotifier {
   }
 
   Future<void> send(String text) async {
-    if (status != LlmStatus.ready) return;
-    final reply = ChatMessage.robot();
-    messages
-      ..add(ChatMessage.user(text))
-      ..add(reply);
-    _generating = true;
-    notifyListeners();
-
-    final clock = Stopwatch()..start();
-    Duration? firstToken;
-    LlamaGenerationUsage? usage;
-    // Qwen3's recommended sampling for each mode.
-    final params = thinking
-        ? const GenerationParams(
-            maxTokens: 1024,
-            temp: 0.6,
-            topP: 0.95,
-            topK: 20,
-            penalty: 1.0,
-          )
-        : const GenerationParams(
-            maxTokens: 256,
-            temp: 0.7,
-            topP: 0.8,
-            topK: 20,
-            penalty: 1.0,
-            presencePenalty: 1.5,
-          );
-    try {
-      await model.run((engine) async {
-        clock.reset();
-        // A reload (e.g. CPU ↔ GPU) replaces the engine; start over.
-        if (_session == null || _sessionGeneration != model.generation) {
-          _session = ChatSession(engine, systemPrompt: _systemPrompt);
-          _sessionGeneration = model.generation;
-        }
-        await for (final chunk in _session!.create(
-          [LlamaTextContent(text)],
-          params: params,
-          enableThinking: thinking,
-        )) {
-          usage = chunk.usage ?? usage;
-          if (chunk.choices.isEmpty) continue;
-          final delta = chunk.choices.first.delta;
-          final content = delta.content;
-          final thought = delta.thinking;
-          if ((content?.isNotEmpty ?? false) ||
-              (thought?.isNotEmpty ?? false)) {
-            firstToken ??= clock.elapsed;
-          }
-          if (content != null) reply.content += content;
-          if (thought != null) reply.thinking += thought;
-          notifyListeners();
-        }
-      });
-    } catch (e) {
-      if (!reply.cancelled) {
-        error = LocalModel.describeError(e);
-        if (reply.content.isEmpty) reply.content = '（生成失败）';
-      }
-    }
-    clock.stop();
-    reply.content = reply.content.trim();
-    reply.thinking = reply.thinking.trim();
-    reply.stats = LlmStats(
-      promptTokens: usage?.promptTokens ?? 0,
-      completionTokens: usage?.completionTokens ?? 0,
-      firstToken: usage?.timeToFirstToken ?? firstToken ?? clock.elapsed,
-      total: usage?.duration ?? clock.elapsed,
-    );
-    _generating = false;
+    error = '本地模型功能已移除';
     notifyListeners();
   }
 
-  void stop() {
-    if (!_generating) return;
-    if (messages.isNotEmpty) messages.last.cancelled = true;
-    model.cancelGeneration();
-  }
+  void stop() {}
 
   void clearConversation() {
-    if (_generating) return;
     messages.clear();
-    _session?.reset();
     notifyListeners();
   }
 
@@ -144,9 +49,7 @@ class LocalChat extends ChangeNotifier {
 
   @override
   void dispose() {
-    stop();
     model.removeListener(notifyListeners);
-    if (_acquired) model.release();
     super.dispose();
   }
 }

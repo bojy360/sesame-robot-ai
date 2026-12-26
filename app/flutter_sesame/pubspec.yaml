@@ -38,7 +38,6 @@ dependencies:
   permission_handler: ^12.0.3
   webview_flutter: ^4.11.0
   webview_flutter_android: ^4.14.1
-  llamadart: ^0.9.0
   path_provider: ^2.1.6
   dio: ^5.9.2
   flutter_secure_storage: ^11.1.0

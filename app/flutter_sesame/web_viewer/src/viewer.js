@@ -453,8 +453,9 @@ function setPaint(scheme) {
 function setPaintMode(mode) {
   paintMode = mode === 'parts' || mode === 'decals' ? mode : 'off';
   const painting = paintMode !== 'off';
-  brain.group.visible = !painting && !explode.on && Boolean(robot);
-  brain.beam.visible = !painting && !explode.on;
+  const showBrain = !painting && !explode.on && brainState !== 'hidden';
+  brain.group.visible = showBrain && Boolean(robot);
+  brain.beam.visible = showBrain;
   if (painting) bubble.hide();
 }
 
@@ -664,7 +665,7 @@ function setExplode(on) {
     const angle = lastAngles[name];
     joint.target = on || typeof angle !== 'number' ? joint.stand : Math.max(0, Math.min(180, angle));
   }
-  const calm = paintMode === 'off' && !on;
+  const calm = paintMode === 'off' && !on && brainState !== 'hidden';
   brain.group.visible = calm && Boolean(robot);
   brain.beam.visible = calm;
   // The exploded view stays clean: no thought bubble while it is open.
@@ -712,9 +713,12 @@ function setSpin(on) {
 
 function setBrain(state) {
   brainState = state;
+  const visible = paintMode === 'off' && !explode.on && state !== 'hidden';
+  brain.group.visible = visible && Boolean(robot);
+  brain.beam.visible = visible;
   // Drawing storms like thinking, but the picture is the only bubble then.
-  brain.setState(state === 'drawing' ? 'thinking' : state);
-  if (state === 'drawing') {
+  brain.setState(state === 'drawing' ? 'thinking' : state === 'hidden' ? 'off' : state);
+  if (state === 'drawing' || state === 'hidden') {
     bubble.hide();
     post('thought:done');
   }
@@ -813,7 +817,9 @@ new GLTFLoader().load('sesame_robot_gimbal.glb', (gltf) => {
   const top = box.getCenter(new Vector3());
   headAnchor.set(top.x, box.max.y, top.z);
   brain.place(headAnchor, brainSize);
-  brain.group.visible = paintMode === 'off' && !explode.on;
+  const showBrain = paintMode === 'off' && !explode.on && brainState !== 'hidden';
+  brain.group.visible = showBrain;
+  brain.beam.visible = showBrain;
   resize();
   const center = box.getCenter(new Vector3());
   center.y += brainSize * FRAME_LIFT;

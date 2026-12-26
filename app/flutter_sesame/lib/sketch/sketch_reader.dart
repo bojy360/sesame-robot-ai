@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:llamadart/llamadart.dart';
 
 import '../brain/local_model.dart';
 import '../chat/chat_view.dart' show ChatStats;
@@ -99,59 +98,7 @@ class SketchReader extends ChangeNotifier {
     String prompt,
     Stopwatch clock,
   ) async {
-    LlamaGenerationUsage? usage;
-    Duration? firstToken;
-    await model.acquire();
-    try {
-      if (_cancelled) return null;
-      if (!model.isReady) throw StateError(model.error ?? '模型未加载');
-      // Qwen3's recommended sampling for each mode.
-      final params = thinking
-          ? const GenerationParams(
-              maxTokens: 1536,
-              temp: 0.6,
-              topP: 0.95,
-              topK: 20,
-              penalty: 1.0,
-            )
-          : const GenerationParams(
-              maxTokens: 160,
-              temp: 0.7,
-              topP: 0.8,
-              topK: 20,
-              penalty: 1.0,
-            );
-      await model.run((engine) async {
-        clock.reset();
-        // A fresh session each time: earlier drawings must not leak in.
-        final session = ChatSession(engine);
-        await for (final chunk in session.create(
-          [LlamaTextContent(prompt)],
-          params: params,
-          enableThinking: thinking,
-        )) {
-          usage = chunk.usage ?? usage;
-          if (chunk.choices.isEmpty) continue;
-          final delta = chunk.choices.first.delta;
-          final content = delta.content;
-          final thinking = delta.thinking;
-          if ((content?.isNotEmpty ?? false) ||
-              (thinking?.isNotEmpty ?? false)) {
-            firstToken ??= clock.elapsed;
-          }
-          if (content != null) answer += content;
-          if (thinking != null) thought += thinking;
-          notifyListeners();
-        }
-      });
-    } finally {
-      model.release();
-    }
-    return (
-      usage?.promptTokens ?? 0,
-      usage?.completionTokens ?? 0,
-      usage?.timeToFirstToken ?? firstToken,
-    );
+    throw StateError('本地模型功能已移除');
   }
 
   Future<(int, int, Duration?)> _readDeepSeek(

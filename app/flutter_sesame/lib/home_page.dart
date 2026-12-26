@@ -8,7 +8,6 @@ import 'art/art_sync.dart';
 import 'ble/battery_indicator.dart';
 import 'ble/ble_connect_page.dart';
 import 'brain/doodle.dart';
-import 'brain/mind_sheet.dart';
 import 'brain/mind_state.dart';
 import 'brain/shallow_brain.dart';
 import 'memory/memory_models.dart';
@@ -25,7 +24,6 @@ import 'robot_model_view.dart';
 import 'robot_pose.dart';
 import 'servo_self_test.dart';
 import 'settings/robot_mode.dart';
-import 'sketch/doodle_bubble.dart';
 import 'sketch/pixel_sketch.dart';
 import 'ui/ui.dart';
 import 'vr/vr_camera_page.dart';
@@ -192,7 +190,6 @@ class _HomePageState extends State<HomePage> {
 
   @override
   void dispose() {
-    _brainTapTimer?.cancel();
     if (widget.remote?._page == this) widget.remote?._page = null;
     _ble.removeListener(_onBleChanged);
     RobotModeStore.shared.removeListener(_onModeChanged);
@@ -229,39 +226,6 @@ class _HomePageState extends State<HomePage> {
     // The robot's screen shows the picture until the bubble is closed.
     if (_ble.connected && !(_brain.showsDoodle && _ble.supportsCanvas)) {
       _ble.control(face: face).catchError((_) {});
-    }
-  }
-
-  int _brainTaps = 0;
-  Timer? _brainTapTimer;
-
-  /// Three quick taps on the brain make the robot draw a picture right
-  /// away (a shortcut for demos); one or two taps poke it once the taps
-  /// stop.
-  void _onBrainTap() {
-    _brainTapTimer?.cancel();
-    if (++_brainTaps >= 3) {
-      _brainTaps = 0;
-      unawaited(_drawNow());
-      return;
-    }
-    _brainTapTimer = Timer(const Duration(milliseconds: 400), () {
-      _brainTaps = 0;
-      _pokeBrain();
-    });
-  }
-
-  Future<void> _drawNow() async {
-    final failed = await _brain.draw();
-    if (failed != null && mounted) _toast(failed);
-  }
-
-  /// Tapping the brain lights it up, or makes it think right away.
-  void _pokeBrain() {
-    if (_brain.enabled) {
-      _brain.poke();
-    } else {
-      enableBrain(context, _brain);
     }
   }
 
@@ -652,16 +616,7 @@ class _HomePageState extends State<HomePage> {
                               onServoTap: _testServo,
                               face: _face,
                               onScreenTap: _pickFace,
-                              brain: _brain.isDrawing
-                                  ? 'drawing'
-                                  : _brain.phase.name,
-                              urge: _brain.urge.value,
-                              thought: _brain.latest?.text,
-                              thoughtSerial: _brain.bubbleSerial,
-                              onBrainTap: _onBrainTap,
-                              onBrainLongPress: () =>
-                                  showMindSheet(context, _brain),
-                              onThoughtDone: _brain.bubbleDone,
+                              brain: 'hidden',
                               active: widget.visible,
                             ),
                           )
@@ -768,26 +723,6 @@ class _HomePageState extends State<HomePage> {
                         icon: const Icon(Icons.threesixty),
                       ),
                     ),
-                  // The robot's latest picture, pinned top-right; the thought
-                  // bubble floats over the model's head, so they don't meet.
-                  Positioned(
-                    top: Spacing.sm,
-                    right: Spacing.md,
-                    child: ListenableBuilder(
-                      listenable: _brain,
-                      builder: (context, _) => DoodleBubble(
-                        doodle: _brain.store.doodleHidden || _repair
-                            ? null
-                            : _brain.doodle,
-                        artist: _brain.artist,
-                        onTap: () {
-                          final doodle = _brain.doodle;
-                          if (doodle != null) widget.onOpenDoodle?.call(doodle);
-                        },
-                        onClose: _brain.store.hideDoodle,
-                      ),
-                    ),
-                  ),
                   // Spans the model area under the app bar and stops above
                   // the action drawer. The body is full width, so the icon's
                   // global x is this Stack's x.
