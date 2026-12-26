@@ -28,7 +28,7 @@ class MemoryPage extends StatelessWidget {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('记忆'),
+          title: const Text('性格'),
           bottom: const TabBar(
             tabs: [
               Tab(text: '状态'),

@@ -4,6 +4,7 @@ import 'package:flutter_sesame/action_drawer.dart';
 import 'package:flutter_sesame/brain/doodle.dart';
 import 'package:flutter_sesame/main.dart';
 import 'package:flutter_sesame/memory/mind_store.dart';
+import 'package:flutter_sesame/settings/backup_service.dart';
 import 'package:flutter_sesame/toolbox/mini_app.dart';
 import 'package:flutter_sesame/toolbox/toolbox_page.dart';
 import 'package:flutter_sesame/ui/ui.dart';
@@ -15,9 +16,12 @@ void main() {
     expect(find.byTooltip('连接蓝牙'), findsOneWidget);
     // Single page: no bottom tabs.
     expect(find.byType(NavigationBar), findsOneWidget);
-    for (final tab in ['首页', '记忆', '工具箱', '设置']) {
+    for (final tab in ['首页', '性格', '设置']) {
       expect(find.text(tab), findsOneWidget);
     }
+    expect(find.text('工具箱'), findsNothing);
+    expect(find.byTooltip('和小蛛说'), findsNothing);
+    expect(find.byTooltip('积木编程'), findsNothing);
     expect(find.text('挥手'), findsNothing);
     await tester.tap(find.text('动作'));
     await tester.pumpAndSettle();
@@ -54,16 +58,6 @@ void main() {
     expect(find.text('机器人信息'), findsOneWidget);
     expect(find.text('未连接'), findsOneWidget);
     expect(find.text('连接蓝牙后可查看'), findsOneWidget);
-  });
-
-  testWidgets('top entry opens block programming', (tester) async {
-    await tester.pumpWidget(const SesameApp(showModel: false));
-    await tester.tap(find.byTooltip('积木编程'));
-    await tester.pumpAndSettle();
-    expect(find.widgetWithText(AppBar, '积木编程'), findsOneWidget);
-    for (final label in ['前进', '转弯', '挥手', '运行']) {
-      expect(find.text(label), findsOneWidget);
-    }
   });
 
   testWidgets('camera icon opens a non-modal popover instead of a page', (
@@ -110,35 +104,6 @@ void main() {
     expect(find.text('摄像头'), findsNothing);
   });
 
-  testWidgets('the middle button opens the agent chat', (tester) async {
-    await tester.pumpWidget(const SesameApp(showModel: false));
-    // The home tab and the home page's title.
-    expect(find.text('小蛛'), findsNWidgets(2));
-    await tester.tap(find.byTooltip('和小蛛说'));
-    // The key is still loading (no secure storage here), so it never settles.
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.text('和小蛛聊天'), findsOneWidget);
-    await tester.pageBack();
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-    // Still on the home tab.
-    expect(find.widgetWithText(AppBar, '小蛛'), findsOneWidget);
-  });
-
-  testWidgets('the 工具箱 tab replaces 画板', (tester) async {
-    await tester.pumpWidget(const SesameApp(showModel: false));
-    await tester.tap(find.text('工具箱'));
-    await tester.pump();
-    expect(find.byTooltip('新建应用'), findsOneWidget);
-    // The + button goes to the chat (its key never loads here, so the
-    // input with the draft is not shown).
-    await tester.tap(find.byTooltip('新建应用'));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.text('和小蛛聊天'), findsOneWidget);
-  });
-
   testWidgets('the 工具箱 lists the made apps', (tester) async {
     final store = MiniAppStore.inMemory();
     var creates = 0;
@@ -165,24 +130,24 @@ void main() {
     expect(store.apps, isEmpty);
   });
 
-  testWidgets('bottom tabs switch to memory and settings', (tester) async {
+  testWidgets('bottom tabs switch to personality and settings', (tester) async {
     await tester.pumpWidget(const SesameApp(showModel: false));
-    await tester.tap(find.text('记忆'));
+    await tester.tap(find.text('性格'));
     await tester.pumpAndSettle();
-    expect(find.text('性格'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, '性格'), findsOneWidget);
     expect(find.text('短期记忆'), findsOneWidget);
     expect(find.text('长期记忆'), findsOneWidget);
     await tester.tap(find.text('设置'));
     await tester.pumpAndSettle();
     expect(find.text('开启浅脑'), findsOneWidget);
-    for (final item in ['每日上限', '20 次']) {
+    for (final item in ['每日上限', '20 次', 'API Key']) {
       await tester.scrollUntilVisible(find.text(item), 200);
       expect(find.text(item), findsOneWidget);
     }
-    for (final item in ['API Key', '导出备份', '从备份恢复', '自动备份', '百度网盘备份']) {
-      await tester.scrollUntilVisible(find.text(item), 200);
-      expect(find.text(item), findsOneWidget);
+    for (final hidden in ['桌面小蛛', '对外 Skill', '数据备份', '导出备份', '自动备份']) {
+      expect(find.text(hidden), findsNothing);
     }
+    expect(BackupService.shared.autoEnabled, isFalse);
   });
 
   testWidgets('the robot\'s picture stays on home and opens in 画板', (
