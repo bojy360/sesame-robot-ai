@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "sesame_prod") (type "KiCad") (uri "${KIPRJMOD}/sesame_prod.pretty") (options "") (descr "Sesame V5.0 Prod local footprints"))
+)
