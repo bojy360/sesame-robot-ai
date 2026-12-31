@@ -153,9 +153,9 @@
         "min_text_height": 0.6,
         "min_text_thickness": 0.08,
         "min_through_hole_diameter": 0.2,
-        "min_track_width": 0.2,
+        "min_track_width": 0.1,
         "min_via_annular_width": 0.1,
-        "min_via_diameter": 0.5,
+        "min_via_diameter": 0.45,
         "solder_mask_to_copper_clearance": 0.0,
         "use_height_for_length_calcs": true
       },
@@ -271,10 +271,10 @@
     "classes": [
       {
         "bus_width": 12,
-        "clearance": 0.2,
-        "diff_pair_gap": 0.25,
+        "clearance": 0.12,
+        "diff_pair_gap": 0.15,
         "diff_pair_via_gap": 0.25,
-        "diff_pair_width": 0.2,
+        "diff_pair_width": 0.18,
         "line_style": 0,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
@@ -282,10 +282,48 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 2147483647,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.2,
+        "track_width": 0.15,
         "tuning_profile": "",
-        "via_diameter": 0.6,
-        "via_drill": 0.3,
+        "via_diameter": 0.45,
+        "via_drill": 0.25,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.127,
+        "diff_pair_gap": 0.15,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Power_High",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.35,
+        "tuning_profile": "",
+        "via_diameter": 0.5,
+        "via_drill": 0.25,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.127,
+        "diff_pair_gap": 0.15,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Power_Logic",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.25,
+        "tuning_profile": "",
+        "via_diameter": 0.45,
+        "via_drill": 0.25,
         "wire_width": 6
       }
     ],
@@ -293,7 +331,50 @@
       "version": 5
     },
     "net_colors": null,
-    "netclass_assignments": null,
+    "netclass_assignments": {
+      "/+3V3": [
+        "Power_Logic"
+      ],
+      "/5V_RAW": [
+        "Power_High"
+      ],
+      "/BAT_IN+": [
+        "Power_High"
+      ],
+      "/BK_SW": [
+        "Power_High"
+      ],
+      "/CHG_LX": [
+        "Power_High"
+      ],
+      "/CHG_VSYS": [
+        "Power_High"
+      ],
+      "/SERVO_5V": [
+        "Power_High"
+      ],
+      "/SPK+": [
+        "Power_Logic"
+      ],
+      "/SPK-": [
+        "Power_Logic"
+      ],
+      "/VBAT_FUSED": [
+        "Power_High"
+      ],
+      "/VBAT_RAW": [
+        "Power_High"
+      ],
+      "/VBAT_SW": [
+        "Power_High"
+      ],
+      "/VBUS": [
+        "Power_High"
+      ],
+      "/V_LOGIC_5V": [
+        "Power_Logic"
+      ]
+    },
     "netclass_patterns": []
   },
   "pcbnew": {
@@ -313,9 +394,9 @@
     "legacy_lib_list": [],
     "top_level_sheets": [
       {
-        "filename": "sesame-distro-v4.1-lite-tht.kicad_sch",
-        "name": "sesame-distro-v4.1-lite-tht",
-        "uuid": "00000000-0000-0000-0000-000000000000"
+        "filename": "sesame-distro-v5.0-prod.kicad_sch",
+        "name": "sesame-distro-v5.0-prod",
+        "uuid": "9cf116b4-8e2f-526f-8017-3b398e0f1037"
       }
     ]
   },

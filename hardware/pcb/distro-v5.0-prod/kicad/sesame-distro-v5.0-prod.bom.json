@@ -1,0 +1,2604 @@
+{
+  "bom" : {
+    "excluded" : [
+      {
+        "reason" : "标了不进 BOM",
+        "ref" : "FID1",
+        "value" : "FID_1mm"
+      },
+      {
+        "reason" : "标了不进 BOM",
+        "ref" : "FID2",
+        "value" : "FID_1mm"
+      },
+      {
+        "reason" : "标了不进 BOM",
+        "ref" : "FID3",
+        "value" : "FID_1mm"
+      },
+      {
+        "reason" : "标了不进 BOM",
+        "ref" : "MH1",
+        "value" : "M2"
+      },
+      {
+        "reason" : "标了不进 BOM",
+        "ref" : "MH2",
+        "value" : "M2"
+      },
+      {
+        "reason" : "标了不进 BOM",
+        "ref" : "MH3",
+        "value" : "M2"
+      },
+      {
+        "reason" : "标了不进 BOM",
+        "ref" : "MH4",
+        "value" : "M2"
+      },
+      {
+        "reason" : "标了不进 BOM",
+        "ref" : "TP_3V3",
+        "value" : "+3V3"
+      },
+      {
+        "reason" : "标了不进 BOM",
+        "ref" : "TP_5V",
+        "value" : "5V_RAW"
+      },
+      {
+        "reason" : "标了不进 BOM",
+        "ref" : "TP_GND",
+        "value" : "GND"
+      },
+      {
+        "reason" : "标了不进 BOM",
+        "ref" : "TP_RX",
+        "value" : "UART_RX0"
+      },
+      {
+        "reason" : "标了不进 BOM",
+        "ref" : "TP_TX",
+        "value" : "UART_TX0"
+      },
+      {
+        "reason" : "标了不进 BOM",
+        "ref" : "TP_VBAT",
+        "value" : "VBAT_RAW"
+      }
+    ],
+    "fromModelsOnly" : false,
+    "lines" : [
+      {
+        "category" : "电容",
+        "description" : "Compensation cap 2",
+        "footprint" : "Capacitor_SMD:C_0402_1005Metric",
+        "id" : "22pF|Capacitor_SMD:C_0402_1005Metric|22pF · 封装 0402（英制）",
+        "mallRowNumber" : 1,
+        "missingSpecs" : [
+          "耐压",
+          "精度",
+          "介质"
+        ],
+        "modelRef" : "C_BK_C2",
+        "mount" : "smd",
+        "package" : "C_0402_1005Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "数值" : "2.1999999999999998e-11"
+        },
+        "purchaseSpec" : "22pF · 封装 0402（英制）",
+        "purchaseTitle" : "0402-22PF",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "C_BK_C2"
+        ],
+        "side" : "top",
+        "value" : "22pF"
+      },
+      {
+        "category" : "电容",
+        "description" : "Compensation cap 1",
+        "footprint" : "Capacitor_SMD:C_0402_1005Metric",
+        "id" : "2.2nF|Capacitor_SMD:C_0402_1005Metric|2.2nF · 封装 0402（英制）",
+        "mallRowNumber" : 2,
+        "missingSpecs" : [
+          "耐压",
+          "精度",
+          "介质"
+        ],
+        "modelRef" : "C_BK_C1",
+        "mount" : "smd",
+        "package" : "C_0402_1005Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "数值" : "2.2000000000000003e-09"
+        },
+        "purchaseSpec" : "2.2nF · 封装 0402（英制）",
+        "purchaseTitle" : "0402-2.2NF",
+        "purchased" : false,
+        "quantity" : 2,
+        "refs" : [
+          "C_BK_C1",
+          "C_IMU_CP"
+        ],
+        "side" : "top",
+        "value" : "2.2nF"
+      },
+      {
+        "category" : "电容",
+        "description" : "Soft-start cap",
+        "footprint" : "Capacitor_SMD:C_0402_1005Metric",
+        "id" : "10nF|Capacitor_SMD:C_0402_1005Metric|10nF · 封装 0402（英制）",
+        "mallRowNumber" : 3,
+        "missingSpecs" : [
+          "耐压",
+          "精度",
+          "介质"
+        ],
+        "modelRef" : "C_BK_SS",
+        "mount" : "smd",
+        "package" : "C_0402_1005Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "数值" : "1e-08"
+        },
+        "purchaseSpec" : "10nF · 封装 0402（英制）",
+        "purchaseTitle" : "0402-10NF",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "C_BK_SS"
+        ],
+        "side" : "top",
+        "value" : "10nF"
+      },
+      {
+        "category" : "电容",
+        "description" : "Battery ADC filter cap",
+        "footprint" : "Capacitor_SMD:C_0402_1005Metric",
+        "id" : "lcsc:C14663|Capacitor_SMD:C_0402_1005Metric",
+        "lcsc" : "C14663",
+        "mallRequiredQuantity" : 12,
+        "mallRowNumber" : 4,
+        "mallStock" : {
+          "checkedAt" : 820413194.209199,
+          "source" : "https://item.szlcsc.com/15331.html",
+          "status" : "unknown"
+        },
+        "missingSpecs" : [
+          "耐压",
+          "精度",
+          "介质",
+          "料号的数值、封装或厂家型号与板子不一致，请核对"
+        ],
+        "modelRef" : "C_ADC",
+        "mount" : "smd",
+        "mpn" : "CC0603KRX7R9BB104",
+        "package" : "C_0402_1005Metric",
+        "purchaseInstruction" : "料号规格与板子不一致，暂勿按该料号下单；先核对元件值、封装和厂家型号。",
+        "purchaseParameters" : {
+          "数值" : "1.0000000000000001e-07"
+        },
+        "purchaseSpec" : "100nF · 封装 0402（英制）\nC_BK_IN3：100nF 25V · 封装 0402（英制） · 耐压 25V\nC_USB_VBUS：100nF · 封装 0402（英制） · 厂家料号 CC0603KRX7R9BB104 · 介质 X7R",
+        "purchaseTitle" : "0402-100NF",
+        "purchased" : false,
+        "quantity" : 12,
+        "refs" : [
+          "C_ADC",
+          "C_AMP2",
+          "C_BK_BST",
+          "C_BK_IN3",
+          "C_CHG_BST",
+          "C_IMU_REG",
+          "C_IMU_VDD",
+          "C_IMU_VLOG",
+          "C_LDO_IN2",
+          "C_LDO_O2",
+          "C_MCU2",
+          "C_USB_VBUS"
+        ],
+        "side" : "top",
+        "value" : "C_0402_1005Metric",
+        "values" : [
+          "100nF",
+          "100nF",
+          "100nF",
+          "100nF 25V",
+          "100nF",
+          "100nF",
+          "100nF",
+          "100nF",
+          "100nF",
+          "100nF",
+          "100nF",
+          "100nF"
+        ]
+      },
+      {
+        "category" : "电容",
+        "description" : "EN RC reset cap",
+        "footprint" : "Capacitor_SMD:C_0402_1005Metric",
+        "id" : "1uF|Capacitor_SMD:C_0402_1005Metric|1uF · 封装 0402（英制）",
+        "mallRowNumber" : 5,
+        "missingSpecs" : [
+          "耐压",
+          "精度",
+          "介质"
+        ],
+        "modelRef" : "C_EN",
+        "mount" : "smd",
+        "package" : "C_0402_1005Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "数值" : "1e-06"
+        },
+        "purchaseSpec" : "1uF · 封装 0402（英制）",
+        "purchaseTitle" : "0402-1UF",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "C_EN"
+        ],
+        "side" : "top",
+        "value" : "1uF"
+      },
+      {
+        "category" : "电容",
+        "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C15850",
+        "description" : "MAX98357A VDD bulk decoupling",
+        "footprint" : "Capacitor_SMD:C_0805_2012Metric",
+        "id" : "lcsc:C15850|Capacitor_SMD:C_0805_2012Metric",
+        "lcsc" : "C15850",
+        "mallRequiredQuantity" : 10,
+        "mallRowNumber" : 6,
+        "mallStock" : {
+          "checkedAt" : 820413194.207126,
+          "source" : "https://item.szlcsc.com/16532.html",
+          "status" : "unknown"
+        },
+        "manufacturer" : "Samsung Electro-Mechanics",
+        "missingSpecs" : [
+
+        ],
+        "modelRef" : "C_AMP1",
+        "mount" : "smd",
+        "mpn" : "CL21A106KAYNNNE",
+        "package" : "C_0805_2012Metric",
+        "procurementPackageSize" : "0805",
+        "purchaseInstruction" : "按立创编号 C15850 购买；换品牌或型号前核对以下规格和引脚。",
+        "purchasePackage" : "0805",
+        "purchasePackageSource" : "https://www.lcsc.com/product-detail/C15850.html",
+        "purchaseParameters" : {
+          "介质" : "X5R",
+          "数值" : "9.999999999999999e-06",
+          "精度" : "±10%"
+        },
+        "purchaseSpec" : "10uF 10V · 封装 0805（英制） · 厂家料号 CL21A106KAYNNNE · 厂家 Samsung Electro-Mechanics · 耐压 10V · 精度 ±10% · 介质 X5R · 耐压 25V\nC_BK_IN1：10uF 25V · 封装 0805（英制） · 厂家料号 CL21A106KAYNNNE · 厂家 Samsung Electro-Mechanics · 耐压 25V · 精度 ±10% · 介质 X5R",
+        "purchaseTitle" : "0805-10UF ±10%",
+        "purchased" : false,
+        "quantity" : 10,
+        "refs" : [
+          "C_AMP1",
+          "C_BK_IN1",
+          "C_BK_IN2",
+          "C_CHG_IN",
+          "C_CHG_OUT",
+          "C_CHG_VIN",
+          "C_LDO_IN1",
+          "C_LDO_O1",
+          "C_MCU1",
+          "C_VSYS3"
+        ],
+        "side" : "top",
+        "specificationSource" : "https://www.lcsc.com/product-detail/C15850.html",
+        "value" : "C_0805_2012Metric",
+        "values" : [
+          "10uF 10V",
+          "10uF 25V",
+          "10uF 25V",
+          "10uF 25V",
+          "10uF 25V",
+          "10uF 25V",
+          "10uF 25V",
+          "10uF 10V",
+          "10uF 10V",
+          "10uF 25V"
+        ]
+      },
+      {
+        "category" : "电容",
+        "description" : "Servo 5V bus local decoupling",
+        "footprint" : "Capacitor_SMD:C_0805_2012Metric",
+        "id" : "22uF 10V|Capacitor_SMD:C_0805_2012Metric|22uF 10V · 封装 0805（英制） · 耐压 10V",
+        "mallRowNumber" : 7,
+        "missingSpecs" : [
+          "精度",
+          "介质"
+        ],
+        "modelRef" : "C_SRV_DEC",
+        "mount" : "smd",
+        "package" : "C_0805_2012Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "数值" : "2.2e-05",
+          "耐压" : "10V"
+        },
+        "purchaseSpec" : "22uF 10V · 封装 0805（英制） · 耐压 10V",
+        "purchaseTitle" : "0805-22UF 10V",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "C_SRV_DEC"
+        ],
+        "side" : "top",
+        "value" : "22uF 10V"
+      },
+      {
+        "category" : "电容",
+        "description" : "IP2326 VSYS cap 1 (close to IC)",
+        "footprint" : "Capacitor_SMD:C_0805_2012Metric",
+        "id" : "22uF 16V|Capacitor_SMD:C_0805_2012Metric|22uF 16V · 封装 0805（英制） · 耐压 16V",
+        "mallRowNumber" : 8,
+        "missingSpecs" : [
+          "精度",
+          "介质"
+        ],
+        "modelRef" : "C_VSYS1",
+        "mount" : "smd",
+        "package" : "C_0805_2012Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "数值" : "2.2e-05",
+          "耐压" : "16V"
+        },
+        "purchaseSpec" : "22uF 16V · 封装 0805（英制） · 耐压 16V",
+        "purchaseTitle" : "0805-22UF 16V",
+        "purchased" : false,
+        "quantity" : 2,
+        "refs" : [
+          "C_VSYS1",
+          "C_VSYS2"
+        ],
+        "side" : "top",
+        "value" : "22uF 16V"
+      },
+      {
+        "category" : "电容",
+        "description" : "Buck output MLCC 1",
+        "footprint" : "Capacitor_SMD:C_1206_3216Metric",
+        "id" : "47uF 10V|Capacitor_SMD:C_1206_3216Metric|47uF 10V · 封装 1206（英制） · 耐压 10V",
+        "mallRowNumber" : 9,
+        "missingSpecs" : [
+          "精度",
+          "介质"
+        ],
+        "modelRef" : "C_BK_O1",
+        "mount" : "smd",
+        "package" : "C_1206_3216Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "数值" : "4.7e-05",
+          "耐压" : "10V"
+        },
+        "purchaseSpec" : "47uF 10V · 封装 1206（英制） · 耐压 10V",
+        "purchaseTitle" : "1206-47UF 10V",
+        "purchased" : false,
+        "quantity" : 2,
+        "refs" : [
+          "C_BK_O1",
+          "C_BK_O2"
+        ],
+        "side" : "top",
+        "value" : "47uF 10V"
+      },
+      {
+        "category" : "电容",
+        "description" : "SMD polymer/elec bulk cap 1 (replaces wired C1)",
+        "footprint" : "Capacitor_SMD:CP_Elec_6.3x7.7",
+        "id" : "330uF 10V|Capacitor_SMD:CP_Elec_6.3x7.7|330uF 10V · CP_Elec_6.3x7.7 · 耐压 10V",
+        "mallRowNumber" : 10,
+        "missingSpecs" : [
+          "精度",
+          "电容类型",
+          "温度等级"
+        ],
+        "modelRef" : "C_BULK1",
+        "mount" : "smd",
+        "package" : "CP_Elec_6.3x7.7",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "数值" : "0.00033",
+          "耐压" : "10V"
+        },
+        "purchaseSpec" : "330uF 10V · CP_Elec_6.3x7.7 · 耐压 10V",
+        "purchaseTitle" : "330uF 10V · 10V",
+        "purchased" : false,
+        "quantity" : 2,
+        "refs" : [
+          "C_BULK1",
+          "C_BULK2"
+        ],
+        "side" : "top",
+        "value" : "330uF 10V"
+      },
+      {
+        "category" : "电阻",
+        "description" : "PWM series protection resistor for S0 (R1)",
+        "footprint" : "Resistor_SMD:R_0402_1005Metric",
+        "id" : "220R|Resistor_SMD:R_0402_1005Metric|220R · 封装 0402（英制）",
+        "mallRowNumber" : 11,
+        "missingSpecs" : [
+          "精度",
+          "功率",
+          "耐压"
+        ],
+        "modelRef" : "R_S0",
+        "mount" : "smd",
+        "package" : "R_0402_1005Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "数值" : "220.0"
+        },
+        "purchaseSpec" : "220R · 封装 0402（英制）",
+        "purchaseTitle" : "0402-220R",
+        "purchased" : false,
+        "quantity" : 10,
+        "refs" : [
+          "R_S0",
+          "R_S1",
+          "R_S2",
+          "R_S3",
+          "R_S4",
+          "R_S5",
+          "R_S6",
+          "R_S7",
+          "R_S8",
+          "R_S9"
+        ],
+        "side" : "top",
+        "value" : "220R"
+      },
+      {
+        "category" : "电阻",
+        "description" : "Charge LED current limit",
+        "footprint" : "Resistor_SMD:R_0402_1005Metric",
+        "id" : "lcsc:C21190|Resistor_SMD:R_0402_1005Metric",
+        "lcsc" : "C21190",
+        "mallRequiredQuantity" : 2,
+        "mallRowNumber" : 12,
+        "missingSpecs" : [
+          "精度",
+          "功率",
+          "耐压"
+        ],
+        "modelRef" : "R_LED_CHG",
+        "mount" : "smd",
+        "package" : "R_0402_1005Metric",
+        "purchaseInstruction" : "按立创编号 C21190 购买；换品牌或型号前核对以下规格和引脚。",
+        "purchaseParameters" : {
+          "数值" : "1000.0"
+        },
+        "purchaseSpec" : "1k · 封装 0402（英制）",
+        "purchaseTitle" : "0402-1K",
+        "purchased" : false,
+        "quantity" : 2,
+        "refs" : [
+          "R_LED_CHG",
+          "R_LED_PWR"
+        ],
+        "side" : "top",
+        "value" : "1k"
+      },
+      {
+        "category" : "电阻",
+        "description" : "Vout FB bottom",
+        "footprint" : "Resistor_SMD:R_0402_1005Metric",
+        "id" : "1.96k 1%|Resistor_SMD:R_0402_1005Metric|1.96k 1% · 封装 0402（英制） · 精度 1%",
+        "mallRowNumber" : 13,
+        "missingSpecs" : [
+          "功率",
+          "耐压"
+        ],
+        "modelRef" : "R_BK_FB2",
+        "mount" : "smd",
+        "package" : "R_0402_1005Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "数值" : "1960.0",
+          "精度" : "1%"
+        },
+        "purchaseSpec" : "1.96k 1% · 封装 0402（英制） · 精度 1%",
+        "purchaseTitle" : "0402-1.96K ±1%",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "R_BK_FB2"
+        ],
+        "side" : "top",
+        "value" : "1.96k 1%"
+      },
+      {
+        "category" : "电阻",
+        "description" : "I2C SCL pull-up",
+        "footprint" : "Resistor_SMD:R_0402_1005Metric",
+        "id" : "lcsc:C23162|Resistor_SMD:R_0402_1005Metric",
+        "lcsc" : "C23162",
+        "mallRequiredQuantity" : 2,
+        "mallRowNumber" : 14,
+        "mallStock" : {
+          "checkedAt" : 820413194.225909,
+          "source" : "https://item.szlcsc.com/23889.html",
+          "status" : "unknown"
+        },
+        "missingSpecs" : [
+          "精度",
+          "功率",
+          "耐压",
+          "料号的数值、封装或厂家型号与板子不一致，请核对"
+        ],
+        "modelRef" : "R_I2C_SCL",
+        "mount" : "smd",
+        "package" : "R_0402_1005Metric",
+        "purchaseInstruction" : "料号规格与板子不一致，暂勿按该料号下单；先核对元件值、封装和厂家型号。",
+        "purchaseParameters" : {
+          "数值" : "4700.0"
+        },
+        "purchaseSpec" : "4.7k · 封装 0402（英制）",
+        "purchaseTitle" : "0402-4.7K",
+        "purchased" : false,
+        "quantity" : 2,
+        "refs" : [
+          "R_I2C_SCL",
+          "R_I2C_SDA"
+        ],
+        "side" : "top",
+        "value" : "4.7k"
+      },
+      {
+        "category" : "电阻",
+        "description" : "USB-C CC1 pull-down 1%",
+        "footprint" : "Resistor_SMD:R_0402_1005Metric",
+        "id" : "lcsc:C23186|Resistor_SMD:R_0402_1005Metric",
+        "lcsc" : "C23186",
+        "mallRequiredQuantity" : 2,
+        "mallRowNumber" : 15,
+        "mallStock" : {
+          "checkedAt" : 820413194.229187,
+          "source" : "https://item.szlcsc.com/23913.html",
+          "status" : "unknown"
+        },
+        "missingSpecs" : [
+          "功率",
+          "耐压",
+          "料号的数值、封装或厂家型号与板子不一致，请核对"
+        ],
+        "modelRef" : "R_CC1",
+        "mount" : "smd",
+        "mpn" : "0603WAF5101T5E",
+        "package" : "R_0402_1005Metric",
+        "purchaseInstruction" : "料号规格与板子不一致，暂勿按该料号下单；先核对元件值、封装和厂家型号。",
+        "purchaseParameters" : {
+          "数值" : "5100.0",
+          "精度" : "1%"
+        },
+        "purchaseSpec" : "5.1k · 封装 0402（英制） · 厂家料号 0603WAF5101T5E · 精度 1%",
+        "purchaseTitle" : "0402-5.1K ±1%",
+        "purchased" : false,
+        "quantity" : 2,
+        "refs" : [
+          "R_CC1",
+          "R_CC2"
+        ],
+        "side" : "top",
+        "value" : "5.1k"
+      },
+      {
+        "category" : "电阻",
+        "description" : "BOOT IO0 pull-up",
+        "footprint" : "Resistor_SMD:R_0402_1005Metric",
+        "id" : "lcsc:C25804|Resistor_SMD:R_0402_1005Metric",
+        "lcsc" : "C25804",
+        "mallRequiredQuantity" : 6,
+        "mallRowNumber" : 16,
+        "mallStock" : {
+          "checkedAt" : 820413194.242762,
+          "source" : "https://item.szlcsc.com/26547.html",
+          "status" : "unknown"
+        },
+        "missingSpecs" : [
+          "精度",
+          "功率",
+          "耐压",
+          "料号的数值、封装或厂家型号与板子不一致，请核对"
+        ],
+        "modelRef" : "R_BOOT_PU",
+        "mount" : "smd",
+        "package" : "R_0402_1005Metric",
+        "purchaseInstruction" : "料号规格与板子不一致，暂勿按该料号下单；先核对元件值、封装和厂家型号。",
+        "purchaseParameters" : {
+          "数值" : "10000.0"
+        },
+        "purchaseSpec" : "10k · 封装 0402（英制）",
+        "purchaseTitle" : "0402-10K",
+        "purchased" : false,
+        "quantity" : 6,
+        "refs" : [
+          "R_BOOT_PU",
+          "R_CHG_EN",
+          "R_EN_PU",
+          "R_LS1",
+          "R_REV_G",
+          "R_SRV_PU"
+        ],
+        "side" : "top",
+        "value" : "10k"
+      },
+      {
+        "category" : "电阻",
+        "description" : "Vout FB top (4.96V)",
+        "footprint" : "Resistor_SMD:R_0402_1005Metric",
+        "id" : "10.2k 1%|Resistor_SMD:R_0402_1005Metric|10.2k 1% · 封装 0402（英制） · 精度 1%",
+        "mallRowNumber" : 17,
+        "missingSpecs" : [
+          "功率",
+          "耐压"
+        ],
+        "modelRef" : "R_BK_FB1",
+        "mount" : "smd",
+        "package" : "R_0402_1005Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "数值" : "10200.0",
+          "精度" : "1%"
+        },
+        "purchaseSpec" : "10.2k 1% · 封装 0402（英制） · 精度 1%",
+        "purchaseTitle" : "0402-10.2K ±1%",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "R_BK_FB1"
+        ],
+        "side" : "top",
+        "value" : "10.2k 1%"
+      },
+      {
+        "category" : "电阻",
+        "description" : "LED sense divider bottom",
+        "footprint" : "Resistor_SMD:R_0402_1005Metric",
+        "id" : "15k|Resistor_SMD:R_0402_1005Metric|15k · 封装 0402（英制）",
+        "mallRowNumber" : 18,
+        "missingSpecs" : [
+          "精度",
+          "功率",
+          "耐压"
+        ],
+        "modelRef" : "R_LS2",
+        "mount" : "smd",
+        "package" : "R_0402_1005Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "数值" : "15000.0"
+        },
+        "purchaseSpec" : "15k · 封装 0402（英制）",
+        "purchaseTitle" : "0402-15K",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "R_LS2"
+        ],
+        "side" : "top",
+        "value" : "15k"
+      },
+      {
+        "category" : "电阻",
+        "description" : "UVLO divider bottom",
+        "footprint" : "Resistor_SMD:R_0402_1005Metric",
+        "id" : "24k|Resistor_SMD:R_0402_1005Metric|24k · 封装 0402（英制）",
+        "mallRowNumber" : 19,
+        "missingSpecs" : [
+          "精度",
+          "功率",
+          "耐压"
+        ],
+        "modelRef" : "R_BK_EN2",
+        "mount" : "smd",
+        "package" : "R_0402_1005Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "数值" : "24000.0"
+        },
+        "purchaseSpec" : "24k · 封装 0402（英制）",
+        "purchaseTitle" : "0402-24K",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "R_BK_EN2"
+        ],
+        "side" : "top",
+        "value" : "24k"
+      },
+      {
+        "category" : "电阻",
+        "description" : "Battery ADC divider bottom",
+        "footprint" : "Resistor_SMD:R_0402_1005Metric",
+        "id" : "33k 1%|Resistor_SMD:R_0402_1005Metric|33k 1% · 封装 0402（英制） · 精度 1%",
+        "mallRowNumber" : 20,
+        "missingSpecs" : [
+          "功率",
+          "耐压"
+        ],
+        "modelRef" : "R_ADC2",
+        "mount" : "smd",
+        "package" : "R_0402_1005Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "数值" : "33000.0",
+          "精度" : "1%"
+        },
+        "purchaseSpec" : "33k 1% · 封装 0402（英制） · 精度 1%",
+        "purchaseTitle" : "0402-33K ±1%",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "R_ADC2"
+        ],
+        "side" : "top",
+        "value" : "33k 1%"
+      },
+      {
+        "category" : "电阻",
+        "description" : "Compensation resistor",
+        "footprint" : "Resistor_SMD:R_0402_1005Metric",
+        "id" : "37.4k|Resistor_SMD:R_0402_1005Metric|37.4k · 封装 0402（英制）",
+        "mallRowNumber" : 21,
+        "missingSpecs" : [
+          "精度",
+          "功率",
+          "耐压"
+        ],
+        "modelRef" : "R_BK_C",
+        "mount" : "smd",
+        "package" : "R_0402_1005Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "数值" : "37400.0"
+        },
+        "purchaseSpec" : "37.4k · 封装 0402（英制）",
+        "purchaseTitle" : "0402-37.4K",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "R_BK_C"
+        ],
+        "side" : "top",
+        "value" : "37.4k"
+      },
+      {
+        "category" : "电阻",
+        "description" : "4h safety charging timeout",
+        "footprint" : "Resistor_SMD:R_0402_1005Metric",
+        "id" : "68k|Resistor_SMD:R_0402_1005Metric|68k · 封装 0402（英制）",
+        "mallRowNumber" : 22,
+        "missingSpecs" : [
+          "精度",
+          "功率",
+          "耐压"
+        ],
+        "modelRef" : "R_TIME",
+        "mount" : "smd",
+        "package" : "R_0402_1005Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "数值" : "68000.0"
+        },
+        "purchaseSpec" : "68k · 封装 0402（英制）",
+        "purchaseTitle" : "0402-68K",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "R_TIME"
+        ],
+        "side" : "top",
+        "value" : "68k"
+      },
+      {
+        "category" : "电阻",
+        "description" : "IP2326 NTC parallel resistor (0-45C normal)",
+        "footprint" : "Resistor_SMD:R_0402_1005Metric",
+        "id" : "82k|Resistor_SMD:R_0402_1005Metric|82k · 封装 0402（英制）",
+        "mallRowNumber" : 23,
+        "missingSpecs" : [
+          "精度",
+          "功率",
+          "耐压"
+        ],
+        "modelRef" : "R_NTC_P",
+        "mount" : "smd",
+        "package" : "R_0402_1005Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "数值" : "82000.0"
+        },
+        "purchaseSpec" : "82k · 封装 0402（英制）",
+        "purchaseTitle" : "0402-82K",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "R_NTC_P"
+        ],
+        "side" : "top",
+        "value" : "82k"
+      },
+      {
+        "category" : "电阻",
+        "description" : "Battery ADC divider top",
+        "footprint" : "Resistor_SMD:R_0402_1005Metric",
+        "id" : "lcsc:C25803|Resistor_SMD:R_0402_1005Metric",
+        "lcsc" : "C25803",
+        "mallRequiredQuantity" : 5,
+        "mallRowNumber" : 24,
+        "missingSpecs" : [
+          "功率",
+          "耐压",
+          "精度"
+        ],
+        "modelRef" : "R_ADC1",
+        "mount" : "smd",
+        "package" : "R_0402_1005Metric",
+        "purchaseInstruction" : "按立创编号 C25803 购买；换品牌或型号前核对以下规格和引脚。",
+        "purchaseParameters" : {
+          "数值" : "100000.0"
+        },
+        "purchaseSpec" : "100k 1% · 封装 0402（英制） · 精度 1%\nR_AMP_PD：100k · 封装 0402（英制）",
+        "purchaseTitle" : "0402-100K",
+        "purchased" : false,
+        "quantity" : 5,
+        "refs" : [
+          "R_ADC1",
+          "R_AMP_PD",
+          "R_BK_EN1",
+          "R_SRV_PD",
+          "R_STAT_PU"
+        ],
+        "side" : "top",
+        "value" : "R_0402_1005Metric",
+        "values" : [
+          "100k 1%",
+          "100k",
+          "100k",
+          "100k",
+          "100k"
+        ]
+      },
+      {
+        "category" : "电阻",
+        "description" : "Sets Ichg = 90000/180000 = 0.50A (0.62C cool charge for 800mAh 2S)",
+        "footprint" : "Resistor_SMD:R_0402_1005Metric",
+        "id" : "180k 1%|Resistor_SMD:R_0402_1005Metric|180k 1% · 封装 0402（英制） · 精度 1%",
+        "mallRowNumber" : 25,
+        "missingSpecs" : [
+          "功率",
+          "耐压"
+        ],
+        "modelRef" : "R_ISET",
+        "mount" : "smd",
+        "package" : "R_0402_1005Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "数值" : "180000.0",
+          "精度" : "1%"
+        },
+        "purchaseSpec" : "180k 1% · 封装 0402（英制） · 精度 1%",
+        "purchaseTitle" : "0402-180K ±1%",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "R_ISET"
+        ],
+        "side" : "top",
+        "value" : "180k 1%"
+      },
+      {
+        "category" : "电阻",
+        "description" : "Board thermal protection NTC",
+        "footprint" : "Resistor_SMD:R_0402_1005Metric",
+        "id" : "NTC 100k B4100|Resistor_SMD:R_0402_1005Metric|NTC 100k B4100 · 封装 0402（英制）",
+        "mallRowNumber" : 26,
+        "missingSpecs" : [
+          "精度",
+          "功率",
+          "耐压"
+        ],
+        "modelRef" : "RT1",
+        "mount" : "smd",
+        "package" : "R_0402_1005Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+
+        },
+        "purchaseSpec" : "NTC 100k B4100 · 封装 0402（英制）",
+        "purchaseTitle" : "NTC 100k B4100 · 0402",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "RT1"
+        ],
+        "side" : "top",
+        "value" : "NTC 100k B4100"
+      },
+      {
+        "category" : "电阻",
+        "description" : "IP2326 VIN RC filter resistor",
+        "footprint" : "Resistor_SMD:R_0805_2012Metric",
+        "id" : "0.5R|Resistor_SMD:R_0805_2012Metric|0.5R · 封装 0805（英制）",
+        "mallRowNumber" : 27,
+        "missingSpecs" : [
+          "精度",
+          "功率",
+          "耐压"
+        ],
+        "modelRef" : "R_CHG_VIN",
+        "mount" : "smd",
+        "package" : "R_0805_2012Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "数值" : "0.5"
+        },
+        "purchaseSpec" : "0.5R · 封装 0805（英制）",
+        "purchaseTitle" : "0805-0.5R",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "R_CHG_VIN"
+        ],
+        "side" : "top",
+        "value" : "0.5R"
+      },
+      {
+        "category" : "电感",
+        "description" : "Shielded power inductor 2.2uH Isat>=5A 6.3x6.3",
+        "footprint" : "Inductor_SMD:L_6.3x6.3_H3",
+        "id" : "lcsc:C167217|Inductor_SMD:L_6.3x6.3_H3",
+        "lcsc" : "C167217",
+        "mallRequiredQuantity" : 1,
+        "mallRowNumber" : 28,
+        "missingSpecs" : [
+          "额定电流",
+          "饱和电流",
+          "直流电阻",
+          "精度",
+          "屏蔽类型"
+        ],
+        "modelRef" : "L_CHG",
+        "mount" : "smd",
+        "package" : "L_6.3x6.3_H3",
+        "purchaseInstruction" : "按立创编号 C167217 购买；换品牌或型号前核对以下规格和引脚。",
+        "purchaseParameters" : {
+
+        },
+        "purchaseSpec" : "2.2uH 5A · L_6.3x6.3_H3",
+        "purchaseTitle" : "2.2uH 5A",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "L_CHG"
+        ],
+        "side" : "top",
+        "value" : "2.2uH 5A"
+      },
+      {
+        "category" : "电感",
+        "description" : "Shielded power inductor 4.7uH Isat>=10A 7.3x7.3",
+        "footprint" : "Inductor_SMD:L_7.3x7.3_H3.5",
+        "id" : "4.7uH 7A|Inductor_SMD:L_7.3x7.3_H3.5|4.7uH 7A · L_7.3x7.3_H3.5",
+        "mallRowNumber" : 29,
+        "missingSpecs" : [
+          "额定电流",
+          "饱和电流",
+          "直流电阻",
+          "精度",
+          "屏蔽类型"
+        ],
+        "modelRef" : "L_BK",
+        "mount" : "smd",
+        "package" : "L_7.3x7.3_H3.5",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+
+        },
+        "purchaseSpec" : "4.7uH 7A · L_7.3x7.3_H3.5",
+        "purchaseTitle" : "4.7uH 7A",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "L_BK"
+        ],
+        "side" : "top",
+        "value" : "4.7uH 7A"
+      },
+      {
+        "category" : "二极管",
+        "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/3d29bdcdc3c46ec127d6db22edd72e83.pdf?productCode=C22452",
+        "description" : "Battery 5V->Logic 5V OR-ing diode",
+        "footprint" : "Diode_SMD:D_SMA",
+        "id" : "lcsc:C22452|Diode_SMD:D_SMA",
+        "lcsc" : "C22452",
+        "mallRequiredQuantity" : 3,
+        "mallRowNumber" : 30,
+        "mallStock" : {
+          "checkedAt" : 820413194.216718,
+          "source" : "https://item.szlcsc.com/23178.html",
+          "status" : "unknown"
+        },
+        "manufacturer" : "MDD(Microdiode Semiconductor)",
+        "missingSpecs" : [
+          "二极管类型"
+        ],
+        "modelRef" : "D_BAT5V",
+        "mount" : "smd",
+        "mpn" : "SS54",
+        "package" : "D_SMA",
+        "purchaseInstruction" : "按立创编号 C22452 购买；换品牌或型号前核对以下规格和引脚。",
+        "purchasePackage" : "SMA(DO-214AC)",
+        "purchasePackageSource" : "https://www.lcsc.com/product-detail/C22452.html",
+        "purchaseParameters" : {
+          "反向耐压" : "40V",
+          "正向压降" : "550mV@5A",
+          "额定电流" : "5A"
+        },
+        "purchaseSpec" : "SS54 · D_SMA · 厂家料号 SS54 · 厂家 MDD(Microdiode Semiconductor) · 反向耐压 40V · 额定电流 5A · 正向压降 550mV@5A · Diode Configuration Standalone · Operating Junction Temperature Range -55℃~+125℃ · 商品封装 SMA(DO-214AC) · Reverse Leakage Current (Ir) 1mA@40V",
+        "purchaseTitle" : "SS54 · 反向耐压 40V · 正向压降 550mV@5A · 额定电流 5A",
+        "purchased" : false,
+        "quantity" : 3,
+        "refs" : [
+          "D_BAT5V",
+          "D_BK",
+          "D_USB"
+        ],
+        "side" : "top",
+        "specificationSource" : "https://www.lcsc.com/product-detail/C22452.html",
+        "value" : "SS54"
+      },
+      {
+        "category" : "二极管",
+        "description" : "5V 400W unidirectional TVS surge protector on VBUS",
+        "footprint" : "Diode_SMD:D_SMA",
+        "id" : "SMAJ5.0A|Diode_SMD:D_SMA|SMAJ5.0A · D_SMA · 厂家料号 SMAJ5.0A",
+        "mallRowNumber" : 31,
+        "missingSpecs" : [
+          "二极管类型",
+          "反向耐压",
+          "额定电流",
+          "正向压降"
+        ],
+        "modelRef" : "D_TVS",
+        "mount" : "smd",
+        "mpn" : "SMAJ5.0A",
+        "package" : "D_SMA",
+        "purchaseInstruction" : "按厂家完整料号 SMAJ5.0A 购买，保留型号后缀并核对封装。",
+        "purchaseParameters" : {
+
+        },
+        "purchaseSpec" : "SMAJ5.0A · D_SMA · 厂家料号 SMAJ5.0A",
+        "purchaseTitle" : "SMAJ5.0A",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "D_TVS"
+        ],
+        "side" : "top",
+        "value" : "SMAJ5.0A"
+      },
+      {
+        "category" : "指示灯",
+        "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/011ec3e8cb1e825f6961d29bc4db4c7a.pdf?productCode=C2286",
+        "description" : "Charging status LED (red)",
+        "footprint" : "LED_SMD:LED_0603_1608Metric",
+        "id" : "lcsc:C2286|LED_SMD:LED_0603_1608Metric",
+        "lcsc" : "C2286",
+        "mallRequiredQuantity" : 1,
+        "mallRowNumber" : 32,
+        "mallStock" : {
+          "checkedAt" : 820413194.220006,
+          "source" : "https://so.szlcsc.com/global.html?k=C2286",
+          "status" : "unknown"
+        },
+        "manufacturer" : "Hubei KENTO Elec",
+        "missingSpecs" : [
+          "极性/引脚"
+        ],
+        "modelRef" : "LED_CHG",
+        "mount" : "smd",
+        "mpn" : "KT-0603R",
+        "package" : "LED_0603_1608Metric",
+        "procurementPackageSize" : "0603",
+        "purchaseInstruction" : "按立创编号 C2286 购买；换品牌或型号前核对以下规格和引脚。",
+        "purchasePackage" : "0603",
+        "purchasePackageSource" : "https://www.lcsc.com/product-detail/C2286.html",
+        "purchaseParameters" : {
+          "正向压降" : "1.8V~2.4V",
+          "颜色/波长" : "RED",
+          "额定电流" : "20mA"
+        },
+        "purchaseSpec" : "RED · LED_0603_1608Metric · 厂家料号 KT-0603R · 厂家 Hubei KENTO Elec · 颜色/波长 RED · 额定电流 20mA · 正向压降 1.8V~2.4V · Diode Configuration Discrete Diode · Illumination Color Red · Lamp Holder Type 1.6mm x 0.8mm square LED · Lens Color Water Clear · Luminous Intensity 300mcd · 工作温度 -40℃~+85℃ · 商品封装 0603 · Peak Wavelength 645nm · Viewing Angle 120° · Wavelength 615nm~630nm",
+        "purchaseTitle" : "RED · 正向压降 1.8V~2.4V · 颜色/波长 RED · 额定电流 20mA",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "LED_CHG"
+        ],
+        "side" : "top",
+        "specificationSource" : "https://www.lcsc.com/product-detail/C2286.html",
+        "value" : "RED"
+      },
+      {
+        "category" : "指示灯",
+        "description" : "3.3V power indicator LED (green)",
+        "footprint" : "LED_SMD:LED_0603_1608Metric",
+        "id" : "lcsc:C72043|LED_SMD:LED_0603_1608Metric",
+        "lcsc" : "C72043",
+        "mallRequiredQuantity" : 1,
+        "mallRowNumber" : 33,
+        "missingSpecs" : [
+          "额定电流",
+          "正向压降",
+          "极性/引脚"
+        ],
+        "modelRef" : "LED_PWR",
+        "mount" : "smd",
+        "package" : "LED_0603_1608Metric",
+        "purchaseInstruction" : "按立创编号 C72043 购买；换品牌或型号前核对以下规格和引脚。",
+        "purchaseParameters" : {
+          "颜色/波长" : "GREEN"
+        },
+        "purchaseSpec" : "GREEN · LED_0603_1608Metric · 颜色/波长 GREEN",
+        "purchaseTitle" : "GREEN · 颜色/波长 GREEN",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "LED_PWR"
+        ],
+        "side" : "top",
+        "value" : "GREEN"
+      },
+      {
+        "category" : "晶体管",
+        "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/6bf17916e7274c4fb32122c6ec48f2db.pdf?productCode=C16072",
+        "description" : "Reverse polarity protection P-MOS",
+        "footprint" : "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+        "id" : "lcsc:C16072|Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+        "lcsc" : "C16072",
+        "mallRequiredQuantity" : 2,
+        "mallRowNumber" : 34,
+        "mallStock" : {
+          "checkedAt" : 820413194.200059,
+          "source" : "https://item.szlcsc.com/16754.html",
+          "status" : "unknown"
+        },
+        "manufacturer" : "AOS",
+        "missingSpecs" : [
+          "耐压",
+          "电流上限",
+          "引脚排列"
+        ],
+        "modelRef" : "Q_REV",
+        "mount" : "smd",
+        "mpn" : "AO4407A",
+        "package" : "SOIC-8_3.9x4.9mm_P1.27mm",
+        "purchaseInstruction" : "按立创编号 C16072 购买；换品牌或型号前核对以下规格和引脚。",
+        "purchasePackage" : "SOIC-8",
+        "purchasePackageSource" : "https://www.lcsc.com/product-detail/C16072.html",
+        "purchaseParameters" : {
+          "器件类型" : "P-MOS",
+          "驱动/导通参数" : "38mΩ@5V"
+        },
+        "purchaseSpec" : "AO4407A · SOIC-8_3.9x4.9mm_P1.27mm · 厂家料号 AO4407A · 厂家 AOS · 器件类型 P-MOS · 驱动/导通参数 38mΩ@5V · Ciss-Input Capacitance 2.6nF · Current - Continuous Drain(Id) 12A · Drain to Source Voltage 30V · Gate Charge(Qg) 39nC@10V · Gate Threshold Voltage (Vgs(th)) 3V · Number 1 P-Channel · Output Capacitance(Coss) 370pF · 商品封装 SOIC-8 · Pd - Power Dissipation 3.1W · Reverse Transfer Capacitance (Crss) 295pF · Type P-Channel · Vgs ±25V",
+        "purchaseTitle" : "AO4407A · 器件类型 P-MOS · 驱动/导通参数 38mΩ@5V",
+        "purchased" : false,
+        "quantity" : 2,
+        "refs" : [
+          "Q_REV",
+          "Q_SERVO"
+        ],
+        "side" : "top",
+        "specificationSource" : "https://www.lcsc.com/product-detail/C16072.html",
+        "value" : "AO4407A"
+      },
+      {
+        "category" : "晶体管",
+        "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/130876b936da464599428c58fd8de8f6.pdf?productCode=C20917",
+        "description" : "Servo power enable level driver",
+        "footprint" : "Package_TO_SOT_SMD:SOT-23",
+        "id" : "lcsc:C20917|Package_TO_SOT_SMD:SOT-23",
+        "lcsc" : "C20917",
+        "mallRequiredQuantity" : 1,
+        "mallRowNumber" : 35,
+        "mallStock" : {
+          "checkedAt" : 820413194.213423,
+          "source" : "https://item.szlcsc.com/21629.html",
+          "status" : "unknown"
+        },
+        "manufacturer" : "AOS",
+        "missingSpecs" : [
+          "耐压",
+          "电流上限",
+          "引脚排列"
+        ],
+        "modelRef" : "Q_SERVO_EN",
+        "mount" : "smd",
+        "mpn" : "AO3400A",
+        "package" : "SOT-23",
+        "purchaseInstruction" : "按立创编号 C20917 购买；换品牌或型号前核对以下规格和引脚。",
+        "purchasePackage" : "SOT-23",
+        "purchasePackageSource" : "https://www.lcsc.com/product-detail/C20917.html",
+        "purchaseParameters" : {
+          "器件类型" : "N-Channel",
+          "驱动/导通参数" : "48mΩ@2.5V"
+        },
+        "purchaseSpec" : "AO3400A · SOT-23 · 厂家料号 AO3400A · 厂家 AOS · 器件类型 N-Channel · 驱动/导通参数 48mΩ@2.5V · Ciss-Input Capacitance 630pF · Current - Continuous Drain(Id) 5.7A · Drain to Source Voltage 30V · Gate Charge(Qg) 7nC@10V · Gate Threshold Voltage (Vgs(th)) 1.45V · Number 1 N-channel · 工作温度 -55℃~+150℃ · Output Capacitance(Coss) 75pF · 商品封装 SOT-23 · Pd - Power Dissipation 1.4W · Reverse Transfer Capacitance (Crss) 50pF · Vgs ±12V",
+        "purchaseTitle" : "AO3400A · 器件类型 N-Channel · 驱动/导通参数 48mΩ@2.5V",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "Q_SERVO_EN"
+        ],
+        "side" : "top",
+        "specificationSource" : "https://www.lcsc.com/product-detail/C20917.html",
+        "value" : "AO3400A"
+      },
+      {
+        "category" : "芯片",
+        "datasheet" : "https://www.espressif.com/sites/default/files/documentation/esp32-s3-mini-1_mini-1u_datasheet_en.pdf",
+        "description" : "Native ESP32-S3 Wi-Fi/BLE module",
+        "footprint" : "sesame_prod:ESP32-S3-MINI-1_Compact",
+        "id" : "lcsc:C2913206|sesame_prod:ESP32-S3-MINI-1_Compact",
+        "lcsc" : "C2913206",
+        "mallRequiredQuantity" : 1,
+        "mallRowNumber" : 36,
+        "mallStock" : {
+          "checkedAt" : 820413194.236803,
+          "source" : "https://item.szlcsc.com/3198304.html",
+          "status" : "unknown"
+        },
+        "manufacturer" : "ESPRESSIF",
+        "missingSpecs" : [
+
+        ],
+        "modelRef" : "U1",
+        "mount" : "smd",
+        "mpn" : "ESP32-S3-MINI-1-N8",
+        "package" : "ESP32-S3-MINI-1_Compact",
+        "purchaseInstruction" : "按立创编号 C2913206 购买；换品牌或型号前核对以下规格和引脚。",
+        "purchasePackage" : "SMD",
+        "purchasePackageSource" : "https://www.lcsc.com/product-detail/C2913206.html",
+        "purchaseParameters" : {
+          "供电范围" : "3V~3.6V",
+          "完整订货型号" : "ESP32-S3-MINI-1-N8"
+        },
+        "purchaseSpec" : "ESP32-S3-MINI-1-N8 · ESP32-S3-MINI-1_Compact · 厂家料号 ESP32-S3-MINI-1-N8 · 厂家 ESPRESSIF · 完整订货型号 ESP32-S3-MINI-1-N8 · 供电范围 3V~3.6V · Antenna Type On-board PCB Antenna · Current Of Transmitting 330mA · Frequency Range 2.4GHz · Interface I2C;I2S;SPI;UART;USB · 工作温度 -40℃~+85℃ · Output Power 20.5dBm · 商品封装 SMD · Receive  Current 97mA · Sensitivity -104.5dBm · Utilized IC / Part ESP32-S3FN8 · Wireless Standard Bluetooth5.0",
+        "purchaseTitle" : "ESP32-S3-MINI-1-N8 · 供电范围 3V~3.6V · 完整订货型号 ESP32-S3-MINI-1-N8",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "U1"
+        ],
+        "side" : "top",
+        "specificationSource" : "https://www.lcsc.com/product-detail/C2913206.html",
+        "value" : "ESP32-S3-MINI-1-N8"
+      },
+      {
+        "category" : "芯片",
+        "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/bba2ae92bee94263bbad2d14bc8967f1.pdf?productCode=C24112",
+        "description" : "6-axis gyro+accel IMU (I2C 0x68)",
+        "footprint" : "Sensor_Motion:InvenSense_QFN-24_4x4mm_P0.5mm",
+        "id" : "lcsc:C24112|Sensor_Motion:InvenSense_QFN-24_4x4mm_P0.5mm",
+        "lcsc" : "C24112",
+        "mallRequiredQuantity" : 1,
+        "mallRowNumber" : 37,
+        "mallStock" : {
+          "checkedAt" : 820413194.222251,
+          "source" : "https://item.szlcsc.com/24852.html",
+          "status" : "unknown"
+        },
+        "manufacturer" : "TDK InvenSense",
+        "missingSpecs" : [
+
+        ],
+        "modelRef" : "U_IMU",
+        "mount" : "smd",
+        "mpn" : "MPU-6050",
+        "package" : "InvenSense_QFN-24_4x4mm_P0.5mm",
+        "purchaseInstruction" : "按立创编号 C24112 购买；换品牌或型号前核对以下规格和引脚。",
+        "purchasePackage" : "QFN-24-EP(4x4)",
+        "purchasePackageSource" : "https://www.lcsc.com/product-detail/C24112.html",
+        "purchaseParameters" : {
+          "供电范围" : "2.375V~3.46V",
+          "完整订货型号" : "MPU-6050"
+        },
+        "purchaseSpec" : "MPU-6050 · InvenSense_QFN-24_4x4mm_P0.5mm · 厂家料号 MPU-6050 · 厂家 TDK InvenSense · 完整订货型号 MPU-6050 · 供电范围 2.375V~3.46V · Acceleration Measurement Range (MAX) ±16g · Accelerometer Sensing Axis X,Y,Z · Cache Size 1KB · Features Synchronization and timestamp;Motion event detection · Interface I2C · 工作温度 -40℃~+85℃ · Output Bits 16bit · 商品封装 QFN-24-EP(4x4) · Standby Current 5uA",
+        "purchaseTitle" : "MPU-6050 · 供电范围 2.375V~3.46V · 完整订货型号 MPU-6050",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "U_IMU"
+        ],
+        "side" : "top",
+        "specificationSource" : "https://www.lcsc.com/product-detail/C24112.html",
+        "value" : "MPU-6050"
+      },
+      {
+        "category" : "芯片",
+        "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/5b29baebdc4332b382a530ff21092301.pdf?productCode=C51118",
+        "description" : "Isolated 3.3V 600mA LDO for MCU & Display",
+        "footprint" : "Package_TO_SOT_SMD:SOT-23-5",
+        "id" : "lcsc:C51118|Package_TO_SOT_SMD:SOT-23-5",
+        "lcsc" : "C51118",
+        "mallRequiredQuantity" : 1,
+        "mallRowNumber" : 38,
+        "mallStock" : {
+          "checkedAt" : 820413194.240919,
+          "source" : "https://item.szlcsc.com/52131.html",
+          "status" : "unknown"
+        },
+        "manufacturer" : "DIODES",
+        "missingSpecs" : [
+
+        ],
+        "modelRef" : "U_LDO",
+        "mount" : "smd",
+        "mpn" : "AP2112K-3.3TRG1",
+        "package" : "SOT-23-5",
+        "purchaseInstruction" : "按立创编号 C51118 购买；换品牌或型号前核对以下规格和引脚。",
+        "purchasePackage" : "SOT-25-5",
+        "purchasePackageSource" : "https://www.lcsc.com/product-detail/C51118.html",
+        "purchaseParameters" : {
+          "供电范围" : "6V",
+          "完整订货型号" : "AP2112K-3.3TRG1"
+        },
+        "purchaseSpec" : "AP2112K-3.3 · SOT-23-5 · 厂家料号 AP2112K-3.3TRG1 · 厂家 DIODES · 完整订货型号 AP2112K-3.3TRG1 · 供电范围 6V · Features Enable control;Output discharge;Short Circuit Protection;Thermal shutdown;Over Current Protection · Number of Outputs 1 · 工作温度 -40℃~+85℃@(Ta) · Output Configuration Positive · Output Current 600mA · Output Type Fixed · Output Voltage 3.3V · 商品封装 SOT-25-5 · Supply Current (Iq) 55uA",
+        "purchaseTitle" : "AP2112K-3.3 · 供电范围 6V · 完整订货型号 AP2112K-3.3TRG1",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "U_LDO"
+        ],
+        "side" : "top",
+        "specificationSource" : "https://www.lcsc.com/product-detail/C51118.html",
+        "value" : "AP2112K-3.3"
+      },
+      {
+        "category" : "芯片",
+        "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/0d3a2ab954b34651a0695e7ccf534db0.pdf?productCode=C7519",
+        "description" : "USB 2.0 ESD protection",
+        "footprint" : "Package_TO_SOT_SMD:SOT-23-6",
+        "id" : "lcsc:C7519|Package_TO_SOT_SMD:SOT-23-6",
+        "lcsc" : "C7519",
+        "mallRequiredQuantity" : 1,
+        "mallRowNumber" : 39,
+        "mallStock" : {
+          "checkedAt" : 820413194.246313,
+          "source" : "https://item.szlcsc.com/7996.html",
+          "status" : "unknown"
+        },
+        "manufacturer" : "ST",
+        "missingSpecs" : [
+
+        ],
+        "modelRef" : "U_ESD",
+        "mount" : "smd",
+        "mpn" : "USBLC6-2SC6",
+        "package" : "SOT-23-6",
+        "purchaseInstruction" : "按立创编号 C7519 购买；换品牌或型号前核对以下规格和引脚。",
+        "purchasePackage" : "SOT-23-6L",
+        "purchasePackageSource" : "https://www.lcsc.com/product-detail/C7519.html",
+        "purchaseParameters" : {
+          "二极管类型" : "ESD",
+          "击穿电压" : "6V",
+          "反向工作电压" : "5.25V",
+          "峰值脉冲电流" : "5A",
+          "方向" : "Unidirectional",
+          "钳位电压" : "17V"
+        },
+        "purchaseSpec" : "USBLC6-2SC6 · SOT-23-6 · 厂家料号 USBLC6-2SC6 · 厂家 ST · 二极管类型 ESD · 反向工作电压 5.25V · 击穿电压 6V · 钳位电压 17V · 峰值脉冲电流 5A · 方向 Unidirectional · Number of Channels 2 · 工作温度 -40℃~+125℃ · 商品封装 SOT-23-6L · Reverse Leakage Current (Ir) 150nA",
+        "purchaseTitle" : "USBLC6-2SC6 · 反向工作电压 5.25V · 击穿电压 6V · 钳位电压 17V",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "U_ESD"
+        ],
+        "side" : "top",
+        "specificationSource" : "https://www.lcsc.com/product-detail/C7519.html",
+        "value" : "USBLC6-2SC6"
+      },
+      {
+        "category" : "芯片",
+        "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/9dd365a93d191d8d6f09766b0e3ea172.pdf?productCode=C910544",
+        "description" : "I2S 3.2W Class-D mono audio amplifier (9dB default gain)",
+        "footprint" : "Package_DFN_QFN:QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm_ThermalVias",
+        "id" : "lcsc:C910544|Package_DFN_QFN:QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm_ThermalVias",
+        "lcsc" : "C910544",
+        "mallRequiredQuantity" : 1,
+        "mallRowNumber" : 40,
+        "mallStock" : {
+          "checkedAt" : 820413194.248449,
+          "source" : "https://item.szlcsc.com/978950.html",
+          "status" : "unknown"
+        },
+        "manufacturer" : "MAXIM",
+        "missingSpecs" : [
+
+        ],
+        "modelRef" : "U_AMP",
+        "mount" : "mixed",
+        "mpn" : "MAX98357AETE+T",
+        "package" : "QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm_ThermalVias",
+        "purchaseInstruction" : "按立创编号 C910544 购买；换品牌或型号前核对以下规格和引脚。",
+        "purchasePackage" : "TQFN-16-EP(3x3)",
+        "purchasePackageSource" : "https://www.lcsc.com/product-detail/C910544.html",
+        "purchaseParameters" : {
+          "供电范围" : "2.5V~5.5V",
+          "完整订货型号" : "MAX98357AETE+T"
+        },
+        "purchaseSpec" : "MAX98357A · QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm_ThermalVias · 厂家料号 MAX98357AETE+T · 厂家 MAXIM · 完整订货型号 MAX98357AETE+T · 供电范围 2.5V~5.5V · Class Class D · Efficiency 92% · Features Filterless architecture;Automatic mute/no-noise switch;Enable/shutdown function · 工作温度 -40℃~+85℃ · Output Power 3.2Wx1@4Ω · 商品封装 TQFN-16-EP(3x3) · Power Supply Rejection Ratio (PSRR) 77dB · Quiescent Current 2.4mA · Total Harmonic Distortion + Noise (THD+N) 0.06%",
+        "purchaseTitle" : "MAX98357A · 供电范围 2.5V~5.5V · 完整订货型号 MAX98357AETE+T",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "U_AMP"
+        ],
+        "side" : "top",
+        "specificationSource" : "https://www.lcsc.com/product-detail/C910544.html",
+        "value" : "MAX98357A"
+      },
+      {
+        "category" : "芯片",
+        "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/925274b0e33bb8cb0aa1e158750a3907.pdf?productCode=C2832094",
+        "description" : "2S/3S 15W boost charger QFN-24-EP",
+        "footprint" : "Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm_ThermalVias",
+        "id" : "lcsc:C2832094|Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm_ThermalVias",
+        "lcsc" : "C2832094",
+        "mallRequiredQuantity" : 1,
+        "mallRowNumber" : 41,
+        "mallStock" : {
+          "checkedAt" : 820413194.231403,
+          "source" : "https://item.szlcsc.com/2988389.html",
+          "status" : "unknown"
+        },
+        "manufacturer" : "INJOINIC",
+        "missingSpecs" : [
+
+        ],
+        "modelRef" : "U_CHG",
+        "mount" : "mixed",
+        "mpn" : "IP2326",
+        "package" : "QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm_ThermalVias",
+        "purchaseInstruction" : "按立创编号 C2832094 购买；换品牌或型号前核对以下规格和引脚。",
+        "purchasePackage" : "VQFN-24-EP(4x4)",
+        "purchasePackageSource" : "https://www.lcsc.com/product-detail/C2832094.html",
+        "purchaseParameters" : {
+          "供电范围" : "4.5V~9.5V",
+          "完整订货型号" : "IP2326"
+        },
+        "purchaseSpec" : "IP2326 · QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm_ThermalVias · 厂家料号 IP2326 · 厂家 INJOINIC · 完整订货型号 IP2326 · 供电范围 4.5V~9.5V · Charge Current - Max 1.5A · Features Constant current charging;Constant voltage charging;Trickle charging;Automatic recharge;Charge termination;Programmable charging current;Overcurrent Protection;Overvoltage Protection;Under-voltage lockout;Cell balancing · 工作温度 -40℃~+150℃ · 商品封装 VQFN-24-EP(4x4) · Quiescent Current 700nA · The Chip Type Charging IC;Balancing IC · Type of Battery Lithium Battery",
+        "purchaseTitle" : "IP2326 · 供电范围 4.5V~9.5V · 完整订货型号 IP2326",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "U_CHG"
+        ],
+        "side" : "top",
+        "specificationSource" : "https://www.lcsc.com/product-detail/C2832094.html",
+        "value" : "IP2326"
+      },
+      {
+        "category" : "芯片",
+        "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/009c36bfaf4182227fe1c91b8cdb98a8.pdf?productCode=C50605",
+        "description" : "5V 5A Buck converter SOIC-8-EP",
+        "footprint" : "Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm_ThermalVias",
+        "id" : "lcsc:C50605|Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm_ThermalVias",
+        "lcsc" : "C50605",
+        "mallRequiredQuantity" : 1,
+        "mallRowNumber" : 42,
+        "mallStock" : {
+          "checkedAt" : 820413194.239089,
+          "source" : "https://item.szlcsc.com/51615.html",
+          "status" : "unknown"
+        },
+        "manufacturer" : "TI",
+        "missingSpecs" : [
+
+        ],
+        "modelRef" : "U_BUCK",
+        "mount" : "mixed",
+        "mpn" : "TPS54531DDAR",
+        "package" : "SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm_ThermalVias",
+        "purchaseInstruction" : "按立创编号 C50605 购买；换品牌或型号前核对以下规格和引脚。",
+        "purchasePackage" : "SOIC-8-EP",
+        "purchasePackageSource" : "https://www.lcsc.com/product-detail/C50605.html",
+        "purchaseParameters" : {
+          "供电范围" : "3.5V~28V",
+          "完整订货型号" : "TPS54531DDAR"
+        },
+        "purchaseSpec" : "TPS54531DDAR · SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm_ThermalVias · 厂家料号 TPS54531DDAR · 厂家 TI · 完整订货型号 TPS54531DDAR · 供电范围 3.5V~28V · Features Adjustable soft-start;Light load efficient mode;Cycle-by-cycle current limiting;Overcurrent Protection · Frequency - Switching 570kHz · Function Step-down type · Number of Outputs 1 · 工作温度 -40℃~+85℃@(TA) · Output Current 5A · Output Type Adjustable · Output Voltage 800mV~26.04V · 商品封装 SOIC-8-EP · Quiescent Current 110uA · Switch tube (built-in/external) Built-in · Topology Buck",
+        "purchaseTitle" : "TPS54531DDAR · 供电范围 3.5V~28V · 完整订货型号 TPS54531DDAR",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "U_BUCK"
+        ],
+        "side" : "top",
+        "specificationSource" : "https://www.lcsc.com/product-detail/C50605.html",
+        "value" : "TPS54531DDAR"
+      },
+      {
+        "category" : "保险丝",
+        "description" : "1812 resettable fuse 4A hold",
+        "footprint" : "Fuse:Fuse_1812_4532Metric",
+        "id" : "4A PPTC|Fuse:Fuse_1812_4532Metric|4A PPTC · Fuse_1812_4532Metric",
+        "mallRowNumber" : 43,
+        "missingSpecs" : [
+          "额定电流",
+          "额定电压",
+          "熔断特性",
+          "分断能力"
+        ],
+        "modelRef" : "F1",
+        "mount" : "smd",
+        "package" : "Fuse_1812_4532Metric",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+
+        },
+        "purchaseSpec" : "4A PPTC · Fuse_1812_4532Metric",
+        "purchaseTitle" : "4A PPTC",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "F1"
+        ],
+        "side" : "top",
+        "value" : "4A PPTC"
+      },
+      {
+        "category" : "连接器",
+        "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/9e56b777c022540fcce7c7f67825f55e.pdf?productCode=C165948",
+        "description" : "Single USB-C 16P receptacle for 5V charge + ESP32 USB",
+        "footprint" : "Connector_USB:USB_C_Receptacle_HCTL_HC-TYPE-C-16P-01A",
+        "id" : "lcsc:C165948|Connector_USB:USB_C_Receptacle_HCTL_HC-TYPE-C-16P-01A",
+        "lcsc" : "C165948",
+        "mallRequiredQuantity" : 1,
+        "mallRowNumber" : 44,
+        "mallStock" : {
+          "checkedAt" : 820413194.204686,
+          "source" : "https://item.szlcsc.com/177331.html",
+          "status" : "unknown"
+        },
+        "manufacturer" : "Korean Hroparts Elec",
+        "missingSpecs" : [
+          "间距",
+          "插接方向",
+          "额定电流",
+          "配套端子/插头"
+        ],
+        "modelRef" : "J_USB1",
+        "mount" : "mixed",
+        "mpn" : "TYPE-C-31-M-12",
+        "package" : "USB_C_Receptacle_HCTL_HC-TYPE-C-16P-01A",
+        "purchaseInstruction" : "按立创编号 C165948 购买；换品牌或型号前核对以下规格和引脚。",
+        "purchasePackage" : "SMD",
+        "purchasePackageSource" : "https://www.lcsc.com/product-detail/C165948.html",
+        "purchaseParameters" : {
+          "公母/接口类型" : "Female",
+          "针数/排数" : "16P",
+          "额定电压" : "20V"
+        },
+        "purchaseSpec" : "TYPE-C-31-M-12 · USB_C_Receptacle_HCTL_HC-TYPE-C-16P-01A · 厂家料号 TYPE-C-31-M-12 · 厂家 Korean Hroparts Elec · 针数/排数 16P · 公母/接口类型 Female · 额定电压 20V · Connector Type Type-C · Length 7.35mm · Mounting Type Surface Mount, Right Angle · Number of Ports 1 · 工作温度 -30℃~+80℃ · 商品封装 SMD",
+        "purchaseTitle" : "TYPE-C-31-M-12 · 额定电压 20V · 针数/排数 16P · 公母/接口类型 Female",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "J_USB1"
+        ],
+        "side" : "top",
+        "specificationSource" : "https://www.lcsc.com/product-detail/C165948.html",
+        "value" : "TYPE-C-31-M-12"
+      },
+      {
+        "category" : "连接器",
+        "description" : "Bambu PC003 2S battery direct header (red poke-yoke)",
+        "footprint" : "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",
+        "id" : "BAT 2S XH-2P RED|Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical|BAT 2S XH-2P RED · JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical · 厂家料号 B2B-XH-A-RED · 针数/排数 1x02 · 间距 2.50mm · 插接方向 立式",
+        "mallRowNumber" : 45,
+        "missingSpecs" : [
+          "公母/接口类型",
+          "额定电压",
+          "额定电流",
+          "配套端子/插头"
+        ],
+        "modelRef" : "CN1",
+        "mount" : "tht",
+        "mpn" : "B2B-XH-A-RED",
+        "package" : "JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",
+        "purchaseInstruction" : "按厂家完整料号 B2B-XH-A-RED 购买，保留型号后缀并核对封装。",
+        "purchaseParameters" : {
+          "插接方向" : "立式",
+          "针数/排数" : "1x02",
+          "间距" : "2.50mm"
+        },
+        "purchaseSpec" : "BAT 2S XH-2P RED · JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical · 厂家料号 B2B-XH-A-RED · 针数/排数 1x02 · 间距 2.50mm · 插接方向 立式",
+        "purchaseTitle" : "BAT 2S XH-2P RED · 针数/排数 1x02 · 间距 2.50mm · 插接方向 立式",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "CN1"
+        ],
+        "side" : "top",
+        "value" : "BAT 2S XH-2P RED"
+      },
+      {
+        "category" : "连接器",
+        "description" : "Shell top XA007 power switch header",
+        "footprint" : "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",
+        "id" : "TOP SW XH-2P|Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical|TOP SW XH-2P · JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical · 针数/排数 1x02 · 间距 2.50mm · 插接方向 立式",
+        "mallRowNumber" : 46,
+        "missingSpecs" : [
+          "公母/接口类型",
+          "额定电压",
+          "额定电流",
+          "配套端子/插头"
+        ],
+        "modelRef" : "CN_SW",
+        "mount" : "tht",
+        "package" : "JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "插接方向" : "立式",
+          "针数/排数" : "1x02",
+          "间距" : "2.50mm"
+        },
+        "purchaseSpec" : "TOP SW XH-2P · JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical · 针数/排数 1x02 · 间距 2.50mm · 插接方向 立式",
+        "purchaseTitle" : "TOP SW XH-2P · 针数/排数 1x02 · 间距 2.50mm · 插接方向 立式",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "CN_SW"
+        ],
+        "side" : "top",
+        "value" : "TOP SW XH-2P"
+      },
+      {
+        "category" : "连接器",
+        "description" : "Camera 5V power THT ZH 2P",
+        "footprint" : "Connector_JST:JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical",
+        "id" : "CAM 5V ZH-2P|Connector_JST:JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical|CAM 5V ZH-2P · JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical · 厂家料号 B2B-ZR-3.4(LF)(SN) · 针数/排数 1x02 · 间距 1.50mm · 插接方向 立式",
+        "mallRowNumber" : 47,
+        "missingSpecs" : [
+          "公母/接口类型",
+          "额定电压",
+          "额定电流",
+          "配套端子/插头"
+        ],
+        "modelRef" : "CN2",
+        "mount" : "tht",
+        "mpn" : "B2B-ZR-3.4(LF)(SN)",
+        "package" : "JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical",
+        "purchaseInstruction" : "按厂家完整料号 B2B-ZR-3.4(LF)(SN) 购买，保留型号后缀并核对封装。",
+        "purchaseParameters" : {
+          "插接方向" : "立式",
+          "针数/排数" : "1x02",
+          "间距" : "1.50mm"
+        },
+        "purchaseSpec" : "CAM 5V ZH-2P · JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical · 厂家料号 B2B-ZR-3.4(LF)(SN) · 针数/排数 1x02 · 间距 1.50mm · 插接方向 立式",
+        "purchaseTitle" : "CAM 5V ZH-2P · 针数/排数 1x02 · 间距 1.50mm · 插接方向 立式",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "CN2"
+        ],
+        "side" : "top",
+        "value" : "CAM 5V ZH-2P"
+      },
+      {
+        "category" : "连接器",
+        "description" : "ST7789 1.3in SPI display THT ZH 7P",
+        "footprint" : "Connector_JST:JST_ZH_B7B-ZR_1x07_P1.50mm_Vertical",
+        "id" : "lcsc:C157978|Connector_JST:JST_ZH_B7B-ZR_1x07_P1.50mm_Vertical",
+        "lcsc" : "C157978",
+        "mallRequiredQuantity" : 1,
+        "mallRowNumber" : 48,
+        "mallStock" : {
+          "checkedAt" : 820413194.211223,
+          "source" : "https://item.szlcsc.com/169326.html",
+          "status" : "unknown"
+        },
+        "missingSpecs" : [
+          "公母/接口类型",
+          "额定电压",
+          "额定电流",
+          "配套端子/插头",
+          "料号的数值、封装或厂家型号与板子不一致，请核对"
+        ],
+        "modelRef" : "J1",
+        "mount" : "tht",
+        "mpn" : "B7B-ZR-3.4(LF)(SN)",
+        "package" : "JST_ZH_B7B-ZR_1x07_P1.50mm_Vertical",
+        "purchaseInstruction" : "料号规格与板子不一致，暂勿按该料号下单；先核对元件值、封装和厂家型号。",
+        "purchaseParameters" : {
+          "插接方向" : "立式",
+          "针数/排数" : "1x07",
+          "间距" : "1.50mm"
+        },
+        "purchaseSpec" : "DISPLAY ZH-7P · JST_ZH_B7B-ZR_1x07_P1.50mm_Vertical · 厂家料号 B7B-ZR-3.4(LF)(SN) · 针数/排数 1x07 · 间距 1.50mm · 插接方向 立式",
+        "purchaseTitle" : "DISPLAY ZH-7P · 针数/排数 1x07 · 间距 1.50mm · 插接方向 立式",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "J1"
+        ],
+        "side" : "top",
+        "value" : "DISPLAY ZH-7P"
+      },
+      {
+        "category" : "连接器",
+        "description" : "1.25mm 2P THT vertical cavity speaker connector (8R 1W / 4R 2W)",
+        "footprint" : "Connector_Molex:Molex_PicoBlade_53047-0210_1x02_P1.25mm_Vertical",
+        "id" : "SPK MX1.25-2P|Connector_Molex:Molex_PicoBlade_53047-0210_1x02_P1.25mm_Vertical|SPK MX1.25-2P · Molex_PicoBlade_53047-0210_1x02_P1.25mm_Vertical · 厂家料号 53047-0210 · 针数/排数 1x02 · 间距 1.25mm · 插接方向 立式",
+        "mallRowNumber" : 49,
+        "missingSpecs" : [
+          "公母/接口类型",
+          "额定电压",
+          "额定电流",
+          "配套端子/插头"
+        ],
+        "modelRef" : "CN_SPK",
+        "mount" : "tht",
+        "mpn" : "53047-0210",
+        "package" : "Molex_PicoBlade_53047-0210_1x02_P1.25mm_Vertical",
+        "purchaseInstruction" : "按厂家完整料号 53047-0210 购买，保留型号后缀并核对封装。",
+        "purchaseParameters" : {
+          "插接方向" : "立式",
+          "针数/排数" : "1x02",
+          "间距" : "1.25mm"
+        },
+        "purchaseSpec" : "SPK MX1.25-2P · Molex_PicoBlade_53047-0210_1x02_P1.25mm_Vertical · 厂家料号 53047-0210 · 针数/排数 1x02 · 间距 1.25mm · 插接方向 立式",
+        "purchaseTitle" : "SPK MX1.25-2P · 针数/排数 1x02 · 间距 1.25mm · 插接方向 立式",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "CN_SPK"
+        ],
+        "side" : "top",
+        "value" : "SPK MX1.25-2P"
+      },
+      {
+        "category" : "排针",
+        "description" : "Servo header R1 (THT 2.54mm)",
+        "footprint" : "sesame_prod:ServoHeader_1x03_Dense",
+        "id" : "R1|sesame_prod:ServoHeader_1x03_Dense|R1 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "mallRowNumber" : 50,
+        "missingSpecs" : [
+          "间距",
+          "公母/接口类型",
+          "插接方向",
+          "额定电压",
+          "额定电流",
+          "配套端子/插头"
+        ],
+        "modelRef" : "S0",
+        "mount" : "tht",
+        "package" : "ServoHeader_1x03_Dense",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "针数/排数" : "1x03"
+        },
+        "purchaseSpec" : "R1 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "purchaseTitle" : "R1 · 针数/排数 1x03",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "S0"
+        ],
+        "side" : "top",
+        "value" : "R1"
+      },
+      {
+        "category" : "排针",
+        "description" : "Servo header R2 (THT 2.54mm)",
+        "footprint" : "sesame_prod:ServoHeader_1x03_Dense",
+        "id" : "R2|sesame_prod:ServoHeader_1x03_Dense|R2 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "mallRowNumber" : 51,
+        "missingSpecs" : [
+          "间距",
+          "公母/接口类型",
+          "插接方向",
+          "额定电压",
+          "额定电流",
+          "配套端子/插头"
+        ],
+        "modelRef" : "S1",
+        "mount" : "tht",
+        "package" : "ServoHeader_1x03_Dense",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "针数/排数" : "1x03"
+        },
+        "purchaseSpec" : "R2 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "purchaseTitle" : "R2 · 针数/排数 1x03",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "S1"
+        ],
+        "side" : "top",
+        "value" : "R2"
+      },
+      {
+        "category" : "排针",
+        "description" : "Servo header L1 (THT 2.54mm)",
+        "footprint" : "sesame_prod:ServoHeader_1x03_Dense",
+        "id" : "L1|sesame_prod:ServoHeader_1x03_Dense|L1 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "mallRowNumber" : 52,
+        "missingSpecs" : [
+          "间距",
+          "公母/接口类型",
+          "插接方向",
+          "额定电压",
+          "额定电流",
+          "配套端子/插头"
+        ],
+        "modelRef" : "S2",
+        "mount" : "tht",
+        "package" : "ServoHeader_1x03_Dense",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "针数/排数" : "1x03"
+        },
+        "purchaseSpec" : "L1 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "purchaseTitle" : "L1 · 针数/排数 1x03",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "S2"
+        ],
+        "side" : "top",
+        "value" : "L1"
+      },
+      {
+        "category" : "排针",
+        "description" : "Servo header L2 (THT 2.54mm)",
+        "footprint" : "sesame_prod:ServoHeader_1x03_Dense",
+        "id" : "L2|sesame_prod:ServoHeader_1x03_Dense|L2 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "mallRowNumber" : 53,
+        "missingSpecs" : [
+          "间距",
+          "公母/接口类型",
+          "插接方向",
+          "额定电压",
+          "额定电流",
+          "配套端子/插头"
+        ],
+        "modelRef" : "S3",
+        "mount" : "tht",
+        "package" : "ServoHeader_1x03_Dense",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "针数/排数" : "1x03"
+        },
+        "purchaseSpec" : "L2 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "purchaseTitle" : "L2 · 针数/排数 1x03",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "S3"
+        ],
+        "side" : "top",
+        "value" : "L2"
+      },
+      {
+        "category" : "排针",
+        "description" : "Servo header R4 (THT 2.54mm)",
+        "footprint" : "sesame_prod:ServoHeader_1x03_Dense",
+        "id" : "R4|sesame_prod:ServoHeader_1x03_Dense|R4 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "mallRowNumber" : 54,
+        "missingSpecs" : [
+          "间距",
+          "公母/接口类型",
+          "插接方向",
+          "额定电压",
+          "额定电流",
+          "配套端子/插头"
+        ],
+        "modelRef" : "S4",
+        "mount" : "tht",
+        "package" : "ServoHeader_1x03_Dense",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "针数/排数" : "1x03"
+        },
+        "purchaseSpec" : "R4 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "purchaseTitle" : "R4 · 针数/排数 1x03",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "S4"
+        ],
+        "side" : "top",
+        "value" : "R4"
+      },
+      {
+        "category" : "排针",
+        "description" : "Servo header R3 (THT 2.54mm)",
+        "footprint" : "sesame_prod:ServoHeader_1x03_Dense",
+        "id" : "R3|sesame_prod:ServoHeader_1x03_Dense|R3 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "mallRowNumber" : 55,
+        "missingSpecs" : [
+          "间距",
+          "公母/接口类型",
+          "插接方向",
+          "额定电压",
+          "额定电流",
+          "配套端子/插头"
+        ],
+        "modelRef" : "S5",
+        "mount" : "tht",
+        "package" : "ServoHeader_1x03_Dense",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "针数/排数" : "1x03"
+        },
+        "purchaseSpec" : "R3 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "purchaseTitle" : "R3 · 针数/排数 1x03",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "S5"
+        ],
+        "side" : "top",
+        "value" : "R3"
+      },
+      {
+        "category" : "排针",
+        "description" : "Servo header L3 (THT 2.54mm)",
+        "footprint" : "sesame_prod:ServoHeader_1x03_Dense",
+        "id" : "L3|sesame_prod:ServoHeader_1x03_Dense|L3 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "mallRowNumber" : 56,
+        "missingSpecs" : [
+          "间距",
+          "公母/接口类型",
+          "插接方向",
+          "额定电压",
+          "额定电流",
+          "配套端子/插头"
+        ],
+        "modelRef" : "S6",
+        "mount" : "tht",
+        "package" : "ServoHeader_1x03_Dense",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "针数/排数" : "1x03"
+        },
+        "purchaseSpec" : "L3 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "purchaseTitle" : "L3 · 针数/排数 1x03",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "S6"
+        ],
+        "side" : "top",
+        "value" : "L3"
+      },
+      {
+        "category" : "排针",
+        "description" : "Servo header L4 (THT 2.54mm)",
+        "footprint" : "sesame_prod:ServoHeader_1x03_Dense",
+        "id" : "L4|sesame_prod:ServoHeader_1x03_Dense|L4 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "mallRowNumber" : 57,
+        "missingSpecs" : [
+          "间距",
+          "公母/接口类型",
+          "插接方向",
+          "额定电压",
+          "额定电流",
+          "配套端子/插头"
+        ],
+        "modelRef" : "S7",
+        "mount" : "tht",
+        "package" : "ServoHeader_1x03_Dense",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "针数/排数" : "1x03"
+        },
+        "purchaseSpec" : "L4 · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "purchaseTitle" : "L4 · 针数/排数 1x03",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "S7"
+        ],
+        "side" : "top",
+        "value" : "L4"
+      },
+      {
+        "category" : "排针",
+        "description" : "Servo header PAN (THT 2.54mm)",
+        "footprint" : "sesame_prod:ServoHeader_1x03_Dense",
+        "id" : "PAN|sesame_prod:ServoHeader_1x03_Dense|PAN · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "mallRowNumber" : 58,
+        "missingSpecs" : [
+          "间距",
+          "公母/接口类型",
+          "插接方向",
+          "额定电压",
+          "额定电流",
+          "配套端子/插头"
+        ],
+        "modelRef" : "S8",
+        "mount" : "tht",
+        "package" : "ServoHeader_1x03_Dense",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "针数/排数" : "1x03"
+        },
+        "purchaseSpec" : "PAN · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "purchaseTitle" : "PAN · 针数/排数 1x03",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "S8"
+        ],
+        "side" : "top",
+        "value" : "PAN"
+      },
+      {
+        "category" : "排针",
+        "description" : "Servo header TILT (THT 2.54mm)",
+        "footprint" : "sesame_prod:ServoHeader_1x03_Dense",
+        "id" : "TILT|sesame_prod:ServoHeader_1x03_Dense|TILT · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "mallRowNumber" : 59,
+        "missingSpecs" : [
+          "间距",
+          "公母/接口类型",
+          "插接方向",
+          "额定电压",
+          "额定电流",
+          "配套端子/插头"
+        ],
+        "modelRef" : "S9",
+        "mount" : "tht",
+        "package" : "ServoHeader_1x03_Dense",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+          "针数/排数" : "1x03"
+        },
+        "purchaseSpec" : "TILT · ServoHeader_1x03_Dense · 针数/排数 1x03",
+        "purchaseTitle" : "TILT · 针数/排数 1x03",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "S9"
+        ],
+        "side" : "top",
+        "value" : "TILT"
+      },
+      {
+        "category" : "开关按键",
+        "description" : "Tactile boot switch PTS810",
+        "footprint" : "Button_Switch_SMD:SW_SPST_PTS810",
+        "id" : "BOOT|Button_Switch_SMD:SW_SPST_PTS810|BOOT · SW_SPST_PTS810",
+        "mallRowNumber" : 60,
+        "missingSpecs" : [
+          "开关形式",
+          "额定电压",
+          "额定电流",
+          "操作头高度",
+          "操作方向"
+        ],
+        "modelRef" : "SW_BOOT",
+        "mount" : "smd",
+        "package" : "SW_SPST_PTS810",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+
+        },
+        "purchaseSpec" : "BOOT · SW_SPST_PTS810",
+        "purchaseTitle" : "BOOT",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "SW_BOOT"
+        ],
+        "side" : "top",
+        "value" : "BOOT"
+      },
+      {
+        "category" : "开关按键",
+        "description" : "Tactile reset switch PTS810",
+        "footprint" : "Button_Switch_SMD:SW_SPST_PTS810",
+        "id" : "RESET|Button_Switch_SMD:SW_SPST_PTS810|RESET · SW_SPST_PTS810",
+        "mallRowNumber" : 61,
+        "missingSpecs" : [
+          "开关形式",
+          "额定电压",
+          "额定电流",
+          "操作头高度",
+          "操作方向"
+        ],
+        "modelRef" : "SW_RST",
+        "mount" : "smd",
+        "package" : "SW_SPST_PTS810",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+
+        },
+        "purchaseSpec" : "RESET · SW_SPST_PTS810",
+        "purchaseTitle" : "RESET",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "SW_RST"
+        ],
+        "side" : "top",
+        "value" : "RESET"
+      }
+    ]
+  },
+  "materials" : {
+
+  },
+  "parts" : {
+
+  },
+  "products" : {
+    "C14663" : {
+      "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663",
+      "fields" : {
+        "Capacitance" : "100nF",
+        "Package" : "0603",
+        "Temperature Coefficient" : "X7R",
+        "Tolerance" : "±10%",
+        "Voltage Rating" : "50V"
+      },
+      "lcsc" : "C14663",
+      "mallProductID" : 15331,
+      "mallStock" : {
+        "checkedAt" : 820413194.209199,
+        "source" : "https://item.szlcsc.com/15331.html",
+        "status" : "unknown"
+      },
+      "manufacturer" : "YAGEO",
+      "mpn" : "CC0603KRX7R9BB104",
+      "source" : "https://www.lcsc.com/product-detail/C14663.html"
+    },
+    "C157978" : {
+      "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/ea5d0349a6c3a16363d489da6a84290b.pdf?productCode=C157978",
+      "fields" : {
+        "Color" : "White",
+        "Connector Type" : "Through Hole",
+        "Contact Material" : "Brass",
+        "Contact Plating" : "Tin",
+        "Current Rating" : "1A",
+        "Flame Retardant Rating" : "UL94V-0",
+        "Number of PINs" : "7P",
+        "Number of PINs Per Row" : "7",
+        "Number of Rows" : "1",
+        "Operating Temperature" : "-25℃~+85℃",
+        "Package" : "Through Hole,P=1.5mm",
+        "Pin Structure" : "1x7P",
+        "Pitch" : "1.5mm",
+        "Plastic Material" : "Glass fiber reinforced PA66",
+        "Reference Series" : "ZH",
+        "Voltage Rating (Max)" : "50V",
+        "X-Length of Bottom Edge on Board (Spacing Line)" : "12mm"
+      },
+      "lcsc" : "C157978",
+      "mallProductID" : 169326,
+      "mallStock" : {
+        "checkedAt" : 820413194.211223,
+        "source" : "https://item.szlcsc.com/169326.html",
+        "status" : "unknown"
+      },
+      "manufacturer" : "JST",
+      "mpn" : "B7B-ZR(LF)(SN)",
+      "source" : "https://www.lcsc.com/product-detail/C157978.html"
+    },
+    "C15850" : {
+      "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C15850",
+      "fields" : {
+        "Capacitance" : "10uF",
+        "Package" : "0805",
+        "Temperature Coefficient" : "X5R",
+        "Tolerance" : "±10%",
+        "Voltage Rating" : "25V"
+      },
+      "lcsc" : "C15850",
+      "mallProductID" : 16532,
+      "mallStock" : {
+        "checkedAt" : 820413194.207126,
+        "source" : "https://item.szlcsc.com/16532.html",
+        "status" : "unknown"
+      },
+      "manufacturer" : "Samsung Electro-Mechanics",
+      "mpn" : "CL21A106KAYNNNE",
+      "source" : "https://www.lcsc.com/product-detail/C15850.html"
+    },
+    "C16072" : {
+      "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/6bf17916e7274c4fb32122c6ec48f2db.pdf?productCode=C16072",
+      "fields" : {
+        "Ciss-Input Capacitance" : "2.6nF",
+        "Current - Continuous Drain(Id)" : "12A",
+        "Drain to Source Voltage" : "30V",
+        "Gate Charge(Qg)" : "39nC@10V",
+        "Gate Threshold Voltage (Vgs(th))" : "3V",
+        "Number" : "1 P-Channel",
+        "Output Capacitance(Coss)" : "370pF",
+        "Package" : "SOIC-8",
+        "Pd - Power Dissipation" : "3.1W",
+        "RDS(on)" : "38mΩ@5V",
+        "Reverse Transfer Capacitance (Crss)" : "295pF",
+        "Type" : "P-Channel",
+        "Vgs" : "±25V"
+      },
+      "lcsc" : "C16072",
+      "mallProductID" : 16754,
+      "mallStock" : {
+        "checkedAt" : 820413194.200059,
+        "source" : "https://item.szlcsc.com/16754.html",
+        "status" : "unknown"
+      },
+      "manufacturer" : "AOS",
+      "mpn" : "AO4407A",
+      "source" : "https://www.lcsc.com/product-detail/C16072.html"
+    },
+    "C165948" : {
+      "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/9e56b777c022540fcce7c7f67825f55e.pdf?productCode=C165948",
+      "fields" : {
+        "Connector Type" : "Type-C",
+        "Gender" : "Female",
+        "Length" : "7.35mm",
+        "Mounting Type" : "Surface Mount, Right Angle",
+        "Number of Contacts" : "16P",
+        "Number of Ports" : "1",
+        "Operating Temperature" : "-30℃~+80℃",
+        "Package" : "SMD",
+        "Voltage Rating" : "20V"
+      },
+      "lcsc" : "C165948",
+      "mallProductID" : 177331,
+      "mallStock" : {
+        "checkedAt" : 820413194.204686,
+        "source" : "https://item.szlcsc.com/177331.html",
+        "status" : "unknown"
+      },
+      "manufacturer" : "Korean Hroparts Elec",
+      "mpn" : "TYPE-C-31-M-12",
+      "source" : "https://www.lcsc.com/product-detail/C165948.html"
+    },
+    "C20917" : {
+      "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/130876b936da464599428c58fd8de8f6.pdf?productCode=C20917",
+      "fields" : {
+        "Ciss-Input Capacitance" : "630pF",
+        "Current - Continuous Drain(Id)" : "5.7A",
+        "Drain to Source Voltage" : "30V",
+        "Gate Charge(Qg)" : "7nC@10V",
+        "Gate Threshold Voltage (Vgs(th))" : "1.45V",
+        "Number" : "1 N-channel",
+        "Operating Temperature" : "-55℃~+150℃",
+        "Output Capacitance(Coss)" : "75pF",
+        "Package" : "SOT-23",
+        "Pd - Power Dissipation" : "1.4W",
+        "RDS(on)" : "48mΩ@2.5V",
+        "Reverse Transfer Capacitance (Crss)" : "50pF",
+        "Type" : "N-Channel",
+        "Vgs" : "±12V"
+      },
+      "lcsc" : "C20917",
+      "mallProductID" : 21629,
+      "mallStock" : {
+        "checkedAt" : 820413194.213423,
+        "source" : "https://item.szlcsc.com/21629.html",
+        "status" : "unknown"
+      },
+      "manufacturer" : "AOS",
+      "mpn" : "AO3400A",
+      "source" : "https://www.lcsc.com/product-detail/C20917.html"
+    },
+    "C22452" : {
+      "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/3d29bdcdc3c46ec127d6db22edd72e83.pdf?productCode=C22452",
+      "fields" : {
+        "Current - Rectified" : "5A",
+        "Diode Configuration" : "Standalone",
+        "Operating Junction Temperature Range" : "-55℃~+125℃",
+        "Package" : "SMA(DO-214AC)",
+        "Reverse Leakage Current (Ir)" : "1mA@40V",
+        "Voltage - DC Reverse (Vr) (Max)" : "40V",
+        "Voltage - Forward(Vf@If)" : "550mV@5A"
+      },
+      "lcsc" : "C22452",
+      "mallProductID" : 23178,
+      "mallStock" : {
+        "checkedAt" : 820413194.216718,
+        "source" : "https://item.szlcsc.com/23178.html",
+        "status" : "unknown"
+      },
+      "manufacturer" : "MDD(Microdiode Semiconductor)",
+      "mpn" : "SS54",
+      "source" : "https://www.lcsc.com/product-detail/C22452.html"
+    },
+    "C2286" : {
+      "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/011ec3e8cb1e825f6961d29bc4db4c7a.pdf?productCode=C2286",
+      "fields" : {
+        "Diode Configuration" : "Discrete Diode",
+        "Forward Current" : "20mA",
+        "Illumination Color" : "Red",
+        "Lamp Holder Type" : "1.6mm x 0.8mm square LED",
+        "Lens Color" : "Water Clear",
+        "Luminous Intensity" : "300mcd",
+        "Operating Temperature" : "-40℃~+85℃",
+        "Package" : "0603",
+        "Peak Wavelength" : "645nm",
+        "Viewing Angle" : "120°",
+        "Voltage - Forward(Vf)" : "1.8V~2.4V",
+        "Wavelength" : "615nm~630nm"
+      },
+      "lcsc" : "C2286",
+      "mallStock" : {
+        "checkedAt" : 820413194.220006,
+        "source" : "https://so.szlcsc.com/global.html?k=C2286",
+        "status" : "unknown"
+      },
+      "manufacturer" : "Hubei KENTO Elec",
+      "mpn" : "KT-0603R",
+      "source" : "https://www.lcsc.com/product-detail/C2286.html"
+    },
+    "C23162" : {
+      "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C23162",
+      "fields" : {
+        "Operating Temperature" : "-55℃~+155℃",
+        "Package" : "0603",
+        "Power(Watts)" : "100mW",
+        "Resistance" : "4.7kΩ",
+        "Temperature Coefficient" : "±100ppm/℃",
+        "Tolerance" : "±1%",
+        "Type" : "Thick Film Resistor",
+        "Voltage Rating" : "75V"
+      },
+      "lcsc" : "C23162",
+      "mallProductID" : 23889,
+      "mallStock" : {
+        "checkedAt" : 820413194.225909,
+        "source" : "https://item.szlcsc.com/23889.html",
+        "status" : "unknown"
+      },
+      "manufacturer" : "UNI-ROYAL",
+      "mpn" : "0603WAF4701T5E",
+      "source" : "https://www.lcsc.com/product-detail/C23162.html"
+    },
+    "C23186" : {
+      "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C23186",
+      "fields" : {
+        "Operating Temperature" : "-55℃~+155℃",
+        "Package" : "0603",
+        "Power(Watts)" : "100mW",
+        "Resistance" : "5.1kΩ",
+        "Temperature Coefficient" : "±100ppm/℃",
+        "Tolerance" : "±1%",
+        "Type" : "Thick Film Resistor",
+        "Voltage Rating" : "75V"
+      },
+      "lcsc" : "C23186",
+      "mallProductID" : 23913,
+      "mallStock" : {
+        "checkedAt" : 820413194.229187,
+        "source" : "https://item.szlcsc.com/23913.html",
+        "status" : "unknown"
+      },
+      "manufacturer" : "UNI-ROYAL",
+      "mpn" : "0603WAF5101T5E",
+      "source" : "https://www.lcsc.com/product-detail/C23186.html"
+    },
+    "C24112" : {
+      "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/bba2ae92bee94263bbad2d14bc8967f1.pdf?productCode=C24112",
+      "fields" : {
+        "Acceleration Measurement Range (MAX)" : "±16g",
+        "Accelerometer Sensing Axis" : "X,Y,Z",
+        "Cache Size" : "1KB",
+        "Features" : "Synchronization and timestamp;Motion event detection",
+        "Interface" : "I2C",
+        "Operating Temperature" : "-40℃~+85℃",
+        "Output Bits" : "16bit",
+        "Package" : "QFN-24-EP(4x4)",
+        "Standby Current" : "5uA",
+        "Voltage - Supply" : "2.375V~3.46V"
+      },
+      "lcsc" : "C24112",
+      "mallProductID" : 24852,
+      "mallStock" : {
+        "checkedAt" : 820413194.222251,
+        "source" : "https://item.szlcsc.com/24852.html",
+        "status" : "unknown"
+      },
+      "manufacturer" : "TDK InvenSense",
+      "mpn" : "MPU-6050",
+      "source" : "https://www.lcsc.com/product-detail/C24112.html"
+    },
+    "C25804" : {
+      "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25804",
+      "fields" : {
+        "Operating Temperature" : "-55℃~+155℃",
+        "Package" : "0603",
+        "Power(Watts)" : "100mW",
+        "Resistance" : "10kΩ",
+        "Temperature Coefficient" : "±100ppm/℃",
+        "Tolerance" : "±1%",
+        "Type" : "Thick Film Resistor",
+        "Voltage Rating" : "75V"
+      },
+      "lcsc" : "C25804",
+      "mallProductID" : 26547,
+      "mallStock" : {
+        "checkedAt" : 820413194.242762,
+        "source" : "https://item.szlcsc.com/26547.html",
+        "status" : "unknown"
+      },
+      "manufacturer" : "UNI-ROYAL",
+      "mpn" : "0603WAF1002T5E",
+      "source" : "https://www.lcsc.com/product-detail/C25804.html"
+    },
+    "C2832094" : {
+      "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/925274b0e33bb8cb0aa1e158750a3907.pdf?productCode=C2832094",
+      "fields" : {
+        "Charge Current - Max" : "1.5A",
+        "Features" : "Constant current charging;Constant voltage charging;Trickle charging;Automatic recharge;Charge termination;Programmable charging current;Overcurrent Protection;Overvoltage Protection;Under-voltage lockout;Cell balancing",
+        "Operating Temperature" : "-40℃~+150℃",
+        "Operating Voltage" : "4.5V~9.5V",
+        "Package" : "VQFN-24-EP(4x4)",
+        "Quiescent Current" : "700nA",
+        "The Chip Type" : "Charging IC;Balancing IC",
+        "Type of Battery" : "Lithium Battery"
+      },
+      "lcsc" : "C2832094",
+      "mallProductID" : 2988389,
+      "mallStock" : {
+        "checkedAt" : 820413194.231403,
+        "source" : "https://item.szlcsc.com/2988389.html",
+        "status" : "unknown"
+      },
+      "manufacturer" : "INJOINIC",
+      "mpn" : "IP2326",
+      "source" : "https://www.lcsc.com/product-detail/C2832094.html"
+    },
+    "C2913206" : {
+      "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/0a7481740d683cf70ad4cfb4d2a4b2d7.pdf?productCode=C2913206",
+      "fields" : {
+        "Antenna Type" : "On-board PCB Antenna",
+        "Current Of Transmitting" : "330mA",
+        "Frequency Range" : "2.4GHz",
+        "Interface" : "I2C;I2S;SPI;UART;USB",
+        "Operating Temperature" : "-40℃~+85℃",
+        "Output Power" : "20.5dBm",
+        "Package" : "SMD",
+        "Receive  Current" : "97mA",
+        "Sensitivity" : "-104.5dBm",
+        "Utilized IC / Part" : "ESP32-S3FN8",
+        "Voltage - Supply" : "3V~3.6V",
+        "Wireless Standard" : "Bluetooth5.0"
+      },
+      "lcsc" : "C2913206",
+      "mallProductID" : 3198304,
+      "mallStock" : {
+        "checkedAt" : 820413194.236803,
+        "source" : "https://item.szlcsc.com/3198304.html",
+        "status" : "unknown"
+      },
+      "manufacturer" : "ESPRESSIF",
+      "mpn" : "ESP32-S3-MINI-1-N8",
+      "source" : "https://www.lcsc.com/product-detail/C2913206.html"
+    },
+    "C50605" : {
+      "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/009c36bfaf4182227fe1c91b8cdb98a8.pdf?productCode=C50605",
+      "fields" : {
+        "Features" : "Adjustable soft-start;Light load efficient mode;Cycle-by-cycle current limiting;Overcurrent Protection",
+        "Frequency - Switching" : "570kHz",
+        "Function" : "Step-down type",
+        "Number of Outputs" : "1",
+        "Operating Temperature" : "-40℃~+85℃@(TA)",
+        "Operating Voltage" : "3.5V~28V",
+        "Output Current" : "5A",
+        "Output Type" : "Adjustable",
+        "Output Voltage" : "800mV~26.04V",
+        "Package" : "SOIC-8-EP",
+        "Quiescent Current" : "110uA",
+        "Switch tube (built-in/external)" : "Built-in",
+        "Topology" : "Buck"
+      },
+      "lcsc" : "C50605",
+      "mallProductID" : 51615,
+      "mallStock" : {
+        "checkedAt" : 820413194.239089,
+        "source" : "https://item.szlcsc.com/51615.html",
+        "status" : "unknown"
+      },
+      "manufacturer" : "TI",
+      "mpn" : "TPS54531DDAR",
+      "source" : "https://www.lcsc.com/product-detail/C50605.html"
+    },
+    "C51118" : {
+      "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/5b29baebdc4332b382a530ff21092301.pdf?productCode=C51118",
+      "fields" : {
+        "Features" : "Enable control;Output discharge;Short Circuit Protection;Thermal shutdown;Over Current Protection",
+        "Number of Outputs" : "1",
+        "Operating Temperature" : "-40℃~+85℃@(Ta)",
+        "Operating Voltage" : "6V",
+        "Output Configuration" : "Positive",
+        "Output Current" : "600mA",
+        "Output Type" : "Fixed",
+        "Output Voltage" : "3.3V",
+        "Package" : "SOT-25-5",
+        "Supply Current (Iq)" : "55uA"
+      },
+      "lcsc" : "C51118",
+      "mallProductID" : 52131,
+      "mallStock" : {
+        "checkedAt" : 820413194.240919,
+        "source" : "https://item.szlcsc.com/52131.html",
+        "status" : "unknown"
+      },
+      "manufacturer" : "DIODES",
+      "mpn" : "AP2112K-3.3TRG1",
+      "source" : "https://www.lcsc.com/product-detail/C51118.html"
+    },
+    "C7519" : {
+      "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/0d3a2ab954b34651a0695e7ccf534db0.pdf?productCode=C7519",
+      "fields" : {
+        "Clamping Voltage" : "17V",
+        "Number of Channels" : "2",
+        "Operating Temperature" : "-40℃~+125℃",
+        "Package" : "SOT-23-6L",
+        "Peak Pulse Current (Ipp)" : "5A",
+        "Polarity" : "Unidirectional",
+        "Reverse Leakage Current (Ir)" : "150nA",
+        "Reverse Stand-Off Voltage (Vrwm)" : "5.25V",
+        "Voltage - Breakdown" : "6V",
+        "type" : "ESD"
+      },
+      "lcsc" : "C7519",
+      "mallProductID" : 7996,
+      "mallStock" : {
+        "checkedAt" : 820413194.246313,
+        "source" : "https://item.szlcsc.com/7996.html",
+        "status" : "unknown"
+      },
+      "manufacturer" : "ST",
+      "mpn" : "USBLC6-2SC6",
+      "source" : "https://www.lcsc.com/product-detail/C7519.html"
+    },
+    "C910544" : {
+      "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/9dd365a93d191d8d6f09766b0e3ea172.pdf?productCode=C910544",
+      "fields" : {
+        "Class" : "Class D",
+        "Efficiency" : "92%",
+        "Features" : "Filterless architecture;Automatic mute/no-noise switch;Enable/shutdown function",
+        "Operating Temperature" : "-40℃~+85℃",
+        "Output Power" : "3.2Wx1@4Ω",
+        "Package" : "TQFN-16-EP(3x3)",
+        "Power Supply Rejection Ratio (PSRR)" : "77dB",
+        "Quiescent Current" : "2.4mA",
+        "Total Harmonic Distortion + Noise (THD+N)" : "0.06%",
+        "Voltage - Supply" : "2.5V~5.5V"
+      },
+      "lcsc" : "C910544",
+      "mallProductID" : 978950,
+      "mallStock" : {
+        "checkedAt" : 820413194.248449,
+        "source" : "https://item.szlcsc.com/978950.html",
+        "status" : "unknown"
+      },
+      "manufacturer" : "MAXIM",
+      "mpn" : "MAX98357AETE+T",
+      "source" : "https://www.lcsc.com/product-detail/C910544.html"
+    }
+  },
+  "version" : 1
+}

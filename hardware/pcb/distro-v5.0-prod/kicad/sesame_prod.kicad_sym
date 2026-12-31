@@ -329,6 +329,34 @@
 		)
 		(embedded_fonts no)
 	)
+	(symbol "FID"
+		(pin_numbers
+			(hide no)
+		)
+		(pin_names
+			(offset 0.762)
+			(hide no)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "FID" (at -2.54 2.54 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "FID" (at 2.54 2.54 0) (effects (font (size 1.27 1.27)) (justify right)))
+		(property "Footprint" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Optical Fiducial Mark (1mm copper / 2mm mask)" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(symbol "FID_0_1"
+			(rectangle (start -2.54 0) (end 2.54 0)
+				(stroke (width 0.254) (type default))
+				(fill (type background))
+			)
+		)
+		(symbol "FID_1_1"
+		)
+		(embedded_fonts no)
+	)
 	(symbol "CONN_2P"
 		(pin_numbers
 			(hide no)
