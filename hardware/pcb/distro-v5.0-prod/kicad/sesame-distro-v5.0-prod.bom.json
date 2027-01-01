@@ -163,9 +163,13 @@
         "mallRequiredQuantity" : 12,
         "mallRowNumber" : 4,
         "mallStock" : {
-          "checkedAt" : 820413194.209199,
+          "checkedAt" : 820459567.868756,
+          "minimumOrder" : 100,
+          "orderMultiple" : 100,
+          "package" : "0603",
+          "quantity" : 4100,
           "source" : "https://item.szlcsc.com/15331.html",
-          "status" : "unknown"
+          "status" : "in_stock"
         },
         "missingSpecs" : [
           "耐压",
@@ -254,9 +258,13 @@
         "mallRequiredQuantity" : 10,
         "mallRowNumber" : 6,
         "mallStock" : {
-          "checkedAt" : 820413194.207126,
+          "checkedAt" : 820459568.111343,
+          "minimumOrder" : 20,
+          "orderMultiple" : 20,
+          "package" : "0805",
+          "quantity" : 1615380,
           "source" : "https://item.szlcsc.com/16532.html",
-          "status" : "unknown"
+          "status" : "in_stock"
         },
         "manufacturer" : "Samsung Electro-Mechanics",
         "missingSpecs" : [
@@ -269,7 +277,7 @@
         "procurementPackageSize" : "0805",
         "purchaseInstruction" : "按立创编号 C15850 购买；换品牌或型号前核对以下规格和引脚。",
         "purchasePackage" : "0805",
-        "purchasePackageSource" : "https://www.lcsc.com/product-detail/C15850.html",
+        "purchasePackageSource" : "https://item.szlcsc.com/16532.html",
         "purchaseParameters" : {
           "介质" : "X5R",
           "数值" : "9.999999999999999e-06",
@@ -395,9 +403,9 @@
       },
       {
         "category" : "电容",
-        "description" : "SMD polymer/elec bulk cap 1 (replaces wired C1)",
-        "footprint" : "Capacitor_SMD:CP_Elec_6.3x7.7",
-        "id" : "330uF 10V|Capacitor_SMD:CP_Elec_6.3x7.7|330uF 10V · CP_Elec_6.3x7.7 · 耐压 10V",
+        "description" : "CP, Radial series, Radial",
+        "footprint" : "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm",
+        "id" : "330uF 10V|Capacitor_THT:CP_Radial_D6.3mm_P2.50mm|330uF 10V · CP_Radial_D6.3mm_P2.50mm · 耐压 10V",
         "mallRowNumber" : 10,
         "missingSpecs" : [
           "精度",
@@ -405,14 +413,14 @@
           "温度等级"
         ],
         "modelRef" : "C_BULK1",
-        "mount" : "smd",
-        "package" : "CP_Elec_6.3x7.7",
+        "mount" : "tht",
+        "package" : "CP_Radial_D6.3mm_P2.50mm",
         "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
         "purchaseParameters" : {
           "数值" : "0.00033",
           "耐压" : "10V"
         },
-        "purchaseSpec" : "330uF 10V · CP_Elec_6.3x7.7 · 耐压 10V",
+        "purchaseSpec" : "330uF 10V · CP_Radial_D6.3mm_P2.50mm · 耐压 10V",
         "purchaseTitle" : "330uF 10V · 10V",
         "purchased" : false,
         "quantity" : 2,
@@ -468,15 +476,25 @@
         "lcsc" : "C21190",
         "mallRequiredQuantity" : 2,
         "mallRowNumber" : 12,
+        "mallStock" : {
+          "checkedAt" : 820459569.132838,
+          "minimumOrder" : 100,
+          "orderMultiple" : 100,
+          "package" : "0603",
+          "quantity" : 4180000,
+          "source" : "https://item.szlcsc.com/21904.html",
+          "status" : "in_stock"
+        },
         "missingSpecs" : [
           "精度",
           "功率",
-          "耐压"
+          "耐压",
+          "料号的数值、封装或厂家型号与板子不一致，请核对"
         ],
         "modelRef" : "R_LED_CHG",
         "mount" : "smd",
         "package" : "R_0402_1005Metric",
-        "purchaseInstruction" : "按立创编号 C21190 购买；换品牌或型号前核对以下规格和引脚。",
+        "purchaseInstruction" : "料号规格与板子不一致，暂勿按该料号下单；先核对元件值、封装和厂家型号。",
         "purchaseParameters" : {
           "数值" : "1000.0"
         },
@@ -528,9 +546,13 @@
         "mallRequiredQuantity" : 2,
         "mallRowNumber" : 14,
         "mallStock" : {
-          "checkedAt" : 820413194.225909,
+          "checkedAt" : 820459569.201176,
+          "minimumOrder" : 100,
+          "orderMultiple" : 100,
+          "package" : "0603",
+          "quantity" : 5912600,
           "source" : "https://item.szlcsc.com/23889.html",
-          "status" : "unknown"
+          "status" : "in_stock"
         },
         "missingSpecs" : [
           "精度",
@@ -565,9 +587,13 @@
         "mallRequiredQuantity" : 2,
         "mallRowNumber" : 15,
         "mallStock" : {
-          "checkedAt" : 820413194.229187,
+          "checkedAt" : 820459569.361867,
+          "minimumOrder" : 100,
+          "orderMultiple" : 100,
+          "package" : "0603",
+          "quantity" : 5731800,
           "source" : "https://item.szlcsc.com/23913.html",
-          "status" : "unknown"
+          "status" : "in_stock"
         },
         "missingSpecs" : [
           "功率",
@@ -603,9 +629,13 @@
         "mallRequiredQuantity" : 6,
         "mallRowNumber" : 16,
         "mallStock" : {
-          "checkedAt" : 820413194.242762,
+          "checkedAt" : 820459570.584967,
+          "minimumOrder" : 100,
+          "orderMultiple" : 100,
+          "package" : "0603",
+          "quantity" : 5976200,
           "source" : "https://item.szlcsc.com/26547.html",
-          "status" : "unknown"
+          "status" : "in_stock"
         },
         "missingSpecs" : [
           "精度",
@@ -839,15 +869,25 @@
         "lcsc" : "C25803",
         "mallRequiredQuantity" : 5,
         "mallRowNumber" : 24,
+        "mallStock" : {
+          "checkedAt" : 820459570.12822,
+          "minimumOrder" : 100,
+          "orderMultiple" : 100,
+          "package" : "0603",
+          "quantity" : 5123000,
+          "source" : "https://item.szlcsc.com/26546.html",
+          "status" : "in_stock"
+        },
         "missingSpecs" : [
           "功率",
           "耐压",
+          "料号的数值、封装或厂家型号与板子不一致，请核对",
           "精度"
         ],
         "modelRef" : "R_ADC1",
         "mount" : "smd",
         "package" : "R_0402_1005Metric",
-        "purchaseInstruction" : "按立创编号 C25803 购买；换品牌或型号前核对以下规格和引脚。",
+        "purchaseInstruction" : "料号规格与板子不一致，暂勿按该料号下单；先核对元件值、封装和厂家型号。",
         "purchaseParameters" : {
           "数值" : "100000.0"
         },
@@ -964,17 +1004,27 @@
         "lcsc" : "C167217",
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 28,
+        "mallStock" : {
+          "checkedAt" : 820459568.035306,
+          "minimumOrder" : 5,
+          "orderMultiple" : 5,
+          "package" : "SMD,7x6.6mm",
+          "quantity" : 19610,
+          "source" : "https://item.szlcsc.com/178600.html",
+          "status" : "in_stock"
+        },
         "missingSpecs" : [
           "额定电流",
           "饱和电流",
           "直流电阻",
           "精度",
-          "屏蔽类型"
+          "屏蔽类型",
+          "料号的数值、封装或厂家型号与板子不一致，请核对"
         ],
         "modelRef" : "L_CHG",
         "mount" : "smd",
         "package" : "L_6.3x6.3_H3",
-        "purchaseInstruction" : "按立创编号 C167217 购买；换品牌或型号前核对以下规格和引脚。",
+        "purchaseInstruction" : "料号规格与板子不一致，暂勿按该料号下单；先核对元件值、封装和厂家型号。",
         "purchaseParameters" : {
 
         },
@@ -1028,9 +1078,13 @@
         "mallRequiredQuantity" : 3,
         "mallRowNumber" : 30,
         "mallStock" : {
-          "checkedAt" : 820413194.216718,
+          "checkedAt" : 820459568.465613,
+          "minimumOrder" : 10,
+          "orderMultiple" : 10,
+          "package" : "SMA(DO-214AC)",
+          "quantity" : 1039570,
           "source" : "https://item.szlcsc.com/23178.html",
-          "status" : "unknown"
+          "status" : "in_stock"
         },
         "manufacturer" : "MDD(Microdiode Semiconductor)",
         "missingSpecs" : [
@@ -1042,7 +1096,7 @@
         "package" : "D_SMA",
         "purchaseInstruction" : "按立创编号 C22452 购买；换品牌或型号前核对以下规格和引脚。",
         "purchasePackage" : "SMA(DO-214AC)",
-        "purchasePackageSource" : "https://www.lcsc.com/product-detail/C22452.html",
+        "purchasePackageSource" : "https://item.szlcsc.com/23178.html",
         "purchaseParameters" : {
           "反向耐压" : "40V",
           "正向压降" : "550mV@5A",
@@ -1093,7 +1147,7 @@
       },
       {
         "category" : "指示灯",
-        "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/011ec3e8cb1e825f6961d29bc4db4c7a.pdf?productCode=C2286",
+        "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/d1a7845c5eb60024140297e93d3bfe26.pdf?productCode=C2286",
         "description" : "Charging status LED (red)",
         "footprint" : "LED_SMD:LED_0603_1608Metric",
         "id" : "lcsc:C2286|LED_SMD:LED_0603_1608Metric",
@@ -1101,9 +1155,13 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 32,
         "mallStock" : {
-          "checkedAt" : 820413194.220006,
-          "source" : "https://so.szlcsc.com/global.html?k=C2286",
-          "status" : "unknown"
+          "checkedAt" : 820459569.4488,
+          "minimumOrder" : 100,
+          "orderMultiple" : 100,
+          "package" : "0603",
+          "quantity" : 5851800,
+          "source" : "https://item.szlcsc.com/2659.html",
+          "status" : "in_stock"
         },
         "manufacturer" : "Hubei KENTO Elec",
         "missingSpecs" : [
@@ -1116,7 +1174,7 @@
         "procurementPackageSize" : "0603",
         "purchaseInstruction" : "按立创编号 C2286 购买；换品牌或型号前核对以下规格和引脚。",
         "purchasePackage" : "0603",
-        "purchasePackageSource" : "https://www.lcsc.com/product-detail/C2286.html",
+        "purchasePackageSource" : "https://item.szlcsc.com/2659.html",
         "purchaseParameters" : {
           "正向压降" : "1.8V~2.4V",
           "颜色/波长" : "RED",
@@ -1141,26 +1199,41 @@
         "lcsc" : "C72043",
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 33,
+        "mallStock" : {
+          "checkedAt" : 820459570.651877,
+          "minimumOrder" : 50,
+          "orderMultiple" : 50,
+          "package" : "0603",
+          "quantity" : 0,
+          "source" : "https://item.szlcsc.com/73152.html",
+          "status" : "out_of_stock"
+        },
+        "manufacturer" : "EVERLIGHT",
         "missingSpecs" : [
-          "额定电流",
-          "正向压降",
           "极性/引脚"
         ],
         "modelRef" : "LED_PWR",
         "mount" : "smd",
+        "mpn" : "19-217/GHC-YR1S2/3T",
         "package" : "LED_0603_1608Metric",
+        "procurementPackageSize" : "0603",
         "purchaseInstruction" : "按立创编号 C72043 购买；换品牌或型号前核对以下规格和引脚。",
+        "purchasePackage" : "0603",
+        "purchasePackageSource" : "https://item.szlcsc.com/73152.html",
         "purchaseParameters" : {
-          "颜色/波长" : "GREEN"
+          "正向压降" : "3.3V",
+          "颜色/波长" : "GREEN",
+          "额定电流" : "20mA"
         },
-        "purchaseSpec" : "GREEN · LED_0603_1608Metric · 颜色/波长 GREEN",
-        "purchaseTitle" : "GREEN · 颜色/波长 GREEN",
+        "purchaseSpec" : "GREEN · LED_0603_1608Metric · 厂家料号 19-217/GHC-YR1S2/3T · 厂家 EVERLIGHT · 颜色/波长 GREEN · 额定电流 20mA · 正向压降 3.3V · Diode Configuration Discrete Diode · Illumination Color Emerald Green · Lens Color Water Clear · Luminous Intensity 199mcd · 工作温度 -40℃~+85℃ · 商品封装 0603 · Peak Wavelength 518nm · Viewing Angle 120° · Wavelength 520nm~535nm",
+        "purchaseTitle" : "GREEN · 正向压降 3.3V · 颜色/波长 GREEN · 额定电流 20mA",
         "purchased" : false,
         "quantity" : 1,
         "refs" : [
           "LED_PWR"
         ],
         "side" : "top",
+        "specificationSource" : "https://www.lcsc.com/product-detail/C72043.html",
         "value" : "GREEN"
       },
       {
@@ -1173,9 +1246,13 @@
         "mallRequiredQuantity" : 2,
         "mallRowNumber" : 34,
         "mallStock" : {
-          "checkedAt" : 820413194.200059,
+          "checkedAt" : 820459566.518449,
+          "minimumOrder" : 5,
+          "orderMultiple" : 5,
+          "package" : "SOIC-8",
+          "quantity" : 24235,
           "source" : "https://item.szlcsc.com/16754.html",
-          "status" : "unknown"
+          "status" : "in_stock"
         },
         "manufacturer" : "AOS",
         "missingSpecs" : [
@@ -1189,7 +1266,7 @@
         "package" : "SOIC-8_3.9x4.9mm_P1.27mm",
         "purchaseInstruction" : "按立创编号 C16072 购买；换品牌或型号前核对以下规格和引脚。",
         "purchasePackage" : "SOIC-8",
-        "purchasePackageSource" : "https://www.lcsc.com/product-detail/C16072.html",
+        "purchasePackageSource" : "https://item.szlcsc.com/16754.html",
         "purchaseParameters" : {
           "器件类型" : "P-MOS",
           "驱动/导通参数" : "38mΩ@5V"
@@ -1216,9 +1293,13 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 35,
         "mallStock" : {
-          "checkedAt" : 820413194.213423,
+          "checkedAt" : 820459568.182952,
+          "minimumOrder" : 5,
+          "orderMultiple" : 5,
+          "package" : "SOT-23",
+          "quantity" : 491635,
           "source" : "https://item.szlcsc.com/21629.html",
-          "status" : "unknown"
+          "status" : "in_stock"
         },
         "manufacturer" : "AOS",
         "missingSpecs" : [
@@ -1232,7 +1313,7 @@
         "package" : "SOT-23",
         "purchaseInstruction" : "按立创编号 C20917 购买；换品牌或型号前核对以下规格和引脚。",
         "purchasePackage" : "SOT-23",
-        "purchasePackageSource" : "https://www.lcsc.com/product-detail/C20917.html",
+        "purchasePackageSource" : "https://item.szlcsc.com/21629.html",
         "purchaseParameters" : {
           "器件类型" : "N-Channel",
           "驱动/导通参数" : "48mΩ@2.5V"
@@ -1258,9 +1339,13 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 36,
         "mallStock" : {
-          "checkedAt" : 820413194.236803,
+          "checkedAt" : 820459569.74921,
+          "minimumOrder" : 1,
+          "orderMultiple" : 1,
+          "package" : "SMD",
+          "quantity" : 3342,
           "source" : "https://item.szlcsc.com/3198304.html",
-          "status" : "unknown"
+          "status" : "in_stock"
         },
         "manufacturer" : "ESPRESSIF",
         "missingSpecs" : [
@@ -1272,7 +1357,7 @@
         "package" : "ESP32-S3-MINI-1_Compact",
         "purchaseInstruction" : "按立创编号 C2913206 购买；换品牌或型号前核对以下规格和引脚。",
         "purchasePackage" : "SMD",
-        "purchasePackageSource" : "https://www.lcsc.com/product-detail/C2913206.html",
+        "purchasePackageSource" : "https://item.szlcsc.com/3198304.html",
         "purchaseParameters" : {
           "供电范围" : "3V~3.6V",
           "完整订货型号" : "ESP32-S3-MINI-1-N8"
@@ -1298,9 +1383,13 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 37,
         "mallStock" : {
-          "checkedAt" : 820413194.222251,
+          "checkedAt" : 820459569.462586,
+          "minimumOrder" : 1,
+          "orderMultiple" : 1,
+          "package" : "QFN-24-EP(4x4)",
+          "quantity" : 2504,
           "source" : "https://item.szlcsc.com/24852.html",
-          "status" : "unknown"
+          "status" : "in_stock"
         },
         "manufacturer" : "TDK InvenSense",
         "missingSpecs" : [
@@ -1312,7 +1401,7 @@
         "package" : "InvenSense_QFN-24_4x4mm_P0.5mm",
         "purchaseInstruction" : "按立创编号 C24112 购买；换品牌或型号前核对以下规格和引脚。",
         "purchasePackage" : "QFN-24-EP(4x4)",
-        "purchasePackageSource" : "https://www.lcsc.com/product-detail/C24112.html",
+        "purchasePackageSource" : "https://item.szlcsc.com/24852.html",
         "purchaseParameters" : {
           "供电范围" : "2.375V~3.46V",
           "完整订货型号" : "MPU-6050"
@@ -1338,9 +1427,13 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 38,
         "mallStock" : {
-          "checkedAt" : 820413194.240919,
+          "checkedAt" : 820459570.150825,
+          "minimumOrder" : 5,
+          "orderMultiple" : 5,
+          "package" : "SOT-25-5",
+          "quantity" : 13600,
           "source" : "https://item.szlcsc.com/52131.html",
-          "status" : "unknown"
+          "status" : "in_stock"
         },
         "manufacturer" : "DIODES",
         "missingSpecs" : [
@@ -1352,7 +1445,7 @@
         "package" : "SOT-23-5",
         "purchaseInstruction" : "按立创编号 C51118 购买；换品牌或型号前核对以下规格和引脚。",
         "purchasePackage" : "SOT-25-5",
-        "purchasePackageSource" : "https://www.lcsc.com/product-detail/C51118.html",
+        "purchasePackageSource" : "https://item.szlcsc.com/52131.html",
         "purchaseParameters" : {
           "供电范围" : "6V",
           "完整订货型号" : "AP2112K-3.3TRG1"
@@ -1378,9 +1471,13 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 39,
         "mallStock" : {
-          "checkedAt" : 820413194.246313,
+          "checkedAt" : 820459570.3757,
+          "minimumOrder" : 5,
+          "orderMultiple" : 5,
+          "package" : "SOT-23-6L",
+          "quantity" : 36125,
           "source" : "https://item.szlcsc.com/7996.html",
-          "status" : "unknown"
+          "status" : "in_stock"
         },
         "manufacturer" : "ST",
         "missingSpecs" : [
@@ -1392,7 +1489,7 @@
         "package" : "SOT-23-6",
         "purchaseInstruction" : "按立创编号 C7519 购买；换品牌或型号前核对以下规格和引脚。",
         "purchasePackage" : "SOT-23-6L",
-        "purchasePackageSource" : "https://www.lcsc.com/product-detail/C7519.html",
+        "purchasePackageSource" : "https://item.szlcsc.com/7996.html",
         "purchaseParameters" : {
           "二极管类型" : "ESD",
           "击穿电压" : "6V",
@@ -1422,9 +1519,13 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 40,
         "mallStock" : {
-          "checkedAt" : 820413194.248449,
+          "checkedAt" : 820459570.419108,
+          "minimumOrder" : 1,
+          "orderMultiple" : 1,
+          "package" : "TQFN-16-EP(3x3)",
+          "quantity" : 22144,
           "source" : "https://item.szlcsc.com/978950.html",
-          "status" : "unknown"
+          "status" : "in_stock"
         },
         "manufacturer" : "MAXIM",
         "missingSpecs" : [
@@ -1436,7 +1537,7 @@
         "package" : "QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm_ThermalVias",
         "purchaseInstruction" : "按立创编号 C910544 购买；换品牌或型号前核对以下规格和引脚。",
         "purchasePackage" : "TQFN-16-EP(3x3)",
-        "purchasePackageSource" : "https://www.lcsc.com/product-detail/C910544.html",
+        "purchasePackageSource" : "https://item.szlcsc.com/978950.html",
         "purchaseParameters" : {
           "供电范围" : "2.5V~5.5V",
           "完整订货型号" : "MAX98357AETE+T"
@@ -1462,9 +1563,13 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 41,
         "mallStock" : {
-          "checkedAt" : 820413194.231403,
+          "checkedAt" : 820459569.691375,
+          "minimumOrder" : 1,
+          "orderMultiple" : 1,
+          "package" : "VQFN-24-EP(4x4)",
+          "quantity" : 12573,
           "source" : "https://item.szlcsc.com/2988389.html",
-          "status" : "unknown"
+          "status" : "in_stock"
         },
         "manufacturer" : "INJOINIC",
         "missingSpecs" : [
@@ -1476,7 +1581,7 @@
         "package" : "QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm_ThermalVias",
         "purchaseInstruction" : "按立创编号 C2832094 购买；换品牌或型号前核对以下规格和引脚。",
         "purchasePackage" : "VQFN-24-EP(4x4)",
-        "purchasePackageSource" : "https://www.lcsc.com/product-detail/C2832094.html",
+        "purchasePackageSource" : "https://item.szlcsc.com/2988389.html",
         "purchaseParameters" : {
           "供电范围" : "4.5V~9.5V",
           "完整订货型号" : "IP2326"
@@ -1502,9 +1607,13 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 42,
         "mallStock" : {
-          "checkedAt" : 820413194.239089,
+          "checkedAt" : 820459569.910885,
+          "minimumOrder" : 1,
+          "orderMultiple" : 1,
+          "package" : "SOIC-8-EP",
+          "quantity" : 22188,
           "source" : "https://item.szlcsc.com/51615.html",
-          "status" : "unknown"
+          "status" : "in_stock"
         },
         "manufacturer" : "TI",
         "missingSpecs" : [
@@ -1516,7 +1625,7 @@
         "package" : "SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm_ThermalVias",
         "purchaseInstruction" : "按立创编号 C50605 购买；换品牌或型号前核对以下规格和引脚。",
         "purchasePackage" : "SOIC-8-EP",
-        "purchasePackageSource" : "https://www.lcsc.com/product-detail/C50605.html",
+        "purchasePackageSource" : "https://item.szlcsc.com/51615.html",
         "purchaseParameters" : {
           "供电范围" : "3.5V~28V",
           "完整订货型号" : "TPS54531DDAR"
@@ -1571,9 +1680,13 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 44,
         "mallStock" : {
-          "checkedAt" : 820413194.204686,
+          "checkedAt" : 820459566.830125,
+          "minimumOrder" : 5,
+          "orderMultiple" : 5,
+          "package" : "SMD",
+          "quantity" : 119195,
           "source" : "https://item.szlcsc.com/177331.html",
-          "status" : "unknown"
+          "status" : "in_stock"
         },
         "manufacturer" : "Korean Hroparts Elec",
         "missingSpecs" : [
@@ -1588,7 +1701,7 @@
         "package" : "USB_C_Receptacle_HCTL_HC-TYPE-C-16P-01A",
         "purchaseInstruction" : "按立创编号 C165948 购买；换品牌或型号前核对以下规格和引脚。",
         "purchasePackage" : "SMD",
-        "purchasePackageSource" : "https://www.lcsc.com/product-detail/C165948.html",
+        "purchasePackageSource" : "https://item.szlcsc.com/177331.html",
         "purchaseParameters" : {
           "公母/接口类型" : "Female",
           "针数/排数" : "16P",
@@ -1709,9 +1822,13 @@
         "mallRequiredQuantity" : 1,
         "mallRowNumber" : 48,
         "mallStock" : {
-          "checkedAt" : 820413194.211223,
+          "checkedAt" : 820459568.126516,
+          "minimumOrder" : 5,
+          "orderMultiple" : 5,
+          "package" : "插件,P=1.5mm",
+          "quantity" : 3205,
           "source" : "https://item.szlcsc.com/169326.html",
-          "status" : "unknown"
+          "status" : "in_stock"
         },
         "missingSpecs" : [
           "公母/接口类型",
@@ -1742,9 +1859,9 @@
       },
       {
         "category" : "连接器",
-        "description" : "1.25mm 2P THT vertical cavity speaker connector (8R 1W / 4R 2W)",
+        "description" : "喇叭功放插口：连接机器人机身内 8 Ω / 4 Ω 小喇叭，由旁边 D 类功放 U_AMP 直接驱动。；MX1.25 1.25 mm 间距 2P 立式插座（配套 4–8 Ω 1–3 W 小喇叭）",
         "footprint" : "Connector_Molex:Molex_PicoBlade_53047-0210_1x02_P1.25mm_Vertical",
-        "id" : "SPK MX1.25-2P|Connector_Molex:Molex_PicoBlade_53047-0210_1x02_P1.25mm_Vertical|SPK MX1.25-2P · Molex_PicoBlade_53047-0210_1x02_P1.25mm_Vertical · 厂家料号 53047-0210 · 针数/排数 1x02 · 间距 1.25mm · 插接方向 立式",
+        "id" : "SPK MX1.25-2P|Connector_Molex:Molex_PicoBlade_53047-0210_1x02_P1.25mm_Vertical|SPK MX1.25-2P · Molex_PicoBlade_53047-0210_1x02_P1.25mm_Vertical · 厂家料号 53047-0210 · 针数/排数 1x02 · 间距 1.25mm · 插接方向 立式 · 工程规格：MX1.25 1.25 mm 间距 2P 立式插座（配套 4–8 Ω 1–3 W 小喇叭）",
         "mallRowNumber" : 49,
         "missingSpecs" : [
           "公母/接口类型",
@@ -1762,7 +1879,7 @@
           "针数/排数" : "1x02",
           "间距" : "1.25mm"
         },
-        "purchaseSpec" : "SPK MX1.25-2P · Molex_PicoBlade_53047-0210_1x02_P1.25mm_Vertical · 厂家料号 53047-0210 · 针数/排数 1x02 · 间距 1.25mm · 插接方向 立式",
+        "purchaseSpec" : "SPK MX1.25-2P · Molex_PicoBlade_53047-0210_1x02_P1.25mm_Vertical · 厂家料号 53047-0210 · 针数/排数 1x02 · 间距 1.25mm · 插接方向 立式 · 工程规格：MX1.25 1.25 mm 间距 2P 立式插座（配套 4–8 Ω 1–3 W 小喇叭）",
         "purchaseTitle" : "SPK MX1.25-2P · 针数/排数 1x02 · 间距 1.25mm · 插接方向 立式",
         "purchased" : false,
         "quantity" : 1,
@@ -2163,9 +2280,13 @@
       "lcsc" : "C14663",
       "mallProductID" : 15331,
       "mallStock" : {
-        "checkedAt" : 820413194.209199,
+        "checkedAt" : 820459567.868756,
+        "minimumOrder" : 100,
+        "orderMultiple" : 100,
+        "package" : "0603",
+        "quantity" : 4100,
         "source" : "https://item.szlcsc.com/15331.html",
-        "status" : "unknown"
+        "status" : "in_stock"
       },
       "manufacturer" : "YAGEO",
       "mpn" : "CC0603KRX7R9BB104",
@@ -2195,9 +2316,13 @@
       "lcsc" : "C157978",
       "mallProductID" : 169326,
       "mallStock" : {
-        "checkedAt" : 820413194.211223,
+        "checkedAt" : 820459568.126516,
+        "minimumOrder" : 5,
+        "orderMultiple" : 5,
+        "package" : "插件,P=1.5mm",
+        "quantity" : 3205,
         "source" : "https://item.szlcsc.com/169326.html",
-        "status" : "unknown"
+        "status" : "in_stock"
       },
       "manufacturer" : "JST",
       "mpn" : "B7B-ZR(LF)(SN)",
@@ -2215,9 +2340,13 @@
       "lcsc" : "C15850",
       "mallProductID" : 16532,
       "mallStock" : {
-        "checkedAt" : 820413194.207126,
+        "checkedAt" : 820459568.111343,
+        "minimumOrder" : 20,
+        "orderMultiple" : 20,
+        "package" : "0805",
+        "quantity" : 1615380,
         "source" : "https://item.szlcsc.com/16532.html",
-        "status" : "unknown"
+        "status" : "in_stock"
       },
       "manufacturer" : "Samsung Electro-Mechanics",
       "mpn" : "CL21A106KAYNNNE",
@@ -2243,9 +2372,13 @@
       "lcsc" : "C16072",
       "mallProductID" : 16754,
       "mallStock" : {
-        "checkedAt" : 820413194.200059,
+        "checkedAt" : 820459566.518449,
+        "minimumOrder" : 5,
+        "orderMultiple" : 5,
+        "package" : "SOIC-8",
+        "quantity" : 24235,
         "source" : "https://item.szlcsc.com/16754.html",
-        "status" : "unknown"
+        "status" : "in_stock"
       },
       "manufacturer" : "AOS",
       "mpn" : "AO4407A",
@@ -2267,13 +2400,44 @@
       "lcsc" : "C165948",
       "mallProductID" : 177331,
       "mallStock" : {
-        "checkedAt" : 820413194.204686,
+        "checkedAt" : 820459566.830125,
+        "minimumOrder" : 5,
+        "orderMultiple" : 5,
+        "package" : "SMD",
+        "quantity" : 119195,
         "source" : "https://item.szlcsc.com/177331.html",
-        "status" : "unknown"
+        "status" : "in_stock"
       },
       "manufacturer" : "Korean Hroparts Elec",
       "mpn" : "TYPE-C-31-M-12",
       "source" : "https://www.lcsc.com/product-detail/C165948.html"
+    },
+    "C167217" : {
+      "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/113b516de4611fe02a7bb7634907c9e1.pdf?productCode=C167217",
+      "fields" : {
+        "Application Grade" : "Consumer grade",
+        "Current - Saturation(Isat)" : "14A",
+        "Current Rating" : "12A",
+        "DC Resistance(DCR)" : "12.1mΩ",
+        "Inductance" : "1.5uH",
+        "Package" : "SMD,7x6.6mm",
+        "Tolerance" : "±20%",
+        "Type" : "Molded inductor"
+      },
+      "lcsc" : "C167217",
+      "mallProductID" : 178600,
+      "mallStock" : {
+        "checkedAt" : 820459568.035306,
+        "minimumOrder" : 5,
+        "orderMultiple" : 5,
+        "package" : "SMD,7x6.6mm",
+        "quantity" : 19610,
+        "source" : "https://item.szlcsc.com/178600.html",
+        "status" : "in_stock"
+      },
+      "manufacturer" : "cjiang",
+      "mpn" : "FXL0630-1R5-M",
+      "source" : "https://www.lcsc.com/product-detail/C167217.html"
     },
     "C20917" : {
       "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/130876b936da464599428c58fd8de8f6.pdf?productCode=C20917",
@@ -2296,13 +2460,44 @@
       "lcsc" : "C20917",
       "mallProductID" : 21629,
       "mallStock" : {
-        "checkedAt" : 820413194.213423,
+        "checkedAt" : 820459568.182952,
+        "minimumOrder" : 5,
+        "orderMultiple" : 5,
+        "package" : "SOT-23",
+        "quantity" : 491635,
         "source" : "https://item.szlcsc.com/21629.html",
-        "status" : "unknown"
+        "status" : "in_stock"
       },
       "manufacturer" : "AOS",
       "mpn" : "AO3400A",
       "source" : "https://www.lcsc.com/product-detail/C20917.html"
+    },
+    "C21190" : {
+      "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C21190",
+      "fields" : {
+        "Operating Temperature" : "-55℃~+155℃",
+        "Package" : "0603",
+        "Power(Watts)" : "100mW",
+        "Resistance" : "1kΩ",
+        "Temperature Coefficient" : "±100ppm/℃",
+        "Tolerance" : "±1%",
+        "Type" : "Thick Film Resistor",
+        "Voltage Rating" : "75V"
+      },
+      "lcsc" : "C21190",
+      "mallProductID" : 21904,
+      "mallStock" : {
+        "checkedAt" : 820459569.132838,
+        "minimumOrder" : 100,
+        "orderMultiple" : 100,
+        "package" : "0603",
+        "quantity" : 4180000,
+        "source" : "https://item.szlcsc.com/21904.html",
+        "status" : "in_stock"
+      },
+      "manufacturer" : "UNI-ROYAL",
+      "mpn" : "0603WAF1001T5E",
+      "source" : "https://www.lcsc.com/product-detail/C21190.html"
     },
     "C22452" : {
       "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/3d29bdcdc3c46ec127d6db22edd72e83.pdf?productCode=C22452",
@@ -2318,16 +2513,20 @@
       "lcsc" : "C22452",
       "mallProductID" : 23178,
       "mallStock" : {
-        "checkedAt" : 820413194.216718,
+        "checkedAt" : 820459568.465613,
+        "minimumOrder" : 10,
+        "orderMultiple" : 10,
+        "package" : "SMA(DO-214AC)",
+        "quantity" : 1039570,
         "source" : "https://item.szlcsc.com/23178.html",
-        "status" : "unknown"
+        "status" : "in_stock"
       },
       "manufacturer" : "MDD(Microdiode Semiconductor)",
       "mpn" : "SS54",
       "source" : "https://www.lcsc.com/product-detail/C22452.html"
     },
     "C2286" : {
-      "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/011ec3e8cb1e825f6961d29bc4db4c7a.pdf?productCode=C2286",
+      "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/d1a7845c5eb60024140297e93d3bfe26.pdf?productCode=C2286",
       "fields" : {
         "Diode Configuration" : "Discrete Diode",
         "Forward Current" : "20mA",
@@ -2343,10 +2542,15 @@
         "Wavelength" : "615nm~630nm"
       },
       "lcsc" : "C2286",
+      "mallProductID" : 2659,
       "mallStock" : {
-        "checkedAt" : 820413194.220006,
-        "source" : "https://so.szlcsc.com/global.html?k=C2286",
-        "status" : "unknown"
+        "checkedAt" : 820459569.4488,
+        "minimumOrder" : 100,
+        "orderMultiple" : 100,
+        "package" : "0603",
+        "quantity" : 5851800,
+        "source" : "https://item.szlcsc.com/2659.html",
+        "status" : "in_stock"
       },
       "manufacturer" : "Hubei KENTO Elec",
       "mpn" : "KT-0603R",
@@ -2367,9 +2571,13 @@
       "lcsc" : "C23162",
       "mallProductID" : 23889,
       "mallStock" : {
-        "checkedAt" : 820413194.225909,
+        "checkedAt" : 820459569.201176,
+        "minimumOrder" : 100,
+        "orderMultiple" : 100,
+        "package" : "0603",
+        "quantity" : 5912600,
         "source" : "https://item.szlcsc.com/23889.html",
-        "status" : "unknown"
+        "status" : "in_stock"
       },
       "manufacturer" : "UNI-ROYAL",
       "mpn" : "0603WAF4701T5E",
@@ -2390,9 +2598,13 @@
       "lcsc" : "C23186",
       "mallProductID" : 23913,
       "mallStock" : {
-        "checkedAt" : 820413194.229187,
+        "checkedAt" : 820459569.361867,
+        "minimumOrder" : 100,
+        "orderMultiple" : 100,
+        "package" : "0603",
+        "quantity" : 5731800,
         "source" : "https://item.szlcsc.com/23913.html",
-        "status" : "unknown"
+        "status" : "in_stock"
       },
       "manufacturer" : "UNI-ROYAL",
       "mpn" : "0603WAF5101T5E",
@@ -2415,13 +2627,44 @@
       "lcsc" : "C24112",
       "mallProductID" : 24852,
       "mallStock" : {
-        "checkedAt" : 820413194.222251,
+        "checkedAt" : 820459569.462586,
+        "minimumOrder" : 1,
+        "orderMultiple" : 1,
+        "package" : "QFN-24-EP(4x4)",
+        "quantity" : 2504,
         "source" : "https://item.szlcsc.com/24852.html",
-        "status" : "unknown"
+        "status" : "in_stock"
       },
       "manufacturer" : "TDK InvenSense",
       "mpn" : "MPU-6050",
       "source" : "https://www.lcsc.com/product-detail/C24112.html"
+    },
+    "C25803" : {
+      "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25803",
+      "fields" : {
+        "Operating Temperature" : "-55℃~+155℃",
+        "Package" : "0603",
+        "Power(Watts)" : "100mW",
+        "Resistance" : "100kΩ",
+        "Temperature Coefficient" : "±100ppm/℃",
+        "Tolerance" : "±1%",
+        "Type" : "Thick Film Resistor",
+        "Voltage Rating" : "75V"
+      },
+      "lcsc" : "C25803",
+      "mallProductID" : 26546,
+      "mallStock" : {
+        "checkedAt" : 820459570.12822,
+        "minimumOrder" : 100,
+        "orderMultiple" : 100,
+        "package" : "0603",
+        "quantity" : 5123000,
+        "source" : "https://item.szlcsc.com/26546.html",
+        "status" : "in_stock"
+      },
+      "manufacturer" : "UNI-ROYAL",
+      "mpn" : "0603WAF1003T5E",
+      "source" : "https://www.lcsc.com/product-detail/C25803.html"
     },
     "C25804" : {
       "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25804",
@@ -2438,9 +2681,13 @@
       "lcsc" : "C25804",
       "mallProductID" : 26547,
       "mallStock" : {
-        "checkedAt" : 820413194.242762,
+        "checkedAt" : 820459570.584967,
+        "minimumOrder" : 100,
+        "orderMultiple" : 100,
+        "package" : "0603",
+        "quantity" : 5976200,
         "source" : "https://item.szlcsc.com/26547.html",
-        "status" : "unknown"
+        "status" : "in_stock"
       },
       "manufacturer" : "UNI-ROYAL",
       "mpn" : "0603WAF1002T5E",
@@ -2461,9 +2708,13 @@
       "lcsc" : "C2832094",
       "mallProductID" : 2988389,
       "mallStock" : {
-        "checkedAt" : 820413194.231403,
+        "checkedAt" : 820459569.691375,
+        "minimumOrder" : 1,
+        "orderMultiple" : 1,
+        "package" : "VQFN-24-EP(4x4)",
+        "quantity" : 12573,
         "source" : "https://item.szlcsc.com/2988389.html",
-        "status" : "unknown"
+        "status" : "in_stock"
       },
       "manufacturer" : "INJOINIC",
       "mpn" : "IP2326",
@@ -2488,9 +2739,13 @@
       "lcsc" : "C2913206",
       "mallProductID" : 3198304,
       "mallStock" : {
-        "checkedAt" : 820413194.236803,
+        "checkedAt" : 820459569.74921,
+        "minimumOrder" : 1,
+        "orderMultiple" : 1,
+        "package" : "SMD",
+        "quantity" : 3342,
         "source" : "https://item.szlcsc.com/3198304.html",
-        "status" : "unknown"
+        "status" : "in_stock"
       },
       "manufacturer" : "ESPRESSIF",
       "mpn" : "ESP32-S3-MINI-1-N8",
@@ -2516,9 +2771,13 @@
       "lcsc" : "C50605",
       "mallProductID" : 51615,
       "mallStock" : {
-        "checkedAt" : 820413194.239089,
+        "checkedAt" : 820459569.910885,
+        "minimumOrder" : 1,
+        "orderMultiple" : 1,
+        "package" : "SOIC-8-EP",
+        "quantity" : 22188,
         "source" : "https://item.szlcsc.com/51615.html",
-        "status" : "unknown"
+        "status" : "in_stock"
       },
       "manufacturer" : "TI",
       "mpn" : "TPS54531DDAR",
@@ -2541,13 +2800,46 @@
       "lcsc" : "C51118",
       "mallProductID" : 52131,
       "mallStock" : {
-        "checkedAt" : 820413194.240919,
+        "checkedAt" : 820459570.150825,
+        "minimumOrder" : 5,
+        "orderMultiple" : 5,
+        "package" : "SOT-25-5",
+        "quantity" : 13600,
         "source" : "https://item.szlcsc.com/52131.html",
-        "status" : "unknown"
+        "status" : "in_stock"
       },
       "manufacturer" : "DIODES",
       "mpn" : "AP2112K-3.3TRG1",
       "source" : "https://www.lcsc.com/product-detail/C51118.html"
+    },
+    "C72043" : {
+      "fields" : {
+        "Diode Configuration" : "Discrete Diode",
+        "Forward Current" : "20mA",
+        "Illumination Color" : "Emerald Green",
+        "Lens Color" : "Water Clear",
+        "Luminous Intensity" : "199mcd",
+        "Operating Temperature" : "-40℃~+85℃",
+        "Package" : "0603",
+        "Peak Wavelength" : "518nm",
+        "Viewing Angle" : "120°",
+        "Voltage - Forward(Vf)" : "3.3V",
+        "Wavelength" : "520nm~535nm"
+      },
+      "lcsc" : "C72043",
+      "mallProductID" : 73152,
+      "mallStock" : {
+        "checkedAt" : 820459570.651877,
+        "minimumOrder" : 50,
+        "orderMultiple" : 50,
+        "package" : "0603",
+        "quantity" : 0,
+        "source" : "https://item.szlcsc.com/73152.html",
+        "status" : "out_of_stock"
+      },
+      "manufacturer" : "EVERLIGHT",
+      "mpn" : "19-217/GHC-YR1S2/3T",
+      "source" : "https://www.lcsc.com/product-detail/C72043.html"
     },
     "C7519" : {
       "datasheet" : "https://datasheet.lcsc.com/datasheet/pdf/0d3a2ab954b34651a0695e7ccf534db0.pdf?productCode=C7519",
@@ -2566,9 +2858,13 @@
       "lcsc" : "C7519",
       "mallProductID" : 7996,
       "mallStock" : {
-        "checkedAt" : 820413194.246313,
+        "checkedAt" : 820459570.3757,
+        "minimumOrder" : 5,
+        "orderMultiple" : 5,
+        "package" : "SOT-23-6L",
+        "quantity" : 36125,
         "source" : "https://item.szlcsc.com/7996.html",
-        "status" : "unknown"
+        "status" : "in_stock"
       },
       "manufacturer" : "ST",
       "mpn" : "USBLC6-2SC6",
@@ -2591,9 +2887,13 @@
       "lcsc" : "C910544",
       "mallProductID" : 978950,
       "mallStock" : {
-        "checkedAt" : 820413194.248449,
+        "checkedAt" : 820459570.419108,
+        "minimumOrder" : 1,
+        "orderMultiple" : 1,
+        "package" : "TQFN-16-EP(3x3)",
+        "quantity" : 22144,
         "source" : "https://item.szlcsc.com/978950.html",
-        "status" : "unknown"
+        "status" : "in_stock"
       },
       "manufacturer" : "MAXIM",
       "mpn" : "MAX98357AETE+T",
