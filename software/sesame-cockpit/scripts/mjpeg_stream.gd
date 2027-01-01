@@ -14,9 +14,14 @@ const CONNECT_TIMEOUT_MS := 5000
 ## Treats the stream as stalled after this long without data.
 const STALL_TIMEOUT_MS := 3000
 const RETRY_DELAY_MS := 1000
+## Clockwise 90-degree turns applied to decoded frames (3 = 90 deg CCW for the
+## robot's sideways-mounted camera).
+const DEFAULT_QUARTER_TURNS := 3
 
 ## Stream server port (the firmware's is 81; tests use a mock).
 var port := PORT
+## Clockwise 90-degree turns (0-3) applied on the decode worker thread.
+var quarter_turns := DEFAULT_QUARTER_TURNS
 var texture := ImageTexture.new()
 var fps := 0
 ## Short state for the cockpit display.
@@ -124,17 +129,29 @@ func _read(now: int) -> void:
 		_decode(frames[-1])
 
 
+static func rotate_image(image: Image, turns: int) -> void:
+	match posmod(turns, 4):
+		1:
+			image.rotate_90(CLOCKWISE)
+		2:
+			image.rotate_180()
+		3:
+			image.rotate_90(COUNTERCLOCKWISE)
+
+
 func _decode(jpeg: PackedByteArray) -> void:
 	if _decoding:
 		_waiting = jpeg
 		return
 	_decoding = true
-	WorkerThreadPool.add_task(_decode_task.bind(jpeg), false, "decode camera frame")
+	WorkerThreadPool.add_task(_decode_task.bind(jpeg, quarter_turns), false, "decode camera frame")
 
 
-func _decode_task(jpeg: PackedByteArray) -> void:
+func _decode_task(jpeg: PackedByteArray, turns: int) -> void:
 	var image := Image.new()
 	var ok := image.load_jpg_from_buffer(jpeg) == OK
+	if ok:
+		rotate_image(image, turns)
 	_show.call_deferred(image if ok else null)
 
 

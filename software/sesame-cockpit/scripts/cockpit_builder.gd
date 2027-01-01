@@ -36,6 +36,8 @@ const SHADERS := "res://shaders/"
 ## Distance from the eyes to the camera screen while it follows the head
 ## (the same as its home position in front of the seat).
 const SCREEN_DISTANCE := 1.72
+## Camera screen quad dimensions (4:3 landscape).
+const SCREEN_SIZE := Vector2(1.6, 1.2)
 
 # Built nodes the cockpit logic needs.
 var screen_material: StandardMaterial3D
@@ -677,7 +679,7 @@ func _screen(root: Node3D) -> void:
 	screen_material.albedo_color = Color(0.02, 0.04, 0.05)
 	var quad := QuadMesh.new()
 	# The OV2640 stream is 4:3.
-	quad.size = Vector2(1.6, 1.2)
+	quad.size = SCREEN_SIZE
 	_add(mount, quad, Vector3.ZERO, screen_material, Vector3.ZERO, "Picture")
 	# Thin frame behind the picture, and HUD corner brackets outside it.
 	_box(mount, Vector3(1.66, 1.26, 0.02), Vector3(0, 0, -0.015), _screen_frame)
@@ -690,6 +692,36 @@ func _screen(root: Node3D) -> void:
 
 	screen_label = _label(mount, "NO SIGNAL", Vector3(0, 0, 0.01), 60)
 	hint_label = _label(mount, "", Vector3(0, -0.72, 0.0), 22, Vector3.ZERO, Color(0.6, 0.78, 0.85))
+
+
+## UV scale/offset that centre-crops [param image_size] to fill [param screen_size]
+## without stretching (same as BoxFit.cover for a sideways-rotated stream).
+static func cover_uv(image_size: Vector2, screen_size: Vector2) -> Dictionary:
+	if image_size.x <= 0.0 or image_size.y <= 0.0 or screen_size.x <= 0.0 or screen_size.y <= 0.0:
+		return {"scale": Vector3.ONE, "offset": Vector3.ZERO}
+	var image_aspect := image_size.x / image_size.y
+	var screen_aspect := screen_size.x / screen_size.y
+	if is_equal_approx(image_aspect, screen_aspect):
+		return {"scale": Vector3.ONE, "offset": Vector3.ZERO}
+	if image_aspect < screen_aspect:
+		var sy := image_aspect / screen_aspect
+		return {
+			"scale": Vector3(1.0, sy, 1.0),
+			"offset": Vector3(0.0, (1.0 - sy) * 0.5, 0.0),
+		}
+	var sx := screen_aspect / image_aspect
+	return {
+		"scale": Vector3(sx, 1.0, 1.0),
+		"offset": Vector3((1.0 - sx) * 0.5, 0.0, 0.0),
+	}
+
+
+## Adjusts the camera screen material UV so [param image_size] fills the screen
+## without distortion.
+func fit_screen_image(image_size: Vector2) -> void:
+	var uv := cover_uv(image_size, SCREEN_SIZE)
+	screen_material.uv1_scale = uv["scale"]
+	screen_material.uv1_offset = uv["offset"]
 
 
 ## Where the camera screen floats for a head pose: SCREEN_DISTANCE straight

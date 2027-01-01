@@ -5,8 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../ble/ble_robot_controller.dart';
-import '../camera/camera_stream_page.dart';
 import '../camera/camera_activity.dart';
+import '../camera/camera_rotation.dart';
+import '../camera/camera_stream_page.dart';
 import '../camera/jpeg_frame_view.dart';
 import '../camera/mjpeg_parser.dart';
 import 'head_tracking.dart';
@@ -61,6 +62,7 @@ class _VrCameraPageState extends State<VrCameraPage> {
   @override
   void initState() {
     super.initState();
+    CameraRotation.shared.load();
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
@@ -248,7 +250,12 @@ class _VrCameraPageState extends State<VrCameraPage> {
         children: [
           // Both eyes show the same decoded picture.
           if (_hasFrame)
-            Center(child: RobotCameraFrameView(decoder: _frames))
+            Center(
+              child: RobotCameraFrameView(
+                decoder: _frames,
+                fillWhenSideways: true,
+              ),
+            )
           else if (_videoError == null)
             const Center(child: CircularProgressIndicator()),
           Align(
@@ -298,6 +305,16 @@ class _VrCameraPageState extends State<VrCameraPage> {
                 color: Colors.white54,
                 icon: const Icon(Icons.close),
                 onPressed: () => Navigator.pop(context),
+              ),
+            ),
+            Positioned(
+              right: 4,
+              top: 4,
+              child: IconButton(
+                tooltip: '旋转画面',
+                color: Colors.white54,
+                icon: const Icon(Icons.rotate_90_degrees_cw),
+                onPressed: CameraRotation.shared.rotate,
               ),
             ),
           ],

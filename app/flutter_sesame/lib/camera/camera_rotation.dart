@@ -7,7 +7,7 @@ import '../data/app_database.dart';
 /// page's rotate button changes it; it is saved in the app database and
 /// applied wherever the robot's frames are shown or recognized.
 class CameraRotation extends ValueNotifier<int> {
-  CameraRotation._() : super(0);
+  CameraRotation._() : super(3);
 
   static final shared = CameraRotation._();
 

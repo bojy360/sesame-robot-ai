@@ -12,6 +12,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_test_mjpeg_parser()
+	_test_camera_rotation()
 	_test_drive_logic()
 	_test_gimbal_for_head()
 	_test_camera_host()
@@ -91,6 +92,27 @@ func _test_mjpeg_parser() -> void:
 		noisy.append(0x41)
 	noisy.append_array(_part(first))
 	check(parser.push(noisy).size() == 1, "mjpeg: resync after garbage")
+
+
+func _test_camera_rotation() -> void:
+	check(MjpegStream.DEFAULT_QUARTER_TURNS == 3, "camera: defaults to 90 deg counter-clockwise")
+	var image := Image.create(4, 2, false, Image.FORMAT_RGB8)
+	image.fill(Color.BLACK)
+	image.set_pixel(0, 0, Color.RED)
+	MjpegStream.rotate_image(image, 3)
+	check(image.get_size() == Vector2i(2, 4), "camera: 90 deg CCW swaps dimensions")
+	check(image.get_pixel(0, 3).is_equal_approx(Color.RED), "camera: top-left moves to bottom-left")
+	MjpegStream.rotate_image(image, 1)
+	check(image.get_size() == Vector2i(4, 2), "camera: 90 deg CW restores dimensions")
+	check(image.get_pixel(0, 0).is_equal_approx(Color.RED), "camera: 90 deg CW restores pixel")
+
+	var cover := CockpitBuilder.cover_uv(Vector2(480, 640), CockpitBuilder.SCREEN_SIZE)
+	near((cover["scale"] as Vector3).x, 1.0, "cover uv: portrait width fills")
+	near((cover["scale"] as Vector3).y, 9.0 / 16.0, "cover uv: portrait height crops to 4:3")
+	near((cover["offset"] as Vector3).y, 7.0 / 32.0, "cover uv: portrait crop centred")
+	var same := CockpitBuilder.cover_uv(Vector2(640, 480), CockpitBuilder.SCREEN_SIZE)
+	check(same["scale"] == Vector3.ONE and same["offset"] == Vector3.ZERO,
+		"cover uv: matching aspect keeps full frame")
 
 
 func _test_drive_logic() -> void:

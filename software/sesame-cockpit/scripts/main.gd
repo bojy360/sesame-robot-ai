@@ -55,6 +55,7 @@ var _flash_text := ""
 var _flash_until_ms := 0
 ## The camera screen is drawn over the cockpit (while it floats or returns).
 var _screen_on_top := false
+var _screen_image_size := Vector2.ZERO
 var _mouse_look := Vector2.ZERO
 
 
@@ -336,6 +337,10 @@ func _update_screen() -> void:
 		if cockpit.screen_material.albedo_texture != video.texture:
 			cockpit.screen_material.albedo_texture = video.texture
 			cockpit.screen_material.albedo_color = Color.WHITE
+		var image_size := video.texture.get_size()
+		if image_size != _screen_image_size:
+			_screen_image_size = image_size
+			cockpit.fit_screen_image(image_size)
 		cockpit.screen_label.visible = false
 		return
 	cockpit.screen_label.visible = true

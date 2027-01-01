@@ -26,9 +26,9 @@
     "lines" : [
       {
         "category" : "电阻",
-        "description" : "1.5 ohm 1206 inrush limiter for C1",
-        "footprint" : "Resistor_SMD:R_1206_3216Metric",
-        "id" : "1.5R|Resistor_SMD:R_1206_3216Metric|1.5R · 封装 1206（英制）",
+        "description" : "1.5 ohm 1/4W THT inrush limiter for C1",
+        "footprint" : "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical",
+        "id" : "1.5R|Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical|1.5R · R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical",
         "mallRowNumber" : 1,
         "missingSpecs" : [
           "精度",
@@ -36,14 +36,14 @@
           "耐压"
         ],
         "modelRef" : "R1",
-        "mount" : "smd",
-        "package" : "R_1206_3216Metric",
+        "mount" : "tht",
+        "package" : "R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical",
         "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
         "purchaseParameters" : {
           "数值" : "1.5"
         },
-        "purchaseSpec" : "1.5R · 封装 1206（英制）",
-        "purchaseTitle" : "1206-1.5R",
+        "purchaseSpec" : "1.5R · R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical",
+        "purchaseTitle" : "1.5R",
         "purchased" : false,
         "quantity" : 1,
         "refs" : [
@@ -54,9 +54,9 @@
       },
       {
         "category" : "二极管",
-        "description" : "3A 40V Schottky discharge diode for C1",
-        "footprint" : "Diode_SMD:D_SMA",
-        "id" : "SS34|Diode_SMD:D_SMA|SS34 · D_SMA",
+        "description" : "1A/25A-surge DO-41 THT Schottky discharge diode for C1",
+        "footprint" : "Diode_THT:D_DO-41_SOD81_P2.54mm_Vertical_CathodeUp",
+        "id" : "1N5819|Diode_THT:D_DO-41_SOD81_P2.54mm_Vertical_CathodeUp|1N5819 · D_DO-41_SOD81_P2.54mm_Vertical_CathodeUp",
         "mallRowNumber" : 2,
         "missingSpecs" : [
           "二极管类型",
@@ -65,56 +65,28 @@
           "正向压降"
         ],
         "modelRef" : "D1",
-        "mount" : "smd",
-        "package" : "D_SMA",
+        "mount" : "tht",
+        "package" : "D_DO-41_SOD81_P2.54mm_Vertical_CathodeUp",
         "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
         "purchaseParameters" : {
 
         },
-        "purchaseSpec" : "SS34 · D_SMA",
-        "purchaseTitle" : "SS34",
+        "purchaseSpec" : "1N5819 · D_DO-41_SOD81_P2.54mm_Vertical_CathodeUp",
+        "purchaseTitle" : "1N5819",
         "purchased" : false,
         "quantity" : 1,
         "refs" : [
           "D1"
         ],
         "side" : "top",
-        "value" : "SS34"
-      },
-      {
-        "category" : "芯片",
-        "description" : "18 x 23.5 mm; USB facing right; reflow land positions from mirrored drawing and nominal pitch; confirm sample",
-        "footprint" : "sesame_lite:SuperMini_Rear_GPIO_Draft",
-        "id" : "ESP32-S3 SuperMini|sesame_lite:SuperMini_Rear_GPIO_Draft|ESP32-S3 SuperMini · SuperMini_Rear_GPIO_Draft",
-        "mallRowNumber" : 3,
-        "missingSpecs" : [
-          "完整订货型号",
-          "供电范围",
-          "型号后缀/版本"
-        ],
-        "modelRef" : "U1",
-        "mount" : "smd",
-        "package" : "SuperMini_Rear_GPIO_Draft",
-        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
-        "purchaseParameters" : {
-
-        },
-        "purchaseSpec" : "ESP32-S3 SuperMini · SuperMini_Rear_GPIO_Draft",
-        "purchaseTitle" : "ESP32-S3 SuperMini",
-        "purchased" : false,
-        "quantity" : 1,
-        "refs" : [
-          "U1"
-        ],
-        "side" : "top",
-        "value" : "ESP32-S3 SuperMini"
+        "value" : "1N5819"
       },
       {
         "category" : "芯片",
         "description" : "Fixed 5 V MINI560 5A module (TOUGLESY)",
         "footprint" : "sesame_lite:MINI560_5V_Module_Draft",
         "id" : "MINI560 5V 5A|sesame_lite:MINI560_5V_Module_Draft|MINI560 5V 5A · MINI560_5V_Module_Draft",
-        "mallRowNumber" : 4,
+        "mallRowNumber" : 3,
         "missingSpecs" : [
           "完整订货型号",
           "供电范围",
@@ -142,7 +114,7 @@
         "description" : "JST XH series connector, B2B-XH-A",
         "footprint" : "sesame_lite:JST_XH_2P_TailEdge",
         "id" : "BAT 2S|sesame_lite:JST_XH_2P_TailEdge|BAT 2S · JST_XH_2P_TailEdge",
-        "mallRowNumber" : 5,
+        "mallRowNumber" : 4,
         "missingSpecs" : [
           "针数/排数",
           "间距",
@@ -174,7 +146,7 @@
         "description" : "JST ZH series connector, B2B-ZR",
         "footprint" : "sesame_lite:JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical_Ring020_Silk015",
         "id" : "CAM 5V|sesame_lite:JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical_Ring020_Silk015|CAM 5V · JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical_Ring020_Silk015 · 针数/排数 1x02 · 间距 1.50mm · 插接方向 立式",
-        "mallRowNumber" : 6,
+        "mallRowNumber" : 5,
         "missingSpecs" : [
           "公母/接口类型",
           "额定电压",
@@ -205,7 +177,7 @@
         "description" : "JST ZH series connector, B7B-ZR",
         "footprint" : "sesame_lite:JST_ZH_B7B-ZR_1x07_P1.50mm_Vertical_Ring020_Silk015",
         "id" : "DISPLAY ZH 7P|sesame_lite:JST_ZH_B7B-ZR_1x07_P1.50mm_Vertical_Ring020_Silk015|DISPLAY ZH 7P · JST_ZH_B7B-ZR_1x07_P1.50mm_Vertical_Ring020_Silk015 · 针数/排数 1x07 · 间距 1.50mm · 插接方向 立式",
-        "mallRowNumber" : 7,
+        "mallRowNumber" : 6,
         "missingSpecs" : [
           "公母/接口类型",
           "额定电压",
@@ -230,6 +202,38 @@
         ],
         "side" : "top",
         "value" : "DISPLAY ZH 7P"
+      },
+      {
+        "category" : "排针",
+        "description" : "ESP32-S3 SuperMini on 2x9 2.54mm pin headers (15.24mm row spacing) + 5 labeled SMD flywire pads for rear GPIO14-18",
+        "footprint" : "sesame_lite:SuperMini_Header_Flywire",
+        "id" : "ESP32-S3 SuperMini|sesame_lite:SuperMini_Header_Flywire|ESP32-S3 SuperMini · SuperMini_Header_Flywire",
+        "mallRowNumber" : 7,
+        "missingSpecs" : [
+          "针数/排数",
+          "间距",
+          "公母/接口类型",
+          "插接方向",
+          "额定电压",
+          "额定电流",
+          "配套端子/插头"
+        ],
+        "modelRef" : "U1",
+        "mount" : "mixed",
+        "package" : "SuperMini_Header_Flywire",
+        "purchaseInstruction" : "尚未确定采购型号；补齐待确认项，或在工程中填写厂家完整料号/立创编号后再下单。",
+        "purchaseParameters" : {
+
+        },
+        "purchaseSpec" : "ESP32-S3 SuperMini · SuperMini_Header_Flywire",
+        "purchaseTitle" : "ESP32-S3 SuperMini",
+        "purchased" : false,
+        "quantity" : 1,
+        "refs" : [
+          "U1"
+        ],
+        "side" : "top",
+        "value" : "ESP32-S3 SuperMini"
       },
       {
         "category" : "排针",
