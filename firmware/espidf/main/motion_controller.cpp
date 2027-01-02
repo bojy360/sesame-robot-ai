@@ -807,7 +807,8 @@ void MotionController::CreepWalk(uint8_t cycles, bool forward) {
     // feet stay planted while pushing the body forward or backward. This avoids
     // the tipping and slipping of a two-foot diagonal trot on smooth floors.
     // Centers sit slightly toward the sides so front and rear legs share the
-    // same full 44-degree stride inside the shell's safe hip limits.
+    // same 36-degree stride with extra clearance inside the shell's safe hip
+    // limits (avoiding end-stop stalls from horn/trim tolerances).
     struct Leg {
         Joint hip;
         int hip_center;
@@ -816,7 +817,7 @@ void MotionController::CreepWalk(uint8_t cycles, bool forward) {
         int foot_down;
         int foot_up;
     };
-    constexpr int kWalkStep = 44;
+    constexpr int kWalkStep = 36;
     constexpr int kQuarterStep = kWalkStep / 4;
     // Quadruped crawl order: rear then front on each side.
     constexpr std::array<Leg, 4> kForwardOrder = {{
@@ -842,13 +843,15 @@ void MotionController::CreepWalk(uint8_t cycles, bool forward) {
         };
     };
     auto drift = [&]() {
-        // Ease so all four grounded hips push the body together.
-        return Set({hip(0), hip(1), hip(2), hip(3)}, true) &&
+        // Stagger grounded hips like CreepTurn to spread servo inrush current
+        // on battery power instead of firing all four hips simultaneously.
+        return Set({hip(0), hip(1), hip(2), hip(3)}) &&
                DelayInterruptible(frame_delay_ms_);
     };
 
-    // Settle into the staggered stance with every foot down.
-    if (!Set({hip(0), hip(1), hip(2), hip(3)}, true) ||
+    // Settle into the staggered stance with every foot down (staggered to avoid
+    // four-servo inrush spikes when entering the gait from Stand).
+    if (!Set({hip(0), hip(1), hip(2), hip(3)}) ||
         !DelayInterruptible(frame_delay_ms_)) return;
 
     for (uint8_t i = 0; cycles == MotionRequest::kWalkUntilStopped || i < cycles; ++i) {
