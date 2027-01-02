@@ -662,11 +662,13 @@ void MotionController::FinishLocomotion() {
 
 void MotionController::Wave() {
     if (!Stand() || !DelayInterruptible(200)) return;
-    if (!Set({{Joint::R4, 80}, {Joint::L3, 180}, {Joint::L2, kL2Min}, {Joint::R1, 100}}) ||
+    // Cap L3 at 145 deg (instead of 180 deg) and give L2/R1 extra clearance
+    // from the widened top cover so the front-left leg waves without colliding.
+    if (!Set({{Joint::R4, 80}, {Joint::L3, 145}, {Joint::L2, 104}, {Joint::R1, 106}}) ||
         !DelayInterruptible(200)) return;
-    if (!Set({{Joint::L3, 180}}) || !DelayInterruptible(300)) return;
+    if (!Set({{Joint::L3, 145}}) || !DelayInterruptible(300)) return;
     for (int i = 0; i < 4; ++i) {
-        if (!Set({{Joint::L3, 180}}) || !DelayInterruptible(300)) return;
+        if (!Set({{Joint::L3, 145}}) || !DelayInterruptible(300)) return;
         if (!Set({{Joint::L3, 100}}) || !DelayInterruptible(300)) return;
     }
     Stand();
